@@ -2,22 +2,35 @@
 
 namespace Modules\Course\Models;
 
+use App\Models\Traits\HasHashedMediaTrait;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Course\database\factories\CourseFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Course extends Model
+class Course extends Model implements HasMedia
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasHashedMediaTrait, SoftDeletes;
 
-    protected $table = 'courses';
+    // protected $table = 'courses';
 
     protected $fillable = [
-        'title', 'slug', 'summary', 'description', 'cover_image',
-        'duration_weeks', 'fee_min', 'fee_max',
-        'language_default', 'languages_supported', 'status',
+        'title', 
+        'slug', 
+        'summary', 
+        'description', 
+        'cover_image',
+        'duration_weeks', 
+        'fee_min', 
+        'fee_max',
+        'language_default', 
+        'languages_supported', 
+        'status',
     ];
 
     protected function casts(): array
@@ -28,6 +41,32 @@ class Course extends Model
             'fee_max' => 'decimal:2',
             'status' => 'integer',
         ];
+    }
+
+    /**
+     * Create resized copies of the uploaded cover image so the catalogue
+     * and admin previews can render a small thumbnail instead of the original.
+     */
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->width(250)
+            ->height(250)
+            ->quality(70);
+
+        $this->addMediaConversion('thumb300')
+            ->width(300)
+            ->height(300)
+            ->quality(70);
+    }
+
+    /**
+     * Resolve the module's factory, which lives outside Laravel's default
+     * Database\Factories namespace.
+     */
+    protected static function newFactory(): Factory
+    {
+        return CourseFactory::new();
     }
 
     public function modules(): HasMany

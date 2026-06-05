@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class PanelRedirector
 {
@@ -64,6 +65,42 @@ class PanelRedirector
     public function dashboardUrlForGuard(?string $guard): string
     {
         return route($this->panelForGuard($guard)['dashboard']);
+    }
+
+    /**
+     * Resolve the post-login redirect for a freshly authenticated guard.
+     *
+     * Honours a previously-stored "intended" URL only when it belongs to the
+     * guard's own panel; otherwise it falls back to the guard's dashboard. This
+     * prevents a student who was bounced off an /admin URL from landing back on
+     * /admin after logging in (and vice versa).
+     */
+    public function intendedUrlForGuard(?string $guard): string
+    {
+        $panel = $this->panelForGuard($guard);
+        $dashboard = route($panel['dashboard']);
+
+        $intended = session()->pull('url.intended');
+
+        if ($intended && $this->urlBelongsToPanel($intended, $panel)) {
+            return $intended;
+        }
+
+        return $dashboard;
+    }
+
+    private function urlBelongsToPanel(string $url, array $panel): bool
+    {
+        // Compare only the path so query strings / full URLs are handled.
+        $path = trim(parse_url($url, PHP_URL_PATH) ?? '', '/');
+
+        foreach ($panel['paths'] as $pattern) {
+            if (Str::is($pattern, $path)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function panelForRequest(Request $request): array

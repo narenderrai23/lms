@@ -13,7 +13,7 @@ class Center extends BaseModel
     use HasFactory;
     use SoftDeletes;
 
-    protected $table = 'centers';
+    // protected $table = 'centers';
 
     protected $fillable = [
         'code',

@@ -7,6 +7,10 @@ use App\Http\Controllers\Backend\BackendBaseController;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Modules\Student\Models\Student;
 use Yajra\DataTables\DataTables;
 
 class CoursesController extends BackendBaseController
@@ -46,7 +50,8 @@ class CoursesController extends BackendBaseController
         $page_heading = label_case($module_title);
         $title = $page_heading.' '.label_case($module_action);
 
-        $$module_name = $module_model::select('id', 'title as name', 'updated_at');
+        $$module_name = $module_model::select('id', 'title as name', 'updated_at')
+            ->withCount('modules');
 
         return DataTables::of($$module_name)
             ->addColumn('action', function ($data) {
@@ -54,7 +59,13 @@ class CoursesController extends BackendBaseController
 
                 return view(view: 'backend.includes.action_column', data: compact('module_name', 'data'));
             })
-            ->editColumn('name', '<strong>{{$name}}</strong>')
+            // Number of modules belonging to the course (from withCount above).
+            ->editColumn('modules_count', fn ($data) => $data->modules_count)
+            // Return the raw title and let DataTables escape it once on the client.
+            // Pre-escaping here (e.g. a Blade `{{$name}}` string in a rawColumn)
+            // double-encodes titles containing "&", so "Yoga & Mindfulness"
+            // would render as the literal "Yoga &amp; Mindfulness".
+            ->editColumn('name', fn ($data) => $data->name)
             ->editColumn('updated_at', function ($data) {
                 $diff = Carbon::now()->diffInHours($data->updated_at);
 
@@ -64,7 +75,7 @@ class CoursesController extends BackendBaseController
 
                 return $data->updated_at->isoFormat('llll');
             })
-            ->rawColumns(['name', 'action'])
+            ->rawColumns(['action'])
             ->orderColumns(['id'], '-:column $1')
             ->make(true);
     }
@@ -81,13 +92,119 @@ class CoursesController extends BackendBaseController
 
         $module_action = 'Show';
 
-        $$module_name_singular = $module_model::with(['modules.contents'])->findOrFail($id);
+        $$module_name_singular = $module_model::with([
+            'modules.contents',
+            'enrollments.student:id,name,enrollment_number',
+        ])->findOrFail($id);
+
+        $course = $$module_name_singular;
+
+        // progressPercent() reads $enrollment->course->modules. Every enrollment
+        // here belongs to this course, so point the relation at the already-loaded
+        // instance instead of triggering a (disabled) lazy load per enrollment.
+        $course->enrollments->each(fn ($enrollment) => $enrollment->setRelation('course', $course));
+
+        // Students not yet enrolled in this course, for the inline enroll dropdown.
+        $enrolledStudentIds = $course->enrollments->pluck('student_id')->all();
+        $availableStudents = Student::whereNotIn('id', $enrolledStudentIds)
+            ->orderBy('name')
+            ->get(['id', 'name', 'enrollment_number']);
 
         logUserAccess($module_title.' '.$module_action.' | Id: '.$$module_name_singular->id);
 
         return view(
             view: "{$module_path}.{$module_name}.show",
-            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular', 'module_action', "{$module_name_singular}")
+            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular', 'module_action', "{$module_name_singular}", 'availableStudents')
         );
+    }
+
+    /**
+     * Store a new course, handling the optional cover-image upload.
+     *
+     * The cover image is stored through the Spatie media library (collection
+     * "courses") so it gets the thumb/thumb300 conversions; the public URL is
+     * mirrored into the courses.cover_image column for convenient access.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Store';
+
+        $request->validate([
+            'title' => 'required|max:191',
+            'slug' => 'nullable|max:191|unique:courses,slug',
+            'cover_image' => 'nullable|image|max:5120',
+            'duration_weeks' => 'nullable|integer|min:1',
+            'fee_min' => 'nullable|numeric|min:0',
+            'fee_max' => 'nullable|numeric|min:0',
+            'status' => 'required|in:0,1',
+        ]);
+
+        $attributes = $request->except(['_token', '_method', 'cover_image', 'image_remove']);
+        $attributes['slug'] = $request->filled('slug')
+            ? Str::slug($request->input('slug'))
+            : Str::slug($request->input('title'));
+
+        $course = $module_model::create($attributes);
+
+        if ($request->hasFile('cover_image')) {
+            $media = $course->addMedia($request->file('cover_image'))->toMediaCollection($module_name);
+            $course->forceFill(['cover_image' => $media->getUrl()])->save();
+        }
+
+        flash("New '".Str::singular($module_title)."' Added")->success()->important();
+
+        logUserAccess($module_title.' '.$module_action.' | Id: '.$course->id);
+
+        return redirect()->route("backend.{$module_name}.show", $course->id);
+    }
+
+    /**
+     * Update a course, replacing or removing the cover image when requested.
+     */
+    public function update(Request $request, $id): RedirectResponse
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Update';
+
+        $request->validate([
+            'title' => 'required|max:191',
+            'slug' => 'nullable|max:191|unique:courses,slug,'.$id,
+            'cover_image' => 'nullable|image|max:5120',
+            'duration_weeks' => 'nullable|integer|min:1',
+            'fee_min' => 'nullable|numeric|min:0',
+            'fee_max' => 'nullable|numeric|min:0',
+            'status' => 'required|in:0,1',
+        ]);
+
+        $course = $module_model::findOrFail($id);
+
+        $attributes = $request->except(['_token', '_method', 'cover_image', 'image_remove']);
+        $attributes['slug'] = $request->filled('slug')
+            ? Str::slug($request->input('slug'))
+            : Str::slug($request->input('title'));
+
+        $course->update($attributes);
+
+        // Replace the cover image with a freshly uploaded file.
+        if ($request->hasFile('cover_image')) {
+            $course->getMedia($module_name)->first()?->delete();
+            $media = $course->addMedia($request->file('cover_image'))->toMediaCollection($module_name);
+            $course->forceFill(['cover_image' => $media->getUrl()])->save();
+        }
+
+        // Remove the existing cover image when the checkbox is ticked.
+        if ($request->input('image_remove') === 'image_remove') {
+            $course->getMedia($module_name)->first()?->delete();
+            $course->forceFill(['cover_image' => null])->save();
+        }
+
+        flash(Str::singular($module_title)."' Updated Successfully")->success()->important();
+
+        logUserAccess($module_title.' '.$module_action.' | Id: '.$course->id);
+
+        return redirect()->route("backend.{$module_name}.show", $course->id);
     }
 }

@@ -46,11 +46,11 @@
     <div class="main-wrapper">
 
         <!-- Header -->
-        @include('backend.includes.header-new')
+        @include('backend.includes.header')
         <!-- /Header -->
 
         <!-- Sidebar -->
-        @include('backend.includes.sidebar-new')
+        @include('backend.includes.sidebar')
         <!-- /Sidebar -->
 
         <!-- Page Wrapper -->
@@ -82,26 +82,52 @@
     <!-- Slimscroll JS -->
     <script src="{{ asset('assets/js/jquery.slimscroll.min.js') }}"></script>
 
+    @stack('after-scripts')
+
     <!-- VIBES Main Script -->
     <script src="{{ asset('assets/js/script.js') }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Initialize Select2
-            if (typeof $.fn.select2 !== 'undefined') {
-                $('.select2').select2({
-                    placeholder: '-- Select an option --',
-                    width: '100%'
-                });
-            }
 
             // Initialize tooltips
             document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
                 new bootstrap.Tooltip(el);
             });
         });
+
+        // Turn <a data-method="DELETE|PUT|PATCH"> links into real (method-spoofed)
+        // POST form submissions. The app-backend.js bundle that used to do this
+        // (resources/js/laravel.js) is not loaded on backend pages, so without
+        // this the Delete/Restore links just GET the URL and silently do nothing.
+        // Delegated on document so links rendered later (datatables) also work.
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('a[data-method]');
+            if (!link) return;
+
+            var method = (link.getAttribute('data-method') || '').toUpperCase();
+            if (['PUT', 'PATCH', 'DELETE'].indexOf(method) === -1) return;
+
+            e.preventDefault();
+
+            var confirmMsg = link.getAttribute('data-confirm');
+            if (confirmMsg && !window.confirm(confirmMsg)) return;
+
+            var meta = document.querySelector('meta[name="csrf-token"]');
+            var token = link.getAttribute('data-token') || (meta && meta.getAttribute('content')) || '';
+
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = link.getAttribute('href');
+            form.style.display = 'none';
+            form.insertAdjacentHTML('beforeend',
+                '<input type="hidden" name="_method" value="' + method + '">' +
+                '<input type="hidden" name="_token" value="' + token + '">'
+            );
+            document.body.appendChild(form);
+            form.submit();
+        });
     </script>
-@stack('after-scripts')
 
 </body>
 </html>

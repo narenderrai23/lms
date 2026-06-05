@@ -23,6 +23,9 @@ trait Authorizable
         'destroy' => 'delete',
         'restore' => 'restore',
         'trashed' => 'restore',
+        'bulkRestore' => 'restore',
+        'forceDelete' => 'delete',
+        'bulkForceDelete' => 'delete',
     ];
 
     /**

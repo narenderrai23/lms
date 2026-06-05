@@ -1,4 +1,4 @@
-@props(['route' => '', 'icon' => 'ti ti-tool', 'title' => '', 'small' => '', 'class' => ''])
+@props(['route' => '', 'icon' => 'ti ti-pencil', 'title' => '', 'small' => '', 'class' => ''])
 
 @if ($route)
     <a

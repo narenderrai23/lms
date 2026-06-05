@@ -61,6 +61,10 @@
         @enderror
     </div>
 
+    @php($passwordLogin = \App\Support\LoginMethods::passwordEnabled('student'))
+    @php($otpLogin = \App\Support\LoginMethods::otpEnabled('student'))
+
+    @if ($passwordLogin)
     <div class="mb-3">
         <label class="form-label" for="password">{{ __('Password') }}</label>
         <div class="pass-group">
@@ -85,10 +89,19 @@
             <i class="ti ti-login me-1"></i>{{ __('Sign In') }}
         </button>
     </div>
+    @endif
 
+    @if ($otpLogin)
     <div class="text-center mb-3">
         <a href="{{ route('student.login.otp.request') }}" class="portal-link text-decoration-none fs-13">{{ __('Sign in with Email or SMS OTP') }}</a>
     </div>
+    @endif
+
+    @unless ($passwordLogin || $otpLogin)
+    <div class="alert alert-warning text-center mb-3">
+        {{ __('Login is currently unavailable. Please contact an administrator.') }}
+    </div>
+    @endunless
 
     <div class="text-center">
         <a href="{{ route('admin.login') }}" class="portal-link text-decoration-none fs-13">

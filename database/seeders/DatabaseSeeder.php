@@ -31,9 +31,6 @@ class DatabaseSeeder extends Seeder
         // Always run essential seeders
         $this->call(AuthTableSeeder::class);
 
-        // Always run Menu seeder (essential for navigation)
-        $this->callEssentialModuleSeeders();
-
         // Seed Center module data
         $this->call(CenterDatabaseSeeder::class);
 
@@ -72,57 +69,11 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Call essential module seeders that are required for the application to function.
-     */
-    protected function callEssentialModuleSeeders(): void
-    {
-        $essentialModules = ['Menu'];
-
-        if (! app()->runningUnitTests()) {
-            $this->command->info('Seeding essential modules (Menu)...');
-        }
-
-        foreach ($essentialModules as $moduleName) {
-            $this->callModuleSeeder($moduleName);
-        }
-    }
-
-    /**
      * Call dummy data module seeders for development/testing purposes.
      * Category, Tag, and Post modules have been removed.
      */
     protected function callDummyDataSeeders(): void
     {
         // No dummy data modules configured
-    }
-
-    /**
-     * Call a specific module seeder if it exists and is enabled.
-     */
-    protected function callModuleSeeder(string $moduleName): void
-    {
-        $modulesStatusFile = base_path('modules_statuses.json');
-
-        if (! file_exists($modulesStatusFile)) {
-            return;
-        }
-
-        $modulesStatus = json_decode(file_get_contents($modulesStatusFile), true);
-
-        if (! isset($modulesStatus[$moduleName]) || ! $modulesStatus[$moduleName]) {
-            return; // Skip if module is not enabled
-        }
-
-        $moduleNameLower = strtolower($moduleName);
-        $seederBinding = $moduleNameLower.'.database.seeder';
-
-        if (app()->bound($seederBinding)) {
-            try {
-                $seederClass = app($seederBinding);
-                $this->call($seederClass);
-            } catch (\Exception $e) {
-                $this->command->warn("Failed to seed module '{$moduleName}': ".$e->getMessage());
-            }
-        }
     }
 }

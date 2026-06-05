@@ -18,7 +18,7 @@ class CenterUser extends Authenticatable
 
     protected $guard = 'center';
 
-    protected $table = 'center_users';
+    // protected $table = 'center_users';
 
     protected $fillable = [
         'center_id',

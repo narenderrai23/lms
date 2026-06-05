@@ -14569,6 +14569,10 @@ table.table-bordered thead tr th p {
   padding-top: 70px;
 }
 
+.header-collapse .header{
+    background: transparent !important;
+}
+
 [data-layout=default] .header-collapse .header-user, [data-layout=twocolumn] .header-collapse .header-user, [data-layout=stacked] .header-collapse .header-user {
   display: none;
   height: 0;

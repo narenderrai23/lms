@@ -33,6 +33,24 @@ class Permission extends \Spatie\Permission\Models\Permission
             'create_backups',
             'download_backups',
             'delete_backups',
+
+            'view_students',
+            'add_students',
+            'edit_students',
+            'delete_students',
+            'restore_students',
+
+            'view_courses',
+            'add_courses',
+            'create_courses',
+            'edit_courses',
+            'delete_courses',
+            'restore_courses',
+
+            'view_enrollments',
+            'add_enrollments',
+            'edit_enrollments',
+            'delete_enrollments',
         ];
     }
 

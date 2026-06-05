@@ -24,7 +24,18 @@
 
 @section('content')
 @php
-    $activeMethod = old('method', session('otp_method', 'email'));
+    $otpGuard = $guard ?? 'student';
+    $emailOtp = \App\Support\LoginMethods::enabled($otpGuard, 'email_otp');
+    $phoneOtp = \App\Support\LoginMethods::enabled($otpGuard, 'phone_otp');
+
+    $activeMethod = old('method', session('otp_method', $emailOtp ? 'email' : 'sms'));
+
+    // If the remembered/chosen method is disabled, fall back to an enabled one.
+    if ($activeMethod === 'email' && ! $emailOtp) {
+        $activeMethod = 'sms';
+    } elseif ($activeMethod === 'sms' && ! $phoneOtp) {
+        $activeMethod = 'email';
+    }
 @endphp
 
 <div class="text-center mb-4">
@@ -37,6 +48,7 @@
     <x-auth-session-status class="text-center mt-2" :status="session('status')" />
 </div>
 
+@if ($emailOtp && $phoneOtp)
 <ul class="nav nav-pills otp-tabs" id="otpMethodTabs" role="tablist">
     <li class="nav-item flex-fill" role="presentation">
         <button class="nav-link w-100 d-flex align-items-center justify-content-center gap-2 {{ $activeMethod === 'email' ? 'active' : '' }}"
@@ -55,8 +67,10 @@
         </button>
     </li>
 </ul>
+@endif
 
 <div class="tab-content">
+    @if ($emailOtp)
     {{-- Email tab --}}
     <div class="tab-pane fade {{ $activeMethod === 'email' ? 'show active' : '' }}"
          id="pane-email" role="tabpanel" aria-labelledby="tab-email">
@@ -98,7 +112,9 @@
             </div>
         </form>
     </div>
+    @endif
 
+    @if ($phoneOtp)
     {{-- SMS tab --}}
     <div class="tab-pane fade {{ $activeMethod === 'sms' ? 'show active' : '' }}"
          id="pane-sms" role="tabpanel" aria-labelledby="tab-sms">
@@ -141,13 +157,16 @@
             </div>
         </form>
     </div>
+    @endif
 </div>
 
+@if (\App\Support\LoginMethods::passwordEnabled($otpGuard))
 <div class="text-center mt-2">
     <a href="{{ route($loginRoute) }}" class="portal-link text-decoration-none fs-13">
         <i class="ti ti-arrow-left me-1"></i>{{ __('Back to password login') }}
     </a>
 </div>
+@endif
 
 @push('styles')
 <style>

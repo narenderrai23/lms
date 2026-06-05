@@ -17,18 +17,28 @@ use Illuminate\View\View;
 
 trait HandlesOtpLogin
 {
-    public function showOtpRequestForm(): View
+    use EnforcesLoginMethods;
+
+    public function showOtpRequestForm(): View|RedirectResponse
     {
+        $this->ensureOtpLoginEnabled();
+
         return view($this->getAuthViewPrefix() . 'otp-request', [
             'sendOtpRoute' => $this->getOtpSendRouteName(),
             'loginRoute' => $this->getLoginRouteName(),
             'title' => __('OTP Login'),
+            'guard' => $this->getAuthGuardName(),
         ]);
     }
 
     public function sendOtp(Request $request): RedirectResponse
     {
+        $this->ensureOtpLoginEnabled();
+
         $method = $this->validateOtpMethod($request);
+
+        // Block a disabled channel even if it was forced through the form.
+        $this->ensureOtpChannelEnabled($method);
 
         $rules = $method === 'sms'
             ? ['mobile' => ['required', 'string', 'min:7', 'max:20']]
@@ -72,6 +82,8 @@ trait HandlesOtpLogin
 
     public function showOtpVerifyForm(Request $request): View|RedirectResponse
     {
+        $this->ensureOtpLoginEnabled();
+
         $identifier = session('otp_identifier');
         $method     = session('otp_method');
 
@@ -127,7 +139,11 @@ trait HandlesOtpLogin
 
     public function verifyOtp(Request $request): RedirectResponse
     {
+        $this->ensureOtpLoginEnabled();
+
         $method = $this->validateOtpMethod($request);
+
+        $this->ensureOtpChannelEnabled($method);
 
         $request->validate([
             'identifier' => ['required', 'string'],
@@ -226,7 +242,11 @@ trait HandlesOtpLogin
 
     protected function sendOtpEmail(object $user, string $code): void
     {
-        Mail::to($user->email)->send(new LoginOtpMail($code, $this->getRouteNamePrefix()));
+        // Queue the email so the verify page renders immediately — the code is
+        // already in Redis with a 10-min TTL, so the user can be waiting on the
+        // verify screen before the email lands. Falls back to inline send when
+        // QUEUE_CONNECTION=sync.
+        Mail::to($user->email)->queue(new LoginOtpMail($code, $this->getRouteNamePrefix()));
     }
 
     protected function sendOtpSms(object $user, string $code): void
@@ -240,7 +260,7 @@ trait HandlesOtpLogin
 
         $request->session()->regenerate();
 
-        return redirect()->intended($this->panelRedirector()->dashboardUrlForGuard($this->getAuthGuardName()));
+        return redirect($this->panelRedirector()->intendedUrlForGuard($this->getAuthGuardName()));
     }
 
     protected function getAuthGuardName(): string

@@ -139,7 +139,11 @@ class BackendBaseController extends Controller
 
                 return view(view: 'backend.includes.action_column', data: compact('module_name', 'data'));
             })
-            ->editColumn('name', '<strong>{{$name}}</strong>')
+            // Return the raw name and let DataTables escape it once on the client.
+            // Pre-escaping here (a Blade `{{$name}}` string in a rawColumn)
+            // double-encodes names containing "&", "<", etc. — e.g. a name like
+            // "Yoga & Mindfulness" would render as the literal "Yoga &amp; Mindfulness".
+            ->editColumn('name', fn ($data) => $data->name)
             ->editColumn('updated_at', function ($data) {
                 $module_name = $this->module_name;
 
@@ -151,7 +155,7 @@ class BackendBaseController extends Controller
 
                 return $data->updated_at->isoFormat('llll');
             })
-            ->rawColumns(['name', 'action'])
+            ->rawColumns(['action'])
             ->orderColumns(['id'], '-:column $1')
             ->make(true);
     }
@@ -344,5 +348,93 @@ class BackendBaseController extends Controller
         logUserAccess($module_title.' '.$module_action.' | Id: '.$$module_name_singular->id);
 
         return redirect("admin/{$module_name}");
+    }
+
+    /**
+     * Permanently delete a single trashed record (no undo).
+     *
+     * Only operates on records that are already soft-deleted, so an active
+     * record can never be force-deleted straight from the listing.
+     */
+    public function forceDelete($id): RedirectResponse
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Force Delete';
+
+        $record = DB::transaction(function () use ($module_model, $id) {
+            $record = $module_model::onlyTrashed()->findOrFail($id);
+            $record->forceDelete();
+
+            return $record;
+        });
+
+        flash(label_case($module_name_singular).' Permanently Deleted!')->success()->important();
+
+        logUserAccess($module_title.' '.$module_action.' | Id: '.$record->id);
+
+        return redirect()->route("backend.{$module_name}.trashed");
+    }
+
+    /**
+     * Restore many trashed records at once.
+     *
+     * Expects an `ids` array of primary keys. Silently ignores ids that are
+     * not currently trashed so a stale/partial selection can't error out.
+     */
+    public function bulkRestore(Request $request): RedirectResponse
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Bulk Restore';
+
+        $ids = array_filter((array) $request->input('ids', []));
+
+        if (empty($ids)) {
+            flash('No records selected.')->warning()->important();
+
+            return redirect()->route("backend.{$module_name}.trashed");
+        }
+
+        $count = DB::transaction(function () use ($module_model, $ids) {
+            return $module_model::onlyTrashed()->whereIn('id', $ids)->restore();
+        });
+
+        flash($count.' '.label_case($module_name).' Restored Successfully!')->success()->important();
+
+        logUserAccess($module_title.' '.$module_action.' | Count: '.$count);
+
+        return redirect()->route("backend.{$module_name}.trashed");
+    }
+
+    /**
+     * Permanently delete many trashed records at once (no undo).
+     *
+     * Expects an `ids` array of primary keys and only touches records that are
+     * already soft-deleted.
+     */
+    public function bulkForceDelete(Request $request): RedirectResponse
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Bulk Force Delete';
+
+        $ids = array_filter((array) $request->input('ids', []));
+
+        if (empty($ids)) {
+            flash('No records selected.')->warning()->important();
+
+            return redirect()->route("backend.{$module_name}.trashed");
+        }
+
+        $count = DB::transaction(function () use ($module_model, $ids) {
+            return $module_model::onlyTrashed()->whereIn('id', $ids)->forceDelete();
+        });
+
+        flash($count.' '.label_case($module_name).' Permanently Deleted!')->success()->important();
+
+        logUserAccess($module_title.' '.$module_action.' | Count: '.$count);
+
+        return redirect()->route("backend.{$module_name}.trashed");
     }
 }

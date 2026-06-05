@@ -1,86 +1,94 @@
-@extends('backend.layouts.app')
+@extends('student::portal.layouts.app')
 
 @section('title', $content->title)
 
 @php
     $student = Auth::guard('student')->user();
-    $streamUrl = \Modules\Course\Http\Controllers\Portal\ContentStreamController::signedUrl($content, 600);
-    $watermark = ($student->name ?? 'Student') . ' Â· ' . ($student->enrollment_number ?? $student->email);
+    $streamCtrl = \Modules\Course\Http\Controllers\Portal\ContentStreamController::class;
+    $streamUrl = $streamCtrl::signedUrl($content, 600);
+    $watermark = ($student->name ?? 'Student') . ' · ' . ($student->enrollment_number ?? $student->email);
 @endphp
 
 @section('content')
-<div class="container">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{{ route('student.portal.courses.index') }}">My Courses</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}">{{ $enrollment->course->name }}</a></li>
-            <li class="breadcrumb-item"><a href="{{ route('student.portal.courses.module', [$enrollment->course_id, $module->id]) }}">{{ $module->title }}</a></li>
-            <li class="breadcrumb-item active">{{ $content->title }}</li>
-        </ol>
-    </nav>
 
-    <h4 class="mb-3">{{ $content->title }}</h4>
-
-    <div class="protected-viewer position-relative border rounded bg-dark"
-         oncontextmenu="return false"
-         onselectstart="return false"
-         ondragstart="return false"
-         style="overflow:hidden;">
-
-        <div class="watermark" aria-hidden="true">{{ $watermark }}</div>
-
-        @switch($content->type)
-            @case('video')
-            @case('reel')
-                @if($content->source === 'vimeo' && $content->vimeoEmbedUrl())
-                    <div style="position:relative;padding-top:56.25%;background:#000;">
-                        <iframe
-                            src="{{ $content->vimeoEmbedUrl() }}"
-                            style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
-                            allow="autoplay; fullscreen; picture-in-picture"
-                            allowfullscreen
-                        ></iframe>
-                    </div>
-                @else
-                    <video
-                        class="w-100 d-block"
-                        src="{{ $streamUrl }}"
-                        controls
-                        controlslist="nodownload noremoteplayback"
-                        disablepictureinpicture
-                        playsinline
-                        style="max-height:70vh;background:#000;"
-                    ></video>
-                @endif
-                @break
-
-            @case('audio')
-                <audio class="w-100 d-block" src="{{ $streamUrl }}" controls controlslist="nodownload"></audio>
-                @break
-
-            @case('pdf')
-            @case('ppt')
-            @case('mindmap')
-            @case('notes')
-                <iframe
-                    src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
-                    style="width:100%;height:75vh;border:0;background:#fff;"
-                    sandbox="allow-same-origin allow-scripts"
-                ></iframe>
-                @break
-
-            @default
-                <div class="p-4 text-light">Unsupported content type.</div>
-        @endswitch
+    <div class="lms-breadcrumb">
+        <a href="{{ route('student.portal.courses.index') }}">{{ __('My Courses') }}</a>
+        <span class="sep">/</span>
+        <a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}">{{ $enrollment->course->title }}</a>
+        <span class="sep">/</span>
+        <a href="{{ route('student.portal.courses.module', [$enrollment->course_id, $module->id]) }}">{{ $module->title }}</a>
+        <span class="sep">/</span>
+        <span>{{ $content->title }}</span>
     </div>
 
-    @if($content->summary)
-        <div class="mt-3">
-            <p class="text-muted">{{ $content->summary }}</p>
-        </div>
-    @endif
-</div>
+    <div class="lms-page-head">
+        <h1>{{ $content->title }}</h1>
+    </div>
 
+    <div class="lms-card" style="overflow:hidden;">
+        <div class="protected-viewer position-relative bg-dark"
+             oncontextmenu="return false"
+             onselectstart="return false"
+             ondragstart="return false"
+             style="overflow:hidden;">
+
+            <div class="watermark" aria-hidden="true">{{ $watermark }}</div>
+
+            @switch($content->type)
+                @case('video')
+                @case('reel')
+                    @if($content->source === 'vimeo' && $content->vimeoEmbedUrl())
+                        <div style="position:relative;padding-top:56.25%;background:#000;">
+                            <iframe
+                                src="{{ $content->vimeoEmbedUrl() }}"
+                                style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+                                allow="autoplay; fullscreen; picture-in-picture"
+                                allowfullscreen
+                            ></iframe>
+                        </div>
+                    @else
+                        <video
+                            class="w-100 d-block"
+                            src="{{ $streamUrl }}"
+                            controls
+                            controlslist="nodownload noremoteplayback"
+                            disablepictureinpicture
+                            playsinline
+                            style="max-height:70vh;background:#000;"
+                        ></video>
+                    @endif
+                    @break
+
+                @case('audio')
+                    <audio class="w-100 d-block" src="{{ $streamUrl }}" controls controlslist="nodownload"></audio>
+                    @break
+
+                @case('pdf')
+                @case('ppt')
+                @case('mindmap')
+                @case('notes')
+                    <iframe
+                        src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
+                        style="width:100%;height:75vh;border:0;background:#fff;"
+                        sandbox="allow-same-origin allow-scripts"
+                    ></iframe>
+                    @break
+
+                @default
+                    <div class="p-4 text-light">{{ __('Unsupported content type.') }}</div>
+            @endswitch
+        </div>
+
+        @if($content->summary)
+            <div class="lms-card-pad">
+                <p class="text-muted mb-0">{{ $content->summary }}</p>
+            </div>
+        @endif
+    </div>
+
+@endsection
+
+@push('after-styles')
 <style>
     .protected-viewer { user-select: none; -webkit-user-select: none; }
     .protected-viewer .watermark {
@@ -98,7 +106,9 @@
     .protected-viewer video::-webkit-media-controls-download-button { display:none; }
     .protected-viewer video::-internal-media-controls-download-button { display:none; }
 </style>
+@endpush
 
+@push('after-scripts')
 <script>
     (function () {
         document.addEventListener('keydown', function (e) {
@@ -112,4 +122,4 @@
         });
     })();
 </script>
-@endsection
+@endpush

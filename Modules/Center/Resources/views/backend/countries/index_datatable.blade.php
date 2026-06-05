@@ -25,6 +25,7 @@
                     <x-backend.buttons.create route='{{ route("backend.$module_name.create") }}'
                         title="{{ __(ucwords(Str::singular($module_name))) }} {{ __('Create') }}" :small="true" />
                 @endcan
+                <x-backend.buttons.trashed :module_name="$module_name" :small="true" />
             </x-slot>
         </x-backend.section-header>
         <div class="card-body">

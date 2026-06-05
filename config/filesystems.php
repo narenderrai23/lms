@@ -64,6 +64,16 @@ return [
             'throw' => false,
         ],
 
+        // Private course content (videos, documents). Not web-accessible —
+        // files are served only through the signed, access-checked stream
+        // route in Modules\Course (ContentStreamController), never a public URL.
+        'course' => [
+            'driver' => 'local',
+            'root' => storage_path('app/course'),
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
     ],
 
     /*

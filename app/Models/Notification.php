@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 class Notification extends Model
 {
-    protected $table = 'notifications';
+    // protected $table = 'notifications';
 
     protected function casts(): array
     {

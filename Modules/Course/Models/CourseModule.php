@@ -12,7 +12,7 @@ class CourseModule extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $table = 'course_modules';
+    // protected $table = 'course_modules';
 
     protected $fillable = [
         'course_id', 'title', 'summary', 'position', 'kind', 'requires_trainer_approval',

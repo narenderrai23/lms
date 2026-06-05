@@ -79,11 +79,11 @@
                                         <a href='{!! route("backend.$module_name.edit", $module_name_singular) !!}' class='btn btn-sm btn-primary mt-1'
                                             data-toggle="tooltip"
                                             title="Edit {{ ucwords(Str::singular($module_name)) }}"><i
-                                                class="ti ti-tool"></i></a>
+                                                class="ti ti-pencil"></i></a>
                                         <a href='{!! route("backend.$module_name.show", $module_name_singular) !!}' class='btn btn-sm btn-success mt-1'
                                             data-toggle="tooltip"
                                             title="Show {{ ucwords(Str::singular($module_name)) }}"><i
-                                                class="ti ti-device-desktop"></i></a>
+                                                class="ti ti-eye"></i></a>
                                     </td>
                                 </tr>
                             @endforeach

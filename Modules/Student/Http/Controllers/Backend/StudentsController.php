@@ -5,11 +5,13 @@ namespace Modules\Student\Http\Controllers\Backend;
 use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\Course\Models\Course;
 use Modules\Student\Models\Student;
 use Yajra\DataTables\DataTables;
 
@@ -65,6 +67,33 @@ class StudentsController extends BackendBaseController
     }
 
     /**
+     * Show a student with their course enrollments and progress.
+     *
+     * Overrides the base show() to eager-load enrollments and provide the list
+     * of courses the student is not yet enrolled in (for the inline assign form).
+     */
+    public function show($id): View
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Show';
+
+        $student = Student::with(['enrollments.course:id,title'])->findOrFail($id);
+
+        $enrolledCourseIds = $student->enrollments->pluck('course_id')->all();
+        $availableCourses = Course::whereNotIn('id', $enrolledCourseIds)
+            ->orderBy('title')
+            ->get(['id', 'title']);
+
+        logUserAccess($module_title.' '.$module_action.' | Id: '.$student->id);
+
+        return view("{$module_path}.{$module_name}.show", compact(
+            'module_title', 'module_name', 'module_path', 'module_icon',
+            'module_name_singular', 'module_action', 'student', 'availableCourses'
+        ));
+    }
+
+    /**
      * Store a new student. Password is auto-generated; admin resets later.
      */
     public function store(Request $request): RedirectResponse
@@ -75,7 +104,7 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = $request->except(['_token', '_method', 'password']);
+        $data = $request->except(['_token', '_method', 'password', 'enrollment_number']);
         $data['password'] = Str::password(12);
 
         $student = DB::transaction(fn () => Student::create($data));
@@ -98,7 +127,7 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = $request->except(['_token', '_method', 'password']);
+        $data = $request->except(['_token', '_method', 'password', 'enrollment_number']);
 
         $student = DB::transaction(function () use ($data, $id) {
             $record = Student::findOrFail($id);
@@ -122,8 +151,9 @@ class StudentsController extends BackendBaseController
     private function rules($id = null): array
     {
         $emailUnique = 'unique:students,email'.($id ? ",{$id}" : '');
-        $enrollUnique = 'unique:students,enrollment_number'.($id ? ",{$id}" : '');
 
+        // enrollment_number is server-generated (see Student::booted) and is not
+        // accepted from the form, so it is intentionally not validated here.
         return [
             'name'              => ['required', 'string', 'max:255'],
             'email'             => ['required', 'email', 'max:255', $emailUnique],
@@ -131,7 +161,6 @@ class StudentsController extends BackendBaseController
             'gender'            => ['nullable', 'in:male,female,other'],
             'date_of_birth'     => ['nullable', 'date'],
             'address'           => ['nullable', 'string', 'max:500'],
-            'enrollment_number' => ['nullable', 'string', 'max:255', $enrollUnique],
             'course'            => ['nullable', 'string', 'max:255'],
             'batch'             => ['nullable', 'string', 'max:255'],
             'status'            => ['required', 'integer', 'in:0,1,2'],

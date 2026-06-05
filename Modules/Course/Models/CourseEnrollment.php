@@ -13,7 +13,7 @@ class CourseEnrollment extends Model
 {
     use HasFactory;
 
-    protected $table = 'course_enrollments';
+    // protected $table = 'course_enrollments';
 
     protected $fillable = [
         'student_id', 'course_id', 'started_at', 'expires_at', 'status',
@@ -54,6 +54,74 @@ class CourseEnrollment extends Model
             ->where(function ($q) {
                 $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
             });
+    }
+
+    /**
+     * Map the enrollment status code to a human label.
+     */
+    public static function statuses(): array
+    {
+        return [
+            1 => 'Active',
+            0 => 'Inactive',
+            2 => 'Pending',
+            3 => 'Completed',
+        ];
+    }
+
+    /**
+     * Status as an HTML badge (for datatables / show pages).
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return match ((int) ($this->attributes['status'] ?? -1)) {
+            1       => '<span class="badge bg-success">Active</span>',
+            0       => '<span class="badge bg-secondary">Inactive</span>',
+            2       => '<span class="badge bg-warning text-dark">Pending</span>',
+            3       => '<span class="badge bg-info">Completed</span>',
+            default => '<span class="badge bg-secondary">Unknown</span>',
+        };
+    }
+
+    /**
+     * True when the enrollment has an expiry in the past.
+     */
+    public function getIsExpiredAttribute(): bool
+    {
+        return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /**
+     * Percentage of the course's modules this enrollment has completed.
+     *
+     * A module counts as complete when it has a module_completions row with a
+     * completed_at timestamp (and, for trainer-gated modules, trainer_approved).
+     * Returns 0 when the course has no modules.
+     */
+    public function progressPercent(): int
+    {
+        $modules = $this->course?->modules ?? collect();
+        $total = $modules->count();
+
+        if ($total === 0) {
+            return 0;
+        }
+
+        $completions = $this->moduleCompletions()->get()->keyBy('course_module_id');
+
+        $done = $modules->filter(function (CourseModule $module) use ($completions) {
+            $completion = $completions->get($module->id);
+
+            if (! $completion || ! $completion->completed_at) {
+                return false;
+            }
+
+            return $module->requires_trainer_approval
+                ? (bool) $completion->trainer_approved
+                : true;
+        })->count();
+
+        return (int) round(($done / $total) * 100);
     }
 
     public function isModuleUnlocked(CourseModule $module): bool

@@ -94,11 +94,12 @@
             <label for="enrollment_number" class="form-label">@lang('student::text.enrollment_number')</label>
 
             <input type="text"
-                   name="enrollment_number"
                    id="enrollment_number"
                    class="form-control"
-                   placeholder="@lang('student::text.enrollment_number')"
-                   value="{{ old('enrollment_number', $data->enrollment_number ?? '') }}">
+                   value="{{ $data->enrollment_number ?? '' }}"
+                   placeholder="Auto-generated"
+                   readonly>
+            <small class="form-text text-muted">Assigned automatically — cannot be edited.</small>
         </div>
     </div>
 

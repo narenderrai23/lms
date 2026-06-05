@@ -11,7 +11,7 @@ class CourseContent extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $table = 'course_contents';
+    // protected $table = 'course_contents';
 
     protected $fillable = [
         'course_module_id', 'title', 'summary', 'type',

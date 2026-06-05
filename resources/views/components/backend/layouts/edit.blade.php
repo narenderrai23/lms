@@ -13,8 +13,19 @@
             {{ $slot }}
         </div>
     @else
-        <x-backend.section-header :data="$data" :module_name="$module_name" :module_title="$module_title" :module_icon="$module_icon"
-            :module_action="$module_action" />
+        <x-backend.section-header>
+            <i class="{{ $module_icon }}"></i>
+            {{ __($module_title) }}
+            <small class="text-muted">{{ __($module_action) }}</small>
+
+            <x-slot name="toolbar">
+                <x-backend.buttons.return-back :small="true" />
+                @can('add_' . $module_name)
+                    <x-backend.buttons.create route='{{ route("backend.$module_name.create") }}'
+                        title="{{ __(ucwords(Str::singular($module_name))) }} {{ __('Create') }}" :small="true" />
+                @endcan
+            </x-slot>
+        </x-backend.section-header>
         <div class="card-body">
 
 
@@ -37,6 +48,7 @@
                                     @can('delete_' . $module_name)
                                         <a href="{{ route("backend.$module_name.destroy", $data) }}" class="btn btn-danger"
                                             data-method="DELETE" data-token="{{ csrf_token() }}" data-toggle="tooltip"
+                                            data-confirm="{{ __('Are you sure?') }}"
                                             title="{{ __('Delete') }}">
                                             <i class="ti ti-trash" aria-hidden="true"></i>
                                         </a>

@@ -13,5 +13,107 @@
 @endsection
 
 @section('content')
-<x-backend.layouts.show :data="$$module_name_singular" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action" />
+{{-- Standard student detail table (same layout used by other modules). --}}
+<x-backend.layouts.show :data="$student" :module_name="$module_name" :module_path="$module_path"
+    :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action" />
+
+{{-- ── Enrolled Courses & Progress ────────────────────────────────── --}}
+<div class="card mt-3">
+    <x-backend.section-header>
+        <i class="ti ti-book"></i>
+        @lang('course::text.enrolled_courses')
+        <small class="text-muted">({{ $student->enrollments->count() }})</small>
+
+        <x-slot name="toolbar">
+            @can('add_enrollments')
+                @if($availableCourses->isNotEmpty())
+                    <button class="btn btn-success btn-sm" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#assign-course-form">
+                        <i class="ti ti-plus"></i> @lang('course::text.assign_course')
+                    </button>
+                @endif
+            @endcan
+        </x-slot>
+    </x-backend.section-header>
+
+    <div class="card-body">
+        @can('add_enrollments')
+        @if($availableCourses->isNotEmpty())
+        <div class="collapse mb-4" id="assign-course-form">
+            <div class="border rounded p-3 bg-light">
+                <form action="{{ route('backend.enrollments.store') }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="student_id" value="{{ $student->id }}">
+                    <input type="hidden" name="redirect" value="student">
+                    <input type="hidden" name="status" value="1">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12 col-md-5">
+                            <label class="form-label">@lang('course::text.course')</label>
+                            {!! field_required('required') !!}
+                            <select name="course_id" class="form-select" required>
+                                <option value="">{{ __('course::text.select_course') }}</option>
+                                @foreach($availableCourses as $course)
+                                    <option value="{{ $course->id }}">{{ $course->title }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <label class="form-label">@lang('course::text.started_at')</label>
+                            <input type="date" name="started_at" class="form-control"
+                                   value="{{ now()->toDateString() }}">
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label">@lang('course::text.expires_at')</label>
+                            <input type="date" name="expires_at" class="form-control">
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="ti ti-plus"></i> @lang('course::text.assign')
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        @endif
+        @endcan
+
+        @forelse($student->enrollments as $enrollment)
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom flex-wrap gap-2">
+                <div>
+                    <strong>{{ $enrollment->course?->title ?? '—' }}</strong>
+                    {!! $enrollment->status_label !!}
+                    @if($enrollment->started_at)
+                        <small class="text-muted ms-1">{{ $enrollment->started_at->isoFormat('ll') }}</small>
+                    @endif
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="progress" style="height:16px;width:120px;">
+                        @php $pct = $enrollment->progressPercent(); @endphp
+                        <div class="progress-bar bg-success" style="width: {{ $pct }}%;">{{ $pct }}%</div>
+                    </div>
+                    <a href="{{ route('backend.enrollments.show', $enrollment->id) }}"
+                       class="btn btn-info btn-sm" title="@lang('course::text.view_progress')">
+                        <i class="ti ti-eye"></i>
+                    </a>
+                    @can('delete_enrollments')
+                    <form action="{{ route('backend.enrollments.destroy', $enrollment->id) }}" method="POST"
+                          onsubmit="return confirm('{{ __('course::text.confirm_unenroll') }}');">
+                        @csrf
+                        @method('DELETE')
+                        <input type="hidden" name="redirect" value="student">
+                        <button class="btn btn-outline-danger btn-sm" title="@lang('course::text.unenroll')">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </form>
+                    @endcan
+                </div>
+            </div>
+        @empty
+            <div class="alert alert-info mb-0">
+                <i class="ti ti-info-circle"></i> @lang('course::text.no_enrollments')
+            </div>
+        @endforelse
+    </div>
+</div>
 @endsection

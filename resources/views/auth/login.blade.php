@@ -54,6 +54,10 @@
         @enderror
     </div>
 
+    @php($passwordLogin = \App\Support\LoginMethods::passwordEnabled('web'))
+    @php($otpLogin = \App\Support\LoginMethods::otpEnabled('web'))
+
+    @if ($passwordLogin)
     <div class="mb-3">
         <label class="form-label" for="password">{{ __('Password') }}</label>
         <div class="pass-group">
@@ -80,10 +84,19 @@
     <div class="mb-4">
         <button type="submit" class="btn btn-primary w-100 py-2 fs-16 fw-semibold">{{ __('Sign In') }}</button>
     </div>
+    @endif
 
+    @if ($otpLogin)
     <div class="text-center mb-4">
         <a href="{{ route('admin.login.otp.request') }}" class="link-primary">{{ __('Sign in with Email or SMS OTP') }}</a>
     </div>
+    @endif
+
+    @unless ($passwordLogin || $otpLogin)
+    <div class="alert alert-warning text-center mb-4">
+        {{ __('Login is currently unavailable. Please contact an administrator.') }}
+    </div>
+    @endunless
 
     @if (Route::has('admin.register'))
         <div class="text-center mb-4">

@@ -16,7 +16,7 @@ class UserProvider extends Model
     /**
      * The database table used by the model.
      */
-    protected $table = 'user_providers';
+    // protected $table = 'user_providers';
 
     /**
      * The attributes that are not mass assignable.

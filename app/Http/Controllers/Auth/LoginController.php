@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Events\Auth\UserLoginSuccess;
 use App\Http\Controllers\Auth\Concerns\HandlesOtpLogin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -22,8 +21,12 @@ class LoginController extends Controller
 
     protected string $guard = 'web';
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if ($redirect = $this->redirectIfPasswordLoginDisabled()) {
+            return $redirect;
+        }
+
         return view('auth.login');
     }
 
@@ -33,6 +36,8 @@ class LoginController extends Controller
             'email'    => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
+
+        $this->ensurePasswordLoginEnabled();
 
         $this->ensureIsNotRateLimited($request);
 
@@ -47,13 +52,10 @@ class LoginController extends Controller
             ]);
         }
 
-        $user = Auth::user();
-        event(new UserLoginSuccess($request, $user));
-
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
 
-        return redirect()->intended(app(PanelRedirector::class)->dashboardUrlForGuard($this->guard));
+        return redirect(app(PanelRedirector::class)->intendedUrlForGuard($this->guard));
     }
 
     protected function ensureIsNotRateLimited(Request $request): void

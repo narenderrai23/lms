@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
+use Modules\Course\Http\Controllers\Backend\EnrollmentsController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 
@@ -26,25 +27,6 @@ Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'au
 | contains the "web" middleware group. Now create something great!
 |
 */
-
-/*
-*
-* Frontend Routes
-*
-* --------------------------------------------------------------------
-*/
-Route::group(['namespace' => '\Modules\Course\Http\Controllers\Frontend', 'as' => 'frontend.', 'middleware' => 'web', 'prefix' => ''], function () {
-    /*
-     *
-     *  Frontend Courses Routes
-     *
-     * ---------------------------------------------------------------------
-     */
-    $module_name = 'courses';
-    $controller_name = 'CoursesController';
-    Route::get("$module_name", ['as' => "$module_name.index", 'uses' => "$controller_name@index"]);
-    Route::get("$module_name/{id}/{slug?}", ['as' => "$module_name.show", 'uses' => "$controller_name@show"]);
-});
 
 /*
 *
@@ -73,19 +55,47 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::get("$module_name/index_data", ['as' => "$module_name.index_data", 'uses' => "$controller_name@index_data"]);
     Route::get("$module_name/trashed", ['as' => "$module_name.trashed", 'uses' => "$controller_name@trashed"]);
     Route::patch("$module_name/trashed/{id}", ['as' => "$module_name.restore", 'uses' => "$controller_name@restore"]);
+    Route::patch("$module_name/bulk-restore", ['as' => "$module_name.bulk-restore", 'uses' => "$controller_name@bulkRestore"]);
+    Route::delete("$module_name/bulk-force-delete", ['as' => "$module_name.bulk-force-delete", 'uses' => "$controller_name@bulkForceDelete"]);
+    Route::delete("$module_name/trashed/{id}/force", ['as' => "$module_name.force-delete", 'uses' => "$controller_name@forceDelete"]);
     Route::resource("$module_name", "$controller_name");
 
     /*
      *  Course Modules & Content (managed inline on the course show page)
      * ---------------------------------------------------------------------
      */
+    // Standalone listing of all modules across courses. Uses a distinct
+    // "course-modules" path so it isn't swallowed by the courses/{course}
+    // resource wildcard.
+    Route::get('course-modules', [CourseModulesController::class, 'index'])
+        ->name('courses.modules.index');
+    Route::get('courses/{course}/modules/{module}', [CourseModulesController::class, 'show'])
+        ->name('courses.modules.show');
     Route::post('courses/{course}/modules', [CourseModulesController::class, 'store'])
         ->name('courses.modules.store');
+    Route::post('courses/{course}/modules/reorder', [CourseModulesController::class, 'reorder'])
+        ->name('courses.modules.reorder');
+    Route::put('courses/{course}/modules/{module}', [CourseModulesController::class, 'update'])
+        ->name('courses.modules.update');
     Route::delete('courses/{course}/modules/{module}', [CourseModulesController::class, 'destroy'])
         ->name('courses.modules.destroy');
 
     Route::post('courses/{course}/modules/{module}/contents', [CourseContentsController::class, 'store'])
         ->name('courses.modules.contents.store');
+    Route::post('courses/{course}/modules/{module}/contents/reorder', [CourseContentsController::class, 'reorder'])
+        ->name('courses.modules.contents.reorder');
+    Route::post('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'update'])
+        ->name('courses.modules.contents.update');
     Route::delete('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'destroy'])
         ->name('courses.modules.contents.destroy');
+
+    /*
+     *  Backend Enrollments Routes (links students ↔ courses)
+     * ---------------------------------------------------------------------
+     */
+    $enroll = 'enrollments';
+    $enrollController = 'EnrollmentsController';
+    Route::get("$enroll/index_data", ['as' => "$enroll.index_data", 'uses' => "$enrollController@index_data"]);
+    Route::post("$enroll/{id}/module", ['as' => "$enroll.module", 'uses' => "$enrollController@toggleModule"]);
+    Route::resource($enroll, $enrollController);
 });

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\TrackDeviceSession;
 use App\Support\PanelRedirector;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // $middleware->web(SetLocale::class);
         $middleware->web(append: [
             SetLocale::class,
+            TrackDeviceSession::class,
         ]);
 
         $middleware->redirectGuestsTo(

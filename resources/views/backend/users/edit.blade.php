@@ -510,5 +510,6 @@
         </div>
 
     </x-backend.layouts.edit>
+<x-library.select2 />
 
 @endsection

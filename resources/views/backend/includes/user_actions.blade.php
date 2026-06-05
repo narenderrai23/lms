@@ -5,7 +5,7 @@
         data-toggle="tooltip"
         title="{{ __("labels.backend.show") }}"
     >
-        <i class="ti ti-device-desktop"></i>
+        <i class="ti ti-eye"></i>
     </a>
     <a
         href="{{ route("backend.users.edit", $data) }}"
@@ -13,7 +13,7 @@
         data-toggle="tooltip"
         title="{{ __("labels.backend.edit") }}"
     >
-        <i class="ti ti-tool"></i>
+        <i class="ti ti-pencil"></i>
     </a>
     <a
         href="{{ route("backend.users.changePassword", $data) }}"

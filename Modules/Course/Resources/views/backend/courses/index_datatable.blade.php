@@ -24,6 +24,7 @@
                     <x-backend.buttons.create route='{{ route("backend.$module_name.create") }}'
                         title="{{ __(ucwords(Str::singular($module_name))) }} {{ __('Create') }}" :small="true" />
                 @endcan
+                <x-backend.buttons.trashed :module_name="$module_name" :small="true" />
             </x-slot>
         </x-backend.section-header>
 
@@ -37,6 +38,9 @@
                             </th>
                             <th>
                                 @lang("course::text.name")
+                            </th>
+                            <th class="text-center">
+                                @lang("course::text.modules")
                             </th>
                             <th>
                                 @lang("course::text.updated_at")
@@ -90,6 +94,12 @@
             {
                 data: 'name',
                 name: 'name'
+            },
+            {
+                data: 'modules_count',
+                name: 'modules_count',
+                className: 'text-center',
+                searchable: false
             },
             {
                 data: 'updated_at',

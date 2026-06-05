@@ -27,14 +27,22 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
-        $enrollment = CourseEnrollment::with(['course.modules'])
+        $enrollment = CourseEnrollment::with(['course.modules.contents'])
             ->where('student_id', $student->id)
             ->where('course_id', $courseId)
             ->active()
             ->firstOrFail();
 
+        // Render the full tree on this page: every module with all of its
+        // content. Flag each module as unlocked and each content item as
+        // released so the view can gate links without extra queries.
         $modules = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment) {
             $m->unlocked = $enrollment->isModuleUnlocked($m);
+
+            $m->contents->each(function (CourseContent $c) use ($enrollment) {
+                $c->released = $c->isReleasedFor($enrollment);
+            });
+
             return $m;
         });
 

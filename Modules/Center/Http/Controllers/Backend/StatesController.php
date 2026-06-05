@@ -58,12 +58,14 @@ class StatesController extends Controller
                 return view('backend.includes.action_column', compact('module_name', 'row'))
                     ->with('data', $row);
             })
-            ->editColumn('name', '<strong>{{$name}}</strong>')
+            // Raw name (not pre-escaped) so DataTables escapes it once — a Blade
+            // `{{$name}}` rawColumn double-encodes names with "&", "<", etc.
+            ->editColumn('name', fn ($row) => $row->name)
             ->editColumn('updated_at', function ($row) {
                 $diff = Carbon::now()->diffInHours($row->updated_at);
                 return $diff < 25 ? $row->updated_at->diffForHumans() : $row->updated_at->isoFormat('llll');
             })
-            ->rawColumns(['name', 'action'])
+            ->rawColumns(['action'])
             ->orderColumns(['id'], '-:column $1')
             ->make(true);
     }

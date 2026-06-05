@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Trainer\Http\Controllers\Backend\TrainersController;
+use Modules\Trainer\Http\Controllers\Portal\LoggedInDevicesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +15,11 @@ require __DIR__.'/auth.php';
 // ── Authenticated trainer routes ──────────────────────────────────────
 Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:trainer'])->group(function () {
     Route::get('dashboard', fn () => view('trainer::portal.dashboard'))->name('dashboard');
+
+    // Logged In Devices (active sessions for the current trainer)
+    Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
+    Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
+    Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
 });
 
 // ── Admin backend — manage trainers ──────────────────────────────────────────
@@ -22,6 +28,9 @@ Route::prefix('admin')->name('backend.')->middleware(['web', 'auth', 'can:view_b
     Route::get("{$module}/index_data",  [TrainersController::class, 'index_data'])->name("{$module}.index_data");
     Route::get("{$module}/index_list",  [TrainersController::class, 'index_list'])->name("{$module}.index_list");
     Route::get("{$module}/trashed",     [TrainersController::class, 'trashed'])->name("{$module}.trashed");
+    Route::patch("{$module}/bulk-restore", [TrainersController::class, 'bulkRestore'])->name("{$module}.bulk-restore");
+    Route::delete("{$module}/bulk-force-delete", [TrainersController::class, 'bulkForceDelete'])->name("{$module}.bulk-force-delete");
     Route::patch("{$module}/{id}/restore", [TrainersController::class, 'restore'])->name("{$module}.restore");
+    Route::delete("{$module}/{id}/force-delete", [TrainersController::class, 'forceDelete'])->name("{$module}.force-delete");
     Route::resource($module, TrainersController::class);
 });

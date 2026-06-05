@@ -1,10 +1,10 @@
 <div class="row">
 
-    <div class="col-12 col-sm-4 mb-3">
+    <div class="col-12 col-sm-6 mb-3">
         <div class="form-group">
 
             @php
-                $field_name = 'name';
+                $field_name = 'title';
                 $field_lable = label_case($field_name);
                 $field_placeholder = $field_lable;
                 $required = 'required';
@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <div class="col-12 col-sm-4 mb-3">
+    <div class="col-12 col-sm-6 mb-3">
         <div class="form-group">
 
             @php
@@ -63,6 +63,249 @@
         </div>
     </div>
 
+</div>
+
+<div class="row">
+
+    <div class="col-12 mb-3">
+        <div class="form-group">
+
+            @php
+                $field_name = 'summary';
+                $field_lable = label_case($field_name);
+                $field_placeholder = $field_lable;
+                $required = '';
+            @endphp
+
+            <label
+                for="{{ $field_name }}"
+                class="form-label"
+            >
+                {{ $field_lable }}
+            </label>
+
+            {!! field_required($required) !!}
+
+            <textarea
+                name="{{ $field_name }}"
+                id="{{ $field_name }}"
+                class="form-control"
+                rows="2"
+                placeholder="{{ $field_placeholder }}"
+            >{{ old($field_name, $data->$field_name ?? '') }}</textarea>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="row mb-3">
+
+    <div class="col-8">
+        <div class="form-group">
+
+            @php
+                $field_name = 'cover_image';
+                $field_lable = 'Thumbnail / Cover Image';
+                $required = '';
+            @endphp
+
+            <label
+                for="{{ $field_name }}"
+                class="form-label"
+            >
+                {{ $field_lable }}
+            </label>
+
+            {!! field_required($required) !!}
+
+            <input
+                type="file"
+                name="{{ $field_name }}"
+                id="{{ $field_name }}"
+                class="form-control"
+                accept="image/*"
+            >
+
+        </div>
+    </div>
+
+    @if (($data ?? null) && $data->getMedia($module_name)->first())
+        <div class="col-4">
+            <div class="float-end">
+                <figure class="figure">
+                    <a
+                        href="{{ asset($data->getMedia($module_name)->first()->getUrl()) }}"
+                        data-lightbox="image-set"
+                        data-title="{{ $data->title }}"
+                    >
+                        <img
+                            src="{{ asset($data->getMedia($module_name)->first()->getUrl('thumb300')) }}"
+                            class="figure-img img-fluid img-thumbnail rounded"
+                            alt="{{ $data->title }}"
+                        >
+                    </a>
+                </figure>
+
+                <div class="form-check">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        value="image_remove"
+                        id="image_remove"
+                        name="image_remove"
+                    >
+
+                    <label class="form-check-label" for="image_remove">
+                        Remove this image
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <x-library.lightbox />
+    @endif
+
+</div>
+
+<div class="row">
+
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+
+            @php
+                $field_name = 'duration_weeks';
+                $field_lable = label_case($field_name);
+                $field_placeholder = $field_lable;
+                $required = '';
+            @endphp
+
+            <label
+                for="{{ $field_name }}"
+                class="form-label"
+            >
+                {{ $field_lable }}
+            </label>
+
+            {!! field_required($required) !!}
+
+            <input
+                type="number"
+                min="1"
+                name="{{ $field_name }}"
+                id="{{ $field_name }}"
+                class="form-control"
+                placeholder="{{ $field_placeholder }}"
+                value="{{ old($field_name, $data->$field_name ?? 4) }}"
+            >
+
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+
+            @php
+                $field_name = 'fee_min';
+                $field_lable = label_case($field_name);
+                $field_placeholder = $field_lable;
+                $required = '';
+            @endphp
+
+            <label
+                for="{{ $field_name }}"
+                class="form-label"
+            >
+                {{ $field_lable }}
+            </label>
+
+            {!! field_required($required) !!}
+
+            <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="{{ $field_name }}"
+                id="{{ $field_name }}"
+                class="form-control"
+                placeholder="{{ $field_placeholder }}"
+                value="{{ old($field_name, $data->$field_name ?? '') }}"
+            >
+
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+
+            @php
+                $field_name = 'fee_max';
+                $field_lable = label_case($field_name);
+                $field_placeholder = $field_lable;
+                $required = '';
+            @endphp
+
+            <label
+                for="{{ $field_name }}"
+                class="form-label"
+            >
+                {{ $field_lable }}
+            </label>
+
+            {!! field_required($required) !!}
+
+            <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="{{ $field_name }}"
+                id="{{ $field_name }}"
+                class="form-control"
+                placeholder="{{ $field_placeholder }}"
+                value="{{ old($field_name, $data->$field_name ?? '') }}"
+            >
+
+        </div>
+    </div>
+
+</div>
+
+<div class="row">
+
+    <div class="col-12 mb-3">
+        <div class="form-group">
+
+            @php
+                $field_name = 'description';
+                $field_lable = label_case($field_name);
+                $field_placeholder = $field_lable;
+                $required = '';
+            @endphp
+
+            <label
+                for="{{ $field_name }}"
+                class="form-label"
+            >
+                {{ $field_lable }}
+            </label>
+
+            {!! field_required($required) !!}
+
+            <textarea
+                name="{{ $field_name }}"
+                id="{{ $field_name }}"
+                class="form-control"
+                rows="4"
+                placeholder="{{ $field_placeholder }}"
+            >{{ old($field_name, $data->$field_name ?? '') }}</textarea>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="row">
+
     <div class="col-12 col-sm-4 mb-3">
         <div class="form-group">
 
@@ -72,9 +315,8 @@
                 $required = 'required';
 
                 $select_options = [
-                    '1' => 'Published',
-                    '0' => 'Unpublished',
-                    '2' => 'Draft',
+                    '1' => 'Active',
+                    '0' => 'Inactive',
                 ];
             @endphp
 
@@ -94,15 +336,11 @@
                 {{ $required }}
             >
 
-                <option value="">
-                    -- Select an option --
-                </option>
-
                 @foreach ($select_options as $key => $value)
 
                     <option
                         value="{{ $key }}"
-                        {{ old($field_name, $data->$field_name ?? '') == $key ? 'selected' : '' }}
+                        {{ (string) old($field_name, $data->$field_name ?? '1') === (string) $key ? 'selected' : '' }}
                     >
                         {{ $value }}
                     </option>
@@ -115,38 +353,3 @@
     </div>
 
 </div>
-
-<div class="row">
-
-    <div class="col-12 mb-3">
-        <div class="form-group">
-
-            @php
-                $field_name = 'note';
-                $field_lable = label_case($field_name);
-                $field_placeholder = $field_lable;
-                $required = '';
-            @endphp
-
-            <label
-                for="{{ $field_name }}"
-                class="form-label"
-            >
-                {{ $field_lable }}
-            </label>
-
-            {!! field_required($required) !!}
-
-            <textarea
-                name="{{ $field_name }}"
-                id="{{ $field_name }}"
-                class="form-control"
-                placeholder="{{ $field_placeholder }}"
-            >{{ old($field_name, $data->$field_name ?? '') }}</textarea>
-
-        </div>
-    </div>
-
-</div>
-
-<x-library.select2 />

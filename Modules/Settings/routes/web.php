@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Settings\Http\Controllers\LoginMethodController;
 use Modules\Settings\Http\Controllers\SettingController;
 
 /*
@@ -26,5 +27,9 @@ Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['web', '
         $module_name = 'settings';
         Route::get("{$module_name}", [SettingController::class, 'index'])->name("{$module_name}.index");
         Route::post("{$module_name}", [SettingController::class, 'store'])->name("{$module_name}.store");
+
+        // Per-role login method controls (password / email OTP / phone OTP).
+        Route::get('login-methods', [LoginMethodController::class, 'index'])->name('login-methods.index');
+        Route::put('login-methods', [LoginMethodController::class, 'update'])->name('login-methods.update');
     });
 });

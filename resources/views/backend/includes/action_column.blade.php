@@ -7,7 +7,7 @@
             title="{{ __('Edit') }} {{ ucwords(Str::singular($module_name)) }}"
             aria-label="{{ __('Edit') }} {{ ucwords(Str::singular($module_name)) }}"
         >
-            <i class="ti ti-tool" aria-hidden="true"></i>
+            <i class="ti ti-pencil" aria-hidden="true"></i>
         </a>
     @endcan
 
@@ -18,6 +18,6 @@
         title="{{ __('Show') }} {{ ucwords(Str::singular($module_name)) }}"
         aria-label="{{ __('Show') }} {{ ucwords(Str::singular($module_name)) }}"
     >
-        <i class="ti ti-device-desktop" aria-hidden="true"></i>
+        <i class="ti ti-eye" aria-hidden="true"></i>
     </a>
 </div>

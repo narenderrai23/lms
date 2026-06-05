@@ -17,7 +17,7 @@
         title="{{ $btnTitle }}"
         aria-label="{{ $btnTitle }}"
     >
-        <i class="ti ti-tool" aria-hidden="true"></i>
+        <i class="ti ti-pencil" aria-hidden="true"></i>
         @isset($slot)@if(trim($slot)!='') &nbsp;{!! $slot !!}@endif@endisset
     </a>
 @else
@@ -28,6 +28,6 @@
         title="{{ $btnTitle }}"
         aria-label="{{ $btnTitle }}"
     >
-        <i class="ti ti-tool" aria-hidden="true"></i>
+        <i class="ti ti-pencil" aria-hidden="true"></i>
     </button>
 @endif

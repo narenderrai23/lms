@@ -43,17 +43,26 @@
         @enderror
     </div>
 
+    @php($otpGuard = $guard ?? 'web')
+    @php($emailOtp = \App\Support\LoginMethods::enabled($otpGuard, 'email_otp'))
+    @php($phoneOtp = \App\Support\LoginMethods::enabled($otpGuard, 'phone_otp'))
+    @php($defaultMethod = $emailOtp ? 'email' : 'sms')
+
     <div class="mb-3">
         <label class="form-label">{{ __('Send code via') }}</label>
         <div class="d-flex gap-3">
+            @if ($emailOtp)
             <label class="btn btn-outline-light flex-fill">
-                <input type="radio" name="method" value="email" class="btn-check" autocomplete="off" {{ old('method', 'email') === 'email' ? 'checked' : '' }}>
+                <input type="radio" name="method" value="email" class="btn-check" autocomplete="off" {{ old('method', $defaultMethod) === 'email' ? 'checked' : '' }}>
                 {{ __('Email OTP') }}
             </label>
+            @endif
+            @if ($phoneOtp)
             <label class="btn btn-outline-light flex-fill">
-                <input type="radio" name="method" value="sms" class="btn-check" autocomplete="off" {{ old('method') === 'sms' ? 'checked' : '' }}>
+                <input type="radio" name="method" value="sms" class="btn-check" autocomplete="off" {{ old('method', $defaultMethod) === 'sms' ? 'checked' : '' }}>
                 {{ __('SMS OTP') }}
             </label>
+            @endif
         </div>
         @error('method')
             <div class="invalid-feedback d-block mt-1">{{ $message }}</div>
@@ -64,8 +73,10 @@
         <button type="submit" class="btn btn-primary w-100 py-2 fs-16 fw-semibold">{{ __('Send OTP Code') }}</button>
     </div>
 
+    @if (\App\Support\LoginMethods::passwordEnabled($otpGuard))
     <div class="text-center">
         <a href="{{ route($loginRoute) }}" class="text-decoration-none fw-semibold">{{ __('Back to login') }}</a>
     </div>
+    @endif
 </form>
 @endsection

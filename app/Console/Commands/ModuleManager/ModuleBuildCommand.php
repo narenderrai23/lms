@@ -224,11 +224,6 @@ class ModuleBuildCommand extends Command
                 $filePath = str_replace('stubBackendController.php', $value, $filePath);
                 break;
 
-            case 'controller_frontend':
-                $value = $moduleNamePlural.'Controller.php';
-                $filePath = str_replace('stubFrontendController.php', $value, $filePath);
-                break;
-
             case 'views_backend_index':
                 $value = $moduleNameLowerPlural;
                 $filePath = str_replace('stubViews', $value, $filePath);
@@ -260,16 +255,6 @@ class ModuleBuildCommand extends Command
                 break;
 
             case 'views_backend_trash':
-                $value = $moduleNameLowerPlural;
-                $filePath = str_replace('stubViews', $value, $filePath);
-                break;
-
-            case 'views_frontend_index':
-                $value = $moduleNameLowerPlural;
-                $filePath = str_replace('stubViews', $value, $filePath);
-                break;
-
-            case 'views_frontend_show':
                 $value = $moduleNameLowerPlural;
                 $filePath = str_replace('stubViews', $value, $filePath);
                 break;

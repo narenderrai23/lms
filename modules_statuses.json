@@ -1,7 +1,6 @@
 {
     "Backup": true,
     "LogViewer": true,
-    "Menu": true,
     "Settings": true,
     "Center": true,
     "Auth": true,

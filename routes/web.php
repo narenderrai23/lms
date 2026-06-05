@@ -1,7 +1,8 @@
 <?php
 
-use App\Http\Controllers\Backend\BackendController;
+use App\Http\Controllers\Backend\LoggedInDevicesController;
 use App\Http\Controllers\Backend\NotificationsController;
+use App\Http\Controllers\Backend\RedisDashboardController;
 use App\Http\Controllers\Backend\RolesController;
 use App\Http\Controllers\Backend\UserController as BackendUserController;
 use App\Http\Controllers\LanguageController;
@@ -45,7 +46,17 @@ Route::get('language/{language}', [LanguageController::class, 'switch'])->name('
 |--------------------------------------------------------------------------
 */
 Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['auth:web', 'can:view_backend']], function () {
-    Route::get('dashboard', [BackendController::class, 'index'])->name('dashboard');
+
+    // Redis Management
+    Route::get('redis', [RedisDashboardController::class, 'index'])->name('redis.index');
+    Route::post('redis/ping', [RedisDashboardController::class, 'ping'])->name('redis.ping');
+    Route::post('redis/flush-cache', [RedisDashboardController::class, 'flushCache'])->name('redis.flush-cache');
+    Route::post('redis/flush-sessions', [RedisDashboardController::class, 'flushSessions'])->name('redis.flush-sessions');
+
+    // Logged In Devices (active sessions for the current admin)
+    Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
+    Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
+    Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
 
     // Notifications
     $module_name = 'notifications';
@@ -66,6 +77,9 @@ Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['auth:we
     Route::patch("{$module_name}/{id}/change-password", [BackendUserController::class, 'changePasswordUpdate'])->name("{$module_name}.changePasswordUpdate");
     Route::get("{$module_name}/trashed", [BackendUserController::class, 'trashed'])->name("{$module_name}.trashed");
     Route::patch("{$module_name}/{id}/trashed", [BackendUserController::class, 'restore'])->name("{$module_name}.restore");
+    Route::patch("{$module_name}/bulk-restore", [BackendUserController::class, 'bulkRestore'])->name("{$module_name}.bulk-restore");
+    Route::delete("{$module_name}/bulk-force-delete", [BackendUserController::class, 'bulkForceDelete'])->name("{$module_name}.bulk-force-delete");
+    Route::delete("{$module_name}/{id}/force-delete", [BackendUserController::class, 'forceDelete'])->name("{$module_name}.force-delete");
     Route::get("{$module_name}/index_data", [BackendUserController::class, 'index_data'])->name("{$module_name}.index_data");
     Route::get("{$module_name}/index_list", [BackendUserController::class, 'index_list'])->name("{$module_name}.index_list");
     Route::patch("{$module_name}/{id}/block", [BackendUserController::class, 'block'])->name("{$module_name}.block")->middleware('can:block_users');

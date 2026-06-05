@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ContentView extends Model
 {
-    protected $table = 'content_views';
+    // protected $table = 'content_views';
 
     protected $fillable = [
         'course_enrollment_id', 'course_content_id',

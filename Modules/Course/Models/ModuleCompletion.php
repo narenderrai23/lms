@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ModuleCompletion extends Model
 {
-    protected $table = 'module_completions';
+    // protected $table = 'module_completions';
 
     protected $fillable = [
         'course_enrollment_id', 'course_module_id', 'completed_at', 'trainer_approved',

@@ -13,7 +13,7 @@ class Trainer extends Authenticatable
 
     protected $guard = 'trainer';
 
-    protected $table = 'trainers';
+    // protected $table = 'trainers';
 
     protected $fillable = [
         'name',

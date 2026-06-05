@@ -13,7 +13,7 @@ class Regional extends BaseModel
     use HasFactory;
     use SoftDeletes;
 
-    protected $table = 'regionals';
+    // protected $table = 'regionals';
 
     protected $fillable = [
         'name',

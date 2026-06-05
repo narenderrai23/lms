@@ -35,30 +35,15 @@
         </div>
     </div>
 
-    <div class="col-12 col-sm-3 mb-3">
-        <div class="form-group">
-            <label for="status" class="form-label">
-                {{ __('center::text.status') }}
-            </label>
-            {!! field_required('required') !!}
-
-            <select name="status"
-                    id="status"
-                    class="form-select select2"
-                    required>
-                <option value="">-- Select --</option>
-                <option value="1" {{ old('status', $center->status ?? '') == '1' ? 'selected' : '' }}>
-                    Active
-                </option>
-                <option value="0" {{ old('status', $center->status ?? '') == '0' ? 'selected' : '' }}>
-                    Inactive
-                </option>
-                <option value="2" {{ old('status', $center->status ?? '') == '2' ? 'selected' : '' }}>
-                    Pending
-                </option>
-            </select>
-        </div>
-    </div>
+    <!-- FORMDBG center_isset={{ isset($center) ? 'yes' : 'no' }} data_isset={{ isset($data) ? 'yes' : 'no' }} data_status={{ isset($data) ? var_export($data->status ?? '(none)', true) : 'n/a' }} -->
+    <x-form.select2
+        name="status"
+        :label="__('center::text.status')"
+        col="col-12 col-sm-3"
+        :options="[1 => 'Active', 0 => 'Inactive', 2 => 'Pending']"
+        :selected="$center->status ?? ''"
+        required
+    />
 </div>
 
 {{-- ── Row 2: Mobile / Alt Mobile / Email / GST ───────────────── --}}
@@ -141,26 +126,14 @@
         :submitCountryId="false"
     />
 
-    <div class="col-12 col-sm-4 mb-3">
-        <div class="form-group">
-            <label for="regional_id" class="form-label">
-                {{ __('center::text.regional') }}
-            </label>
-
-            <select name="regional_id"
-                    id="regional_id"
-                    class="form-select select2">
-                <option value="">-- Select Regional --</option>
-
-                @foreach(\Modules\Center\Models\Regional::orderBy('name')->get() as $regional)
-                    <option value="{{ $regional->id }}"
-                        {{ old('regional_id', $center->regional_id ?? '') == $regional->id ? 'selected' : '' }}>
-                        {{ $regional->name }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-    </div>
+    <x-form.select2
+        name="regional_id"
+        :label="__('center::text.regional')"
+        col="col-12 col-sm-4"
+        placeholder="-- Select Regional --"
+        :options="\Modules\Center\Models\Regional::orderBy('name')->get()"
+        :selected="$center->regional_id ?? ''"
+    />
 </div>
 
 {{-- ── Row 4: City / Address / Google Maps Link ───────────────── --}}
@@ -220,5 +193,6 @@
         </div>
     </div>
 </div>
-
 <x-library.select2 />
+
+{{-- Select2 assets + init are loaded globally in the backend layout (before script.js). --}}

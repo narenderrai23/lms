@@ -168,6 +168,17 @@ return [
             'database' => env('REDIS_CACHE_DB', '1'),
         ],
 
+        // Dedicated database for the Redis session store so a cache flush
+        // (DB 1) or queue activity (DB 0) can never wipe live sessions.
+        'sessions' => [
+            'url' => env('REDIS_URL'),
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'database' => env('REDIS_SESSION_DB', '2'),
+        ],
+
     ],
 
 ];

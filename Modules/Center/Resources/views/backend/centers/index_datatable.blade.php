@@ -22,7 +22,10 @@
         >
             <i class="{{ $module_icon }}"></i>
             {{ __($module_title) }}
-             
+
+            <x-slot name="toolbar">
+                <x-backend.buttons.trashed :module_name="$module_name" :small="true" />
+            </x-slot>
         </x-backend.section-header>
         <div class="card-body p-0">
             <div class="custom-datatable-filter table-responsive">

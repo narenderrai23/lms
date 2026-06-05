@@ -115,7 +115,9 @@ class UserController extends Controller
 
                 return view(view: 'backend.includes.user_roles', data: compact('module_name', 'data'));
             })
-            ->editColumn('name', '<strong>{{$name}}</strong>')
+            // Raw name (not pre-escaped) so DataTables escapes it once — a Blade
+            // `{{$name}}` rawColumn double-encodes names with "&", "<", etc.
+            ->editColumn('name', fn ($data) => $data->name)
             ->editColumn('status', function ($data) {
                 $return_data = $data->status_label;
                 $return_data .= '<br>'.$data->confirmed_label;
@@ -133,7 +135,7 @@ class UserController extends Controller
 
                 return $data->updated_at->isoFormat('LLLL');
             })
-            ->rawColumns(['name', 'action', 'status', 'user_roles'])
+            ->rawColumns(['action', 'status', 'user_roles'])
             ->orderColumns(['id'], '-:column $1')
             ->make(true);
     }
@@ -640,6 +642,87 @@ class UserController extends Controller
         logUserAccess("{$module_title} {$module_action} {$$module_name_singular->name} ($id)");
 
         return redirect("admin/{$module_name}");
+    }
+
+    /**
+     * Permanently delete a single trashed user (no undo).
+     */
+    public function forceDelete($id)
+    {
+        if (! Auth::user()->can('delete_users')) {
+            abort(403);
+        }
+
+        $module_name = $this->module_name;
+        $module_title = $this->module_title;
+
+        $user = User::onlyTrashed()->findOrFail($id);
+        $name = $user->name;
+        $user->forceDelete();
+
+        flash($name.' Permanently Deleted!')->success()->important();
+
+        logUserAccess("{$module_title} Force Delete {$name} ($id)");
+
+        return redirect()->route("backend.{$module_name}.trashed");
+    }
+
+    /**
+     * Restore many trashed users at once.
+     */
+    public function bulkRestore(Request $request)
+    {
+        if (! Auth::user()->can('restore_users')) {
+            abort(403);
+        }
+
+        $module_name = $this->module_name;
+        $module_title = $this->module_title;
+
+        $ids = array_filter((array) $request->input('ids', []));
+
+        if (empty($ids)) {
+            flash('No records selected.')->warning()->important();
+
+            return redirect()->route("backend.{$module_name}.trashed");
+        }
+
+        $count = User::onlyTrashed()->whereIn('id', $ids)->restore();
+
+        flash($count.' Users Restored Successfully!')->success()->important();
+
+        logUserAccess("{$module_title} Bulk Restore | Count: {$count}");
+
+        return redirect()->route("backend.{$module_name}.trashed");
+    }
+
+    /**
+     * Permanently delete many trashed users at once (no undo).
+     */
+    public function bulkForceDelete(Request $request)
+    {
+        if (! Auth::user()->can('delete_users')) {
+            abort(403);
+        }
+
+        $module_name = $this->module_name;
+        $module_title = $this->module_title;
+
+        $ids = array_filter((array) $request->input('ids', []));
+
+        if (empty($ids)) {
+            flash('No records selected.')->warning()->important();
+
+            return redirect()->route("backend.{$module_name}.trashed");
+        }
+
+        $count = User::onlyTrashed()->whereIn('id', $ids)->forceDelete();
+
+        flash($count.' Users Permanently Deleted!')->success()->important();
+
+        logUserAccess("{$module_title} Bulk Force Delete | Count: {$count}");
+
+        return redirect()->route("backend.{$module_name}.trashed");
     }
 
     /**

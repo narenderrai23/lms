@@ -39,10 +39,10 @@ class CourseModelTest extends TestCase
     {
         $course = Course::factory()->create();
 
-        $this->assertNotEmpty($course->name);
+        $this->assertNotEmpty($course->title);
         $this->assertDatabaseHas('courses', [
             'id' => $course->id,
-            'name' => $course->name,
+            'name' => $course->title,
         ]);
     }
 }

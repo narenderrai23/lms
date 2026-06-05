@@ -3,9 +3,11 @@
 namespace Modules\Student\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Modules\Course\Models\CourseEnrollment;
 
 class Student extends Authenticatable
 {
@@ -13,7 +15,7 @@ class Student extends Authenticatable
 
     protected $guard = 'student';
 
-    protected $table = 'students';
+    // protected $table = 'students';
 
     protected $fillable = [
         'name',
@@ -62,5 +64,60 @@ class Student extends Authenticatable
     protected static function newFactory()
     {
         return \Modules\Student\database\factories\StudentFactory::new();
+    }
+
+    /**
+     * Auto-assign an enrollment number on create when one wasn't supplied.
+     * The number is server-generated and read-only in the admin form.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (self $student): void {
+            if (empty($student->enrollment_number)) {
+                $student->enrollment_number = static::nextEnrollmentNumber();
+            }
+        });
+    }
+
+    /**
+     * Next sequential enrollment number in the STU###### series.
+     *
+     * Reads the current maximum, increments it, and skips any value that is
+     * already taken (e.g. after manual inserts) so the unique constraint holds.
+     */
+    public static function nextEnrollmentNumber(string $prefix = 'STU', int $start = 100001): string
+    {
+        $max = static::withTrashed()
+            ->where('enrollment_number', 'like', $prefix.'%')
+            ->max('enrollment_number');
+
+        $next = $max ? ((int) substr($max, strlen($prefix))) + 1 : $start;
+
+        do {
+            $candidate = $prefix.$next;
+            $next++;
+        } while (static::withTrashed()->where('enrollment_number', $candidate)->exists());
+
+        return $candidate;
+    }
+
+    /**
+     * Course enrollments for this student.
+     *
+     * The course_enrollments table is the source of truth for which courses a
+     * student is taking; the legacy `course`/`batch` string columns are kept
+     * only for backward-compatible display.
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(CourseEnrollment::class);
+    }
+
+    /**
+     * Active (non-expired, status = 1) enrollments only.
+     */
+    public function activeEnrollments(): HasMany
+    {
+        return $this->enrollments()->active();
     }
 }

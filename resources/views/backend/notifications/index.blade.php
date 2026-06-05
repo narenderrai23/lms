@@ -102,7 +102,7 @@
                                             data-toggle="tooltip"
                                             title="@lang("Show") {{ ucwords(Str::singular($module_name)) }}"
                                         >
-                                            <i class="ti ti-device-desktop"></i>
+                                            <i class="ti ti-eye"></i>
                                         </a>
                                     </td>
                                 </tr>

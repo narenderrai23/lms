@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Backend\BackendController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,5 +18,5 @@ use Illuminate\Support\Facades\Route;
 
 // Admin dashboard — protected by the standard web guard
 Route::prefix('admin')->name('admin.')->middleware(['web', 'auth'])->group(function () {
-    Route::get('dashboard', fn () => view('auth::portals.admin.dashboard'))->name('dashboard');
+    Route::get('dashboard', [BackendController::class, 'index'])->name('dashboard');
 });

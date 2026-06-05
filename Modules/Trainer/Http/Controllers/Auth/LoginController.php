@@ -21,8 +21,12 @@ class LoginController extends Controller
 
     protected string $guard = 'trainer';
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if ($redirect = $this->redirectIfPasswordLoginDisabled()) {
+            return $redirect;
+        }
+
         return view('trainer::auth.login');
     }
 
@@ -32,6 +36,8 @@ class LoginController extends Controller
             'email'    => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ]);
+
+        $this->ensurePasswordLoginEnabled();
 
         $this->ensureIsNotRateLimited($request);
 
@@ -49,7 +55,7 @@ class LoginController extends Controller
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
 
-        return redirect()->intended(app(PanelRedirector::class)->dashboardUrlForGuard($this->guard));
+        return redirect(app(PanelRedirector::class)->intendedUrlForGuard($this->guard));
     }
 
     protected function ensureIsNotRateLimited(Request $request): void
