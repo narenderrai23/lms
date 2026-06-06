@@ -3,14 +3,27 @@
 namespace Modules\Center\Models;
 
 use App\Models\BaseModel;
+use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
+use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Notifications\Notifiable;
 
-class Center extends BaseModel
+/**
+ * A Center is also the authenticatable login for its staff (the former
+ * CenterUser was merged in): it uses the `center` guard and the
+ * center_password_reset_tokens broker.
+ */
+class Center extends BaseModel implements AuthenticatableContract, CanResetPasswordContract
 {
+    use AuthenticatableTrait;
+    use CanResetPasswordTrait;
     use HasFactory;
+    use Notifiable;
     use SoftDeletes;
 
     // protected $table = 'centers';
@@ -21,6 +34,9 @@ class Center extends BaseModel
         'mobile',
         'mobile_alt',
         'email',
+        'password',
+        'role',
+        'avatar',
         'address',
         'google_link',
         'city',
@@ -28,7 +44,22 @@ class Center extends BaseModel
         'state_id',
         'regional_id',
         'status',
+        'last_login',
+        'last_ip',
     ];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'deleted_at'        => 'datetime',
+            'email_verified_at' => 'datetime',
+            'password'          => 'hashed',
+            'last_login'        => 'datetime',
+            'status'            => 'integer',
+        ];
+    }
 
     public function country(): BelongsTo
     {
@@ -49,6 +80,11 @@ class Center extends BaseModel
     public function regionals(): HasMany
     {
         return $this->hasMany(Regional::class, 'center_id');
+    }
+
+    public function students(): HasMany
+    {
+        return $this->hasMany(\Modules\Student\Models\Student::class);
     }
 
     protected static function newFactory()

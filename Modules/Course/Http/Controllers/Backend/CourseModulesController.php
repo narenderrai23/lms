@@ -8,6 +8,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Course\Http\Requests\ReorderRequest;
+use Modules\Course\Http\Requests\StoreCourseModuleRequest;
+use Modules\Course\Http\Requests\UpdateCourseModuleRequest;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseModule;
 
@@ -73,19 +76,9 @@ class CourseModulesController extends Controller
     /**
      * Store a new module under the given course.
      */
-    public function store(Request $request, int $course): RedirectResponse
+    public function store(StoreCourseModuleRequest $request, int $course): RedirectResponse
     {
         $courseModel = Course::findOrFail($course);
-
-        $request->validate([
-            'title'                     => ['required', 'string', 'max:255'],
-            'summary'                   => ['nullable', 'string', 'max:1000'],
-            'kind'                      => ['required', 'in:theory,practical,live,assessment'],
-            'requires_trainer_approval' => ['nullable', 'boolean'],
-        ], [
-            'title.required' => 'Module title is required.',
-            'kind.in'        => 'Please select a valid module kind.',
-        ]);
 
         $module = DB::transaction(function () use ($courseModel, $request) {
             $nextPosition = (int) $courseModel->modules()->max('position') + 1;
@@ -109,22 +102,14 @@ class CourseModulesController extends Controller
     /**
      * Update an existing module's editable fields.
      */
-    public function update(Request $request, int $course, int $module): RedirectResponse
+    public function update(UpdateCourseModuleRequest $request, int $course, int $module): RedirectResponse
     {
         $courseModel = Course::findOrFail($course);
 
         $courseModule = CourseModule::where('course_id', $courseModel->id)
             ->findOrFail($module);
 
-        $validated = $request->validate([
-            'title'                     => ['required', 'string', 'max:255'],
-            'summary'                   => ['nullable', 'string', 'max:1000'],
-            'kind'                      => ['required', 'in:theory,practical,live,assessment'],
-            'requires_trainer_approval' => ['nullable', 'boolean'],
-        ], [
-            'title.required' => 'Module title is required.',
-            'kind.in'        => 'Please select a valid module kind.',
-        ]);
+        $validated = $request->validated();
 
         $courseModule->update([
             'title'                     => $validated['title'],
@@ -147,14 +132,11 @@ class CourseModulesController extends Controller
      * belong to this course are renumbered (1-based), so a tampered payload
      * can't touch another course's modules.
      */
-    public function reorder(Request $request, int $course): JsonResponse
+    public function reorder(ReorderRequest $request, int $course): JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
-        $validated = $request->validate([
-            'order'   => ['required', 'array', 'min:1'],
-            'order.*' => ['integer'],
-        ]);
+        $validated = $request->validated();
 
         $ownedIds = $courseModel->modules()->pluck('id')->all();
 

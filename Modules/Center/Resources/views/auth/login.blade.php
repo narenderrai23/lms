@@ -1,8 +1,8 @@
 @extends('layouts.auth')
 
-@section('title', __('Center Login'))
+@section('title', __('Clinic Login'))
 
-{{-- Center — amber/orange gradient panel --}}
+{{-- Clinic — amber/orange gradient panel --}}
 @section('panel-bg', 'linear-gradient(135deg, #7c3a00 0%, #e07b00 100%)')
 @section('btn-color', '#e07b00')
 @section('link-color', '#e07b00')
@@ -29,10 +29,10 @@
     <div class="text-center mb-4">
         <span class="badge px-3 py-2 mb-2 fw-semibold fs-13"
               style="background:#fff3e0; color:#e07b00; border-radius:20px;">
-            <i class="ti ti-building-hospital me-1"></i>Center Portal
+            <i class="ti ti-building-hospital me-1"></i>Clinic Portal
         </span>
         <h2 class="fs-28 fw-bold mb-1">{{ __('Welcome Back') }}</h2>
-        <p class="text-muted">{{ __('Sign in to your center account') }}</p>
+        <p class="text-muted">{{ __('Sign in to your clinic account') }}</p>
         <x-auth-session-status class="text-center mt-2" :status="session('status')" />
     </div>
 

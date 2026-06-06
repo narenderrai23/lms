@@ -265,7 +265,6 @@ class SidebarMenu
                         ['title' => 'All Courses',     'icon' => 'ti ti-book', 'route' => 'backend.courses.index',  'permission' => 'view_courses'],
                         ['title' => 'Course Modules',  'icon' => 'ti ti-list-check', 'route' => 'backend.courses.modules.index', 'permission' => 'view_courses'],
                         ['title' => 'Create Course',   'icon' => 'ti ti-book', 'route' => 'backend.courses.create', 'permission' => 'create_courses'],
-                        ['title' => 'Enrollments',     'icon' => 'ti ti-user-plus', 'route' => 'backend.enrollments.index', 'permission' => 'view_enrollments'],
                     ],
                 ],
                 [
@@ -344,6 +343,16 @@ class SidebarMenu
                     'submenu'    => [
                         ['title' => 'Roles',    'icon' => 'ti ti-shield-check', 'route' => 'backend.roles.index',  'permission' => 'view_roles'],
                         ['title' => 'Add Role', 'icon' => 'ti ti-shield-check', 'route' => 'backend.roles.create', 'permission' => 'add_roles'],
+                    ],
+                ],
+                [
+                    'title'      => 'Mail Management',
+                    'icon'       => 'ti ti-mail',
+                    'permission' => 'view_backend',
+                    'submenu'    => [
+                        ['title' => 'Email Templates', 'icon' => 'ti ti-mail',      'route' => 'backend.email_templates.index',  'permission' => 'view_email_templates'],
+                        ['title' => 'Add Template',    'icon' => 'ti ti-mail-plus', 'route' => 'backend.email_templates.create', 'permission' => 'add_email_templates'],
+                        ['title' => 'Mail Settings',   'icon' => 'ti ti-settings',  'route' => 'backend.mail-settings.index',    'permission' => 'edit_settings'],
                     ],
                 ],
                 [

@@ -95,7 +95,10 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
      */
     $enroll = 'enrollments';
     $enrollController = 'EnrollmentsController';
-    Route::get("$enroll/index_data", ['as' => "$enroll.index_data", 'uses' => "$enrollController@index_data"]);
+    // No standalone listing — enrollments are managed inline from the Student
+    // (and Course) show pages. The index route name is kept (breadcrumbs and the
+    // dashboard reference it) but just redirects to the Student section.
+    Route::get($enroll, fn () => redirect()->route('backend.students.index'))->name("$enroll.index");
     Route::post("$enroll/{id}/module", ['as' => "$enroll.module", 'uses' => "$enrollController@toggleModule"]);
-    Route::resource($enroll, $enrollController);
+    Route::resource($enroll, $enrollController)->except(['index']);
 });

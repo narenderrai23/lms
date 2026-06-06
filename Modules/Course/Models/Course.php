@@ -8,8 +8,10 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Course\database\factories\CourseFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Student\Models\Student;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -77,6 +79,16 @@ class Course extends Model implements HasMedia
     public function enrollments(): HasMany
     {
         return $this->hasMany(CourseEnrollment::class);
+    }
+
+    /**
+     * Students enrolled in this course (many-to-many through course_enrollments).
+     */
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'course_enrollments')
+            ->withPivot(['status', 'started_at', 'expires_at'])
+            ->withTimestamps();
     }
 
     public function scopeActive(Builder $q): Builder

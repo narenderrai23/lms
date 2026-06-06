@@ -5,6 +5,7 @@ namespace Modules\Course\database\seeders;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
+use Modules\Center\Models\Center;
 use Modules\Course\Models\ContentView;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
@@ -303,6 +304,9 @@ class CourseDatabaseSeeder extends Seeder
 
         $created = collect();
 
+        // center_id is required on students (course enrolment is separate).
+        $centerId = Center::orderBy('id')->value('id');
+
         foreach ($demos as $demo) {
             $student = Student::query()->firstOrCreate(
                 ['email' => $demo['email']],
@@ -313,6 +317,7 @@ class CourseDatabaseSeeder extends Seeder
                     'password'          => 'password',
                     'mobile'            => $demo['mobile'],
                     'enrollment_number' => $demo['enrollment_number'],
+                    'center_id'         => $centerId,
                     'status'            => 1,
                 ]
             );

@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\Trainer\Http\Requests\StoreTrainerRequest;
+use Modules\Trainer\Http\Requests\UpdateTrainerRequest;
 use Modules\Trainer\Models\Trainer;
 use Yajra\DataTables\DataTables;
 
@@ -67,7 +69,10 @@ class TrainersController extends BackendBaseController
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate($this->rules());
+        // The base controller's store() is typed store(Request $request), so we
+        // can't method-inject a narrower FormRequest — resolve it from the
+        // container, which validates.
+        app(StoreTrainerRequest::class);
 
         extract($this->moduleContext());
 
@@ -90,7 +95,7 @@ class TrainersController extends BackendBaseController
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        $request->validate($this->rules($id));
+        app(UpdateTrainerRequest::class);
 
         extract($this->moduleContext());
 
@@ -110,29 +115,5 @@ class TrainersController extends BackendBaseController
         logUserAccess("{$module_title} {$module_action} | Id: {$trainer->id}");
 
         return redirect()->route("backend.{$module_name}.show", $trainer->id);
-    }
-
-    /**
-     * Validation rules shared by store/update.
-     *
-     * @param  int|null  $id  Ignore this id for unique checks (on update).
-     */
-    private function rules($id = null): array
-    {
-        $emailUnique = 'unique:trainers,email'.($id ? ",{$id}" : '');
-
-        return [
-            'name'             => ['required', 'string', 'max:255'],
-            'email'            => ['required', 'email', 'max:255', $emailUnique],
-            'mobile'           => ['nullable', 'string', 'max:20'],
-            'gender'           => ['nullable', 'in:male,female,other'],
-            'date_of_birth'    => ['nullable', 'date'],
-            'address'          => ['nullable', 'string', 'max:500'],
-            'specialization'   => ['nullable', 'string', 'max:255'],
-            'qualification'    => ['nullable', 'string', 'max:255'],
-            'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
-            'bio'              => ['nullable', 'string', 'max:2000'],
-            'status'           => ['required', 'integer', 'in:0,1,2'],
-        ];
     }
 }

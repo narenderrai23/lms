@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
+use Modules\Course\Models\CourseModule;
 use Modules\Student\Models\Student;
 use Modules\Trainer\Models\Trainer;
 
@@ -26,7 +27,60 @@ class BackendController extends Controller
             'enrollmentStatus'  => $this->enrollmentStatusBreakdown(),
             'recentEnrollments' => $this->recentEnrollments(),
             'recentStudents'    => $this->recentStudents(),
+            'moduleCatalogue'   => $this->moduleCatalogue(),
         ]);
+    }
+
+    /**
+     * Per-course module count broken down by kind (Theory / Practical / Live /
+     * Assessment), with a per-course total and grand totals row.
+     *
+     * @return array{kinds: array<string,string>, rows: array<int, array{title: string, counts: array<string,int>, total: int}>, totals: array<string,int>, grandTotal: int}
+     */
+    protected function moduleCatalogue(): array
+    {
+        $empty = ['kinds' => [], 'rows' => [], 'totals' => [], 'grandTotal' => 0];
+
+        if (! class_exists(Course::class) || ! class_exists(CourseModule::class)) {
+            return $empty;
+        }
+
+        // Kind code => display label (order defines the table columns).
+        $kinds = [
+            'theory'     => __('course::text.kind_theory'),
+            'practical'  => __('course::text.kind_practical'),
+            'live'       => __('course::text.kind_live'),
+            'assessment' => __('course::text.kind_assessment'),
+        ];
+
+        // One grouped query: counts per course + kind, indexed by course id.
+        $counts = CourseModule::query()
+            ->selectRaw('course_id, kind, COUNT(*) as aggregate')
+            ->groupBy('course_id', 'kind')
+            ->get()
+            ->groupBy('course_id');
+
+        $rows       = [];
+        $totals     = array_fill_keys(array_keys($kinds), 0);
+        $grandTotal = 0;
+
+        foreach (Course::orderBy('title')->get(['id', 'title']) as $course) {
+            $courseCounts = $counts->get($course->id, collect())->pluck('aggregate', 'kind');
+
+            $rowCounts = [];
+            $rowTotal  = 0;
+            foreach (array_keys($kinds) as $kind) {
+                $n               = (int) ($courseCounts[$kind] ?? 0);
+                $rowCounts[$kind] = $n;
+                $totals[$kind]   += $n;
+                $rowTotal        += $n;
+            }
+
+            $rows[]      = ['title' => $course->title, 'counts' => $rowCounts, 'total' => $rowTotal];
+            $grandTotal += $rowTotal;
+        }
+
+        return ['kinds' => $kinds, 'rows' => $rows, 'totals' => $totals, 'grandTotal' => $grandTotal];
     }
 
     /**

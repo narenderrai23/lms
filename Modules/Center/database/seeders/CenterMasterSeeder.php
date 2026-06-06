@@ -168,11 +168,11 @@ class CenterMasterSeeder extends Seeder
         if (Schema::hasTable('regionals')) {
             DB::table('regionals')->whereNotNull('center_id')->update(['center_id' => null]);
         }
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        Schema::disableForeignKeyConstraints();
         try {
             Center::query()->truncate();
         } finally {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+            Schema::enableForeignKeyConstraints();
         }
         $this->command?->info('Truncated centers table.');
     }

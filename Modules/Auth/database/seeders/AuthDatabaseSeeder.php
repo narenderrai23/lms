@@ -3,7 +3,7 @@
 namespace Modules\Auth\database\seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Modules\Auth\Models\Auth;
 
 class AuthDatabaseSeeder extends Seeder
@@ -15,8 +15,8 @@ class AuthDatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // Disable foreign key checks!
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        // Disable foreign key checks! (driver-agnostic — raw SET is MySQL-only)
+        Schema::disableForeignKeyConstraints();
 
         /*
          * Auths Seed
@@ -31,6 +31,6 @@ class AuthDatabaseSeeder extends Seeder
         echo " Insert: auths \n\n";
 
         // Enable foreign key checks!
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::enableForeignKeyConstraints();
     }
 }

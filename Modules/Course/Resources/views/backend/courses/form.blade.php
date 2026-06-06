@@ -130,17 +130,24 @@
         </div>
     </div>
 
-    @if (($data ?? null) && $data->getMedia($module_name)->first())
+    @php $coverMedia = ($data ?? null) ? $data->getMedia($module_name)->first() : null; @endphp
+    @if ($coverMedia)
+        @php
+            // Fall back to the original when the resized conversion isn't ready yet.
+            $coverThumb = $coverMedia->hasGeneratedConversion('thumb300')
+                ? $coverMedia->getUrl('thumb300')
+                : $coverMedia->getUrl();
+        @endphp
         <div class="col-4">
             <div class="float-end">
                 <figure class="figure">
                     <a
-                        href="{{ asset($data->getMedia($module_name)->first()->getUrl()) }}"
+                        href="{{ asset($coverMedia->getUrl()) }}"
                         data-lightbox="image-set"
                         data-title="{{ $data->title }}"
                     >
                         <img
-                            src="{{ asset($data->getMedia($module_name)->first()->getUrl('thumb300')) }}"
+                            src="{{ asset($coverThumb) }}"
                             class="figure-img img-fluid img-thumbnail rounded"
                             alt="{{ $data->title }}"
                         >

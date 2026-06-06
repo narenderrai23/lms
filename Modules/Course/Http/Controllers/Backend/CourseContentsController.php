@@ -5,9 +5,11 @@ namespace Modules\Course\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\Course\Http\Requests\ReorderRequest;
+use Modules\Course\Http\Requests\StoreCourseContentRequest;
+use Modules\Course\Http\Requests\UpdateCourseContentRequest;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
@@ -32,29 +34,17 @@ class CourseContentsController extends Controller
     /**
      * Upload a piece of content (video, audio, pdf, ...) into a course module.
      */
-    public function store(Request $request, int $course, int $module): RedirectResponse
+    public function store(StoreCourseContentRequest $request, int $course, int $module): RedirectResponse
     {
         $courseModel = Course::findOrFail($course);
 
         $courseModule = CourseModule::where('course_id', $courseModel->id)
             ->findOrFail($module);
 
-        // Validate base fields first so we know the type/source before picking
-        // the file rule (or skipping the file entirely for a Vimeo link).
-        $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
-            'type'         => ['required', 'in:'.implode(',', array_keys(self::TYPE_FILE_RULES))],
-            'source'       => ['required', 'in:upload,vimeo'],
-            'summary'      => ['nullable', 'string', 'max:1000'],
-            'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'downloadable' => ['nullable', 'boolean'],
-            'language'     => ['nullable', 'string', 'max:10'],
-        ], [
-            'title.required' => 'Content title is required.',
-            'type.required'  => 'Content type is required.',
-            'type.in'        => 'Please select a valid content type.',
-            'source.in'      => 'Please select a valid content source.',
-        ]);
+        // Base-field validation (title/type/source/...) is handled by the
+        // StoreCourseContentRequest. The conditional vimeo_url / file rules below
+        // stay inline because they run only after the control-flow guards (the
+        // vimeo-on-non-video redirect and the Vimeo id parse).
 
         $source = $request->input('source');
         $isVimeo = $source === 'vimeo';
@@ -146,7 +136,7 @@ class CourseContentsController extends Controller
      * Vimeo link. The file field is optional on edit: when no new file is sent
      * for upload-source content, the existing file is kept.
      */
-    public function update(Request $request, int $course, int $module, int $content): RedirectResponse
+    public function update(UpdateCourseContentRequest $request, int $course, int $module, int $content): RedirectResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -156,20 +146,9 @@ class CourseContentsController extends Controller
         $courseContent = CourseContent::where('course_module_id', $courseModule->id)
             ->findOrFail($content);
 
-        $request->validate([
-            'title'        => ['required', 'string', 'max:255'],
-            'type'         => ['required', 'in:'.implode(',', array_keys(self::TYPE_FILE_RULES))],
-            'source'       => ['required', 'in:upload,vimeo'],
-            'summary'      => ['nullable', 'string', 'max:1000'],
-            'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'downloadable' => ['nullable', 'boolean'],
-            'language'     => ['nullable', 'string', 'max:10'],
-        ], [
-            'title.required' => 'Content title is required.',
-            'type.required'  => 'Content type is required.',
-            'type.in'        => 'Please select a valid content type.',
-            'source.in'      => 'Please select a valid content source.',
-        ]);
+        // Base-field validation is handled by the UpdateCourseContentRequest. The
+        // conditional vimeo_url / file rules below stay inline because they depend
+        // on control-flow guards and on the existing content's stored-file state.
 
         $type    = $request->input('type');
         $isVimeo = $request->input('source') === 'vimeo';
@@ -290,17 +269,14 @@ class CourseContentsController extends Controller
      * this module are renumbered (1-based); foreign ids are ignored so a
      * tampered payload cannot reorder another module's content.
      */
-    public function reorder(Request $request, int $course, int $module): JsonResponse
+    public function reorder(ReorderRequest $request, int $course, int $module): JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
         $courseModule = CourseModule::where('course_id', $courseModel->id)
             ->findOrFail($module);
 
-        $validated = $request->validate([
-            'order'   => ['required', 'array', 'min:1'],
-            'order.*' => ['integer'],
-        ]);
+        $validated = $request->validated();
 
         $ownedIds = $courseModule->contents()->pluck('id')->all();
 

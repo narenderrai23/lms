@@ -10,6 +10,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Modules\Course\Http\Requests\StoreCourseRequest;
+use Modules\Course\Http\Requests\UpdateCourseRequest;
 use Modules\Student\Models\Student;
 use Yajra\DataTables\DataTables;
 
@@ -131,15 +133,10 @@ class CoursesController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $request->validate([
-            'title' => 'required|max:191',
-            'slug' => 'nullable|max:191|unique:courses,slug',
-            'cover_image' => 'nullable|image|max:5120',
-            'duration_weeks' => 'nullable|integer|min:1',
-            'fee_min' => 'nullable|numeric|min:0',
-            'fee_max' => 'nullable|numeric|min:0',
-            'status' => 'required|in:0,1',
-        ]);
+        // Validation lives in the FormRequest. The base controller's store() is
+        // typed store(Request $request), so we can't method-inject a narrower
+        // FormRequest here — resolve it from the container, which validates.
+        app(StoreCourseRequest::class);
 
         $attributes = $request->except(['_token', '_method', 'cover_image', 'image_remove']);
         $attributes['slug'] = $request->filled('slug')
@@ -169,15 +166,9 @@ class CoursesController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $request->validate([
-            'title' => 'required|max:191',
-            'slug' => 'nullable|max:191|unique:courses,slug,'.$id,
-            'cover_image' => 'nullable|image|max:5120',
-            'duration_weeks' => 'nullable|integer|min:1',
-            'fee_min' => 'nullable|numeric|min:0',
-            'fee_max' => 'nullable|numeric|min:0',
-            'status' => 'required|in:0,1',
-        ]);
+        // Validation lives in the FormRequest (resolved from the container because
+        // the base update() signature is typed update(Request $request, $id)).
+        app(UpdateCourseRequest::class);
 
         $course = $module_model::findOrFail($id);
 

@@ -54,13 +54,21 @@
 
     <div class="card-body">
         {{-- ── Cover image / thumbnail ────────────────────────────── --}}
-        @if($course->getMedia($module_name)->first())
+        @php $coverMedia = $course->getMedia($module_name)->first(); @endphp
+        @if($coverMedia)
+            {{-- Fall back to the original when the resized conversion hasn't been
+                 generated yet (e.g. queued conversions without a running worker). --}}
+            @php
+                $coverThumb = $coverMedia->hasGeneratedConversion('thumb300')
+                    ? $coverMedia->getUrl('thumb300')
+                    : $coverMedia->getUrl();
+            @endphp
             <div class="row">
                 <div class="col-12 mb-3">
                     <figure class="figure">
-                        <a href="{{ asset($course->getMedia($module_name)->first()->getUrl()) }}"
+                        <a href="{{ asset($coverMedia->getUrl()) }}"
                            data-lightbox="image-set" data-title="{{ $course->title }}">
-                            <img src="{{ asset($course->getMedia($module_name)->first()->getUrl('thumb300')) }}"
+                            <img src="{{ asset($coverThumb) }}"
                                  class="figure-img img-fluid img-thumbnail rounded" alt="{{ $course->title }}">
                         </a>
                     </figure>

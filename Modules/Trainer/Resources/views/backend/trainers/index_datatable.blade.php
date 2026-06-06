@@ -49,17 +49,10 @@
     </div>
 @endsection
 
-@push('after-styles')
-    <link rel="stylesheet" href="{{ asset('vendor/datatable/datatables.min.css') }}">
-@endpush
-
 @push('after-scripts')
-    <script type="module" src="{{ asset('vendor/datatable/datatables.min.js') }}"></script>
+    @include('backend.includes.datatable')
     <script type="module">
-        $('#datatable').DataTable({
-            processing: true,
-            serverSide: true,
-            responsive: true,
+        initDataTable('#datatable', {
             ajax: '{{ route("backend.$module_name.index_data") }}',
             order: [[0, 'desc']],
             columns: [

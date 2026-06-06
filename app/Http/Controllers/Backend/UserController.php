@@ -6,6 +6,9 @@ use App\Authorizable;
 use App\Events\Backend\UserCreated;
 use App\Events\Backend\UserUpdated;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdatePasswordRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -231,21 +234,7 @@ class UserController extends Controller
 
         $module_action = 'Details';
 
-        $validated_data = $request->validate([
-            'first_name' => 'required|min:3|max:191',
-            'last_name' => 'required|min:3|max:191',
-            'email' => 'required|email:rfc,dns|regex:/(.+)@(.+)\.(.+)/i|max:191|unique:users',
-            'password' => 'required|confirmed|min:6',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'mobile' => 'nullable|max:191',
-            'gender' => 'nullable|max:191',
-            'date_of_birth' => 'nullable|date',
-            'address' => 'nullable',
-            'bio' => 'nullable',
-            'social_profiles' => 'nullable|array',
-            'roles' => 'nullable|array',
-            'permissions' => 'nullable|array',
-        ]);
+        $validated_data = app(StoreUserRequest::class)->validated();
 
         $data_array = Arr::except($validated_data, ['_token', 'roles', 'permissions', 'password_confirmation']);
 
@@ -388,9 +377,7 @@ class UserController extends Controller
 
         $module_action = 'Change Password Update';
 
-        $request->validate([
-            'password' => 'required|confirmed|min:6',
-        ]);
+        app(UpdatePasswordRequest::class)->validated();
 
         if (! Auth::user()->can('edit_users')) {
             $id = Auth::user()->id;
@@ -476,20 +463,13 @@ class UserController extends Controller
 
         $module_action = 'Update';
 
-        $validated_data = $request->validate([
-            'first_name' => 'required|min:3|max:191',
-            'last_name' => 'required|min:3|max:191',
-            'email' => 'required|email:rfc,dns|regex:/(.+)@(.+)\.(.+)/i|max:191|unique:users,email,'.$id,
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'mobile' => 'nullable|max:191',
-            'gender' => 'nullable|max:191',
-            'date_of_birth' => 'nullable|date',
-            'address' => 'nullable',
-            'bio' => 'nullable',
-            'social_profiles' => 'nullable|array',
-            'roles' => 'nullable|array',
-            'permissions' => 'nullable|array',
-        ]);
+        // The unique email rule in UpdateUserRequest ignores the {user} route
+        // param. When the current user lacks edit_users, $id is reassigned to
+        // their own id above (self-edit), so align the route param to the
+        // effective $id before resolving/validating the FormRequest.
+        $request->route()->setParameter('user', $id);
+
+        $validated_data = app(UpdateUserRequest::class)->validated();
 
         $validated_data['name'] = $validated_data['first_name'].' '.$validated_data['last_name'];
 

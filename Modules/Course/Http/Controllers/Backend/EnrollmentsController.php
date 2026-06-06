@@ -6,23 +6,24 @@ use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use Modules\Course\Http\Requests\StoreEnrollmentRequest;
+use Modules\Course\Http\Requests\ToggleModuleRequest;
+use Modules\Course\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\ModuleCompletion;
 use Modules\Student\Models\Student;
-use Yajra\DataTables\DataTables;
 
 /**
  * Admin management of course enrollments — the link between students and
  * courses. The course_enrollments table is the source of truth; this controller
- * provides full CRUD plus convenience endpoints used by the inline panels on the
- * Course and Student "show" pages, and per-module progress controls.
+ * provides per-enrollment CRUD plus the inline panels on the Course and Student
+ * "show" pages, and per-module progress controls. There is no standalone
+ * enrollment listing — enrollments are managed from within the Student section.
  */
 class EnrollmentsController extends BackendBaseController
 {
@@ -35,54 +36,6 @@ class EnrollmentsController extends BackendBaseController
         $this->module_path = 'course::backend';
         $this->module_icon = 'ti ti-user-plus';
         $this->module_model = CourseEnrollment::class;
-    }
-
-    /**
-     * Server-side datatable feed for the enrollment list.
-     */
-    public function index_data(): JsonResponse
-    {
-        $data = CourseEnrollment::query()
-            ->with([
-                'student:id,name,enrollment_number',
-                'course:id,title',
-                'course.modules:id,course_id,requires_trainer_approval',
-                'moduleCompletions',
-            ])
-            ->select('course_enrollments.*');
-
-        return DataTables::of($data)
-            ->addColumn('student', fn ($r) => $r->student
-                ? '<strong>'.e($r->student->name).'</strong>'
-                    .($r->student->enrollment_number ? '<br><small class="text-muted">'.e($r->student->enrollment_number).'</small>' : '')
-                : '—')
-            ->addColumn('course', fn ($r) => $r->course ? e($r->course->title) : '—')
-            ->addColumn('progress', function ($r) {
-                $pct = $r->progressPercent();
-
-                return '<div class="progress" style="height:16px;min-width:90px;">'
-                    .'<div class="progress-bar" role="progressbar" style="width:'.$pct.'%;" '
-                    .'aria-valuenow="'.$pct.'" aria-valuemin="0" aria-valuemax="100">'.$pct.'%</div></div>';
-            })
-            ->addColumn('status_label', fn ($r) => $r->status_label)
-            ->editColumn('started_at', fn ($r) => $r->started_at?->isoFormat('ll') ?? '—')
-            ->editColumn('expires_at', function ($r) {
-                if (! $r->expires_at) {
-                    return '<span class="text-muted">—</span>';
-                }
-
-                return $r->is_expired
-                    ? '<span class="text-danger">'.$r->expires_at->isoFormat('ll').'</span>'
-                    : $r->expires_at->isoFormat('ll');
-            })
-            ->addColumn('action', function ($r) {
-                $module_name = $this->module_name;
-
-                return view('backend.includes.action_column', compact('module_name'))->with('data', $r);
-            })
-            ->rawColumns(['student', 'progress', 'status_label', 'expires_at', 'action'])
-            ->orderColumn('student', 'student_id $1')
-            ->make(true);
     }
 
     /**
@@ -120,7 +73,11 @@ class EnrollmentsController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = $this->validateEnrollment($request);
+        // Validation (incl. the composite student/course uniqueness) lives in the
+        // FormRequest. The base store() is typed store(Request $request), so we
+        // resolve from the container rather than method-inject.
+        $data = app(StoreEnrollmentRequest::class)
+            ->only(['student_id', 'course_id', 'started_at', 'expires_at', 'status']);
 
         $enrollment = DB::transaction(fn () => CourseEnrollment::create($data));
 
@@ -187,11 +144,8 @@ class EnrollmentsController extends BackendBaseController
 
         $enrollment = CourseEnrollment::findOrFail($id);
 
-        $data = $request->validate([
-            'started_at' => ['nullable', 'date'],
-            'expires_at' => ['nullable', 'date', 'after_or_equal:started_at'],
-            'status' => ['required', 'integer', 'in:0,1,2,3'],
-        ]);
+        // Resolved from the container (base update() is typed update(Request, $id)).
+        $data = app(UpdateEnrollmentRequest::class)->validated();
 
         DB::transaction(fn () => $enrollment->update($data));
 
@@ -225,14 +179,9 @@ class EnrollmentsController extends BackendBaseController
      * Toggle a module's completion/approval for this enrollment. Used by the
      * progress panel on the enrollment show page to manually grant progress.
      */
-    public function toggleModule(Request $request, $id): RedirectResponse
+    public function toggleModule(ToggleModuleRequest $request, $id): RedirectResponse
     {
         $enrollment = CourseEnrollment::findOrFail($id);
-
-        $request->validate([
-            'course_module_id' => ['required', 'integer', 'exists:course_modules,id'],
-            'action' => ['required', 'in:complete,reset,approve,unapprove'],
-        ]);
 
         $moduleId = $request->integer('course_module_id');
 
@@ -268,43 +217,19 @@ class EnrollmentsController extends BackendBaseController
     }
 
     /**
-     * Shared validation for store. Includes a composite-uniqueness check so a
-     * student cannot be enrolled in the same course twice.
-     *
-     * @return array<string, mixed>
-     */
-    private function validateEnrollment(Request $request): array
-    {
-        $request->validate([
-            'student_id' => [
-                'required', 'integer', 'exists:students,id',
-                Rule::unique('course_enrollments')->where(
-                    fn ($q) => $q->where('course_id', $request->input('course_id'))
-                ),
-            ],
-            'course_id' => ['required', 'integer', 'exists:courses,id'],
-            'started_at' => ['nullable', 'date'],
-            'expires_at' => ['nullable', 'date', 'after_or_equal:started_at'],
-            'status' => ['required', 'integer', 'in:0,1,2,3'],
-        ], [
-            'student_id.unique' => __('This student is already enrolled in the selected course.'),
-        ]);
-
-        return $request->only(['student_id', 'course_id', 'started_at', 'expires_at', 'status']);
-    }
-
-    /**
      * After a create/delete, return to the originating page when the request
-     * carried a redirect hint (the inline panels send ?redirect=course|student),
-     * otherwise fall back to the enrollment index.
+     * carried a redirect hint (the inline panels send ?redirect=course|student).
+     * With no hint, a delete falls back to the Student section (enrollments have
+     * no standalone listing); a create lands on the new enrollment's show page.
      */
     private function redirectAfterWrite(Request $request, CourseEnrollment $enrollment, bool $deleted = false): RedirectResponse
     {
         return match ($request->input('redirect')) {
             'course' => redirect()->route('backend.courses.show', $enrollment->course_id),
             'student' => redirect()->route('backend.students.show', $enrollment->student_id),
+            'students' => redirect()->route('backend.students.index'),
             default => $deleted
-                ? redirect("admin/{$this->module_name}")
+                ? redirect()->route('backend.students.index')
                 : redirect()->route("backend.{$this->module_name}.show", $enrollment->id),
         };
     }

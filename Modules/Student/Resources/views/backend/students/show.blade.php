@@ -28,7 +28,7 @@
             @can('add_enrollments')
                 @if($availableCourses->isNotEmpty())
                     <button class="btn btn-success btn-sm" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#assign-course-form">
+                            data-bs-toggle="modal" data-bs-target="#assignCourseModal">
                         <i class="ti ti-plus"></i> @lang('course::text.assign_course')
                     </button>
                 @endif
@@ -37,47 +37,6 @@
     </x-backend.section-header>
 
     <div class="card-body">
-        @can('add_enrollments')
-        @if($availableCourses->isNotEmpty())
-        <div class="collapse mb-4" id="assign-course-form">
-            <div class="border rounded p-3 bg-light">
-                <form action="{{ route('backend.enrollments.store') }}" method="POST">
-                    @csrf
-                    <input type="hidden" name="student_id" value="{{ $student->id }}">
-                    <input type="hidden" name="redirect" value="student">
-                    <input type="hidden" name="status" value="1">
-                    <div class="row g-2 align-items-end">
-                        <div class="col-12 col-md-5">
-                            <label class="form-label">@lang('course::text.course')</label>
-                            {!! field_required('required') !!}
-                            <select name="course_id" class="form-select" required>
-                                <option value="">{{ __('course::text.select_course') }}</option>
-                                @foreach($availableCourses as $course)
-                                    <option value="{{ $course->id }}">{{ $course->title }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-6 col-md-3">
-                            <label class="form-label">@lang('course::text.started_at')</label>
-                            <input type="date" name="started_at" class="form-control"
-                                   value="{{ now()->toDateString() }}">
-                        </div>
-                        <div class="col-6 col-md-2">
-                            <label class="form-label">@lang('course::text.expires_at')</label>
-                            <input type="date" name="expires_at" class="form-control">
-                        </div>
-                        <div class="col-12 col-md-2">
-                            <button type="submit" class="btn btn-primary btn-sm w-100">
-                                <i class="ti ti-plus"></i> @lang('course::text.assign')
-                            </button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-        @endif
-        @endcan
-
         @forelse($student->enrollments as $enrollment)
             <div class="d-flex justify-content-between align-items-center py-2 border-bottom flex-wrap gap-2">
                 <div>
@@ -116,4 +75,60 @@
         @endforelse
     </div>
 </div>
+
+{{-- ── Assign Course modal ────────────────────────────────────────── --}}
+@can('add_enrollments')
+    @if($availableCourses->isNotEmpty())
+        <div class="modal fade" id="assignCourseModal" tabindex="-1" aria-labelledby="assignCourseModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <form action="{{ route('backend.enrollments.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="student_id" value="{{ $student->id }}">
+                        <input type="hidden" name="redirect" value="student">
+                        <input type="hidden" name="status" value="1">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="assignCourseModalLabel">
+                                <i class="ti ti-book"></i> @lang('course::text.assign_course')
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@lang('Close')"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">@lang('course::text.course')</label>
+                                    {!! field_required('required') !!}
+                                    <select name="course_id" class="form-select" required>
+                                        <option value="">{{ __('course::text.select_course') }}</option>
+                                        @foreach($availableCourses as $course)
+                                            <option value="{{ $course->id }}">{{ $course->title }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label">@lang('course::text.started_at')</label>
+                                    <input type="date" name="started_at" class="form-control"
+                                           value="{{ now()->toDateString() }}">
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label">@lang('course::text.expires_at')</label>
+                                    <input type="date" name="expires_at" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@lang('Cancel')</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-plus"></i> @lang('course::text.assign')
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
+@endcan
 @endsection

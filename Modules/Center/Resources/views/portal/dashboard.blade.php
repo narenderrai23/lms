@@ -1,6 +1,6 @@
 @extends('backend.layouts.app')
 
-@section('title', 'Center Dashboard')
+@section('title', 'Clinic Dashboard')
 
 @section('content')
 @php $user = Auth::guard('center')->user(); @endphp
@@ -11,7 +11,7 @@
             <div class="card shadow-sm">
                 <div class="card-header bg-warning text-dark">
                     <h5 class="mb-0">
-                        <i class="ti ti-building me-2"></i>Center Dashboard
+                        <i class="ti ti-building me-2"></i>Clinic Dashboard
                     </h5>
                 </div>
                 <div class="card-body">
@@ -21,7 +21,7 @@
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <div class="border rounded p-3">
-                                <small class="text-muted d-block">Center</small>
+                                <small class="text-muted d-block">Clinic</small>
                                 <strong>{{ $user->center?->name ?? '—' }}</strong>
                             </div>
                         </div>

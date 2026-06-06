@@ -69,12 +69,12 @@
                                 <td class="text-end">
                                     <a href="{{ route('backend.centers.show', $center) }}"
                                        class="btn btn-info btn-sm m-1"
-                                       title="@lang('Show Center')">
+                                       title="@lang('Show Clinic')">
                                         <i class="ti ti-eye"></i>
                                     </a>
                                     <a href="{{ route('backend.centers.edit', $center) }}"
                                        class="btn btn-outline-primary btn-sm m-1"
-                                       title="@lang('Edit Center')">
+                                       title="@lang('Edit Clinic')">
                                         <i class="ti ti-pencil"></i>
                                     </a>
                                 </td>

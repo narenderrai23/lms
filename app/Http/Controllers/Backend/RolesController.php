@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Backend;
 
 use App\Authorizable;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreRoleRequest;
+use App\Http\Requests\UpdateRoleRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -115,10 +117,7 @@ class RolesController extends Controller
 
         $module_action = 'Store';
 
-        $validated_data = $request->validate([
-            'name' => 'required|max:100|unique:roles,name',
-            'permissions' => 'nullable|array',
-        ]);
+        $validated_data = app(StoreRoleRequest::class)->validated();
 
         // Update Name
         $data = Arr::except($validated_data, ['permissions']);
@@ -212,10 +211,7 @@ class RolesController extends Controller
 
         $$module_name_singular = $module_model::findOrFail($id);
 
-        $validated_data = $request->validate([
-            'name' => 'required|max:100|unique:roles,name,'.$id,
-            'permissions' => 'nullable|array',
-        ]);
+        $validated_data = app(UpdateRoleRequest::class)->validated();
 
         // Update Name
         $data = Arr::except($validated_data, ['permissions']);

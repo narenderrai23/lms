@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Modules\Center\Http\Requests\StoreStateRequest;
+use Modules\Center\Http\Requests\UpdateStateRequest;
 use Modules\Center\Models\State;
 use Yajra\DataTables\DataTables;
 
@@ -96,11 +98,9 @@ class StatesController extends Controller
     {
         extract($this->moduleContext());
 
-        $validated = $request->validate([
-            'name'       => 'required|string|max:191',
-            'state_code' => 'nullable|string|max:10',
-            'country_id' => 'required|exists:countries,id',
-        ]);
+        // Validation handled by StoreStateRequest (resolved from the container
+        // to keep the Request-typed signature consistent across the module).
+        $validated = app(StoreStateRequest::class)->validated();
 
         $state = State::create($validated);
 
@@ -140,11 +140,9 @@ class StatesController extends Controller
     {
         extract($this->moduleContext());
 
-        $validated = $request->validate([
-            'name'       => 'required|string|max:191',
-            'state_code' => 'nullable|string|max:10',
-            'country_id' => 'required|exists:countries,id',
-        ]);
+        // Validation handled by UpdateStateRequest (resolved from the container
+        // to keep the Request-typed signature consistent across the module).
+        $validated = app(UpdateStateRequest::class)->validated();
 
         $state = State::findOrFail($id);
         $state->update($validated);

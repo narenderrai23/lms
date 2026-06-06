@@ -16,9 +16,9 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div>
             <h4 class="fw-bold mb-1">{{ __('Welcome back') }}, {{ auth()->user()->name ?? __('Admin') }} 👋</h4>
-            <p class="text-medium-emphasis mb-0">{{ __('Here is what is happening across your platform today.') }}</p>
+            <p class="text-muted mb-0">{{ __('Here is what is happening across your platform today.') }}</p>
         </div>
-        <div class="text-medium-emphasis small">
+        <div class="text-muted small">
             <i class="ti ti-calendar"></i> {{ now()->format('l, d M Y') }}
         </div>
     </div>
@@ -36,26 +36,26 @@
 
         @foreach ($cards as $card)
             @continue($card['value'] === null)
-            <div class="col-sm-6 col-xl-3">
-                <div class="card mb-4 border-0 shadow-sm">
+            <div class="col-sm-6 col-xl-3 mb-4">
+                <div class="card h-100 border-0 shadow-sm text-white bg-{{ $card['color'] }} bg-gradient">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
                                 <div class="fs-2 fw-bold lh-1">{{ number_format($card['value']) }}</div>
-                                <div class="text-medium-emphasis text-uppercase small fw-semibold mt-1">{{ $card['title'] }}</div>
+                                <div class="text-white-50 text-uppercase small fw-semibold mt-1">{{ $card['title'] }}</div>
                             </div>
-                            <span class="bg-{{ $card['color'] }} bg-opacity-10 text-{{ $card['color'] }} rounded-3 d-grid"
+                            <span class="bg-white bg-opacity-25 text-white rounded-3 d-grid"
                                   style="width:46px;height:46px;place-items:center;">
                                 <i class="{{ $card['icon'] }}"></i>
                             </span>
                         </div>
                         @if ($card['sub'])
-                            <div class="small text-medium-emphasis mt-2"><i class="ti ti-point-filled text-{{ $card['color'] }}"></i> {{ $card['sub'] }}</div>
+                            <div class="small text-white-50 mt-2"><i class="ti ti-point"></i> {{ $card['sub'] }}</div>
                         @endif
                     </div>
                     @if (Route::has($card['route']))
-                        <div class="card-footer bg-transparent border-top-0 py-2">
-                            <a class="d-flex justify-content-between align-items-center text-decoration-none text-medium-emphasis small fw-semibold"
+                        <div class="card-footer bg-white bg-opacity-10 border-top-0 py-2">
+                            <a class="d-flex justify-content-between align-items-center text-decoration-none text-white small fw-semibold"
                                href="{{ route($card['route']) }}">
                                 <span>{{ __('View all') }}</span>
                                 <i class="ti ti-arrow-right"></i>
@@ -71,15 +71,15 @@
         {{-- ── Recent enrollments ───────────────────────────────── --}}
         <div class="col-lg-7">
             <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-                    <strong>{{ __('Recent Enrollments') }}</strong>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="ti ti-user-plus text-success me-2"></i>{{ __('Recent Enrollments') }}</h5>
                     @if (Route::has('backend.enrollments.index'))
                         <a href="{{ route('backend.enrollments.index') }}" class="small text-decoration-none">{{ __('See all') }}</a>
                     @endif
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="text-medium-emphasis small text-uppercase">
+                        <thead class="text-muted small text-uppercase">
                             <tr>
                                 <th>{{ __('Student') }}</th>
                                 <th>{{ __('Course') }}</th>
@@ -91,13 +91,13 @@
                             @forelse ($recentEnrollments as $enrollment)
                                 <tr>
                                     <td>{{ $enrollment->student->name ?? __('Unknown') }}</td>
-                                    <td class="text-medium-emphasis">{{ $enrollment->course->title ?? __('—') }}</td>
+                                    <td class="text-muted">{{ $enrollment->course->title ?? __('—') }}</td>
                                     <td>{!! $enrollment->status_label ?? '' !!}</td>
-                                    <td class="text-end text-medium-emphasis small">{{ optional($enrollment->created_at)->diffForHumans() }}</td>
+                                    <td class="text-end text-muted small">{{ optional($enrollment->created_at)->diffForHumans() }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-medium-emphasis py-4">
+                                    <td colspan="4" class="text-center text-muted py-4">
                                         <i class="ti ti-inbox fs-3 d-block mb-1"></i>{{ __('No enrollments yet') }}
                                     </td>
                                 </tr>
@@ -106,23 +106,75 @@
                     </table>
                 </div>
             </div>
+
+            {{-- ── Module catalogue: per-course module count by kind ─────────── --}}
+            @if (! empty($moduleCatalogue['rows']))
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="ti ti-book text-info me-2"></i>{{ __('Module Catalogue') }}
+                            <span class="text-muted fw-normal small">— {{ __(':n module entries across :c courses', ['n' => $moduleCatalogue['grandTotal'], 'c' => count($moduleCatalogue['rows'])]) }}</span>
+                        </h5>
+                        @if (Route::has('backend.courses.index'))
+                            <a href="{{ route('backend.courses.index') }}" class="small text-decoration-none">{{ __('See all') }}</a>
+                        @endif
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="text-muted small text-uppercase">
+                                <tr>
+                                    <th>{{ __('Course') }}</th>
+                                    @foreach ($moduleCatalogue['kinds'] as $label)
+                                        <th class="text-center">{{ $label }}</th>
+                                    @endforeach
+                                    <th class="text-center">{{ __('Total') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($moduleCatalogue['rows'] as $row)
+                                    <tr>
+                                        <td class="fw-semibold">{{ $row['title'] }}</td>
+                                        @foreach ($row['counts'] as $count)
+                                            <td class="text-center {{ $count === 0 ? 'text-muted' : '' }}">{{ $count }}</td>
+                                        @endforeach
+                                        <td class="text-center fw-semibold">{{ $row['total'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                            <tfoot class="border-top">
+                                <tr class="fw-bold">
+                                    <td>{{ __('Total') }}</td>
+                                    @foreach ($moduleCatalogue['totals'] as $total)
+                                        <td class="text-center">{{ $total }}</td>
+                                    @endforeach
+                                    <td class="text-center">{{ $moduleCatalogue['grandTotal'] }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            @endif
+
         </div>
 
         {{-- ── Enrollment status + recent students ──────────────── --}}
         <div class="col-lg-5">
             @if (! empty($enrollmentStatus))
                 <div class="card mb-4 border-0 shadow-sm">
-                    <div class="card-header bg-transparent"><strong>{{ __('Enrollment Status') }}</strong></div>
+                    <div class="card-header"><h5 class="card-title mb-0"><i class="ti ti-chart-donut text-primary me-2"></i>{{ __('Enrollment Status') }}</h5></div>
                     <div class="card-body">
                         @php $totalEnr = collect($enrollmentStatus)->sum('count') ?: 1; @endphp
                         @foreach ($enrollmentStatus as $row)
-                            <div class="d-flex justify-content-between small mb-1">
-                                <span>{{ __($row['label']) }}</span>
-                                <span class="fw-semibold">{{ number_format($row['count']) }}</span>
+                            @php $pct = round($row['count'] / $totalEnr * 100); @endphp
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span><i class="ti ti-point text-{{ $row['color'] }}"></i> {{ __($row['label']) }}</span>
+                                <span class="text-muted">
+                                    <span class="fw-semibold text-body">{{ number_format($row['count']) }}</span> · {{ $pct }}%
+                                </span>
                             </div>
-                            <div class="progress progress-thin mb-3">
+                            <div class="progress progress-xs mb-3">
                                 <div class="progress-bar bg-{{ $row['color'] }}" role="progressbar"
-                                     style="width: {{ round($row['count'] / $totalEnr * 100) }}%"></div>
+                                     style="width: {{ $pct }}%"></div>
                             </div>
                         @endforeach
                     </div>
@@ -130,8 +182,8 @@
             @endif
 
             <div class="card mb-4 border-0 shadow-sm">
-                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
-                    <strong>{{ __('New Students') }}</strong>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0"><i class="ti ti-users text-danger me-2"></i>{{ __('New Students') }}</h5>
                     @if (Route::has('backend.students.index'))
                         <a href="{{ route('backend.students.index') }}" class="small text-decoration-none">{{ __('See all') }}</a>
                     @endif
@@ -145,12 +197,12 @@
                             </span>
                             <div class="min-w-0 flex-grow-1">
                                 <div class="fw-semibold text-truncate">{{ $student->name }}</div>
-                                <div class="small text-medium-emphasis text-truncate">{{ $student->email }}</div>
+                                <div class="small text-muted text-truncate">{{ $student->email }}</div>
                             </div>
-                            <span class="small text-medium-emphasis">{{ optional($student->created_at)->diffForHumans() }}</span>
+                            <span class="small text-muted">{{ optional($student->created_at)->diffForHumans() }}</span>
                         </li>
                     @empty
-                        <li class="list-group-item text-center text-medium-emphasis py-4">
+                        <li class="list-group-item text-center text-muted py-4">
                             <i class="ti ti-user-off fs-3 d-block mb-1"></i>{{ __('No students yet') }}
                         </li>
                     @endforelse

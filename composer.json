@@ -23,7 +23,7 @@
         "nasirkhan/laravel-jodit": "^1.0.0",
         "nasirkhan/module-manager": "^6.7",
         "opcodesio/log-viewer": "^3.21",
-        "predis/predis": "^3.4",
+        "predis/predis": "^3.5",
         "spatie/laravel-activitylog": "^4.10",
         "spatie/laravel-backup": "^9.2|^10.0",
         "spatie/laravel-medialibrary": "^11.12",

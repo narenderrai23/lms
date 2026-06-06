@@ -1,0 +1,13 @@
+{
+    "name": "MailManager",
+    "alias": "mailmanager",
+    "description": "Admin mail management: SMTP settings and email templates.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MailManager\\Providers\\MailManagerServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

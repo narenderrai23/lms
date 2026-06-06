@@ -25,6 +25,7 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
 // ── Admin backend — manage students (web guard + view_backend) ────────────────
 Route::prefix('admin')->name('backend.')->middleware(['web', 'auth', 'can:view_backend'])->group(function () {
     $module = 'students';
+    Route::get("{$module}/centers",     [StudentsController::class, 'centersAjax'])->name("{$module}.centers");
     Route::get("{$module}/index_data",  [StudentsController::class, 'index_data'])->name("{$module}.index_data");
     Route::get("{$module}/index_list",  [StudentsController::class, 'index_list'])->name("{$module}.index_list");
     Route::get("{$module}/trashed",     [StudentsController::class, 'trashed'])->name("{$module}.trashed");

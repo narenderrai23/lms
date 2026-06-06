@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 use Modules\Center\database\seeders\CenterDatabaseSeeder;
 use Modules\Course\database\seeders\CourseDatabaseSeeder;
+use Modules\MailManager\database\seeders\MailManagerDatabaseSeeder;
 use Modules\Student\database\seeders\StudentDatabaseSeeder;
 use Modules\Trainer\database\seeders\TrainerDatabaseSeeder;
 
@@ -40,6 +41,9 @@ class DatabaseSeeder extends Seeder
         // Seed portal login accounts and sample data
         $this->call(StudentDatabaseSeeder::class);
         $this->call(TrainerDatabaseSeeder::class);
+
+        // Seed default email templates (welcome, password reset, …)
+        $this->call(MailManagerDatabaseSeeder::class);
 
         Schema::enableForeignKeyConstraints();
 

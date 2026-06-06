@@ -62,21 +62,12 @@
     </div>
 @endsection
 
-@push("after-styles")
-    <!-- DataTables Core and Extensions -->
-    <link rel="stylesheet" href="{{ asset("vendor/datatable/datatables.min.css") }}" />
-@endpush
-
 @push("after-scripts")
-    <!-- DataTables Core and Extensions -->
-    <script type="module" src="{{ asset("vendor/datatable/datatables.min.js") }}"></script>
+    @include('backend.includes.datatable')
 
     <script type="module">
-        $('#datatable').DataTable({
-            processing: true,
-            serverSide: true,
+        initDataTable('#datatable', {
             autoWidth: true,
-            responsive: true,
             ajax: '{{ route("backend.$module_name.index_data") }}',
             columns: [
                 {

@@ -2,16 +2,21 @@
 
 namespace Modules\Student\Models;
 
+use App\Models\Traits\HasTableColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Modules\Center\Models\Center;
+use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
 
 class Student extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, HasTableColumns, Notifiable, SoftDeletes;
 
     protected $guard = 'student';
 
@@ -28,8 +33,7 @@ class Student extends Authenticatable
         'avatar',
         'status',
         'enrollment_number',
-        'course',
-        'batch',
+        'center_id',
         'last_login',
         'last_ip',
     ];
@@ -105,8 +109,7 @@ class Student extends Authenticatable
      * Course enrollments for this student.
      *
      * The course_enrollments table is the source of truth for which courses a
-     * student is taking; the legacy `course`/`batch` string columns are kept
-     * only for backward-compatible display.
+     * student is taking (see {@see courses()} for the relational view).
      */
     public function enrollments(): HasMany
     {
@@ -119,5 +122,26 @@ class Student extends Authenticatable
     public function activeEnrollments(): HasMany
     {
         return $this->enrollments()->active();
+    }
+
+    /**
+     * The center this student belongs to.
+     */
+    public function center(): BelongsTo
+    {
+        return $this->belongsTo(Center::class);
+    }
+
+    /**
+     * Courses this student is enrolled in (many-to-many through course_enrollments).
+     *
+     * This is the relational view of {@see enrollments()}; use enrollments() when
+     * you need the pivot row's progress data (module completions, content views).
+     */
+    public function courses(): BelongsToMany
+    {
+        return $this->belongsToMany(Course::class, 'course_enrollments')
+            ->withPivot(['status', 'started_at', 'expires_at'])
+            ->withTimestamps();
     }
 }

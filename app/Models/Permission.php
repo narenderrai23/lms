@@ -51,6 +51,12 @@ class Permission extends \Spatie\Permission\Models\Permission
             'add_enrollments',
             'edit_enrollments',
             'delete_enrollments',
+
+            'view_email_templates',
+            'add_email_templates',
+            'edit_email_templates',
+            'delete_email_templates',
+            'restore_email_templates',
         ];
     }
 

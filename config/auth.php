@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Modules\Center\Models\CenterUser;
+use Modules\Center\Models\Center;
 use Modules\Student\Models\Student;
 use Modules\Trainer\Models\Trainer;
 
@@ -56,7 +56,7 @@ return [
 
         'center_users' => [
             'driver' => 'eloquent',
-            'model'  => CenterUser::class,
+            'model'  => Center::class,
         ],
     ],
 

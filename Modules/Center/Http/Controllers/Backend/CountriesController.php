@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Modules\Center\Http\Requests\StoreCountryRequest;
+use Modules\Center\Http\Requests\UpdateCountryRequest;
 use Modules\Center\Models\Country;
 use Yajra\DataTables\DataTables;
 
@@ -95,13 +97,9 @@ class CountriesController extends Controller
     {
         extract($this->moduleContext());
 
-        $validated = $request->validate([
-            'name'      => 'required|string|max:191|unique:countries,name',
-            'iso2'      => 'nullable|string|max:2',
-            'iso3'      => 'nullable|string|max:3',
-            'phonecode' => 'nullable|string|max:20',
-            'currency'  => 'nullable|string|max:10',
-        ]);
+        // Validation handled by StoreCountryRequest (resolved from the container
+        // to keep the Request-typed signature consistent across the module).
+        $validated = app(StoreCountryRequest::class)->validated();
 
         $country = Country::create($validated);
 
@@ -141,13 +139,9 @@ class CountriesController extends Controller
     {
         extract($this->moduleContext());
 
-        $validated = $request->validate([
-            'name'      => "required|string|max:191|unique:countries,name,{$id}",
-            'iso2'      => 'nullable|string|max:2',
-            'iso3'      => 'nullable|string|max:3',
-            'phonecode' => 'nullable|string|max:20',
-            'currency'  => 'nullable|string|max:10',
-        ]);
+        // Validation handled by UpdateCountryRequest (resolved from the container
+        // to keep the Request-typed signature consistent across the module).
+        $validated = app(UpdateCountryRequest::class)->validated();
 
         $country = Country::findOrFail($id);
         $country->update($validated);

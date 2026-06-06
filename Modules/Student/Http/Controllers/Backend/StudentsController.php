@@ -10,8 +10,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Modules\Center\Models\Center;
 use Modules\Course\Models\Course;
+use Modules\MailManager\Models\EmailTemplate;
+use Modules\Student\Http\Requests\StoreStudentRequest;
+use Modules\Student\Http\Requests\UpdateStudentRequest;
 use Modules\Student\Models\Student;
 use Yajra\DataTables\DataTables;
 
@@ -42,14 +48,27 @@ class StudentsController extends BackendBaseController
      */
     public function index_data(): JsonResponse
     {
-        $data = Student::select('students.*');
+        $data = Student::select('students.*')->with(['center:id,name', 'enrollments.course:id,title']);
 
         return DataTables::of($data)
             ->addColumn('status_label', fn ($r) => $r->status_label)
+            ->addColumn('center', fn ($r) => $r->center?->name ?? '—')
+            ->addColumn('courses', function ($r) {
+                $titles = $r->enrollments->map(fn ($e) => $e->course?->title)->filter();
+
+                return $titles->isEmpty()
+                    ? '—'
+                    : $titles->map(fn ($t) => '<span class="badge bg-info">'.e($t).'</span>')->implode(' ');
+            })
             ->addColumn('action', function ($row) {
                 $module_name = $this->module_name;
 
-                return view('backend.includes.action_column', compact('module_name'))->with('data', $row);
+                // The "Assign Course" trigger lives in the shared action_column
+                // partial; enable it per-row with the assignCourse flag.
+                return view('backend.includes.action_column', compact('module_name'))
+                    ->with('data', $row)
+                    ->with('assignCourse', true)
+                    ->render();
             })
             ->editColumn('name', fn ($r) => '<strong>'.e($r->name).'</strong>')
             ->editColumn('enrollment_number', fn ($r) => $r->enrollment_number
@@ -62,7 +81,7 @@ class StudentsController extends BackendBaseController
                     ? $row->updated_at->diffForHumans()
                     : $row->updated_at->isoFormat('llll');
             })
-            ->rawColumns(['name', 'enrollment_number', 'status_label', 'action'])
+            ->rawColumns(['name', 'enrollment_number', 'courses', 'status_label', 'action'])
             ->make(true);
     }
 
@@ -78,7 +97,12 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Show';
 
-        $student = Student::with(['enrollments.course:id,title'])->findOrFail($id);
+        // progressPercent() walks each enrollment's course->modules, so eager-load
+        // the nested modules to avoid lazy-load (which is disabled) and N+1 queries.
+        $student = Student::with([
+            'enrollments.course:id,title',
+            'enrollments.course.modules:id,course_id,position,requires_trainer_approval',
+        ])->findOrFail($id);
 
         $enrolledCourseIds = $student->enrollments->pluck('course_id')->all();
         $availableCourses = Course::whereNotIn('id', $enrolledCourseIds)
@@ -94,20 +118,82 @@ class StudentsController extends BackendBaseController
     }
 
     /**
+     * Select2 AJAX feed of active centers (id => center id, text => name).
+     */
+    public function centersAjax(Request $request): JsonResponse
+    {
+        return $this->select2Feed(
+            Center::where('status', 1)->orderBy('name'),
+            'name',
+            $request,
+            'id'
+        );
+    }
+
+    /**
+     * Shared select2 AJAX responder: searches $textColumn on the given query and
+     * returns {results, pagination}. Each option's text is $textColumn; its id is
+     * $idColumn when given (relational FK), otherwise the text value itself (for
+     * fields that store a plain label string).
+     */
+    private function select2Feed($query, string $textColumn, Request $request, ?string $idColumn = null): JsonResponse
+    {
+        $idColumn = $idColumn ?? $textColumn;
+        $search   = trim((string) $request->get('q', ''));
+        $page     = max(1, (int) $request->get('page', 1));
+        $perPage  = 20;
+
+        if ($search !== '') {
+            $query->where($textColumn, 'like', "%{$search}%");
+        }
+
+        $total = (clone $query)->count();
+        $items = $query->forPage($page, $perPage)->get();
+
+        return response()->json([
+            'results' => $items->map(fn ($row) => [
+                'id'   => $row->{$idColumn},
+                'text' => $row->{$textColumn},
+            ])->values(),
+            'pagination' => ['more' => ($page * $perPage) < $total],
+        ]);
+    }
+
+    /**
      * Store a new student. Password is auto-generated; admin resets later.
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate($this->rules());
+        // Validation lives in the FormRequest. The base controller's store() is
+        // typed store(Request $request), so we can't method-inject a narrower
+        // FormRequest here — resolve it from the container, which validates.
+        $validated = app(StoreStudentRequest::class)->validated();
 
         extract($this->moduleContext());
 
         $module_action = 'Store';
 
-        $data = $request->except(['_token', '_method', 'password', 'enrollment_number']);
+        $data = collect($validated)->except('courses')->all();
         $data['password'] = Str::password(12);
 
-        $student = DB::transaction(fn () => Student::create($data));
+        // Courses to enrol the new student in (creates course_enrollments rows).
+        $courseIds = collect($validated['courses'] ?? [])->filter()->unique()->values();
+
+        $student = DB::transaction(function () use ($data, $courseIds) {
+            $student = Student::create($data);
+
+            foreach ($courseIds as $courseId) {
+                $student->enrollments()->create([
+                    'course_id'  => $courseId,
+                    'started_at' => now(),
+                    'status'     => 1, // Active
+                ]);
+            }
+
+            return $student;
+        });
+
+        $this->sendWelcomeEmail($student);
 
         flash("New '".Str::singular($module_title)."' Added. A random password was generated — use password reset to set credentials.")->success()->important();
 
@@ -117,17 +203,51 @@ class StudentsController extends BackendBaseController
     }
 
     /**
+     * Send the "welcome" email to a newly registered student using the
+     * admin-managed MailManager template. Failures are logged, never thrown —
+     * a mail/SMTP problem must not roll back or block student creation.
+     */
+    protected function sendWelcomeEmail(Student $student): void
+    {
+        // MailManager is an optional module; skip cleanly if it's unavailable.
+        if (! class_exists(EmailTemplate::class)) {
+            return;
+        }
+
+        $template = EmailTemplate::findByKey('welcome');
+
+        if (! $template || empty($student->email)) {
+            return;
+        }
+
+        $rendered = $template->render([
+            'name'      => $student->name,
+            'email'     => $student->email,
+            'app_name'  => config('app.name'),
+            'reset_url' => route('student.login'),
+        ]);
+
+        try {
+            Mail::html($rendered['body'], function ($message) use ($student, $rendered) {
+                $message->to($student->email)->subject($rendered['subject']);
+            });
+        } catch (\Throwable $e) {
+            Log::warning("Welcome email failed for student {$student->id}: ".$e->getMessage());
+        }
+    }
+
+    /**
      * Update an existing student. Password is never changed here.
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        $request->validate($this->rules($id));
+        $validated = app(UpdateStudentRequest::class)->validated();
 
         extract($this->moduleContext());
 
         $module_action = 'Update';
 
-        $data = $request->except(['_token', '_method', 'password', 'enrollment_number']);
+        $data = collect($validated)->except('courses')->all();
 
         $student = DB::transaction(function () use ($data, $id) {
             $record = Student::findOrFail($id);
@@ -141,29 +261,5 @@ class StudentsController extends BackendBaseController
         logUserAccess("{$module_title} {$module_action} | Id: {$student->id}");
 
         return redirect()->route("backend.{$module_name}.show", $student->id);
-    }
-
-    /**
-     * Validation rules shared by store/update.
-     *
-     * @param  int|null  $id  Ignore this id for unique checks (on update).
-     */
-    private function rules($id = null): array
-    {
-        $emailUnique = 'unique:students,email'.($id ? ",{$id}" : '');
-
-        // enrollment_number is server-generated (see Student::booted) and is not
-        // accepted from the form, so it is intentionally not validated here.
-        return [
-            'name'              => ['required', 'string', 'max:255'],
-            'email'             => ['required', 'email', 'max:255', $emailUnique],
-            'mobile'            => ['nullable', 'string', 'max:20'],
-            'gender'            => ['nullable', 'in:male,female,other'],
-            'date_of_birth'     => ['nullable', 'date'],
-            'address'           => ['nullable', 'string', 'max:500'],
-            'course'            => ['nullable', 'string', 'max:255'],
-            'batch'             => ['nullable', 'string', 'max:255'],
-            'status'            => ['required', 'integer', 'in:0,1,2'],
-        ];
     }
 }

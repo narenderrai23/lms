@@ -3,7 +3,7 @@
 namespace Modules\Center\database\seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CenterDatabaseSeeder extends Seeder
 {
@@ -19,7 +19,9 @@ class CenterDatabaseSeeder extends Seeder
      */
     public function run()
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        // Driver-agnostic FK toggle (raw SET FOREIGN_KEY_CHECKS is MySQL-only and
+        // breaks on the SQLite test database).
+        Schema::disableForeignKeyConstraints();
 
         // Seed countries first (states depend on countries)
         $this->call(CountrySeeder::class);
@@ -33,10 +35,10 @@ class CenterDatabaseSeeder extends Seeder
         $this->call(CenterMasterSeeder::class);
         echo " Insert: centers\n\n";
 
-        // Seed center portal login accounts
-        $this->call(CenterUserSeeder::class);
-        echo " Insert: center users\n\n";
+        // Seed the center portal login (a Center is now its own login account)
+        $this->call(CenterLoginSeeder::class);
+        echo " Insert: center login\n\n";
 
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        Schema::enableForeignKeyConstraints();
     }
 }

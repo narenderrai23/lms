@@ -3,7 +3,7 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Modules\Center\Models\CenterUser;
+use Modules\Center\Models\Center;
 use Modules\Student\Models\Student;
 use Modules\Trainer\Models\Trainer;
 use Tests\TestCase;
@@ -24,7 +24,7 @@ class MultiAuthRedirectTest extends TestCase
             ->get('/admin/login')
             ->assertRedirect('/admin/dashboard');
 
-        $this->actingAs((new CenterUser)->forceFill(['id' => 1]), 'center')
+        $this->actingAs((new Center)->forceFill(['id' => 1]), 'center')
             ->get('/center/login')
             ->assertRedirect('/center/dashboard');
 

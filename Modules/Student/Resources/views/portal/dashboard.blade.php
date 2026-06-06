@@ -32,6 +32,17 @@
 
     $greeting = (int) now()->format('G') < 12 ? __('Good morning')
               : ((int) now()->format('G') < 17 ? __('Good afternoon') : __('Good evening'));
+
+    // Module "kind" → [label, tailwind badge tone] for the modules table.
+    $kinds = [
+        'theory'     => [__('course::text.kind_theory'),     'bg-brand-50 text-brand-600'],
+        'practical'  => [__('course::text.kind_practical'),  'bg-sky-50 text-sky-600'],
+        'live'       => [__('course::text.kind_live'),       'bg-amber-50 text-amber-600'],
+        'assessment' => [__('course::text.kind_assessment'), 'bg-pink-50 text-pink-600'],
+    ];
+    $kindMeta = fn ($k) => $kinds[$k] ?? [Str::title($k), 'bg-slate-100 text-slate-500'];
+
+    $totalModules = $enrollments->sum(fn ($e) => $e->course->modules->count());
 @endphp
 
 @section('content')
@@ -161,6 +172,73 @@
                     @endforeach
                 </div>
             @endif
+        </div>
+
+        {{-- ═══════════════ COURSE MODULES — one card per course ═══════════════ --}}
+        <div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold">{{ __('Course Modules') }}</h3>
+                <span class="text-xs text-slate-400">{{ __(':n modules', ['n' => $totalModules]) }}</span>
+            </div>
+
+            @forelse ($enrollments as $enrollment)
+                @php $course = $enrollment->course; @endphp
+                {{-- Separate modules card for each enrolled course --}}
+                <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 overflow-hidden mb-5 last:mb-0">
+                    {{-- Card header: course title + module count --}}
+                    <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+                        <a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}"
+                           class="flex items-center gap-3 min-w-0 group">
+                            <span class="grid place-items-center w-10 h-10 rounded-xl bg-brand-grad text-white text-lg shrink-0">
+                                <i class="ti ti-book"></i>
+                            </span>
+                            <span class="font-bold truncate group-hover:text-brand-600 transition">{{ $course->title }}</span>
+                        </a>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 shrink-0">
+                            {{ __(':n modules', ['n' => $course->modules->count()]) }}
+                        </span>
+                    </div>
+
+                    {{-- Modules table for this course --}}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-xs uppercase tracking-wide text-slate-400 border-b border-slate-100">
+                                    <th class="px-5 py-3 font-semibold text-center w-10">#</th>
+                                    <th class="px-5 py-3 font-semibold">{{ __('Module') }}</th>
+                                    <th class="px-5 py-3 font-semibold">{{ __('Kind') }}</th>
+                                    <th class="px-5 py-3 font-semibold">{{ __('Summary') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($course->modules as $module)
+                                    @php [$kindLabel, $kindTone] = $kindMeta($module->kind); @endphp
+                                    <tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60 transition">
+                                        <td class="px-5 py-3 align-top text-center text-slate-400 tabular-nums">{{ $module->position }}</td>
+                                        <td class="px-5 py-3 align-top font-semibold">{{ $module->title }}</td>
+                                        <td class="px-5 py-3 align-top">
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $kindTone }}">{{ $kindLabel }}</span>
+                                        </td>
+                                        <td class="px-5 py-3 align-top text-slate-500 max-w-xs">{{ Str::limit($module->summary, 90) ?: '—' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="px-5 py-8 text-center text-slate-400">
+                                            <i class="ti ti-list text-2xl"></i>
+                                            <p class="text-sm mt-1">{{ __('No modules in this course yet') }}</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @empty
+                <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 py-12 text-center text-slate-400">
+                    <i class="ti ti-list text-3xl"></i>
+                    <p class="text-sm mt-2">{{ __('No course modules yet') }}</p>
+                </div>
+            @endforelse
         </div>
     </div>
 

@@ -4,6 +4,7 @@ namespace Modules\Student\database\seeders;
 
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Modules\Center\Models\Center;
 use Modules\Student\Models\Student;
 
 class StudentDatabaseSeeder extends Seeder
@@ -16,6 +17,11 @@ class StudentDatabaseSeeder extends Seeder
     {
         $now = Carbon::now();
 
+        // center_id is required, so map each demo student to a real center
+        // (centers are seeded before students). Course enrolment is handled
+        // separately via course_enrollments.
+        $centerIds = Center::orderBy('id')->pluck('id');
+
         $students = [
             [
                 'name'              => 'Demo Student',
@@ -27,8 +33,7 @@ class StudentDatabaseSeeder extends Seeder
                 'date_of_birth'     => '2001-04-12',
                 'address'           => 'Demo student address',
                 'enrollment_number' => 'STU100001',
-                'course'            => 'Wellness Program',
-                'batch'             => 'Batch A',
+                'center_id'         => $centerIds->get(0),
                 'status'            => 1,
                 'created_at'        => $now,
                 'updated_at'        => $now,
@@ -43,8 +48,7 @@ class StudentDatabaseSeeder extends Seeder
                 'date_of_birth'     => '2000-08-20',
                 'address'           => 'Sample student address',
                 'enrollment_number' => 'STU100002',
-                'course'            => 'Fitness Program',
-                'batch'             => 'Batch B',
+                'center_id'         => $centerIds->get(1) ?? $centerIds->get(0),
                 'status'            => 1,
                 'created_at'        => $now,
                 'updated_at'        => $now,
@@ -59,8 +63,7 @@ class StudentDatabaseSeeder extends Seeder
                 'date_of_birth'     => '1999-11-05',
                 'address'           => 'Mumbai, Maharashtra',
                 'enrollment_number' => 'STU100003',
-                'course'            => 'Yoga Program',
-                'batch'             => 'Batch A',
+                'center_id'         => $centerIds->get(2) ?? $centerIds->get(0),
                 'status'            => 1,
                 'created_at'        => $now,
                 'updated_at'        => $now,

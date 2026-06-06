@@ -3,9 +3,9 @@
 namespace Modules\Settings\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
+use Modules\Settings\Http\Requests\SettingRequest;
 use Modules\Settings\Models\Setting;
 
 class SettingController extends Controller
@@ -64,7 +64,7 @@ class SettingController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(SettingRequest $request)
     {
         $module_title = $this->module_title;
         $module_name = $this->module_name;
@@ -77,7 +77,7 @@ class SettingController extends Controller
 
         $rules = Setting::getValidationRules();
 
-        $data = $request->validate($rules);
+        $data = $request->validated();
 
         $validSettings = array_keys($rules);
 

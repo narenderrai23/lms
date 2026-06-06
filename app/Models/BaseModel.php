@@ -3,19 +3,19 @@
 namespace App\Models;
 
 use App\Models\Traits\HasHashedMediaTrait;
+use App\Models\Traits\HasTableColumns;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class BaseModel extends Model implements HasMedia
 {
-    use HasHashedMediaTrait, SoftDeletes;
+    use HasHashedMediaTrait, HasTableColumns, SoftDeletes;
 
     protected $guarded = [
         'id',
@@ -61,34 +61,6 @@ class BaseModel extends Model implements HasMedia
             ->width(300)
             ->height(300)
             ->quality(70);
-    }
-
-    /**
-     * Get the list of all the Columns of the table.
-     *
-     * @return array Column names array
-     */
-    public function getTableColumns()
-    {
-        $table_name = DB::getTablePrefix().$this->getTable();
-
-        $columns = match (config('database.default')) {
-            'sqlite' => DB::select("PRAGMA table_info({$table_name});"),
-            'mysql', 'mariadb' => array_map(function ($column) {
-                return [
-                    'name' => $column->Field,
-                    'type' => $column->Type,
-                    'notnull' => $column->Null,
-                    'key' => $column->Key,
-                    'default' => $column->Default,
-                    'extra' => $column->Extra,
-                ];
-            }, DB::select('SHOW COLUMNS FROM '.$table_name)),
-            'pgsql' => DB::select("SELECT column_name AS \"Field\", data_type AS \"Type\" FROM information_schema.columns WHERE table_name = '{$table_name}';"),
-            default => null,
-        };
-
-        return json_decode(json_encode($columns));
     }
 
     /**

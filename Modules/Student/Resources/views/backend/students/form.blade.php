@@ -50,6 +50,7 @@
     <div class="col-12 col-sm-4 mb-3">
         <div class="form-group">
             <label for="mobile" class="form-label">@lang('student::text.mobile')</label>
+            {!! field_required('required') !!}
 
             <input type="text"
                    name="mobile"
@@ -57,6 +58,7 @@
                    class="form-control"
                    maxlength="20"
                    placeholder="@lang('student::text.mobile')"
+                   required
                    value="{{ old('mobile', $data->mobile ?? '') }}">
         </div>
     </div>
@@ -87,7 +89,7 @@
     </div>
 </div>
 
-{{-- ── Row 3: Enrollment No. / Course / Batch ─────────────────── --}}
+{{-- ── Row 3: Enrollment No. / Center ──────────────────────────── --}}
 <div class="row">
     <div class="col-12 col-sm-4 mb-3">
         <div class="form-group">
@@ -105,27 +107,23 @@
 
     <div class="col-12 col-sm-4 mb-3">
         <div class="form-group">
-            <label for="course" class="form-label">@lang('student::text.course')</label>
+            <label for="center" class="form-label">@lang('student::text.center')</label>
+            {!! field_required('required') !!}
 
-            <input type="text"
-                   name="course"
-                   id="course"
-                   class="form-control"
-                   placeholder="@lang('student::text.course')"
-                   value="{{ old('course', $data->course ?? '') }}">
-        </div>
-    </div>
-
-    <div class="col-12 col-sm-4 mb-3">
-        <div class="form-group">
-            <label for="batch" class="form-label">@lang('student::text.batch')</label>
-
-            <input type="text"
-                   name="batch"
-                   id="batch"
-                   class="form-control"
-                   placeholder="@lang('student::text.batch')"
-                   value="{{ old('batch', $data->batch ?? '') }}">
+            {{-- Stores center_id; the label is resolved for the saved/old value so
+                 select2 shows it without an extra AJAX round-trip. --}}
+            @php
+                $selectedCenterId = old('center_id', $data->center_id ?? '');
+                $selectedCenterName = $selectedCenterId
+                    ? optional(\Modules\Center\Models\Center::find($selectedCenterId))->name
+                    : '';
+            @endphp
+            <select name="center_id" id="center" class="form-select select2-ajax" style="width:100%;" required>
+                <option value=""></option>
+                @if ($selectedCenterId !== '' && $selectedCenterName)
+                    <option value="{{ $selectedCenterId }}" selected>{{ $selectedCenterName }}</option>
+                @endif
+            </select>
         </div>
     </div>
 </div>
@@ -146,6 +144,29 @@
 </div>
 
 @empty($data)
+    {{-- ── Course enrolments (create only) ─────────────────────────────
+         Selected courses become course_enrollments rows for the new student.
+         On edit, enrolments are managed from the student show page. --}}
+    <div class="row">
+        <div class="col-12 mb-3">
+            <div class="form-group">
+                <label for="courses" class="form-label">@lang('student::text.courses')</label>
+                {!! field_required('required') !!}
+
+                @php $selectedCourses = collect(old('courses', [])); @endphp
+                <select name="courses[]" id="courses" class="form-select select2" multiple required
+                        data-placeholder="@lang('student::text.courses')">
+                    @foreach (\Modules\Course\Models\Course::active()->orderBy('title')->get(['id', 'title']) as $course)
+                        <option value="{{ $course->id }}" {{ $selectedCourses->contains($course->id) ? 'selected' : '' }}>{{ $course->title }}</option>
+                    @endforeach
+                </select>
+                <small class="form-text text-muted">@lang('student::text.courses_help')</small>
+            </div>
+        </div>
+    </div>
+@endempty
+
+@empty($data)
     <div class="alert alert-info">
         <i class="ti ti-info-circle"></i>
         A random password is generated automatically. The student should use the password-reset flow to set their own.
@@ -153,3 +174,40 @@
 @endempty
 
 <x-library.select2 />
+
+@push('after-scripts')
+    <script>
+        $(function () {
+            // Initialise an AJAX-backed select2. `select2-ajax` is deliberately
+            // NOT `select2`, so the global initialiser skips these and we control
+            // the remote data source here.
+            function ajaxSelect2(selector, url, placeholder) {
+                $(selector).select2({
+                    theme: 'default',
+                    width: '100%',
+                    placeholder: placeholder,
+                    allowClear: true,
+                    minimumInputLength: 0,
+                    ajax: {
+                        url: url,
+                        dataType: 'json',
+                        delay: 250,
+                        data: function (params) {
+                            return { q: params.term, page: params.page || 1 };
+                        },
+                        processResults: function (data, params) {
+                            params.page = params.page || 1;
+                            return {
+                                results: data.results,
+                                pagination: { more: data.pagination.more }
+                            };
+                        },
+                        cache: true
+                    }
+                });
+            }
+
+            ajaxSelect2('#center', '{{ route('backend.students.centers') }}', '@lang('student::text.center')');
+        });
+    </script>
+@endpush

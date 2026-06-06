@@ -6,6 +6,12 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Timestamp 2026_05_28_100050 — runs AFTER centers (2026_05_18) so the
+     * center_id foreign key resolves, and BEFORE course_enrollments (100300),
+     * which references students. The student↔course link lives in
+     * course_enrollments, so there is no course_id column here.
+     */
     public function up(): void
     {
         Schema::create('students', function (Blueprint $table) {
@@ -20,8 +26,11 @@ return new class extends Migration
             $table->text('address')->nullable();
             $table->string('avatar')->nullable()->default('img/default-avatar.jpg');
             $table->string('enrollment_number')->nullable()->unique();
-            $table->string('course')->nullable();
-            $table->string('batch')->nullable();
+
+            // A student belongs to a center; a center with students cannot be
+            // force-deleted. Course enrolment is tracked via course_enrollments.
+            $table->foreignId('center_id')->constrained('centers')->restrictOnDelete();
+
             $table->tinyInteger('status')->default(1)->unsigned()->comment('1=Active 0=Inactive 2=Pending');
             $table->string('last_ip', 45)->nullable();
             $table->timestamp('last_login')->nullable();

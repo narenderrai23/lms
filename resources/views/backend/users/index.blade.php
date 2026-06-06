@@ -53,19 +53,12 @@
     </div>
 @endsection
 
-@push("after-styles")
-    <link rel="stylesheet" href="{{ asset('vendor/datatable/datatables.min.css') }}" />
-@endpush
-
 @push("after-scripts")
-    <script src="{{ asset('vendor/datatable/datatables.min.js') }}"></script>
+    @include('backend.includes.datatable', ['module' => false])
     <script>
         $(document).ready(function () {
-            $('#datatable').DataTable({
-                processing: true,
-                serverSide: true,
+            initDataTable('#datatable', {
                 autoWidth: true,
-                responsive: true,
                 ajax: '{{ route("backend.$module_name.index_data") }}',
                 columns: [
                     { data: 'id',         name: 'id' },

@@ -34,8 +34,10 @@ class StudentFactory extends Factory
             'date_of_birth'     => $this->faker->date('Y-m-d', '-18 years'),
             'address'           => $this->faker->address(),
             'enrollment_number' => $this->faker->unique()->bothify('STU######'),
-            'course'            => $this->faker->randomElement(['Wellness Program', 'Fitness Program', 'Nutrition Program']),
-            'batch'             => $this->faker->randomElement(['Batch A', 'Batch B', 'Batch C']),
+            // center_id is required: reuse an existing center, else create one
+            // (keeps the factory usable in tests with an empty DB).
+            'center_id'         => \Modules\Center\Models\Center::query()->inRandomOrder()->value('id')
+                ?? \Modules\Center\Models\Center::factory(),
             'status'            => 1,
             'created_at'        => Carbon::now(),
             'updated_at'        => Carbon::now(),

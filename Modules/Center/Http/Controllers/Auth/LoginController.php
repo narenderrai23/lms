@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use Modules\Center\Models\CenterUser;
+use Modules\Center\Models\Center;
 
 class LoginController extends Controller
 {
@@ -81,9 +81,9 @@ class LoginController extends Controller
         return Str::transliterate('center|' . Str::lower($request->string('email')) . '|' . $request->ip());
     }
 
-    protected function findUserByEmail(string $email): ?CenterUser
+    protected function findUserByEmail(string $email): ?Center
     {
-        return CenterUser::where('email', $email)->first();
+        return Center::where('email', $email)->first();
     }
 
     protected function getRouteNamePrefix(): string

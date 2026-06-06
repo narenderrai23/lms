@@ -1,4 +1,51 @@
 <div class="text-end">
+    {{-- Opt-in "Assign Course" trigger for the shared modal (students list page).
+         Pass ->with('assignCourse', true) when rendering this partial. --}}
+    @if (($assignCourse ?? false) && auth()->user()?->can('add_enrollments'))
+        @php
+            // Courses this student is already enrolled in — fed to the modal so it can
+            // list their details on top and exclude them from the "assign" dropdown.
+            // Only enrollment columns/accessors that are already loaded are used here
+            // (no progress: that needs course.modules + completions, not loaded on the
+            // list page where lazy-loading is disabled).
+            $enrollStatuses = [
+                1 => ['Active', 'success'],
+                0 => ['Inactive', 'secondary'],
+                2 => ['Pending', 'warning'],
+                3 => ['Completed', 'info'],
+            ];
+            $enrolledCourses = collect($data->enrollments ?? [])
+                ->filter(fn ($e) => $e->course?->id)
+                ->map(function ($e) use ($enrollStatuses) {
+                    [$label, $class] = $enrollStatuses[(int) $e->status] ?? ['Unknown', 'secondary'];
+
+                    return [
+                        'id'           => $e->course->id,
+                        'title'        => $e->course->title,
+                        'status'       => $label,
+                        'status_class' => $class,
+                        'started_at'   => $e->started_at?->format('d M Y'),
+                        'expires_at'   => $e->expires_at?->format('d M Y'),
+                        'expired'      => (bool) $e->is_expired,
+                    ];
+                })
+                ->values();
+        @endphp
+        <button
+            type="button"
+            class="btn btn-success btn-sm m-1 assign-course-btn"
+            data-bs-toggle="modal"
+            data-bs-target="#assignCourseModal"
+            data-student-id="{{ $data->id }}"
+            data-student-name="{{ $data->name }}"
+            data-enrolled-courses="{{ $enrolledCourses->toJson() }}"
+            title="{{ __('course::text.assign_course') }}"
+            aria-label="{{ __('course::text.assign_course') }}"
+        >
+            <i class="ti ti-book" aria-hidden="true"></i>
+        </button>
+    @endif
+
     @can("edit_{$module_name}")
         <a
             class="btn btn-outline-primary btn-sm m-1"

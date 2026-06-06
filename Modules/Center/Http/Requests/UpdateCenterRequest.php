@@ -3,6 +3,7 @@
 namespace Modules\Center\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateCenterRequest extends FormRequest
 {
@@ -13,10 +14,11 @@ class UpdateCenterRequest extends FormRequest
 
     public function rules(): array
     {
+        // Resource route param is {center}; ignore it for the unique code check.
         $centerId = $this->route('center');
 
         return [
-            'code'        => ['required', 'string', 'max:20', "unique:centers,code,{$centerId}"],
+            'code'        => ['required', 'string', 'max:20', Rule::unique('centers', 'code')->ignore($centerId)],
             'name'        => ['required', 'string', 'max:255'],
             'mobile'      => ['required', 'string', 'max:15'],
             'mobile_alt'  => ['nullable', 'string', 'max:15'],
