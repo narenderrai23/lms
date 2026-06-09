@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------
-# Vibes Healthcare Limited – one-command project setup (Windows PowerShell)
+# VIBES Healthcare Limited – one-command project setup (Windows PowerShell)
 # Usage: .\setup.ps1 [--demo] [--skip-npm]
 # ---------------------------------------------------------------
 
@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 Write-Host ""
 Write-Host "╔════════════════════════════════════════════════════╗"
 Write-Host "║                                                    ║"
-Write-Host "║        Vibes Healthcare Limited – Project Setup             ║"
+Write-Host "║        VIBES Healthcare Limited – Project Setup             ║"
 Write-Host "║                                                    ║"
 Write-Host "╚════════════════════════════════════════════════════╝"
 Write-Host ""

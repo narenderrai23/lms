@@ -4,12 +4,14 @@ namespace Modules\Center\Http\Controllers\Backend;
 
 use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
+use App\Http\Controllers\Concerns\ProvidesSelect2Feed;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Center\Http\Requests\StoreCenterRequest;
 use Modules\Center\Http\Requests\UpdateCenterRequest;
@@ -19,6 +21,7 @@ use Yajra\DataTables\DataTables;
 class CentersController extends BackendBaseController
 {
     use Authorizable;
+    use ProvidesSelect2Feed;
 
     public function __construct()
     {
@@ -29,17 +32,30 @@ class CentersController extends BackendBaseController
         $this->module_model = Center::class;
     }
 
+    /**
+     * Select2 AJAX feed of centers (id => center id, text => name).
+     */
+    public function select2(Request $request): JsonResponse
+    {
+        return $this->select2Feed(Center::orderBy('name'), 'name', $request, 'id');
+    }
+
     /** @override */
     public function store(Request $request): RedirectResponse
     {
         // Validation handled by StoreCenterRequest (resolved from the container so
         // we can keep the BackendBaseController-compatible Request signature).
         // prepareForValidation() uppercases code/gst_no before validation.
-        $data = app(StoreCenterRequest::class)->validated();
+        $data = collect(app(StoreCenterRequest::class)->validated())->except('avatar')->all();
 
         extract($this->moduleContext());
 
         $module_action = 'Store';
+
+        // Profile/logo image → stored on the public disk; the path lands in the avatar column.
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/centers', 'public');
+        }
 
         $center = DB::transaction(fn () => Center::create($data));
 
@@ -56,11 +72,20 @@ class CentersController extends BackendBaseController
         // Validation handled by UpdateCenterRequest (resolved from the container so
         // we can keep the BackendBaseController-compatible Request signature).
         // prepareForValidation() uppercases code/gst_no before validation.
-        $data = app(UpdateCenterRequest::class)->validated();
+        $data = collect(app(UpdateCenterRequest::class)->validated())->except('avatar')->all();
 
         extract($this->moduleContext());
 
         $module_action = 'Update';
+
+        // Replace the profile/logo image when a new file is uploaded (old file cleaned up).
+        if ($request->hasFile('avatar')) {
+            $old = Center::find($id)?->avatar;
+            if ($old && str_starts_with($old, 'storage/')) {
+                Storage::disk('public')->delete(substr($old, strlen('storage/')));
+            }
+            $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/centers', 'public');
+        }
 
         $center = DB::transaction(function () use ($data, $id) {
             $record = Center::findOrFail($id);

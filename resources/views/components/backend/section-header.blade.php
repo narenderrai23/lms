@@ -1,60 +1,25 @@
-{{-- resources/views/components/backend/section-header.blade.php --}}
-
 @props([
-    'title' => null,
-    'breadcrumbs' => [],
+    'title' => '',
+    'icon' => null,
+    'subtitle' => null,
 ])
 
-<div class="card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3">
-
-    {{-- Left Side --}}
-    <div>
-
-        {{-- Title --}}
-        <h5 class="mb-1 d-flex align-items-center gap-2 flex-wrap">
-
-            @if ($title)
-                {{ $title }}
-            @else
-                {{ $slot }}
+<div {{ $attributes->class('card-header d-flex align-items-center justify-content-between flex-wrap row-gap-3') }}>
+    <div class="my-auto">
+        <h5 class="mb-0">
+            @if ($icon)
+                <i class="{{ $icon }}"></i>
             @endif
-
+            {{ $title }}
         </h5>
-
-        {{-- Breadcrumbs --}}
-        @if (count($breadcrumbs))
-            <nav>
-                <ol class="breadcrumb mb-0">
-                    @foreach ($breadcrumbs as $breadcrumb)
-
-                        @if (!$loop->last)
-                            <li class="breadcrumb-item">
-                                <a href="{{ $breadcrumb['url'] ?? 'javascript:void(0);' }}">
-                                    @if (isset($breadcrumb['icon']))
-                                        <i class="{{ $breadcrumb['icon'] }}"></i>
-                                    @endif
-
-                                    {{ $breadcrumb['label'] }}
-                                </a>
-                            </li>
-                        @else
-                            <li class="breadcrumb-item active">
-                                {{ $breadcrumb['label'] }}
-                            </li>
-                        @endif
-
-                    @endforeach
-                </ol>
-            </nav>
+        @if ($subtitle)
+            <p class="card-text text-muted mb-0">{{ $subtitle }}</p>
         @endif
-
     </div>
 
-    {{-- Right Toolbar --}}
-    @isset($toolbar)
-        <div class="d-flex align-items-center gap-2">
-            {{ $toolbar }}
+    @if (trim($slot) !== '')
+        <div class="d-flex my-xl-auto right-content align-items-center flex-wrap row-gap-3">
+            {{ $slot }}
         </div>
-    @endisset
-
+    @endif
 </div>

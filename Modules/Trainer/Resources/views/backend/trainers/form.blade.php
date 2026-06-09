@@ -1,3 +1,23 @@
+{{-- ── Profile image ──────────────────────────────────────────── --}}
+<div class="row">
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+            <label for="avatar" class="form-label">{{ __('Profile Image') }}</label>
+            <input type="file" name="avatar" id="avatar" class="form-control" accept="image/*">
+            <small class="form-text text-muted">
+                {{ __('JPG, PNG or WEBP. Max 2MB.') }}
+                @if (!empty($data) && !empty($data->avatar)) {{ __('Leave empty to keep the current image.') }} @endif
+            </small>
+        </div>
+    </div>
+    @if (!empty($data) && !empty($data->avatar))
+        <div class="col-auto mb-3">
+            <img src="{{ asset($data->avatar) }}" alt="{{ $data->name ?? '' }}"
+                 class="img-thumbnail rounded" style="height:74px;width:74px;object-fit:cover;">
+        </div>
+    @endif
+</div>
+
 {{-- ── Row 1: Name / Email / Status ───────────────────────────── --}}
 <div class="row">
     <div class="col-12 col-sm-4 mb-3">

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ---------------------------------------------------------------
-# Vibes Healthcare Limited – one-command project setup
+# VIBES Healthcare Limited – one-command project setup
 # Usage: bash setup.sh [--demo] [--skip-npm]
 # ---------------------------------------------------------------
 
@@ -9,7 +9,7 @@ set -e
 echo ""
 echo "╔════════════════════════════════════════════════════╗"
 echo "║                                                    ║"
-echo "║        Vibes Healthcare Limited – Project Setup             ║"
+echo "║        VIBES Healthcare Limited – Project Setup             ║"
 echo "║                                                    ║"
 echo "╚════════════════════════════════════════════════════╝"
 echo ""

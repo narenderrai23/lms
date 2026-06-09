@@ -8,30 +8,23 @@
 ])
 
 <div class="card">
+    <x-backend.section-header :title="__($module_title)" :icon="$module_icon">
+        <a
+            class="btn btn-secondary btn-sm"
+            href="{{ route("backend.$module_name.index") }}"
+            title="{{ __(ucwords($module_name)) }} @lang('List')"
+        >
+            <i class="ti ti-list" aria-hidden="true"></i>
+            @lang('List')
+        </a>
+    </x-backend.section-header>
+
     @if ($slot->isNotEmpty())
         <div class="card-body">
             {{ $slot }}
         </div>
     @else
         <div class="card-body">
-            <x-backend.section-header>
-                <i class="{{ $module_icon }}" aria-hidden="true"></i>
-                {{ __($module_title) }}
-                <small class="text-muted">{{ __($module_action) }}</small>
-
-                <x-slot name="toolbar">
-                    <x-backend.buttons.return-back :small="true" />
-                    <a
-                        class="btn btn-secondary btn-sm"
-                        href="{{ route("backend.$module_name.index") }}"
-                        title="{{ __(ucwords($module_name)) }} @lang('List')"
-                    >
-                        <i class="ti ti-list" aria-hidden="true"></i>
-                        @lang('List')
-                    </a>
-                </x-slot>
-            </x-backend.section-header>
-
             <div class="row mt-4">
                 <div class="col-12">
                     @if (count($data) > 0)

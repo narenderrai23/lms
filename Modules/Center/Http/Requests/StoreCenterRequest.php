@@ -18,6 +18,7 @@ class StoreCenterRequest extends FormRequest
             'name'        => ['required', 'string', 'max:255'],
             'mobile'      => ['required', 'string', 'max:15'],
             'mobile_alt'  => ['nullable', 'string', 'max:15'],
+            'avatar'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'email'       => ['nullable', 'email', 'max:255'],
             'address'     => ['nullable', 'string', 'max:500'],
             'google_link' => ['nullable', 'url', 'max:500'],

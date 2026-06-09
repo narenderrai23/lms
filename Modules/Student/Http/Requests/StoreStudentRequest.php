@@ -24,6 +24,10 @@ class StoreStudentRequest extends FormRequest
             'name'          => ['required', 'string', 'max:255'],
             'email'         => ['required', 'email', 'max:255', 'unique:students,email'],
             'mobile'        => ['required', 'string', 'max:20'],
+            // Optional — admin may set a password manually, else it stays null.
+            'password'      => ['nullable', 'string', 'min:8', 'confirmed'],
+            // Optional profile image (create form).
+            'avatar'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'gender'        => ['nullable', 'in:male,female,other'],
             'date_of_birth' => ['nullable', 'date'],
             'address'       => ['nullable', 'string', 'max:500'],

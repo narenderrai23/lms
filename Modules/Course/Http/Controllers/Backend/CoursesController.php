@@ -180,8 +180,9 @@ class CoursesController extends BackendBaseController
         $course->update($attributes);
 
         // Replace the cover image with a freshly uploaded file.
+        // The "courses" collection is single-file, so adding a new cover
+        // automatically replaces (and cleans up) the previous one.
         if ($request->hasFile('cover_image')) {
-            $course->getMedia($module_name)->first()?->delete();
             $media = $course->addMedia($request->file('cover_image'))->toMediaCollection($module_name);
             $course->forceFill(['cover_image' => $media->getUrl()])->save();
         }

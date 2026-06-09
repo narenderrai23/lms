@@ -1,15 +1,46 @@
 @extends('backend.layouts.app')
 
 @section('title')
-    {{ __('Redis Management') }}
+    {{ __($module_action) }} {{ __($module_title) }}
 @endsection
 
 @section('breadcrumbs')
-    <x-backend.breadcrumbs :title="__('Redis Management')">
+    <x-backend.breadcrumbs :title="__($module_title)">
         <x-backend.breadcrumb-item route="{{ route('admin.dashboard') }}">{{ __('Dashboard') }}</x-backend.breadcrumb-item>
-        <x-backend.breadcrumb-item type="active" icon="ti ti-database">
-            {{ __('Redis Management') }}
-        </x-backend.breadcrumb-item>
+        <x-backend.breadcrumb-item type="active"
+            icon='{{ $module_icon }}'>{{ __($module_title) }}</x-backend.breadcrumb-item>
+
+        {{-- Page actions — demo.html (SmartHR) breadcrumb button styling --}}
+        <x-slot name="actions">
+            <div class="mb-2">
+                <a href="javascript:void(0);" onclick="window.history.back();"
+                   class="btn btn-white d-flex align-items-center">
+                    <i class="ti ti-arrow-back-up me-2"></i>{{ __('Back') }}
+                </a>
+            </div>
+
+            @if (Route::has("backend.$module_name.trashed"))
+                @can('restore_' . $module_name)
+                    <div class="mb-2 ms-2">
+                        <a href="{{ route("backend.$module_name.trashed") }}"
+                           class="btn btn-white d-flex align-items-center">
+                            <i class="ti ti-trash me-2"></i>{{ __('Trashed') }}
+                        </a>
+                    </div>
+                @endcan
+            @endif
+
+            @if (Route::has("backend.$module_name.create"))
+                @can('add_' . $module_name)
+                    <div class="mb-2 ms-2">
+                        <a href="{{ route("backend.$module_name.create") }}"
+                           class="btn btn-primary d-flex align-items-center">
+                            <i class="ti ti-circle-plus me-2"></i>{{ __(ucwords(Str::singular($module_name))) }} {{ __('Create') }}
+                        </a>
+                    </div>
+                @endcan
+            @endif
+        </x-slot>
     </x-backend.breadcrumbs>
 @endsection
 
@@ -76,12 +107,8 @@
 
     {{-- ── Logical connections / databases ──────────────────────────── --}}
     <div class="card mb-4">
+        <x-backend.section-header icon="ti ti-stack" :title="__('Databases')" />
         <div class="card-body">
-            <x-backend.section-header>
-                <i class="ti ti-stack"></i>
-                {{ __('Databases') }}
-                <small class="text-muted">{{ __('Key counts per logical connection') }}</small>
-            </x-backend.section-header>
 
             <div class="table-responsive mt-3">
                 <table class="table table-hover align-middle mb-0">
@@ -118,12 +145,8 @@
 
     {{-- ── Maintenance actions ──────────────────────────────────────── --}}
     <div class="card mb-4">
+        <x-backend.section-header icon="ti ti-tool" :title="__('Maintenance')" />
         <div class="card-body">
-            <x-backend.section-header>
-                <i class="ti ti-tool"></i>
-                {{ __('Maintenance') }}
-                <small class="text-muted">{{ __('Targeted operations — never a full FLUSHALL') }}</small>
-            </x-backend.section-header>
 
             <div class="row g-3 mt-1">
                 <div class="col-md-4">

@@ -41,10 +41,14 @@ class RedisDashboardController extends Controller
         $connections = $this->connectionStats();
 
         return view('backend.redis.index', [
-            'server'      => $server,
-            'connections' => $connections,
-            'error'       => $error,
-            'redisClient' => config('database.redis.client'),
+            'server'        => $server,
+            'connections'   => $connections,
+            'error'         => $error,
+            'redisClient'   => config('database.redis.client'),
+            'module_title'  => 'Redis Dashboard',
+            'module_name'   => 'redis',
+            'module_icon'   => 'ti ti-database',
+            'module_action' => 'Manage',
         ]);
     }
 

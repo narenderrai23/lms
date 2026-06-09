@@ -14900,8 +14900,8 @@ table.table-bordered thead tr th p {
   color: #F26522;
 }
 .sidebar .sidebar-menu > ul > li ul > li.active a.subdrop i {
-  color: #FFF;
-  background: #FFF;
+  color: rgb(242, 101, 34);
+  /* background: #FFF; */
 }
 .sidebar .sidebar-menu > ul > li ul > li.active a.subdrop span {
   color: #F26522;
@@ -24232,7 +24232,7 @@ body.layout-mode-rtl .nav-list::before {
 }
 
 .select2-container--default .select2-selection--single .select2-selection__arrow b {
-  position: absolute;
+  /* position: absolute;
   top: 50%;
   left: 50%;
   border-color: #374151;
@@ -24242,17 +24242,17 @@ body.layout-mode-rtl .nav-list::before {
   height: 0;
   margin-left: -6px;
   margin-top: -3px;
-  width: 0;
-  transform: rotate(45deg) translateY(-50%);
+  width: 0; */
+  /* transform: rotate(45deg) translateY(-50%);
   -webkit-transform: rotate(45deg) translateY(-50%);
-  -ms-transform: rotate(45deg) translateY(-50%);
+  -ms-transform: rotate(45deg) translateY(-50%); */
 }
 
 .select2-container--default.select2-container--open .select2-selection--single .select2-selection__arrow b {
   border-color: #000;
   border-width: 1px 0 0 1px;
-  margin-top: 3px;
-  padding: 3px;
+  /* margin-top: 3px;
+  padding: 3px; */
 }
 
 .select2-container--default .select2-results__option--highlighted[aria-selected] {

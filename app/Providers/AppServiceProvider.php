@@ -7,6 +7,7 @@ use App\Observers\UserObserver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +25,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        /**
+         * Force HTTPS for all generated URLs when APP_URL is https (e.g. behind an
+         * ngrok/Cloudflare tunnel or a TLS-terminating proxy). The app itself may be
+         * served over plain HTTP locally, so links/assets/redirects would otherwise
+         * be built as http:// and get blocked as mixed content.
+         */
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         /**
          * Prevent lazy loading, silently discarding attributes, and accessing missing attributes.
          */

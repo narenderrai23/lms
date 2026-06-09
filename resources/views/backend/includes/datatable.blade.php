@@ -52,23 +52,59 @@
                 min-width: 12rem;
             }
 
-            .dt-button-collection.dropdown-menu .dt-button {
+            /* Collection items — the colvis click handler converts `.dt-button`
+               into `.dropdown-item`, so style both and keep room for a checkbox. */
+            .dt-button-collection.dropdown-menu .dt-button,
+            .dt-button-collection.dropdown-menu .dropdown-item {
+                position: relative;
                 display: block;
                 width: 100%;
                 text-align: left;
                 border: 0;
                 background: transparent;
                 color: var(--bs-body-color);
-                padding: var(--bs-dropdown-item-padding-y, .25rem) var(--bs-dropdown-item-padding-x, 1rem);
+                padding: .375rem 1rem .375rem 2.25rem;
             }
 
-            .dt-button-collection.dropdown-menu .dt-button:hover {
+            .dt-button-collection.dropdown-menu .dt-button:hover,
+            .dt-button-collection.dropdown-menu .dropdown-item:hover {
                 background: var(--bs-tertiary-bg);
             }
 
-            .dt-button-collection.dropdown-menu .dt-button.dt-button-active {
-                color: var(--bs-primary-text-emphasis);
-                background: var(--bs-primary-bg-subtle);
+            /* Checkbox indicator — checked (filled + tick) means the column is visible
+               (DataTables marks visible columns with `.dt-button-active`). */
+            .dt-button-collection.dropdown-menu .dt-button::before,
+            .dt-button-collection.dropdown-menu .dropdown-item::before {
+                content: "";
+                position: absolute;
+                left: .75rem;
+                top: 50%;
+                width: 1rem;
+                height: 1rem;
+                margin-top: -.5rem;
+                border: 1px solid var(--bs-border-color, #dee2e6);
+                border-radius: .25rem;
+                background: #fff;
+            }
+
+            .dt-button-collection.dropdown-menu .dt-button.dt-button-active::before,
+            .dt-button-collection.dropdown-menu .dropdown-item.dt-button-active::before {
+                border-color: var(--bs-primary, #0d6efd);
+                background: var(--bs-primary, #0d6efd);
+            }
+
+            .dt-button-collection.dropdown-menu .dt-button.dt-button-active::after,
+            .dt-button-collection.dropdown-menu .dropdown-item.dt-button-active::after {
+                content: "";
+                position: absolute;
+                left: 1.13rem;
+                top: 50%;
+                width: .3rem;
+                height: .6rem;
+                margin-top: -.42rem;
+                border: solid #fff;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
             }
         </style>
     @endpush
@@ -94,10 +130,26 @@
                         buttons: [{
                             extend: 'colvis',
                             text: '<i class="ti ti-columns"></i> {{ __('Columns') }}',
-                            className: 'btn btn-outline-secondary btn-sm',
-                            collectionLayout: 'dropdown-menu'
+                            className: 'btn btn-soft-primary btn-sm dropdown me-3',
+                            collectionLayout: 'dropdown-menu p-3',
+                            // Align the dropdown to the button's right edge so it opens
+                            // leftward and doesn't overflow the viewport when the button
+                            // sits on the right (e.g. relocated into a card header).
+                            align: 'button-right'
                         }]
                     }]
+                });
+
+                 // Style ColVis dropdown as Bootstrap dropdown
+                $(document).on('click', '.buttons-collection', function () {
+                    setTimeout(function () {
+                        $('.dt-button-collection')
+                            .addClass('dropdown-menu dropdown-menu-end show');
+
+                        $('.dt-button-collection .dt-button')
+                            .addClass('dropdown-item')
+                            .removeClass('dt-button');
+                    }, 10);
                 });
             })();
 
@@ -105,11 +157,26 @@
             // merged on top of the shared defaults (later keys win), so a page can
             // override `order`, add `autoWidth`, etc. just by passing them in.
             window.initDataTable = function (selector, options = {}) {
-                return $(selector).DataTable(Object.assign({
+                const table = $(selector).DataTable(Object.assign({
                     processing: true,
                     serverSide: true,
                     responsive: true,
                 }, options));
+
+                // Relocate the DataTables column-visibility ("Columns") button from
+                // the table's top control area into the card header. Each page opts
+                // in by placing a `<div id="dt-colvis-slot">` in its section-header;
+                // if absent, the button stays where DataTables drew it.
+                const tableId = $(selector).attr('id');
+                const colvis = tableId
+                    ? document.querySelector('#' + tableId + '_wrapper .dt-buttons')
+                    : null;
+                const colvisSlot = document.getElementById('dt-colvis-slot');
+                if (colvis && colvisSlot) {
+                    colvisSlot.appendChild(colvis);
+                }
+
+                return table;
             };
         </script>
     @endpush

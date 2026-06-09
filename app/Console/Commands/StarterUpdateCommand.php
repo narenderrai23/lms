@@ -20,7 +20,7 @@ class StarterUpdateCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Update Vibes Healthcare Limited: pull Composer packages, check module migrations, run migrations, and clear caches';
+    protected $description = 'Update VIBES Healthcare Limited: pull Composer packages, check module migrations, run migrations, and clear caches';
 
     /**
      * Execute the console command.
@@ -46,7 +46,7 @@ class StarterUpdateCommand extends Command
         $this->newLine();
         $this->line('╔════════════════════════════════════════════════════╗');
         $this->line('║                                                    ║');
-        $this->line('║          <fg=bright-blue>Vibes Healthcare Limited Update</>                  ║');
+        $this->line('║          <fg=bright-blue>VIBES Healthcare Limited Update</>                  ║');
         $this->line('║                                                    ║');
         $this->line('╚════════════════════════════════════════════════════╝');
         $this->newLine();

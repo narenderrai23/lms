@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Trainer\Http\Requests\StoreTrainerRequest;
 use Modules\Trainer\Http\Requests\UpdateTrainerRequest;
@@ -78,8 +79,13 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = $request->except(['_token', '_method', 'password']);
+        $data = $request->except(['_token', '_method', 'password', 'avatar']);
         $data['password'] = Str::password(12);
+
+        // Profile image → stored on the public disk; the path lands in the avatar column.
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/trainers', 'public');
+        }
 
         $trainer = DB::transaction(fn () => Trainer::create($data));
 
@@ -101,7 +107,16 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = $request->except(['_token', '_method', 'password']);
+        $data = $request->except(['_token', '_method', 'password', 'avatar']);
+
+        // Replace the profile image when a new file is uploaded (old file cleaned up).
+        if ($request->hasFile('avatar')) {
+            $old = Trainer::find($id)?->avatar;
+            if ($old && str_starts_with($old, 'storage/')) {
+                Storage::disk('public')->delete(substr($old, strlen('storage/')));
+            }
+            $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/trainers', 'public');
+        }
 
         $trainer = DB::transaction(function () use ($data, $id) {
             $record = Trainer::findOrFail($id);

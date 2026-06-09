@@ -33,6 +33,33 @@
       <!-- Tabler Icons — preload for faster icon rendering -->
     <link rel="stylesheet" href="{{ asset('assets/css/tabler-icons.min.css') }}">
 
+    <style>
+         /* Make the AJAX select2 filter match Bootstrap's form-select-sm look. */
+        .dt-filter .select2-container { width: 100% !important; }
+
+        .dt-filter .select2-container--default .select2-selection--single {
+            height: calc(1.5em + 0.5rem + 2px);
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--bs-border-color, #dee2e6);
+            border-radius: var(--bs-border-radius-sm, 0.25rem);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .dt-filter .select2-container--default .select2-selection--single .select2-selection__rendered {
+            padding: 0;
+            line-height: 1.5;
+            color: var(--bs-body-color);
+        }
+
+        .dt-filter .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 100%;
+            top: 0;
+            right: 0.25rem;
+        }
+    </style>
+
     @stack('after-styles')
 </head>
 

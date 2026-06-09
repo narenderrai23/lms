@@ -1,6 +1,6 @@
-# Contributing to Vibes Healthcare Limited
+# Contributing to VIBES Healthcare Limited
 
-Thank you for considering contributing to Vibes Healthcare Limited! This document provides guidelines for contributing to the project.
+Thank you for considering contributing to VIBES Healthcare Limited! This document provides guidelines for contributing to the project.
 
 ## Table of Contents
 - [Code of Conduct](#code-of-conduct)
@@ -48,7 +48,7 @@ Before creating bug reports, please check existing issues to avoid duplicates.
 - **Steps to reproduce** the issue
 - **Expected vs actual behavior**
 - **Environment details:**
-  - Vibes Healthcare Limited version
+  - VIBES Healthcare Limited version
   - Laravel version
   - PHP version
   - Operating system
@@ -61,7 +61,7 @@ Before creating bug reports, please check existing issues to avoid duplicates.
 ## Bug: User profile update fails
 
 **Environment:**
-- Vibes Healthcare Limited: 13.0.0
+- VIBES Healthcare Limited: 13.0.0
 - Laravel: 13.0
 - PHP: 8.4
 - OS: Windows 11
@@ -589,4 +589,4 @@ Contributors will be recognized in:
 - Release notes
 - GitHub contributors graph
 
-Thank you for making Vibes Healthcare Limited better! 🙏
+Thank you for making VIBES Healthcare Limited better! 🙏

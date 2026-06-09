@@ -24,6 +24,10 @@ class UpdateStudentRequest extends FormRequest
             'name'          => ['required', 'string', 'max:255'],
             'email'         => ['required', 'email', 'max:255', Rule::unique('students', 'email')->ignore($studentId)],
             'mobile'        => ['required', 'string', 'max:20'],
+            // Optional — leave blank to keep the current password.
+            'password'      => ['nullable', 'string', 'min:8', 'confirmed'],
+            // Optional profile image — leave empty to keep the current one.
+            'avatar'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'gender'        => ['nullable', 'in:male,female,other'],
             'date_of_birth' => ['nullable', 'date'],
             'address'       => ['nullable', 'string', 'max:500'],

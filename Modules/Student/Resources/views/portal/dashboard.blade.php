@@ -93,7 +93,7 @@
                     ['ti-book',         'bg-brand-50 text-brand-600',     $activeCount,        __('Active Courses')],
                     ['ti-chart-line',   'bg-sky-50 text-sky-600',         $avgProgress.'%',    __('Avg. Progress')],
                     ['ti-trophy',       'bg-amber-50 text-amber-600',     $completed,          __('Completed')],
-                    ['ti-flame',        'bg-pink-50 text-pink-600',       '🔥 '.max(1,$activeCount), __('Day Streak')],
+                    ['ti-stack',        'bg-pink-50 text-pink-600',       $totalModules,       __('Total Modules')],
                 ];
             @endphp
             @foreach ($tiles as [$icon, $tone, $value, $label])

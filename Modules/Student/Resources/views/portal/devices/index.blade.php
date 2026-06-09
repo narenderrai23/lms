@@ -4,6 +4,13 @@
 
 @section('content')
 
+@php
+    // Password confirmation only makes sense when the account has a password.
+    // Students may have a null password (manual/optional), so for them we skip
+    // the confirmation modal and submit the logout action directly.
+    $hasPassword = (bool) (auth('student')->user()?->getAuthPassword());
+@endphp
+
 <div class="max-w-3xl mx-auto space-y-6">
 
     {{-- Header --}}
@@ -77,17 +84,31 @@
                 {{ __('If needed, you may log out of all of your other browser sessions across all of your devices. Your current session will remain active.') }}
             </p>
             <div class="mt-4 flex flex-wrap gap-3">
-                <button type="button" onclick="window.openLogoutOthersModal()"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 text-white font-semibold text-sm shadow-sm hover:bg-rose-700 transition">
-                    <i class="ti ti-logout"></i>{{ __('Log out other browser sessions') }}
-                </button>
-                <button type="button" onclick="window.openLogoutAllModal()"
-                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-200 bg-white text-rose-600 font-semibold text-sm hover:bg-rose-50 transition">
-                    <i class="ti ti-power"></i>{{ __('Log out from all devices') }}
-                </button>
+                @if ($hasPassword)
+                    {{-- Account has a password → confirm via modal. --}}
+                    <button type="button" onclick="window.openLogoutOthersModal()"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 text-white font-semibold text-sm shadow-sm hover:bg-rose-700 transition">
+                        <i class="ti ti-logout"></i>{{ __('Log out other browser sessions') }}
+                    </button>
+                    <button type="button" onclick="window.openLogoutAllModal()"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-200 bg-white text-rose-600 font-semibold text-sm hover:bg-rose-50 transition">
+                        <i class="ti ti-power"></i>{{ __('Log out from all devices') }}
+                    </button>
+                @else
+                    {{-- No password set → confirm with an emailed OTP code. --}}
+                    <button type="button" onclick="window.openLogoutOthersOtpModal()"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 text-white font-semibold text-sm shadow-sm hover:bg-rose-700 transition">
+                        <i class="ti ti-logout"></i>{{ __('Log out other browser sessions') }}
+                    </button>
+                    <button type="button" onclick="window.openLogoutAllOtpModal()"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-200 bg-white text-rose-600 font-semibold text-sm hover:bg-rose-50 transition">
+                        <i class="ti ti-power"></i>{{ __('Log out from all devices') }}
+                    </button>
+                @endif
             </div>
         </div>
 
+        @if ($hasPassword)
         {{-- Password confirmation modal — log out OTHER devices --}}
         <div id="logout-others-modal"
              onclick="if (event.target === this) window.closeLogoutOthersModal()"
@@ -157,6 +178,91 @@
                 </form>
             </div>
         </div>
+        @else
+        {{-- ════════ OTP confirmation modals (accounts with no password) ════════ --}}
+
+        {{-- OTP modal — log out OTHER devices --}}
+        <div id="logout-others-otp-modal"
+             onclick="if (event.target === this) window.closeLogoutOthersOtpModal()"
+             class="fixed inset-0 z-50 place-items-center bg-slate-900/40 p-4 {{ $errors->default->has('otp') ? 'grid' : 'hidden' }}">
+            <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl p-6">
+                <h3 class="text-lg font-bold">{{ __('Log out other browser sessions') }}</h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    {{ __('We will email you a verification code to confirm logging out of your other browser sessions.') }}
+                </p>
+
+                <form action="{{ route('student.devices.logout-others') }}" method="POST" class="mt-4">
+                    @csrf
+                    <div class="flex gap-2">
+                        <input type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                               placeholder="{{ __('6-digit code') }}"
+                               class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm tracking-widest
+                                      outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 @error('otp') border-rose-400 @enderror">
+                        <button type="button" data-otp-send
+                                class="shrink-0 px-4 py-2.5 rounded-xl border border-brand-200 text-brand-600 text-sm font-semibold hover:bg-brand-50 transition disabled:opacity-50">
+                            {{ __('Send code') }}
+                        </button>
+                    </div>
+                    <p data-otp-status class="text-xs text-slate-400 mt-1.5"></p>
+                    @error('otp')
+                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
+                    @enderror
+
+                    <div class="flex justify-end gap-3 mt-5">
+                        <button type="button" onclick="window.closeLogoutOthersOtpModal()"
+                                class="px-4 py-2.5 rounded-full text-sm font-semibold text-slate-500 hover:bg-slate-50 transition">
+                            {{ __('Cancel') }}
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
+                            {{ __('Log out other sessions') }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- OTP modal — log out ALL devices (this one too) --}}
+        <div id="logout-all-otp-modal"
+             onclick="if (event.target === this) window.closeLogoutAllOtpModal()"
+             class="fixed inset-0 z-50 place-items-center bg-slate-900/40 p-4 {{ $errors->logoutAll->has('otp') ? 'grid' : 'hidden' }}">
+            <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl p-6">
+                <h3 class="text-lg font-bold">{{ __('Log out from all devices') }}</h3>
+                <p class="text-sm text-slate-500 mt-1">
+                    {{ __('This will sign you out everywhere, including this device. Enter the code we email you to confirm.') }}
+                </p>
+
+                <form action="{{ route('student.devices.logout-all') }}" method="POST" class="mt-4">
+                    @csrf
+                    <div class="flex gap-2">
+                        <input type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                               placeholder="{{ __('6-digit code') }}"
+                               class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm tracking-widest
+                                      outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 @error('otp', 'logoutAll') border-rose-400 @enderror">
+                        <button type="button" data-otp-send
+                                class="shrink-0 px-4 py-2.5 rounded-xl border border-brand-200 text-brand-600 text-sm font-semibold hover:bg-brand-50 transition disabled:opacity-50">
+                            {{ __('Send code') }}
+                        </button>
+                    </div>
+                    <p data-otp-status class="text-xs text-slate-400 mt-1.5"></p>
+                    @error('otp', 'logoutAll')
+                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
+                    @enderror
+
+                    <div class="flex justify-end gap-3 mt-5">
+                        <button type="button" onclick="window.closeLogoutAllOtpModal()"
+                                class="px-4 py-2.5 rounded-full text-sm font-semibold text-slate-500 hover:bg-slate-50 transition">
+                            {{ __('Cancel') }}
+                        </button>
+                        <button type="submit"
+                                class="px-5 py-2.5 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
+                            {{ __('Log out everywhere') }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        @endif
     @endif
 </div>
 
@@ -192,11 +298,78 @@
         m.classList.add('hidden');
         m.classList.remove('grid');
     };
+    // ── OTP modals (accounts with no password) ──────────────────────────
+    function toggleModal(id, show) {
+        var m = document.getElementById(id);
+        if (!m) return;
+        m.classList.toggle('hidden', !show);
+        m.classList.toggle('grid', show);
+        if (show) {
+            var otp = m.querySelector('input[name="otp"]');
+            if (otp) otp.focus();
+        }
+    }
+    window.openLogoutOthersOtpModal  = function () { toggleModal('logout-others-otp-modal', true); };
+    window.closeLogoutOthersOtpModal = function () { toggleModal('logout-others-otp-modal', false); };
+    window.openLogoutAllOtpModal     = function () { toggleModal('logout-all-otp-modal', true); };
+    window.closeLogoutAllOtpModal    = function () { toggleModal('logout-all-otp-modal', false); };
+
+    // "Send code" — request an OTP by email, with a 30s resend cooldown.
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-otp-send]');
+        if (!btn) return;
+
+        var form   = btn.closest('form');
+        var status = form ? form.querySelector('[data-otp-status]') : null;
+        var label  = btn.textContent;
+        btn.disabled = true;
+
+        fetch('{{ route('student.devices.send-otp') }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
+            },
+        })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+            if (status) {
+                status.textContent = res.d.message || '';
+                status.className = 'text-xs mt-1.5 ' + (res.ok ? 'text-emerald-600' : 'text-rose-600');
+            }
+            if (!res.ok) { btn.disabled = false; return; }
+
+            // Resend cooldown countdown.
+            var left = 30;
+            btn.textContent = '{{ __('Resend') }} (' + left + ')';
+            var timer = setInterval(function () {
+                left--;
+                if (left <= 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = '{{ __('Resend code') }}';
+                } else {
+                    btn.textContent = '{{ __('Resend') }} (' + left + ')';
+                }
+            }, 1000);
+        })
+        .catch(function () {
+            if (status) {
+                status.textContent = '{{ __('Could not send the code. Please try again.') }}';
+                status.className = 'text-xs text-rose-600 mt-1.5';
+            }
+            btn.disabled = false;
+            btn.textContent = label;
+        });
+    });
+
     // Close any open modal on Escape.
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             window.closeLogoutOthersModal();
             window.closeLogoutAllModal();
+            window.closeLogoutOthersOtpModal();
+            window.closeLogoutAllOtpModal();
         }
     });
 </script>

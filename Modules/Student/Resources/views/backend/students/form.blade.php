@@ -1,3 +1,23 @@
+{{-- ── Profile image ──────────────────────────────────────────── --}}
+<div class="row">
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+            <label for="avatar" class="form-label">{{ __('Profile Image') }}</label>
+            <input type="file" name="avatar" id="avatar" class="form-control" accept="image/*">
+            <small class="form-text text-muted">
+                {{ __('JPG, PNG or WEBP. Max 2MB.') }}
+                @if (!empty($data) && !empty($data->avatar)) {{ __('Leave empty to keep the current image.') }} @endif
+            </small>
+        </div>
+    </div>
+    @if (!empty($data) && !empty($data->avatar))
+        <div class="col-auto mb-3">
+            <img src="{{ asset($data->avatar) }}" alt="{{ $data->name ?? '' }}"
+                 class="img-thumbnail rounded" style="height:74px;width:74px;object-fit:cover;">
+        </div>
+    @endif
+</div>
+
 {{-- ── Row 1: Name / Email / Status ───────────────────────────── --}}
 <div class="row">
     <div class="col-12 col-sm-4 mb-3">
@@ -128,7 +148,43 @@
     </div>
 </div>
 
-{{-- ── Row 4: Address ─────────────────────────────────────────── --}}
+{{-- ── Row 4: Password (optional — manual set) ────────────────── --}}
+<div class="row">
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+            <label for="password" class="form-label">@lang('student::text.password')</label>
+
+            <input type="password"
+                   name="password"
+                   id="password"
+                   class="form-control"
+                   autocomplete="new-password"
+                   placeholder="@lang('student::text.password')">
+            <small class="form-text text-muted">
+                @empty($data)
+                    @lang('student::text.password_help_create')
+                @else
+                    @lang('student::text.password_help_edit')
+                @endempty
+            </small>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+            <label for="password_confirmation" class="form-label">@lang('student::text.password_confirmation')</label>
+
+            <input type="password"
+                   name="password_confirmation"
+                   id="password_confirmation"
+                   class="form-control"
+                   autocomplete="new-password"
+                   placeholder="@lang('student::text.password_confirmation')">
+        </div>
+    </div>
+</div>
+
+{{-- ── Row 5: Address ─────────────────────────────────────────── --}}
 <div class="row">
     <div class="col-12 mb-3">
         <div class="form-group">
@@ -153,23 +209,13 @@
                 <label for="courses" class="form-label">@lang('student::text.courses')</label>
                 {!! field_required('required') !!}
 
-                @php $selectedCourses = collect(old('courses', [])); @endphp
-                <select name="courses[]" id="courses" class="form-select select2" multiple required
-                        data-placeholder="@lang('student::text.courses')">
-                    @foreach (\Modules\Course\Models\Course::active()->orderBy('title')->get(['id', 'title']) as $course)
-                        <option value="{{ $course->id }}" {{ $selectedCourses->contains($course->id) ? 'selected' : '' }}>{{ $course->title }}</option>
-                    @endforeach
+                {{-- Options are fetched on demand via AJAX (select2-ajax). --}}
+                <select name="courses[]" id="courses" class="form-select select2-ajax" multiple required
+                        style="width:100%;" data-placeholder="@lang('student::text.courses')">
                 </select>
                 <small class="form-text text-muted">@lang('student::text.courses_help')</small>
             </div>
         </div>
-    </div>
-@endempty
-
-@empty($data)
-    <div class="alert alert-info">
-        <i class="ti ti-info-circle"></i>
-        A random password is generated automatically. The student should use the password-reset flow to set their own.
     </div>
 @endempty
 
@@ -208,6 +254,12 @@
             }
 
             ajaxSelect2('#center', '{{ route('backend.students.centers') }}', '@lang('student::text.center')');
+
+            // #courses only exists on the create form (enrolments are managed
+            // elsewhere on edit); guard so this is a no-op when it's absent.
+            if (document.getElementById('courses')) {
+                ajaxSelect2('#courses', '{{ route('backend.students.courses') }}', '@lang('student::text.courses')');
+            }
         });
     </script>
 @endpush

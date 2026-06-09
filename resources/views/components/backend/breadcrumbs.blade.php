@@ -25,16 +25,27 @@
         </nav>
     </div>
 
-    {{-- Right Icons --}}
-    <div class="head-icons ms-2">
-        <a href="javascript:void(0);"
-           data-bs-toggle="tooltip"
-           data-bs-placement="top"
-           data-bs-original-title="Collapse"
-           id="collapse-header">
+    {{-- Right content: optional page actions + the collapse icon --}}
+    <div class="d-flex align-items-center">
 
-            <i class="ti ti-chevrons-up"></i>
-        </a>
+        {{-- Optional actions slot (e.g. Create / Trashed buttons) --}}
+        @isset($actions)
+            <div class="d-flex my-xl-auto right-content align-items-center flex-wrap gap-2 row-gap-3">
+                {{ $actions }}
+            </div>
+        @endisset
+
+        {{-- Right Icons --}}
+        <div class="head-icons ms-2">
+            <a href="javascript:void(0);"
+               data-bs-toggle="tooltip"
+               data-bs-placement="top"
+               data-bs-original-title="Collapse"
+               id="collapse-header">
+
+                <i class="ti ti-chevrons-up"></i>
+            </a>
+        </div>
     </div>
 
 </div>

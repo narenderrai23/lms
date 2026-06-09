@@ -25,7 +25,7 @@ class StarterInstallCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Install and configure Vibes Healthcare Limited';
+    protected $description = 'Install and configure VIBES Healthcare Limited';
 
     /**
      * Execute the console command.
@@ -77,7 +77,7 @@ class StarterInstallCommand extends Command
         $this->newLine();
         $this->line('╔════════════════════════════════════════════════════╗');
         $this->line('║                                                    ║');
-        $this->line('║        <fg=bright-blue>Vibes Healthcare Limited Installation</fg=bright-blue>              ║');
+        $this->line('║        <fg=bright-blue>VIBES Healthcare Limited Installation</fg=bright-blue>              ║');
         $this->line('║                                                    ║');
         $this->line('╚════════════════════════════════════════════════════╝');
         $this->newLine();

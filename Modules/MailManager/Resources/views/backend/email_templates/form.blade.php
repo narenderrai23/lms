@@ -74,7 +74,7 @@
                       id="body"
                       rows="12"
                       class="form-control font-monospace"
-                      placeholder="<p>Hello {{ '{{ name }}' }},</p>"
+                      placeholder="<p>Hello &#123;&#123; name &#125;&#125;,</p>"
                       required>{{ old('body', $data->body ?? '') }}</textarea>
 
             <small class="form-text text-muted">

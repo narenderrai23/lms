@@ -85,17 +85,24 @@
                 {{ __('center::text.head_center') }}
             </label>
 
+            {{-- Options fetched on demand via AJAX. Only the saved/old value is
+                 pre-rendered so select2 can show its label. --}}
+            @php
+                $selectedCenterId = old('center_id', $regional->center_id ?? '');
+                $selectedCenterName = $selectedCenterId
+                    ? optional(\Modules\Center\Models\Center::find($selectedCenterId))->name
+                    : '';
+            @endphp
             <select name="center_id"
                     id="center_id"
-                    class="form-select select2">
-                <option value="">-- Select Head Center --</option>
-
-                @foreach(\Modules\Center\Models\Center::orderBy('name')->get() as $centerOption)
-                    <option value="{{ $centerOption->id }}"
-                        {{ old('center_id', $regional->center_id ?? '') == $centerOption->id ? 'selected' : '' }}>
-                        {{ $centerOption->name }}
-                    </option>
-                @endforeach
+                    class="form-select select2-ajax"
+                    style="width:100%;"
+                    data-url="{{ route('backend.centers.select2') }}"
+                    data-placeholder="-- Select Head Center --">
+                <option value=""></option>
+                @if ($selectedCenterId && $selectedCenterName)
+                    <option value="{{ $selectedCenterId }}" selected>{{ $selectedCenterName }}</option>
+                @endif
             </select>
         </div>
     </div>

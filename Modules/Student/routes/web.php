@@ -18,6 +18,7 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
 
     // ── Logged In Devices (active browser sessions) ──────────────────
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
+    Route::post('devices/send-otp', [LoggedInDevicesController::class, 'sendOtp'])->name('devices.send-otp');
     Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
     Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
 });
@@ -26,6 +27,7 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
 Route::prefix('admin')->name('backend.')->middleware(['web', 'auth', 'can:view_backend'])->group(function () {
     $module = 'students';
     Route::get("{$module}/centers",     [StudentsController::class, 'centersAjax'])->name("{$module}.centers");
+    Route::get("{$module}/courses",     [StudentsController::class, 'coursesAjax'])->name("{$module}.courses");
     Route::get("{$module}/index_data",  [StudentsController::class, 'index_data'])->name("{$module}.index_data");
     Route::get("{$module}/index_list",  [StudentsController::class, 'index_list'])->name("{$module}.index_list");
     Route::get("{$module}/trashed",     [StudentsController::class, 'trashed'])->name("{$module}.trashed");

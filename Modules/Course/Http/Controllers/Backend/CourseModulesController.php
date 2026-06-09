@@ -25,9 +25,10 @@ class CourseModulesController extends Controller
      */
     public function index(Request $request): View
     {
-        $module_title = 'Course Modules';
-        $module_name  = 'courses';
-        $module_icon  = 'ti ti-list-check';
+        $module_title  = 'Course Modules';
+        $module_name   = 'courses';
+        $module_icon   = 'ti ti-list-check';
+        $module_action = 'List';
 
         $modules = CourseModule::query()
             ->with('course:id,title')
@@ -45,7 +46,7 @@ class CourseModulesController extends Controller
         logUserAccess('Course Modules List');
 
         return view('course::backend.courses.modules.index', compact(
-            'modules', 'courses', 'module_title', 'module_name', 'module_icon'
+            'modules', 'courses', 'module_title', 'module_name', 'module_icon', 'module_action'
         ));
     }
 
@@ -66,10 +67,12 @@ class CourseModulesController extends Controller
         logUserAccess("Course Module Show | Course: {$courseModel->id} | Module: {$courseModule->id}");
 
         return view('course::backend.courses.modules.show', [
-            'course'       => $courseModel,
-            'courseModule' => $courseModule,
-            'module_name'  => 'courses',
-            'module_icon'  => 'ti ti-sun',
+            'course'        => $courseModel,
+            'courseModule'  => $courseModule,
+            'module_title'  => 'Course Modules',
+            'module_name'   => 'courses',
+            'module_icon'   => 'ti ti-sun',
+            'module_action' => 'Show',
         ]);
     }
 

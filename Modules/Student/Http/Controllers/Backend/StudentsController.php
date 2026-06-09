@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Center\Models\Center;
 use Modules\Course\Models\Course;
@@ -50,8 +51,28 @@ class StudentsController extends BackendBaseController
     {
         $data = Student::select('students.*')->with(['center:id,name', 'enrollments.course:id,title']);
 
+        // Breadcrumb filters (sent by the datatable ajax payload).
+        if (($status = request('filter_status')) !== null && $status !== '') {
+            $data->where('students.status', (int) $status);
+        }
+
+        if ($centerId = request('filter_center')) {
+            $data->where('students.center_id', (int) $centerId);
+        }
+
         return DataTables::of($data)
-            ->addColumn('status_label', fn ($r) => $r->status_label)
+            ->addColumn('status_label', function ($r) {
+                // Demo (SmartHR) status badge: soft colour + leading dot icon.
+                [$label, $class] = match ((int) $r->status) {
+                    1       => [__('Active'),   'badge-success'],
+                    0       => [__('Inactive'), 'badge-danger'],
+                    2       => [__('Pending'),  'badge-warning'],
+                    default => [__('Unknown'),  'badge-secondary'],
+                };
+
+                return '<span class="badge '.$class.' d-inline-flex align-items-center badge-xs">'
+                    .'<i class="ti ti-point me-1"></i>'.e($label).'</span>';
+            })
             ->addColumn('center', fn ($r) => $r->center?->name ?? '—')
             ->addColumn('courses', function ($r) {
                 $titles = $r->enrollments->map(fn ($e) => $e->course?->title)->filter();
@@ -70,7 +91,21 @@ class StudentsController extends BackendBaseController
                     ->with('assignCourse', true)
                     ->render();
             })
-            ->editColumn('name', fn ($r) => '<strong>'.e($r->name).'</strong>')
+            ->editColumn('name', function ($r) {
+                // Demo (SmartHR) name cell: avatar + linked name + small subtext.
+                $avatar  = $r->avatar ? asset($r->avatar) : asset('img/default-avatar.jpg');
+                $showUrl = route('backend.students.show', $r->id);
+                $subtext = $r->enrollment_number ?: ($r->center?->name ?? '');
+
+                return '<div class="d-flex align-items-center">'
+                    .'<a href="'.e($showUrl).'" class="avatar avatar-md">'
+                    .'<img src="'.e($avatar).'" class="img-fluid rounded-circle" alt="'.e($r->name).'" style="object-fit:cover;"></a>'
+                    .'<div class="ms-2">'
+                    .'<p class="text-dark mb-0"><a href="'.e($showUrl).'">'.e($r->name).'</a></p>'
+                    .($subtext ? '<span class="fs-12">'.e($subtext).'</span>' : '')
+                    .'</div>'
+                    .'</div>';
+            })
             ->editColumn('enrollment_number', fn ($r) => $r->enrollment_number
                 ? '<span class="badge bg-secondary">'.e($r->enrollment_number).'</span>'
                 : '—')
@@ -131,6 +166,19 @@ class StudentsController extends BackendBaseController
     }
 
     /**
+     * Select2 AJAX feed of active courses (id => course id, text => title).
+     */
+    public function coursesAjax(Request $request): JsonResponse
+    {
+        return $this->select2Feed(
+            Course::active()->orderBy('title'),
+            'title',
+            $request,
+            'id'
+        );
+    }
+
+    /**
      * Shared select2 AJAX responder: searches $textColumn on the given query and
      * returns {results, pagination}. Each option's text is $textColumn; its id is
      * $idColumn when given (relational FK), otherwise the text value itself (for
@@ -173,8 +221,18 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = collect($validated)->except('courses')->all();
-        $data['password'] = Str::password(12);
+        $data = collect($validated)->except(['courses', 'avatar'])->all();
+
+        // Password is optional: keep it null unless the admin set one manually.
+        // (The 'hashed' cast on the model hashes it when present.)
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
+
+        // Profile image → stored on the public disk; the path lands in the avatar column.
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/students', 'public');
+        }
 
         // Courses to enrol the new student in (creates course_enrollments rows).
         $courseIds = collect($validated['courses'] ?? [])->filter()->unique()->values();
@@ -195,7 +253,11 @@ class StudentsController extends BackendBaseController
 
         $this->sendWelcomeEmail($student);
 
-        flash("New '".Str::singular($module_title)."' Added. A random password was generated — use password reset to set credentials.")->success()->important();
+        $passwordNote = array_key_exists('password', $data)
+            ? ''
+            : ' '.__('No password was set — the student can use password reset to set one.');
+
+        flash("New '".Str::singular($module_title)."' Added.".$passwordNote)->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$student->id}");
 
@@ -223,6 +285,7 @@ class StudentsController extends BackendBaseController
         $rendered = $template->render([
             'name'      => $student->name,
             'email'     => $student->email,
+            'mobile'    => $student->mobile,
             'app_name'  => config('app.name'),
             'reset_url' => route('student.login'),
         ]);
@@ -237,7 +300,7 @@ class StudentsController extends BackendBaseController
     }
 
     /**
-     * Update an existing student. Password is never changed here.
+     * Update an existing student. Password is only changed when one is supplied.
      */
     public function update(Request $request, $id): RedirectResponse
     {
@@ -247,7 +310,21 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = collect($validated)->except('courses')->all();
+        $data = collect($validated)->except(['courses', 'avatar'])->all();
+
+        // Keep the existing password when the field is left blank.
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
+
+        // Replace the profile image when a new file is uploaded (old file cleaned up).
+        if ($request->hasFile('avatar')) {
+            $old = Student::find($id)?->avatar;
+            if ($old && str_starts_with($old, 'storage/')) {
+                Storage::disk('public')->delete(substr($old, strlen('storage/')));
+            }
+            $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/students', 'public');
+        }
 
         $student = DB::transaction(function () use ($data, $id) {
             $record = Student::findOrFail($id);

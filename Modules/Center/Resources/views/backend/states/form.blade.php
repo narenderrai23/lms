@@ -39,20 +39,25 @@
             </label>
             {!! field_required('required') !!}
 
+            {{-- Options fetched on demand via AJAX. Only the saved/old value is
+                 pre-rendered so select2 can show its label. --}}
+            @php
+                $selectedCountryId = old('country_id', $state->country_id ?? '');
+                $selectedCountryName = $selectedCountryId
+                    ? optional(\Modules\Center\Models\Country::find($selectedCountryId))->name
+                    : '';
+            @endphp
             <select name="country_id"
                     id="country_id"
-                    class="form-select select2"
-                    required>
-
-                <option value="">-- Select Country --</option>
-
-                @foreach(\Modules\Center\Models\Country::orderBy('name')->get() as $country)
-                    <option value="{{ $country->id }}"
-                        {{ old('country_id', $state->country_id ?? '') == $country->id ? 'selected' : '' }}>
-                        {{ $country->name }}
-                    </option>
-                @endforeach
-
+                    class="form-select select2-ajax"
+                    style="width:100%;"
+                    required
+                    data-url="{{ route('backend.countries.select2') }}"
+                    data-placeholder="-- Select Country --">
+                <option value=""></option>
+                @if ($selectedCountryId && $selectedCountryName)
+                    <option value="{{ $selectedCountryId }}" selected>{{ $selectedCountryName }}</option>
+                @endif
             </select>
         </div>
     </div>

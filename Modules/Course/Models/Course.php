@@ -46,6 +46,16 @@ class Course extends Model implements HasMedia
     }
 
     /**
+     * The cover image lives in the "courses" media collection. Marked single-file
+     * so uploading a new cover automatically replaces (and cleans up) the old one
+     * — a course only ever has one cover image.
+     */
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('courses')->singleFile();
+    }
+
+    /**
      * Create resized copies of the uploaded cover image so the catalogue
      * and admin previews can render a small thumbnail instead of the original.
      */

@@ -70,7 +70,7 @@
 
 <!--canonical link-->
 <link type="text/plain" rel="author" href="{{ asset("humans.txt") }}" />
-<meta name="generator" content="Vibes Healthcare Limited - A CMS like modular Vibes Healthcare Limited project." />
+<meta name="generator" content="VIBES Healthcare Limited - A CMS like modular VIBES Healthcare Limited project." />
 <link rel="canonical" href="{{ url()->full() }}" />
 
 

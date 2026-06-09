@@ -1,33 +1,52 @@
 @extends('backend.layouts.app')
 
-@section("title")
+@section('title')
     {{ __($module_action) }} {{ __($module_title) }}
 @endsection
 
-@section("breadcrumbs")
+@section('breadcrumbs')
     <x-backend.breadcrumbs :title="__($module_title)">
         <x-backend.breadcrumb-item route="{{ route('admin.dashboard') }}">{{ __('Dashboard') }}</x-backend.breadcrumb-item>
-        <x-backend.breadcrumb-item type="active" icon="{{ $module_icon }}">
-            {{ __($module_title) }}
-        </x-backend.breadcrumb-item>
+        <x-backend.breadcrumb-item type="active"
+            icon='{{ $module_icon }}'>{{ __($module_title) }}</x-backend.breadcrumb-item>
+
+        {{-- Page actions — demo.html (SmartHR) breadcrumb button styling --}}
+        <x-slot name="actions">
+            <div class="mb-2">
+                <a href="javascript:void(0);" onclick="window.history.back();"
+                   class="btn btn-white d-flex align-items-center">
+                    <i class="ti ti-arrow-back-up me-2"></i>{{ __('Back') }}
+                </a>
+            </div>
+
+            @if (Route::has("backend.$module_name.trashed"))
+                @can('restore_' . $module_name)
+                    <div class="mb-2 ms-2">
+                        <a href="{{ route("backend.$module_name.trashed") }}"
+                           class="btn btn-white d-flex align-items-center">
+                            <i class="ti ti-trash me-2"></i>{{ __('Trashed') }}
+                        </a>
+                    </div>
+                @endcan
+            @endif
+
+            @if (Route::has("backend.$module_name.create"))
+                @can('add_' . $module_name)
+                    <div class="mb-2 ms-2">
+                        <a href="{{ route("backend.$module_name.create") }}"
+                           class="btn btn-primary d-flex align-items-center">
+                            <i class="ti ti-circle-plus me-2"></i>{{ __(ucwords(Str::singular($module_name))) }} {{ __('Create') }}
+                        </a>
+                    </div>
+                @endcan
+            @endif
+        </x-slot>
     </x-backend.breadcrumbs>
 @endsection
 
 @section("content")
     <div class="card mb-4">
-        <div class="card-body">
-            <x-backend.section-header>
-                <i class="{{ $module_icon }}"></i>
-                {{ __($module_title) }}
-                @if ($unread_notifications_count)
-                    (
-                    @lang(":count unread", ["count" => $unread_notifications_count])
-                    )
-                @endif
-
-                <small class="text-muted">{{ __($module_action) }}</small>
-
-                <x-slot name="toolbar">
+            <x-backend.section-header :title="__($module_title) . ($unread_notifications_count ? ' (' . __(':count unread', ['count' => $unread_notifications_count]) . ')' : '')" :icon="$module_icon">
                     <a
                         href="{{ route("backend.$module_name.markAllAsRead") }}"
                         class="btn btn-outline-success mb-1"
@@ -47,9 +66,9 @@
                     >
                         <i class="ti ti-trash"></i>
                     </a>
-                </x-slot>
             </x-backend.section-header>
 
+        <div class="card-body">
             <div class="row">
                 <div class="col">
                     <table id="datatable" class="table-bordered table-hover table-responsive-sm table">

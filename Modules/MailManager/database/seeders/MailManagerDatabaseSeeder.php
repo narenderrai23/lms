@@ -14,7 +14,7 @@ class MailManagerDatabaseSeeder extends Seeder
                 'key'     => 'welcome',
                 'name'    => 'Welcome Email',
                 'subject' => 'Welcome to {{ app_name }}, {{ name }}!',
-                'body'    => "<p>Hi {{ name }},</p>\n<p>Welcome to {{ app_name }}. We're glad to have you on board.</p>\n<p>Your registered email is {{ email }}.</p>\n<p>Regards,<br>{{ app_name }} Team</p>",
+                'body'    => "<p>Hi {{ name }},</p>\n<p>Welcome to {{ app_name }}. We're glad to have you on board.</p>\n<p>Your registered email is {{ email }} and your mobile number is {{ mobile }}.</p>\n<p>Regards,<br>{{ app_name }} Team</p>",
             ],
             [
                 'key'     => 'password_reset',

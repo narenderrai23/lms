@@ -18,6 +18,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust the TLS-terminating proxy/tunnel (ngrok, Cloudflare, load balancer)
+        // so Laravel reads the original scheme from X-Forwarded-* and treats the
+        // request as HTTPS — needed for secure cookies and request()->isSecure().
+        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_HOST
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO
+            | Request::HEADER_X_FORWARDED_AWS_ELB);
+
         // $middleware->web(SetLocale::class);
         $middleware->web(append: [
             SetLocale::class,

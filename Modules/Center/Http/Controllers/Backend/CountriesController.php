@@ -3,6 +3,7 @@
 namespace Modules\Center\Http\Controllers\Backend;
 
 use App\Authorizable;
+use App\Http\Controllers\Concerns\ProvidesSelect2Feed;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -18,12 +19,21 @@ use Yajra\DataTables\DataTables;
 class CountriesController extends Controller
 {
     use Authorizable;
+    use ProvidesSelect2Feed;
 
     public string $module_title = 'Countries';
     public string $module_name  = 'countries';
     public string $module_path  = 'center::backend';
     public string $module_icon  = 'ph-light ph-globe';
     public string $module_model = Country::class;
+
+    /**
+     * Select2 AJAX feed of countries (id => country id, text => name).
+     */
+    public function select2(Request $request): JsonResponse
+    {
+        return $this->select2Feed(Country::orderBy('name'), 'name', $request, 'id');
+    }
 
     protected function moduleContext(): array
     {

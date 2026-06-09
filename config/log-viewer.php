@@ -112,7 +112,12 @@ return [
     */
 
     'api_middleware' => [
-        EnsureFrontendRequestsAreStateful::class,
+        // Use standard session auth (same as the UI page) instead of Sanctum
+        // stateful-domain detection, which breaks behind tunnels/proxies and
+        // caused a 403 "User is not logged in." Super admins are still granted
+        // access via the Gate::before bypass in AppServiceProvider.
+        'web',
+        'auth',
         'permission:view_logs',
     ],
 
