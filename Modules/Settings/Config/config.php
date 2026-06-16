@@ -56,20 +56,6 @@ return [
                 [
                     'type' => 'radio', // input fields type
                     'data' => 'boolean', // data type, string, int, boolean
-                    'name' => 'show_language_dropdown', // unique name for field
-                    'label' => 'Show Language Dropdown', // you know what label it is
-                    'rules' => 'nullable', // validation rule of laravel
-                    'class' => '', // any class for input
-                    'value' => '1', // default value if you want
-                    'options' => [
-                        '1' => 'Show',
-                        '0' => 'Hide',
-                    ],
-                    'help' => 'Show or hide the language selection dropdown in both frontend and backend.', // Help text for the input field.
-                ],
-                [
-                    'type' => 'radio', // input fields type
-                    'data' => 'boolean', // data type, string, int, boolean
                     'name' => 'show_theme_dropdown', // unique name for field
                     'label' => 'Show Theme Dropdown', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel

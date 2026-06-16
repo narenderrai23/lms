@@ -1,6 +1,7 @@
 <meta charset="utf-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0, shrink-to-fit=no" />
+@include('partials.no-zoom')
 <meta name="description" content="{{ setting('meta_description') }}" />
 <meta name="keyword" content="{{ setting('meta_keyword') }}" />
 <meta name="csrf-token" content="{{ csrf_token() }}" />
@@ -83,8 +84,8 @@
     <noscript><link rel="stylesheet" href="{{ asset('assets/css/style.css') }}"></noscript>
 
       <!-- Tabler Icons — preload for faster icon rendering -->
-    <link rel="preload" href="{{ asset('assets/css/tabler-icons.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="{{ asset('assets/css/tabler-icons.min.css') }}"></noscript>
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.35.0/tabler-icons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.35.0/tabler-icons.min.css"></noscript>
 
 @stack('after-styles')
 

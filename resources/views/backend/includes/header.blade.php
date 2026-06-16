@@ -72,24 +72,6 @@
                         </a>
                     </div>
 
-                    <!-- Language -->
-                    @if (setting('show_language_dropdown'))
-                        <div class="dropdown me-2">
-                            <a href="#" class="btn btn-menubar" data-bs-toggle="dropdown">
-                                <i class="ti ti-world"></i>&nbsp;{{ strtoupper(App::getLocale()) }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                @foreach (config('app.available_locales', []) as $code => $name)
-                                    <li>
-                                        <a class="dropdown-item" href="{{ route('language.switch', $code) }}">
-                                            {{ $name }}
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
                     <!-- Notifications -->
                     <div class="me-2 notification_item">
                         <a href="#" class="btn btn-menubar position-relative me-1"

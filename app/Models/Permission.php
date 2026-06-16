@@ -14,6 +14,8 @@ class Permission extends \Spatie\Permission\Models\Permission
             'edit_settings',
             'view_logs',
 
+            'generate_magic_link',
+
             'view_users',
             'add_users',
             'edit_users',

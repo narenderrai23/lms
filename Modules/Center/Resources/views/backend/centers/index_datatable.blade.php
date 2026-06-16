@@ -73,6 +73,7 @@
 
 @push('after-scripts')
     @include('backend.includes.datatable')
+    @include('backend.includes.magic_link_modal')
     <script type="module">
         initDataTable('#datatable', {
             ajax: '{{ route('backend.centers.index_data') }}',

@@ -498,43 +498,6 @@ if (! function_exists('date_today')) {
     }
 }
 
-if (! function_exists('language_direction')) {
-    /**
-     * Return direction of languages.
-     */
-    function language_direction(?string $language = null): string
-    {
-        if (empty($language)) {
-            $language = app()->getLocale();
-        }
-        $language = strtolower(substr($language, 0, 2));
-        $rtlLanguages = [
-            'ar', //  'العربية', Arabic
-            'arc', //  'ܐܪܡܝܐ', Aramaic
-            'bcc', //  'بلوچی مکرانی', Southern Balochi
-            'bqi', //  'بختياري', Bakthiari
-            'ckb', //  'Soranî / کوردی', Sorani Kurdish
-            'dv', //  'ދިވެހިބަސް', Dhivehi
-            'fa', //  'فارسی', Persian
-            'glk', //  'گیلکی', Gilaki
-            'he', //  'עברית', Hebrew
-            'lrc', // - 'لوری', Northern Luri
-            'mzn', //  'مازِرونی', Mazanderani
-            'pnb', //  'پنجابی', Western Punjabi
-            'ps', //  'پښتو', Pashto
-            'sd', //  'سنڌي', Sindhi
-            'ug', //  'Uyghurche / ئۇيغۇرچە', Uyghur
-            'ur', //  'اردو', Urdu
-            'yi', //  'ייִדיש', Yiddish
-        ];
-        if (in_array($language, $rtlLanguages)) {
-            return 'rtl';
-        }
-
-        return 'ltr';
-    }
-}
-
 /*
  * Application Demo Mode check
  */

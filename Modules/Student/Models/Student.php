@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -30,6 +31,16 @@ class Student extends Authenticatable
         'gender',
         'date_of_birth',
         'address',
+        'school_qualification',
+        'school_board',
+        'school_year_of_passing',
+        'school_grade',
+        'qualification',
+        'specialization',
+        'institution',
+        'board_university',
+        'year_of_passing',
+        'grade',
         'avatar',
         'status',
         'enrollment_number',
@@ -45,7 +56,9 @@ class Student extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password'          => 'hashed',
-            'date_of_birth'     => 'date',
+            'date_of_birth'         => 'date',
+            'school_year_of_passing' => 'integer',
+            'year_of_passing'       => 'integer',
             'last_login'        => 'datetime',
             'deleted_at'        => 'datetime',
             'status'            => 'integer',
@@ -143,5 +156,21 @@ class Student extends Authenticatable
         return $this->belongsToMany(Course::class, 'course_enrollments')
             ->withPivot(['status', 'started_at', 'expires_at'])
             ->withTimestamps();
+    }
+
+    /**
+     * 1:1 supplementary identity / communication / medical details.
+     */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(StudentProfile::class);
+    }
+
+    /**
+     * Uploaded documents (marksheets, certificates, ID proof, photo, …).
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(StudentDocument::class);
     }
 }

@@ -1,8 +1,17 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote')->hourly();
+Artisan::command('send-mail', function () {
+
+    Mail::raw(
+        'Congrats for sending test email with Mailtrap!',
+        function ($message) {
+            $message->to('n90794306@gmail.com')
+                ->subject('You are awesome!');
+        }
+    );
+
+    $this->info('Email sent successfully!');
+})->purpose('Send Mail');

@@ -342,3 +342,249 @@ body.lms-portal {
     .lms-search { display: none; }
     .lms-content { padding: 1.2rem 1rem 2rem; }
 }
+
+
+
+/* Breadcrumb / page-head viewer toggle */
+.lms-page-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lms-viewer-switch {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-left: auto;
+    padding: 7px 14px;
+    font-size: 13px; font-weight: 600;
+    color: #362F75; text-decoration: none;
+    background: #f1f0f9; border: 1px solid #e2e0f0;
+    border-radius: 8px; transition: background .15s, color .15s;
+}
+.lms-viewer-switch:hover { background: #362F75; color: #fff; }
+.lms-viewer-switch i { font-size: 16px; }
+
+/* Two-column viewer + outline layout */
+.lms-content-layout { display: flex; align-items: flex-start; gap: 20px; }
+.lms-content-main { flex: 1 1 auto; min-width: 0; }
+.lms-content-nav {
+    flex: 0 0 320px;
+    max-width: 320px;
+    background: #fff;
+    border: 1px solid #e9eaf3;
+    border-radius: 14px;
+    overflow: hidden;
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 110px);
+    display: flex;
+    flex-direction: column;
+}
+@media (max-width: 991px) {
+    .lms-content-layout { flex-direction: column; }
+    .lms-content-nav { flex-basis: auto; max-width: none; width: 100%; position: static; max-height: none; }
+}
+
+.lms-nav-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 14px 16px;
+    font-weight: 700; font-size: 14px;
+    color: #362F75;
+    border-bottom: 1px solid #eef0f7;
+}
+.lms-nav-head i { font-size: 18px; }
+
+.lms-content-nav { overflow-y: auto; }
+.lms-nav-module + .lms-nav-module { border-top: 1px solid #f0f1f8; }
+.lms-nav-module-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    font-size: 13px; font-weight: 600;
+    color: #2e2864;
+}
+.lms-nav-module-head .num {
+    flex: 0 0 22px; height: 22px;
+    display: grid; place-items: center;
+    background: #ecebf3; color: #362F75;
+    border-radius: 6px; font-size: 12px; font-weight: 700;
+}
+.lms-nav-module-head .ttl { line-height: 1.3; }
+
+.lms-nav-lessons { padding: 0 8px 8px; }
+.lms-nav-lesson {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13px; color: #5b5e72;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+}
+.lms-nav-lesson .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lms-nav-lesson i { font-size: 16px; flex: 0 0 auto; }
+a.lms-nav-lesson:hover { background: #f4f5fb; color: #362F75; }
+.lms-nav-lesson.is-active {
+    background: linear-gradient(135deg, #362F75 0%, #4a3f9e 100%);
+    color: #fff; font-weight: 600;
+}
+.lms-nav-lesson.is-active i { color: #fff; }
+.lms-nav-lesson.is-locked { color: #aaadbe; cursor: default; }
+.lms-nav-lesson.is-locked small { font-size: 11px; }
+
+/* Protected viewer + watermark */
+.protected-viewer { user-select: none; -webkit-user-select: none; }
+.protected-viewer .watermark {
+    position: absolute;
+    top: 12px; right: 16px;
+    z-index: 10;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    background: rgba(0,0,0,0.25);
+    border-radius: 4px;
+    pointer-events: none;
+    text-shadow: 0 0 4px rgba(0,0,0,0.6);
+}
+.protected-viewer video::-webkit-media-controls-download-button { display:none; }
+.protected-viewer video::-internal-media-controls-download-button { display:none; }
+
+/* Main Vimeo player — 16:9 box the SDK iframe fills. */
+.main-vimeo { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+.main-vimeo iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0; }
+
+/* Mask Vimeo's top-right overlay actions (like / watch-later / share) that
+    some account tiers won't hide via params. Shown on hover over the corner;
+    the bottom playback controls stay clear. */
+
+/* ── DFlip flipbook ─────────────────────────────────────────── */
+.dflip-wrap { position: relative; background: #1f1d2b; }
+.df-book { width: 100%; margin: 0 auto; min-height: 60vh; }
+/* Block native download/print/save context items by hiding their byte
+    sources — DFlip's own download button is disabled via enableDownload:false. */
+.df-book .df-page img,
+.df-book canvas { pointer-events: auto; }
+
+/* DFlip preloader overlay */
+.dflip-loader {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; background: #1f1d2b; color: #cfd0de;
+    transition: opacity .3s ease;
+}
+.dflip-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.dflip-loader .df-loader-ring {
+    width: 52px; height: 52px;
+    border: 4px solid rgba(255,255,255,0.15);
+    border-top-color: #fff; border-radius: 50%;
+    animation: df-spin .7s linear infinite;
+}
+.dflip-loader span { font-size: 13px; letter-spacing: .3px; }
+@keyframes df-spin { to { transform: rotate(360deg); } }
+
+.flipbook-preparing {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; padding: 80px 20px; text-align: center;
+}
+
+/* ── Reels card ──────────────────────────────────────────────── */
+.lms-reels-card { margin-top: 16px; padding: 24px; }
+.lms-reels-head {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 18px; color: #362F75;
+    margin-bottom: 16px;
+}
+.lms-reels-head i { font-size: 22px; }
+.lms-reels-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+@media (max-width: 991px) { .lms-reels-strip { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 575px) { .lms-reels-strip { grid-template-columns: repeat(2, 1fr); } }
+
+.lms-reel { text-decoration: none; display: block; }
+.lms-reel__thumb {
+    display: block; position: relative; overflow: hidden;
+    width: 100%; height: 0; padding-top: 150%;   /* 2:3 portrait, no aspect-ratio reliance */
+    border-radius: 18px;
+    background: linear-gradient(150deg, #362F75 0%, #6d28d9 60%, #ec4899 120%);
+    background-size: cover; background-position: center;
+    box-shadow: 0 6px 18px rgba(54,47,117,0.25);
+    transition: transform .15s, box-shadow .15s;
+}
+/* Video/image preview fills the tile; gradient shows through if it's removed. */
+.lms-reel__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Play (or lock) glyph centred over the preview with a readable scrim. */
+.lms-reel__play {
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center;
+    color: #fff; font-size: 46px;
+}
+.lms-reel__play i { text-shadow: 0 2px 12px rgba(0,0,0,.75); }
+.lms-reel__thumb::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.4) 100%);
+}
+.lms-reel:hover .lms-reel__thumb { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(54,47,117,0.35); }
+.lms-reel.is-active .lms-reel__thumb { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.lms-reel.is-locked .lms-reel__thumb { background: #e9eaf3; box-shadow: none; }
+.lms-reel.is-locked .lms-reel__play { color: #aaadbe; }
+.lms-reel.is-locked .lms-reel__thumb::after { display: none; }
+.lms-reel__title {
+    display: -webkit-box; margin-top: 10px;
+    font-size: 14px; font-weight: 600; color: #3a3a4a; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.lms-reel.is-locked .lms-reel__title { color: #aaadbe; }
+.lms-reel.reel-play { border: 0; background: none; padding: 0; cursor: pointer; text-align: left; }
+
+/* ── Instagram-style reel feed ───────────────────────────────── */
+.reel-feed {
+    position: fixed; inset: 0; z-index: 1080; display: none;
+    background: rgba(17, 17, 22, 0.55);      /* translucent — page shows through, dimmed */
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.reel-feed.is-open { display: block; }
+.reel-feed__close {
+    position: absolute; top: 16px; right: 18px; z-index: 6;
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.15); color: #fff; font-size: 22px; cursor: pointer;
+    display: grid; place-items: center; transition: background .15s;
+}
+.reel-feed__close:hover { background: rgba(255,255,255,.3); }
+
+.reel-feed__nav {
+    position: absolute; right: 18px; top: 50%; transform: translateY(-50%); z-index: 6;
+    display: flex; flex-direction: column; gap: 12px;
+}
+.reel-feed__navbtn {
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.15); color: #fff; font-size: 22px; cursor: pointer;
+    display: grid; place-items: center; transition: background .15s;
+}
+.reel-feed__navbtn:hover { background: rgba(255,255,255,.3); }
+@media (max-width: 575px) { .reel-feed__nav { display: none; } }
+
+.reel-feed__scroller { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+.reel-feed__scroller::-webkit-scrollbar { display: none; }
+
+.reel-slide {
+    height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+    display: flex; align-items: center; justify-content: center;
+}
+.reel-slide__frame {
+    position: relative; height: 100%;
+    /* Portrait 9:16 derived from viewport height (no aspect-ratio reliance). */
+    width: min(100vw, calc(100vh * 9 / 16));
+    background: #000; overflow: hidden;
+}
+.reel-slide__stage { position: absolute; inset: 0; }
+.reel-slide__stage iframe,
+.reel-slide__stage video { width: 100%; height: 100%; border: 0; display: block; object-fit: contain; background: #000; }
+.reel-slide__poster {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: linear-gradient(150deg, #362F75 0%, #6d28d9 60%, #ec4899 120%);
+    color: #fff; font-size: 56px;
+}
+.reel-slide.is-active .reel-slide__poster { display: none; }
+.reel-slide__title {
+    position: absolute; left: 16px; right: 16px; bottom: 20px; z-index: 3;
+    color: #fff; font-weight: 600; font-size: 15px;
+    text-shadow: 0 1px 6px rgba(0,0,0,.7); pointer-events: none;
+}
+.reel-slide__overlay {
+    position: absolute; top: 12px; left: 14px; z-index: 3;
+    font-size: 11px; color: rgba(255,255,255,0.6);
+    text-shadow: 0 0 4px rgba(0,0,0,0.6); pointer-events: none;
+}

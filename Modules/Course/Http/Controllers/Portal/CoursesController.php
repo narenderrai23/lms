@@ -77,7 +77,8 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
-        $enrollment = CourseEnrollment::where('student_id', $student->id)
+        $enrollment = CourseEnrollment::with(['course.modules.contents'])
+            ->where('student_id', $student->id)
             ->where('course_id', $courseId)
             ->active()
             ->firstOrFail();
@@ -88,6 +89,22 @@ class CoursesController extends Controller
         $content = CourseContent::where('course_module_id', $module->id)->findOrFail($contentId);
         abort_unless($content->isReleasedFor($enrollment), 425, 'Content not yet released.');
 
-        return view('course::portal.courses.content', compact('enrollment', 'module', 'content'));
+        // Build the full course outline for the navigation panel so the student
+        // can jump between modules and lessons without leaving the viewer.
+        $modules = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment) {
+            $m->unlocked = $enrollment->isModuleUnlocked($m);
+
+            $m->contents->each(function (CourseContent $c) use ($enrollment) {
+                $c->released = $c->isReleasedFor($enrollment);
+            });
+
+            return $m;
+        });
+
+        // Two flipbook viewers are available; the student can switch between them
+        // from the breadcrumb. DFlip is the default; the StPageFlip ("classic")
+        // reader is opt-in via ?viewer=classic.
+        // $viewer = request('viewer') === 'classic' ? 'classic' : 'dflip';
+        return view("course::portal.courses.content", compact('enrollment', 'module', 'content', 'modules'));
     }
 }

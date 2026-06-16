@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->currentLocale()) }}" dir="{{ language_direction() }}" data-loader="enable">
+<html lang="{{ str_replace('_', '-', app()->currentLocale()) }}" data-loader="enable">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    @include('partials.no-zoom')
     <meta name="description" content="{{ setting('meta_description') }}">
     <meta name="keywords" content="{{ setting('meta_keyword') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -31,7 +32,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
 
       <!-- Tabler Icons — preload for faster icon rendering -->
-    <link rel="stylesheet" href="{{ asset('assets/css/tabler-icons.min.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.35.0/tabler-icons.min.css">
 
     <style>
          /* Make the AJAX select2 filter match Bootstrap's form-select-sm look. */

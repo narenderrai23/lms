@@ -155,6 +155,7 @@
 
 @push('after-scripts')
     @include('backend.includes.datatable')
+    @include('backend.includes.magic_link_modal')
     {{-- select2 (+ AJAX initialiser) for the breadcrumb Center filter --}}
     <x-library.select2 />
     <script type="module">

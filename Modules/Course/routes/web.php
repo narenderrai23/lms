@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\EnrollmentsController;
@@ -15,6 +16,17 @@ Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'au
     Route::get('courses/{course}/modules/{module}/contents/{content}', [CoursesController::class, 'content'])->name('courses.content');
 
     Route::get('content/{content}/stream', [ContentStreamController::class, 'stream'])->name('content.stream');
+    Route::get('content/{content}/page/{page}', [ContentStreamController::class, 'page'])
+        ->whereNumber(['content', 'page'])
+        ->name('content.page');
+    // Image-loadable page endpoint for the DFlip viewer (native lazy loading).
+    Route::get('content/{content}/page-img/{page}', [ContentStreamController::class, 'pageImage'])
+        ->whereNumber(['content', 'page'])
+        ->name('content.page-img');
+    // Cached proxy for a Vimeo reel poster image (served same-origin).
+    Route::get('reel-thumb/{vimeoId}', [ContentStreamController::class, 'reelThumb'])
+        ->whereNumber('vimeoId')
+        ->name('reel-thumb');
 });
 
 /*
@@ -88,6 +100,26 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->name('courses.modules.contents.update');
     Route::delete('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'destroy'])
         ->name('courses.modules.contents.destroy');
+
+    /*
+     *  Chunked (Uppy S3-multipart) upload receiver for large content files.
+     *  Parts are stored on the private disk; the assembled file is claimed by
+     *  the content store/update via the returned uploadId ("upload_token").
+     * ---------------------------------------------------------------------
+     */
+    Route::prefix('chunk-upload')->name('chunk-upload.')->group(function () {
+        Route::post('multipart', [ChunkedUploadController::class, 'create'])->name('create');
+        Route::get('multipart/{uploadId}', [ChunkedUploadController::class, 'listParts'])
+            ->whereUuid('uploadId')->name('list');
+        Route::post('multipart/{uploadId}/complete', [ChunkedUploadController::class, 'complete'])
+            ->whereUuid('uploadId')->name('complete');
+        Route::delete('multipart/{uploadId}', [ChunkedUploadController::class, 'abort'])
+            ->whereUuid('uploadId')->name('abort');
+        Route::get('multipart/{uploadId}/{partNumber}', [ChunkedUploadController::class, 'signPart'])
+            ->whereUuid('uploadId')->whereNumber('partNumber')->name('sign');
+        Route::put('multipart/{uploadId}/{partNumber}', [ChunkedUploadController::class, 'putPart'])
+            ->whereUuid('uploadId')->whereNumber('partNumber')->name('part');
+    });
 
     /*
      *  Backend Enrollments Routes (links students ↔ courses)

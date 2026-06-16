@@ -17,8 +17,16 @@ class CourseContent extends Model
         'course_module_id', 'title', 'summary', 'type',
         'source', 'external_id', 'external_url',
         'storage_disk', 'storage_path', 'mime', 'size_bytes',
+        'page_count', 'pages_status', 'pages_dir',
         'position', 'release_day', 'release_at', 'downloadable', 'language',
     ];
+
+    /**
+     * Content types whose uploaded file is rasterized into per-page images and
+     * presented as a protected flipbook (the original file is never served to
+     * students). Currently only PDFs.
+     */
+    public const FLIPBOOK_TYPES = ['pdf'];
 
     protected function casts(): array
     {
@@ -27,7 +35,37 @@ class CourseContent extends Model
             'downloadable' => 'boolean',
             'release_day' => 'integer',
             'position' => 'integer',
+            'page_count' => 'integer',
         ];
+    }
+
+    /**
+     * True when this is an uploaded content type that should be shown as a
+     * page-image flipbook rather than streamed as its original file.
+     */
+    public function usesFlipbook(): bool
+    {
+        return $this->source === 'upload' && in_array($this->type, self::FLIPBOOK_TYPES, true);
+    }
+
+    /**
+     * True when the flipbook page images have been generated and are ready to
+     * display.
+     */
+    public function flipbookReady(): bool
+    {
+        return $this->usesFlipbook()
+            && $this->pages_status === 'ready'
+            && $this->page_count > 0
+            && $this->pages_dir;
+    }
+
+    /**
+     * Private-disk path of a single rasterized page image (1-based).
+     */
+    public function pageImagePath(int $page): string
+    {
+        return rtrim((string) $this->pages_dir, '/')."/page-{$page}.webp";
     }
 
     public function module(): BelongsTo

@@ -20,6 +20,8 @@ use Modules\MailManager\Models\EmailTemplate;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
 use Modules\Student\Models\Student;
+use Modules\Student\Models\StudentDocument;
+use Modules\Student\Models\StudentProfile;
 use Yajra\DataTables\DataTables;
 
 class StudentsController extends BackendBaseController
@@ -89,6 +91,8 @@ class StudentsController extends BackendBaseController
                 return view('backend.includes.action_column', compact('module_name'))
                     ->with('data', $row)
                     ->with('assignCourse', true)
+                    ->with('magicLinkType', 'student')
+                    ->with('magicLinkDirect', true)
                     ->render();
             })
             ->editColumn('name', function ($r) {
@@ -149,6 +153,26 @@ class StudentsController extends BackendBaseController
         return view("{$module_path}.{$module_name}.show", compact(
             'module_title', 'module_name', 'module_path', 'module_icon',
             'module_name_singular', 'module_action', 'student', 'availableCourses'
+        ));
+    }
+
+    /**
+     * Edit form. Overrides the base edit() to eager-load the 1:1 profile and
+     * uploaded documents (lazy loading is disabled in non-production).
+     */
+    public function edit($id): View
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Edit';
+
+        $student = Student::with(['profile', 'documents'])->findOrFail($id);
+
+        logUserAccess($module_title.' '.$module_action.' | Id: '.$student->id);
+
+        return view("{$module_path}.{$module_name}.edit", compact(
+            'module_title', 'module_name', 'module_path', 'module_icon',
+            'module_action', 'module_name_singular', 'student'
         ));
     }
 
@@ -221,7 +245,7 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = collect($validated)->except(['courses', 'avatar'])->all();
+        $data = collect($validated)->except($this->nonStudentKeys())->all();
 
         // Password is optional: keep it null unless the admin set one manually.
         // (The 'hashed' cast on the model hashes it when present.)
@@ -250,6 +274,11 @@ class StudentsController extends BackendBaseController
 
             return $student;
         });
+
+        // Supplementary 1:1 profile and uploaded documents (outside the txn:
+        // file IO is not transactional).
+        $this->syncProfile($student, $validated);
+        $this->storeDocuments($student, $request);
 
         $this->sendWelcomeEmail($student);
 
@@ -310,7 +339,7 @@ class StudentsController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = collect($validated)->except(['courses', 'avatar'])->all();
+        $data = collect($validated)->except($this->nonStudentKeys())->all();
 
         // Keep the existing password when the field is left blank.
         if (blank($data['password'] ?? null)) {
@@ -333,10 +362,80 @@ class StudentsController extends BackendBaseController
             return $record;
         });
 
+        $this->syncProfile($student, $validated);
+        $this->storeDocuments($student, $request);
+
         flash(Str::singular($module_title).' Updated Successfully')->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$student->id}");
 
         return redirect()->route("backend.{$module_name}.show", $student->id);
+    }
+
+    /**
+     * Validated keys that are NOT student columns (handled separately):
+     * enrolment, avatar, the 1:1 profile fields and the document uploads.
+     *
+     * @return array<int, string>
+     */
+    protected function nonStudentKeys(): array
+    {
+        return array_merge(
+            ['courses', 'avatar', 'documents', 'documents_other'],
+            StudentProfile::editableFields()
+        );
+    }
+
+    /**
+     * Create/update the student's 1:1 profile row from the validated payload.
+     * No-op when nothing was submitted and no profile exists yet.
+     */
+    protected function syncProfile(Student $student, array $validated): void
+    {
+        $profileData = collect($validated)->only(StudentProfile::editableFields())->all();
+
+        if ($student->profile()->doesntExist() && collect($profileData)->filter(fn ($v) => filled($v))->isEmpty()) {
+            return;
+        }
+
+        // hasOne()->updateOrCreate scopes student_id via the relation.
+        $student->profile()->updateOrCreate([], $profileData);
+    }
+
+    /**
+     * Persist uploaded documents. Single-slot types replace any existing file of
+     * the same type; "other" certificates are appended.
+     */
+    protected function storeDocuments(Student $student, Request $request): void
+    {
+        $dir = 'students/documents/'.$student->id;
+
+        foreach (StudentDocument::singleSlotTypes() as $type) {
+            $file = $request->file("documents.$type");
+            if (! $file) {
+                continue;
+            }
+
+            // Replace the previous file of this type (model deleting hook removes it from disk).
+            $student->documents()->where('type', $type)->get()->each->delete();
+
+            $student->documents()->create([
+                'type'          => $type,
+                'file_path'     => 'storage/'.$file->store($dir, 'public'),
+                'original_name' => $file->getClientOriginalName(),
+            ]);
+        }
+
+        foreach ((array) $request->file('documents_other', []) as $file) {
+            if (! $file) {
+                continue;
+            }
+
+            $student->documents()->create([
+                'type'          => 'other',
+                'file_path'     => 'storage/'.$file->store($dir, 'public'),
+                'original_name' => $file->getClientOriginalName(),
+            ]);
+        }
     }
 }

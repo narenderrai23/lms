@@ -140,7 +140,7 @@ class CourseDatabaseSeeder extends Seeder
     private function seedModulesAndContent(array $courses): void
     {
         // A small pool of public Vimeo sample videos to reference.
-        $sampleVimeoIds = ['76979871', '22439234', '125095515', '174312494', '169599296'];
+        $sampleVimeoIds = ['22439234', '22439234', '125095515', '174312494', '169599296'];
 
         foreach ($courses as $course) {
             if ((int) $course->status !== 1) {

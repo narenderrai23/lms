@@ -9,15 +9,16 @@
     portal pages (index/show/module/content), which extend this layout but were
     not converted, keep rendering correctly.
 
-    Navigation: App\Support\SidebarMenu::for('student').
+    Navigation: Modules\Student\Support\SidebarMenu::for().
 --}}
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->currentLocale()) }}" dir="{{ language_direction() }}">
+<html lang="{{ str_replace('_', '-', app()->currentLocale()) }}">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @include('partials.no-zoom')
     <title>@yield('title', 'Learning') | {{ config('app.name') }}</title>
 
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('img/favicon.png') }}">
@@ -25,14 +26,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    {{-- Tabler Icons (already shipped with the app) --}}
+    {{-- Tabler Icons — local copy (same as the backend), no external CDN dependency --}}
     <link rel="stylesheet" href="{{ asset('assets/css/tabler-icons.min.css') }}">
 
-    {{-- Legacy portal CSS — keeps unconverted course pages styled --}}
-    <link rel="stylesheet" href="{{ asset('assets/css/lms-portal.css') }}">
+    {{-- Legacy portal CSS — keeps unconverted course pages styled. Versioned so
+         CSS changes bust the browser cache instead of serving a stale file. --}}
+    <link rel="stylesheet" href="{{ asset('assets/css/lms-portal.css') }}?v={{ @filemtime(public_path('assets/css/lms-portal.css')) ?: '1' }}">
 
-    {{-- Tailwind CSS 4 — Play CDN (browser build, no bundler step) --}}
-    {{-- <script src="https://cdn.tailwindcss.com/4.0.0"></script> --}}
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
@@ -73,7 +73,7 @@
 <body class="font-sans bg-[#f4f5fb] text-ink antialiased">
     @php
         $student = Auth::guard('student')->user();
-        $menu = \App\Support\SidebarMenu::for('student');
+        $menu = \Modules\Student\Support\SidebarMenu::for();
         $avatar = $student && !empty($student->avatar) ? asset($student->avatar) : asset('img/default-avatar.jpg');
     @endphp
 
@@ -100,8 +100,12 @@
                 @foreach ($menu as $item)
                     @php
                         $route = $item['route'] ?? null;
-                        $pattern = $route ? \Illuminate\Support\Str::beforeLast($route, '.') . '.*' : null;
-                        $active = $pattern && \App\Support\SidebarMenu::isActive($pattern);
+                        $parent = $route ? \Illuminate\Support\Str::beforeLast($route, '.') : null;
+                        $patterns = array_filter([
+                            $route,
+                            $parent && \Illuminate\Support\Str::substrCount($parent, '.') >= 1 ? $parent . '.*' : null,
+                        ]);
+                        $active = $route && \Modules\Student\Support\SidebarMenu::isActive(...$patterns);
                     @endphp
                     @if ($route)
                         <a href="{{ route($route) }}" @class([
@@ -110,7 +114,7 @@
                             'text-slate-500 hover:bg-slate-50 hover:text-ink' => !$active,
                         ])>
                             <i
-                                class="{{ \App\Support\SidebarMenu::icon($item['icon'] ?? null) }} text-xl w-6 text-center"></i>
+                                class="{{ \Modules\Student\Support\SidebarMenu::icon($item['icon'] ?? null) }} text-xl w-6 text-center"></i>
                             <span>{{ __($item['title']) }}</span>
                         </a>
                     @endif

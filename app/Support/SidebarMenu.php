@@ -383,18 +383,10 @@ class SidebarMenu
             ],
 
             // ───────────────────────── STUDENT ─────────────────────────
-            'student' => [
-                ['title' => 'Dashboard',     'icon' => 'ti ti-smart-home',  'route' => 'student.dashboard'],
-                ['title' => 'My Courses',    'icon' => 'ti ti-book',       'route' => 'student.portal.courses.index'],
-                ['title' => 'My Learning',   'icon' => 'ti ti-chart-line',    'route' => 'student.learning.index'],
-                ['title' => 'Video Lessons', 'icon' => 'ti ti-player-play', 'route' => 'student.videos.index'],
-                ['title' => 'Ebooks',        'icon' => 'ti ti-book',      'route' => 'student.ebooks.index'],
-                ['title' => 'Assignments',   'icon' => 'ti ti-clipboard', 'route' => 'student.assignments.index'],
-                ['title' => 'Quizzes',       'icon' => 'ti ti-help', 'route' => 'student.quizzes.index'],
-                ['title' => 'Certificates',  'icon' => 'ti ti-certificate', 'route' => 'student.certificates.index'],
-                ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices', 'route' => 'student.devices.index'],
-                ['title' => 'Profile',       'icon' => 'ti ti-user', 'route' => 'student.profile.edit'],
-            ],
+            // Moved to Modules\Student\Support\SidebarMenu (the student dashboard
+            // owns its own navigation). Kept empty here so any legacy
+            // SidebarMenu::for('student') call degrades gracefully.
+            'student' => [],
 
             // ───────────────────────── TRAINER ─────────────────────────
             'trainer' => [

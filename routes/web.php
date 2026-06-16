@@ -1,13 +1,14 @@
 <?php
 
 use App\Http\Controllers\Backend\LoggedInDevicesController;
+use App\Http\Controllers\Backend\MagicLinkController;
 use App\Http\Controllers\Backend\NotificationsController;
 use App\Http\Controllers\Backend\RedisDashboardController;
 use App\Http\Controllers\Backend\RolesController;
 use App\Http\Controllers\Backend\UserController as BackendUserController;
-use App\Http\Controllers\LanguageController;
 use Illuminate\Support\Facades\Route;
 
+Route::redirect('/', '/student/login');
 Route::redirect('/login', '/student/login')->name('login');
 Route::redirect('/admin', '/admin/dashboard')->name('backend.home');
 Route::redirect('/center', '/center/dashboard');
@@ -37,8 +38,13 @@ require __DIR__.'/auth.php';
 //     // Note: You should also define what happens if they are NOT logged in!
 // });
 
-// Language Switch
-Route::get('language/{language}', [LanguageController::class, 'switch'])->name('language.switch');
+// Passwordless "magic link" login (issued from the admin panel). The signed
+// middleware validates the signature + expiry minted by MagicLinkController.
+Route::get('magic-link/{type}/{id}', [MagicLinkController::class, 'login'])
+    ->whereIn('type', ['student', 'trainer', 'center'])
+    ->whereNumber('id')
+    ->middleware('signed')
+    ->name('magic-link.login');
 
 /*
 |--------------------------------------------------------------------------
@@ -46,6 +52,13 @@ Route::get('language/{language}', [LanguageController::class, 'switch'])->name('
 |--------------------------------------------------------------------------
 */
 Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['auth:web', 'can:view_backend']], function () {
+
+    // Magic Link login generation (student / trainer / center panels)
+    Route::post('magic-link/{type}/{id}', [MagicLinkController::class, 'generate'])
+        ->whereIn('type', ['student', 'trainer', 'center'])
+        ->whereNumber('id')
+        ->middleware('can:generate_magic_link')
+        ->name('magic-link.generate');
 
     // Redis Management
     Route::get('redis', [RedisDashboardController::class, 'index'])->name('redis.index');

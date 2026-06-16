@@ -178,7 +178,7 @@ class FoundationsOfWellnessSeeder extends Seeder
     private function blueprint(): array
     {
         // A pool of public Vimeo sample videos to reference for lessons.
-        $v = ['76979871', '22439234', '125095515', '174312494', '169599296'];
+        $v = ['22439234', '22439234', '125095515', '174312494', '169599296'];
 
         return [
             [

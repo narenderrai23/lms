@@ -80,5 +80,8 @@ class StudentDatabaseSeeder extends Seeder
         if (! app()->runningUnitTests()) {
             $this->command?->info('  ✓ Student accounts seeded (3 records).');
         }
+
+        // Backfill education details on the students just created.
+        $this->call(StudentEducationSeeder::class);
     }
 }

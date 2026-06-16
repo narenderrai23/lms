@@ -129,7 +129,8 @@ class CentersController extends BackendBaseController
             ->addColumn('action', function ($row) {
                 $module_name = $this->module_name;
                 return view('backend.includes.action_column', compact('module_name'))
-                    ->with('data', $row);
+                    ->with('data', $row)
+                    ->with('magicLinkType', 'center');
             })
             ->editColumn('name', fn ($r) => '<strong>' . e($r->name) . '</strong>')
             ->editColumn('code', fn ($r) => $r->code
