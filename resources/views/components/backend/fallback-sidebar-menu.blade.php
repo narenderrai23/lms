@@ -38,8 +38,6 @@
         }
     }
 
-    $notifications = optional(auth()->user())->unreadNotifications;
-    $notifications_count = optional($notifications)->count();
 @endphp
 
 <ul class="sidebar-nav" data-simplebar>
@@ -101,10 +99,6 @@
                        @if ($item['opens_new_tab'] ?? false) target="_blank" @endif>
                         <i class="nav-icon {{ $item['icon'] ?? 'ti ti-link' }}" aria-hidden="true"></i>
                         &nbsp;{{ $item['name'] }}
-
-                        @if ($item['route_name'] === 'backend.notifications.index' && $notifications_count)
-                            &nbsp;<span class="badge badge-sm bg-info ms-auto">{{ $notifications_count }}</span>
-                        @endif
                     </a>
                 </li>
             @endif
@@ -114,15 +108,6 @@
             <a class="nav-link" href="{{ route('admin.dashboard') }}">
                 <i class="nav-icon ti ti-layout-grid" aria-hidden="true"></i>
                 &nbsp;@lang('Dashboard')
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('backend.notifications.index') }}">
-                <i class="nav-icon ti ti-bell" aria-hidden="true"></i>
-                &nbsp;@lang('Notifications')
-                @if ($notifications_count)
-                    &nbsp;<span class="badge badge-sm bg-info ms-auto">{{ $notifications_count }}</span>
-                @endif
             </a>
         </li>
     @endif

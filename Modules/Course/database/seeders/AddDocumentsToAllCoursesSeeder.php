@@ -79,7 +79,6 @@ class AddDocumentsToAllCoursesSeeder extends Seeder
                     'size_bytes'   => $docData['size'],
                     'release_day'  => 1,
                     'release_at'   => null,
-                    'downloadable' => false,
                     'language'     => $course->language_default ?? 'en',
                 ])->save();
 

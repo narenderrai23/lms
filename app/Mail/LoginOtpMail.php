@@ -10,6 +10,13 @@ class LoginOtpMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    /** Bounded retries, each killed well before the queue's retry_after (90s). */
+    public int $tries = 3;
+
+    public int $timeout = 30;
+
+    public int $backoff = 10;
+
     public string $code;
     public string $area;
 

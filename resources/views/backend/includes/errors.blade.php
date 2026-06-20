@@ -1,5 +1,5 @@
 @if ($errors->any())
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <div class="alert alert-warning alert-dismissible fade show animate__animated animate__headShake" role="alert">
         <p>
             <i class="ti ti-alert-triangle"></i>
             @lang("Please fix the following errors & try again!")

@@ -5,6 +5,7 @@ namespace Modules\Course\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ use Modules\Course\Jobs\ConvertPdfToImages;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
+use Modules\Course\Services\MindmapOutline;
 
 class CourseContentsController extends Controller
 {
@@ -30,7 +32,9 @@ class CourseContentsController extends Controller
         'reel'    => 'mimetypes:video/mp4,video/webm,video/quicktime',
         'audio'   => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
         'pdf'     => 'mimes:pdf',
-        'ppt'     => 'mimes:ppt,pptx',
+        // "Course Slides" accepts either a PDF (shown as a protected flipbook)
+        // or a video (shown in the player).
+        'ppt'     => 'mimetypes:application/pdf,video/mp4,video/webm,video/quicktime',
         'mindmap' => 'mimes:pdf,png,jpg,jpeg',
         'notes'   => 'mimes:pdf,png,jpg,jpeg',
     ];
@@ -52,6 +56,7 @@ class CourseContentsController extends Controller
 
         $source = $request->input('source');
         $isVimeo = $source === 'vimeo';
+        $isMarkmap = $source === 'markmap';
         $vimeoId = null;
 
         // Vimeo is only meaningful for playable video content.
@@ -59,6 +64,21 @@ class CourseContentsController extends Controller
             return back()
                 ->withErrors(['source' => 'Vimeo links are only available for video or reel content.'])
                 ->withInput();
+        }
+
+        // An interactive (markmap) outline is only meaningful for a mind map.
+        if ($isMarkmap && $request->input('type') !== 'mindmap') {
+            return back()
+                ->withErrors(['source' => 'Interactive outlines are only available for mind map content.'])
+                ->withInput();
+        }
+
+        if ($isMarkmap) {
+            $request->validate([
+                'body' => ['required', 'string', 'max:20000'],
+            ], [
+                'body.required' => 'Please enter the mind map outline.',
+            ]);
         }
 
         if ($isVimeo) {
@@ -78,7 +98,7 @@ class CourseContentsController extends Controller
         }
 
         $uploaded = null;
-        if (! $isVimeo) {
+        if (! $isVimeo && ! $isMarkmap) {
             // Large files arrive chunked via Uppy; the form carries an
             // upload_token (uploadId) naming the assembled file on the private
             // disk rather than a direct multipart "file" field.
@@ -97,21 +117,26 @@ class CourseContentsController extends Controller
             }
         }
 
-        $content = DB::transaction(function () use ($request, $courseModel, $courseModule, $isVimeo, $vimeoId, $uploaded) {
+        $content = DB::transaction(function () use ($request, $courseModel, $courseModule, $isVimeo, $isMarkmap, $vimeoId, $uploaded) {
             $nextPosition = (int) $courseModule->contents()->max('position') + 1;
 
             $attributes = [
                 'title'        => $request->input('title'),
                 'summary'      => $request->input('summary'),
                 'type'         => $request->input('type'),
-                'source'       => $isVimeo ? 'vimeo' : 'upload',
+                'source'       => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : 'upload'),
                 'position'     => $nextPosition,
                 'release_day'  => (int) ($request->input('release_day') ?: 1),
-                'downloadable' => $isVimeo ? false : $request->boolean('downloadable'),
                 'language'     => $request->input('language') ?: ($courseModel->language_default ?? 'en'),
             ];
 
-            if ($isVimeo) {
+            if ($isMarkmap) {
+                $attributes += [
+                    'body'         => $request->input('body'),
+                    'storage_disk' => 'local',
+                    'storage_path' => null,
+                ];
+            } elseif ($isVimeo) {
                 $attributes += [
                     'external_id'  => $vimeoId,
                     'external_url' => trim($request->input('vimeo_url')),
@@ -131,8 +156,11 @@ class CourseContentsController extends Controller
 
                 // PDFs are shown as a protected page-image flipbook; mark them
                 // pending so the viewer shows a "preparing" state until the
-                // rasterization job (dispatched below) finishes.
-                if (in_array($request->input('type'), CourseContent::FLIPBOOK_TYPES, true)) {
+                // rasterization job (dispatched below) finishes. A flipbook type
+                // uploaded as a video (slides) skips this and plays instead.
+                $isPdfUpload = str_contains((string) $uploaded->getMimeType(), 'pdf')
+                    || strtolower($uploaded->getClientOriginalExtension()) === 'pdf';
+                if (in_array($request->input('type'), CourseContent::FLIPBOOK_TYPES, true) && $isPdfUpload) {
                     $attributes['pages_status'] = 'pending';
                 }
             }
@@ -141,7 +169,7 @@ class CourseContentsController extends Controller
         });
 
         // The assembled chunk file has been copied into place; drop the temp dir.
-        if (! $isVimeo) {
+        if (! $isVimeo && ! $isMarkmap) {
             $this->discardUpload($request->input('upload_token'));
         }
 
@@ -179,6 +207,7 @@ class CourseContentsController extends Controller
 
         $type    = $request->input('type');
         $isVimeo = $request->input('source') === 'vimeo';
+        $isMarkmap = $request->input('source') === 'markmap';
         $vimeoId = null;
 
         // Vimeo is only meaningful for playable video content.
@@ -186,6 +215,21 @@ class CourseContentsController extends Controller
             return back()
                 ->withErrors(['source' => 'Vimeo links are only available for video or reel content.'])
                 ->withInput();
+        }
+
+        // An interactive (markmap) outline is only meaningful for a mind map.
+        if ($isMarkmap && $type !== 'mindmap') {
+            return back()
+                ->withErrors(['source' => 'Interactive outlines are only available for mind map content.'])
+                ->withInput();
+        }
+
+        if ($isMarkmap) {
+            $request->validate([
+                'body' => ['required', 'string', 'max:20000'],
+            ], [
+                'body.required' => 'Please enter the mind map outline.',
+            ]);
         }
 
         if ($isVimeo) {
@@ -205,7 +249,7 @@ class CourseContentsController extends Controller
         }
 
         $uploaded = null;
-        if (! $isVimeo) {
+        if (! $isVimeo && ! $isMarkmap) {
             // For upload source, a new chunked file is required only when
             // switching away from Vimeo (no existing file to keep). Otherwise
             // it's optional and the existing file is kept.
@@ -230,19 +274,34 @@ class CourseContentsController extends Controller
         $obsoletePath = null;
 
         DB::transaction(function () use (
-            $request, $courseModel, $courseContent, $type, $isVimeo, $vimeoId, $uploaded, &$obsoletePath
+            $request, $courseModel, $courseContent, $type, $isVimeo, $isMarkmap, $vimeoId, $uploaded, &$obsoletePath
         ) {
             $attributes = [
                 'title'        => $request->input('title'),
                 'summary'      => $request->input('summary'),
                 'type'         => $type,
-                'source'       => $isVimeo ? 'vimeo' : 'upload',
+                'source'       => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : 'upload'),
                 'release_day'  => (int) ($request->input('release_day') ?: 1),
-                'downloadable' => $isVimeo ? false : $request->boolean('downloadable'),
                 'language'     => $request->input('language') ?: ($courseModel->language_default ?? 'en'),
             ];
 
-            if ($isVimeo) {
+            if ($isMarkmap) {
+                // Switching to / staying on an interactive outline: drop any
+                // stored file and keep the outline in `body`.
+                if ($courseContent->source === 'upload' && $courseContent->storage_path) {
+                    $obsoletePath = ['disk' => $courseContent->storage_disk, 'path' => $courseContent->storage_path];
+                }
+
+                $attributes += [
+                    'body'         => $request->input('body'),
+                    'external_id'  => null,
+                    'external_url' => null,
+                    'storage_disk' => 'local',
+                    'storage_path' => null,
+                    'mime'         => null,
+                    'size_bytes'   => null,
+                ];
+            } elseif ($isVimeo) {
                 // Switching to / staying on Vimeo: drop any stored file.
                 if ($courseContent->source === 'upload' && $courseContent->storage_path) {
                     $obsoletePath = ['disk' => $courseContent->storage_disk, 'path' => $courseContent->storage_path];
@@ -251,6 +310,7 @@ class CourseContentsController extends Controller
                 $attributes += [
                     'external_id'  => $vimeoId,
                     'external_url' => trim($request->input('vimeo_url')),
+                    'body'         => null,
                     'storage_disk' => 'local',
                     'storage_path' => null,
                     'mime'         => null,
@@ -261,6 +321,7 @@ class CourseContentsController extends Controller
                 $attributes += [
                     'external_id'  => null,
                     'external_url' => null,
+                    'body'         => null,
                 ];
 
                 if ($uploaded) {
@@ -353,6 +414,22 @@ class CourseContentsController extends Controller
         logUserAccess("Course Content Reorder | Course: {$courseModel->id} | Module: {$courseModule->id}");
 
         return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Render a mind-map outline to the markmap node tree for the live preview
+     * shown beside the outline editor. Uses the same MindmapOutline service the
+     * portal renders with, so the admin preview is faithful to what students
+     * see. Stateless: it transforms posted text and touches no records.
+     */
+    public function mindmapPreview(Request $request): JsonResponse
+    {
+        $body = (string) $request->input('body', '');
+        $title = trim((string) $request->input('title', '')) ?: 'Mind Map';
+
+        return response()->json([
+            'tree' => MindmapOutline::toTree($body, $title),
+        ]);
     }
 
     /**

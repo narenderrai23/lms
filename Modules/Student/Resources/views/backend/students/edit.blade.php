@@ -41,5 +41,131 @@
 @endsection
 
 @section('content')
-<x-backend.layouts.edit :data="$$module_name_singular" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action" />
+@php
+    $student = $$module_name_singular;
+    $wizardSteps = [
+        ['label' => __('Basic Info'),          'icon' => 'ti ti-user'],
+        ['label' => __('Education'),           'icon' => 'ti ti-school'],
+        ['label' => __('Identity & Contact'),  'icon' => 'ti ti-id-badge-2'],
+        ['label' => __('Medical & Documents'), 'icon' => 'ti ti-stethoscope'],
+    ];
+@endphp
+
+<x-backend.layouts.edit :data="$student" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action">
+
+    {{-- Step indicator --}}
+    <ul class="wizard-nav nav nav-justified mb-4" role="tablist">
+        @foreach ($wizardSteps as $i => $s)
+            <li class="nav-item">
+                <button type="button" class="wiz-tab {{ $i === 0 ? 'active' : '' }}" data-step="{{ $i + 1 }}">
+                    <span class="wiz-badge">{{ $i + 1 }}</span>
+                    <i class="{{ $s['icon'] }}"></i>
+                    <span class="d-none d-sm-inline">{{ $s['label'] }}</span>
+                </button>
+            </li>
+        @endforeach
+    </ul>
+
+    <form id="student-wizard-form" action="{{ route("backend.$module_name.update", $student) }}"
+          method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PATCH')
+
+        @include("$module_path.$module_name.form", ['wizard' => true, 'data' => $student])
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-light wiz-prev" disabled>
+                    <i class="ti ti-arrow-left me-1"></i>{{ __('Previous') }}
+                </button>
+                <a href="{{ route("backend.$module_name.show", $student) }}" class="btn btn-white">
+                    {{ __('Cancel') }}
+                </a>
+            </div>
+            <div class="d-flex gap-2">
+                @can('delete_' . $module_name)
+                    <a href="{{ route("backend.$module_name.destroy", $student) }}"
+                       class="btn btn-outline-danger wiz-last d-none"
+                       data-method="DELETE" data-token="{{ csrf_token() }}"
+                       data-confirm="{{ __('Are you sure?') }}" title="{{ __('Delete') }}">
+                        <i class="ti ti-trash"></i>
+                    </a>
+                @endcan
+                <button type="button" class="btn btn-primary wiz-next">
+                    {{ __('Next') }}<i class="ti ti-arrow-right ms-1"></i>
+                </button>
+                <button type="submit" class="btn btn-success wiz-last d-none">
+                    <i class="ti ti-device-floppy me-1"></i>{{ __('Save') }}
+                </button>
+            </div>
+        </div>
+    </form>
+
+</x-backend.layouts.edit>
 @endsection
+
+@push('after-styles')
+<style>
+    .wizard-nav { border-bottom: 1px solid var(--bs-border-color); padding-bottom: .75rem; }
+    .wizard-nav .wiz-tab {
+        display: flex; align-items: center; justify-content: center; gap: .4rem;
+        width: 100%; border: 0; background: transparent; padding: .5rem;
+        color: var(--bs-secondary-color); font-weight: 500; cursor: pointer;
+    }
+    .wizard-nav .wiz-tab .wiz-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 1.75rem; height: 1.75rem; border-radius: 50%;
+        background: var(--bs-secondary-bg); color: var(--bs-secondary-color); font-size: .8rem;
+    }
+    .wizard-nav .wiz-tab.active { color: var(--bs-primary); }
+    .wizard-nav .wiz-tab.active .wiz-badge,
+    .wizard-nav .wiz-tab.done .wiz-badge { background: var(--bs-primary); color: #fff; }
+</style>
+@endpush
+
+@push('after-scripts')
+<script>
+    (function () {
+        var form = document.getElementById('student-wizard-form');
+        if (!form) return;
+
+        var steps = Array.prototype.slice.call(form.querySelectorAll('.wizard-step'));
+        var tabs  = Array.prototype.slice.call(document.querySelectorAll('.wizard-nav .wiz-tab'));
+        var prev  = form.querySelector('.wiz-prev');
+        var next  = form.querySelector('.wiz-next');
+        var lasts = Array.prototype.slice.call(form.querySelectorAll('.wiz-last'));
+        var total = steps.length;
+        var current = 1;
+
+        function show(n) {
+            current = Math.min(Math.max(n, 1), total);
+            steps.forEach(function (s) {
+                var on = parseInt(s.getAttribute('data-step'), 10) === current;
+                s.classList.toggle('d-none', !on);
+                // Re-trigger the entrance animation each time the step is shown.
+                s.classList.remove('animate__animated', 'animate__fadeIn', 'animate__faster');
+                if (on) {
+                    void s.offsetWidth; // force reflow so the animation restarts
+                    s.classList.add('animate__animated', 'animate__fadeIn', 'animate__faster');
+                }
+            });
+            tabs.forEach(function (t) {
+                var step = parseInt(t.getAttribute('data-step'), 10);
+                t.classList.toggle('active', step === current);
+                t.classList.toggle('done', step < current);
+            });
+            prev.disabled = current === 1;
+            next.classList.toggle('d-none', current === total);
+            lasts.forEach(function (el) { el.classList.toggle('d-none', current !== total); });
+        }
+
+        next.addEventListener('click', function () { show(current + 1); });
+        prev.addEventListener('click', function () { show(current - 1); });
+        tabs.forEach(function (t) {
+            t.addEventListener('click', function () { show(parseInt(t.getAttribute('data-step'), 10)); });
+        });
+
+        show(1);
+    })();
+</script>
+@endpush

@@ -56,7 +56,7 @@
                     <div class="col-12 col-sm-4 mb-3">
                         <label for="mailer" class="form-label">@lang('mailmanager::text.mailer')</label>
                         {!! field_required('required') !!}
-                        <select name="mailer" id="mailer" class="form-select select2" required>
+                        <select name="mailer" id="mailer" class="form-control select2 select" required>
                             @foreach (['smtp', 'log', 'sendmail', 'array', 'ses', 'postmark', 'resend'] as $opt)
                                 <option value="{{ $opt }}" {{ old('mailer', $values['mailer'] ?? 'smtp') == $opt ? 'selected' : '' }}>{{ $opt }}</option>
                             @endforeach

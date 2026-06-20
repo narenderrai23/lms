@@ -118,6 +118,40 @@
     }
     .dflip-wrap .df-share-button { color: #cfcadf; }
     .dflip-wrap .df-share-button:hover { color: #E75524; }
+
+    /* ── Mind-map pan/zoom viewer ─────────────────────────────────────── */
+    .mindmap-viewer { position: relative; width: 100%; height: 78vh; background: #14121d; }
+    .mindmap-viewer:fullscreen { height: 100vh; background: #14121d; }
+    .mindmap-stage {
+        width: 100%; height: 100%; overflow: hidden;
+        cursor: grab; touch-action: none;
+        display: flex; align-items: flex-start; justify-content: center;
+    }
+    .mindmap-stage:active { cursor: grabbing; }
+    .mindmap-img {
+        max-width: 100%; height: auto; display: block;
+        transform-origin: 0 0; user-select: none; -webkit-user-drag: none;
+    }
+    .mindmap-controls {
+        position: absolute; top: 12px; right: 12px; z-index: 5;
+        display: flex; gap: 6px;
+    }
+    .mindmap-btn {
+        width: 38px; height: 38px; border: 0; border-radius: 8px;
+        background: rgba(31, 29, 43, .85); color: #cfcadf; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 18px; line-height: 1; backdrop-filter: blur(4px);
+        transition: background .15s, color .15s;
+    }
+    .mindmap-btn:hover { background: rgba(231, 85, 36, .9); color: #fff; }
+
+    /* markmap SVG fills the viewer; its own pan/zoom handles interaction. */
+    .markmap-svg { width: 100%; height: 100%; display: block; }
+    /* Light label text so node names are legible on the dark viewer background. */
+    .markmap-svg text { fill: #f1f0f6; }
+    .markmap-svg foreignObject,
+    .markmap-svg .markmap-foreign { color: #f1f0f6; }
+    .markmap-svg a { color: #E75524; }
 </style>
 @endpush
 
@@ -151,7 +185,21 @@
     // and each grid tile points at its slide index.
     $releasedReels = $courseReels->filter(fn ($r) => $r->module->unlocked && $r->content->released)->values();
 
-    $pdfPages = collect(range(1, $content->page_count))->map(fn ($p) => \Modules\Course\Http\Controllers\Portal\ContentStreamController::pageImageSignedUrl($content, $p))->values()
+    $pdfPages = collect(range(1, $content->page_count))->map(fn ($p) => \Modules\Course\Http\Controllers\Portal\ContentStreamController::pageImageSignedUrl($content, $p))->values();
+
+    // A mind map may be uploaded as an image (png/jpg) or a PDF. Image mind maps
+    // are large and only legible when zoomable, so they get a pan/zoom viewer;
+    // PDF mind maps keep the iframe path shared with notes/ppt below.
+    $ext = strtolower(pathinfo((string) $content->storage_path, PATHINFO_EXTENSION));
+    $isInteractiveMindmap = $content->isInteractiveMindmap();
+    $isImageMindmap = ! $isInteractiveMindmap && $content->type === 'mindmap'
+        && (str_starts_with((string) $content->mime, 'image/') || in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true));
+
+    // Interactive mind maps are authored as an outline and rendered client-side
+    // by markmap from this node tree.
+    $mindmapTree = $isInteractiveMindmap
+        ? \Modules\Course\Services\MindmapOutline::toTree((string) $content->body, $content->title)
+        : null;
 @endphp
 
 @section('content')
@@ -163,12 +211,12 @@
         ['label' => $content->title],
     ]" />
 
-    <div class="lms-page-head">
+    <div class="lms-page-head animate-fade-up">
         <h1>{{ $content->title }}</h1>
     </div>
 
     <div class="lms-content-layout">
-    <div class="lms-content-main">
+    <div class="lms-content-main animate-fade-in">
     <div class="lms-card" style="overflow:hidden;">
         <div class="protected-viewer position-relative bg-dark"
              oncontextmenu="return false"
@@ -233,8 +281,85 @@
                     @endif
                     @break
 
-                @case('ppt')
                 @case('mindmap')
+                    @if($isInteractiveMindmap)
+                        {{-- Interactive mind map: outline rendered as a collapsible,
+                             zoomable SVG by markmap (see init in scripts). --}}
+                        <div class="mindmap-viewer" id="markmapViewer">
+                            <div class="mindmap-controls">
+                                <button type="button" class="mindmap-btn" data-mk="out" title="{{ __('Zoom out') }}"><i class="ti ti-minus"></i></button>
+                                <button type="button" class="mindmap-btn" data-mk="fit" title="{{ __('Fit') }}"><i class="ti ti-maximize"></i></button>
+                                <button type="button" class="mindmap-btn" data-mk="in" title="{{ __('Zoom in') }}"><i class="ti ti-plus"></i></button>
+                                <button type="button" class="mindmap-btn" data-mk="full" title="{{ __('Fullscreen') }}"><i class="ti ti-arrows-maximize"></i></button>
+                            </div>
+                            <svg id="markmapSvg" class="markmap-svg"></svg>
+                            <script type="application/json" id="markmapData">@json($mindmapTree, JSON_UNESCAPED_UNICODE)</script>
+                        </div>
+                    @elseif($isImageMindmap)
+                        {{-- Large mind-map image: full picture loaded once and
+                             explored with pan/zoom (Panzoom). Starts fit-to-width;
+                             scroll/pinch to zoom, drag to pan. --}}
+                        <div class="mindmap-viewer" id="mindmapViewer">
+                            <div class="mindmap-controls">
+                                <button type="button" class="mindmap-btn" data-mm="out" title="{{ __('Zoom out') }}"><i class="ti ti-minus"></i></button>
+                                <button type="button" class="mindmap-btn" data-mm="reset" title="{{ __('Reset') }}"><i class="ti ti-maximize"></i></button>
+                                <button type="button" class="mindmap-btn" data-mm="in" title="{{ __('Zoom in') }}"><i class="ti ti-plus"></i></button>
+                                <button type="button" class="mindmap-btn" data-mm="full" title="{{ __('Fullscreen') }}"><i class="ti ti-arrows-maximize"></i></button>
+                            </div>
+                            <div class="mindmap-stage">
+                                <img class="mindmap-img" id="mindmapImg" src="{{ $streamUrl }}"
+                                     alt="{{ $content->title }}" draggable="false">
+                            </div>
+                        </div>
+                    @else
+                        {{-- PDF mind map: same protected iframe as notes/ppt. --}}
+                        <iframe
+                            src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
+                            style="width:100%;height:75vh;border:0;background:#fff;"
+                            sandbox="allow-same-origin allow-scripts"
+                        ></iframe>
+                    @endif
+                    @break
+
+                @case('ppt')
+                    {{-- Course Slides: a PDF is shown as the protected flipbook,
+                         a video plays in the player; anything else falls back to
+                         the protected iframe (legacy ppt/pptx). --}}
+                    @if($content->isVideoFile())
+                        <video
+                            class="w-100 d-block"
+                            src="{{ $streamUrl }}"
+                            controls
+                            controlslist="nodownload noremoteplayback"
+                            disablepictureinpicture
+                            playsinline
+                            style="max-height:70vh;background:#000;"
+                        ></video>
+                    @elseif($content->flipbookReady())
+                        <div class="dflip-wrap">
+                            <div class="dflip-loader" id="df-loader">
+                                <div class="df-loader-ring"></div>
+                                <span id="df-loader-text">{{ __('Loading document…') }}</span>
+                            </div>
+                            <div id="df_book" class="df-book"></div>
+                        </div>
+                    @elseif($content->isPdfFile() && in_array($content->pages_status, ['pending', 'processing'], true))
+                        {{-- pending / processing: page images are still being generated. --}}
+                        <div class="flipbook-preparing text-light">
+                            <div class="spinner-border mb-3" role="status" aria-hidden="true"></div>
+                            <div>{{ __('Preparing document…') }}</div>
+                            <small class="text-muted">{{ __('This page will refresh automatically.') }}</small>
+                        </div>
+                        <script>setTimeout(function () { window.location.reload(); }, 6000);</script>
+                    @else
+                        <iframe
+                            src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
+                            style="width:100%;height:75vh;border:0;background:#fff;"
+                            sandbox="allow-same-origin allow-scripts"
+                        ></iframe>
+                    @endif
+                    @break
+
                 @case('notes')
                     <iframe
                         src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
@@ -356,7 +481,88 @@
     @endif
     <script src="{{ asset('dflip/js/dflip.min.js') }}"></script>
 
+    {{-- Panzoom (vendored from npm @panzoom/panzoom) — powers the image mind-map viewer. --}}
+    <script src="{{ asset('assets/plugins/panzoom/panzoom.min.js') }}"></script>
+
+    {{-- markmap (d3 + markmap-view, vendored from npm) — renders interactive mind maps. --}}
+    @if($isInteractiveMindmap)
+        <script src="{{ asset('assets/plugins/markmap/d3.min.js') }}"></script>
+        <script src="{{ asset('assets/plugins/markmap/markmap-view.min.js') }}"></script>
+    @endif
+
     <script>
+        // ── Interactive mind map via markmap ──────────────────────────────
+        (function () {
+            var svg = document.getElementById('markmapSvg');
+            var dataEl = document.getElementById('markmapData');
+            var viewer = document.getElementById('markmapViewer');
+            if (!svg || !dataEl || !window.markmap || !window.markmap.Markmap) { return; }
+
+            var root;
+            try { root = JSON.parse(dataEl.textContent); } catch (e) { return; }
+
+            var mm = window.markmap.Markmap.create(svg, {
+                autoFit: true,
+                duration: 250,
+                spacingVertical: 8,
+                spacingHorizontal: 80,
+                paddingX: 16,
+            }, root);
+
+            viewer.querySelectorAll('[data-mk]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var a = btn.dataset.mk;
+                    if (a === 'in')  { mm.rescale(1.25); }
+                    if (a === 'out') { mm.rescale(0.8); }
+                    if (a === 'fit') { mm.fit(); }
+                    if (a === 'full') {
+                        if (document.fullscreenElement) { document.exitFullscreen(); }
+                        else if (viewer.requestFullscreen) { viewer.requestFullscreen(); }
+                    }
+                });
+            });
+
+            // Re-fit when entering/leaving fullscreen so the map fills the box.
+            document.addEventListener('fullscreenchange', function () {
+                setTimeout(function () { mm.fit(); }, 60);
+            });
+        })();
+
+        // ── Image mind map (Panzoom) ──────────────────────────────────────
+        (function () {
+            var stage = document.querySelector('#mindmapViewer .mindmap-stage');
+            var img   = document.getElementById('mindmapImg');
+            var viewer = document.getElementById('mindmapViewer');
+            if (!stage || !img || !window.Panzoom) { return; }
+
+            function init() {
+                var pz = Panzoom(img, {
+                    maxScale: 8,
+                    minScale: 1,
+                    contain: 'outside',
+                    cursor: 'grab',
+                });
+                stage.addEventListener('wheel', pz.zoomWithWheel);
+
+                viewer.querySelectorAll('[data-mm]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        var a = btn.dataset.mm;
+                        if (a === 'in')    { pz.zoomIn(); }
+                        if (a === 'out')   { pz.zoomOut(); }
+                        if (a === 'reset') { pz.reset(); }
+                        if (a === 'full') {
+                            if (document.fullscreenElement) { document.exitFullscreen(); }
+                            else if (viewer.requestFullscreen) { viewer.requestFullscreen(); }
+                        }
+                    });
+                });
+            }
+
+            // Panzoom needs the rendered image box; wait for it to load.
+            if (img.complete && img.naturalWidth) { init(); }
+            else { img.addEventListener('load', init, { once: true }); }
+        })();
+
         // ── Casual screenshot / save guards ───────────────────────────────
         (function () {
             document.addEventListener('keydown', function (e) {

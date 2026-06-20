@@ -4,6 +4,7 @@ namespace Modules\Course\database\seeders;
 
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
@@ -38,6 +39,17 @@ class AdvancedLaserTechnicianSeeder extends Seeder
 
         if (! app()->runningUnitTests()) {
             $this->command?->info('  ✓ Advanced Laser (Hair Removal) Technician course + 19 modules with content seeded.');
+        }
+
+        // Import the quiz bank into per-module Assessment Tests + Final Exam, but
+        // only when the source workbook is present (it lives in the project root
+        // and may be absent on a fresh clone). Safe to re-run — the importer is
+        // idempotent.
+        $workbook = base_path('VIBES_Course1 (Laser)_Quiz_Bank.xlsx');
+        if (is_file($workbook)) {
+            Artisan::call('course:import-laser-quizzes', [], $this->command?->getOutput());
+        } elseif (! app()->runningUnitTests()) {
+            $this->command?->warn('  • Quiz bank workbook not found — skipped Assessment Test import.');
         }
     }
 
@@ -125,7 +137,6 @@ class AdvancedLaserTechnicianSeeder extends Seeder
             'mime'         => null,
             'size_bytes'   => null,
             'release_at'   => null,
-            'downloadable' => false,
             'language'     => $course->language_default ?? 'en',
         ];
     }
@@ -146,7 +157,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
     }
 
     /**
-     * A downloadable document (pdf/notes) stub on the private "course" disk.
+     * A document (pdf/notes) stub on the private "course" disk.
      *
      * @return array<string, mixed>
      */
@@ -159,7 +170,6 @@ class AdvancedLaserTechnicianSeeder extends Seeder
             'storage_path' => $path,
             'mime'         => $mime,
             'size_bytes'   => $sizeBytes,
-            'downloadable' => true,
         ];
     }
 
@@ -170,8 +180,9 @@ class AdvancedLaserTechnicianSeeder extends Seeder
      */
     private function blueprint(): array
     {
-        // A pool of public Vimeo sample videos to reference for lessons.
-        $v = ['22439234', '22439234', '125095515', '174312494', '169599296'];
+        // A pool of public, embed-anywhere Vimeo sample videos (older ids were
+        // domain-restricted and showed "this video cannot be played here").
+        $v = ['76979871', '347119375', '130574462'];
 
         return [
             // 1

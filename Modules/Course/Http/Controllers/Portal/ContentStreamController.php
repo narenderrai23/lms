@@ -31,8 +31,7 @@ class ContentStreamController extends Controller
 
         // Once a PDF has been rasterized into the flipbook, the original file is
         // protected: students view page images via page(), never the raw PDF.
-        // Downloadable PDFs are the deliberate exception (download is allowed).
-        abort_if($content->flipbookReady() && ! $content->downloadable, 403, 'This document is viewable in the flipbook only.');
+        abort_if($content->flipbookReady(), 403, 'This document is viewable in the flipbook only.');
 
         $disk = Storage::disk($content->storage_disk);
         abort_unless($disk->exists($content->storage_path), 404);

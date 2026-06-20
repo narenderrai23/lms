@@ -1,4 +1,4 @@
-@push("after-styles")
+@push("before-styles")
     <!-- Lightbox2 CSS -->
     <link href="{{ asset("vendor/lightbox2/css/lightbox.min.css") }}" rel="stylesheet" />
 @endpush

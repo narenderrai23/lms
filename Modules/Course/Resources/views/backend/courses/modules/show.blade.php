@@ -17,6 +17,15 @@
                 </a>
             </div>
 
+            @isset($courseModule)
+                <div class="mb-2 ms-2">
+                    <a href="{{ route('backend.courses.modules.edit', [$course->id, $courseModule->id]) }}"
+                       class="btn btn-primary d-flex align-items-center">
+                        <i class="ti ti-pencil me-2"></i>{{ __('course::text.edit_module') }}
+                    </a>
+                </div>
+            @endisset
+
             @if (Route::has("backend.$module_name.trashed"))
                 @can('restore_' . $module_name)
                     <div class="mb-2 ms-2">
@@ -131,12 +140,19 @@
                             @else
                                 · {{ $humanSize($content->size_bytes) }}
                             @endif
-                            @if($content->downloadable)
-                                · <span class="badge bg-success">@lang('course::text.downloadable')</span>
-                            @endif
                         </small>
                     </span>
                 </div>
+
+                {{-- Inline Vimeo preview (Vimeo Player API) for video content. --}}
+                @if($content->type === 'video' && $content->source === 'vimeo' && $content->external_id)
+                    <button type="button" class="btn btn-sm btn-outline-primary admin-vimeo-toggle"
+                            data-vimeo-id="{{ $content->external_id }}">
+                        <i class="ti ti-player-play"></i> @lang('course::text.preview')
+                    </button>
+                    <div class="admin-vimeo-wrap w-100 mt-2" data-vimeo-id="{{ $content->external_id }}"
+                         style="display:none;max-width:640px;"></div>
+                @endif
             </div>
         @empty
             <div class="alert alert-info mb-0">
@@ -146,3 +162,61 @@
     </div>
 </div>
 @endsection
+
+@push('after-styles')
+    {{-- Tailwind-style spin utility (the backend has no Tailwind). --}}
+    <style>
+        @keyframes animate-spin { to { transform: rotate(360deg); } }
+        .animate-spin { display: inline-block; animation: animate-spin 1s linear infinite; }
+    </style>
+@endpush
+
+@push('after-scripts')
+    {{-- Vimeo Player SDK (vendored) — drives the inline admin previews above. --}}
+    <script src="{{ asset('assets/plugins/vimeo/player.min.js') }}"></script>
+    <script>
+        (function () {
+            var LABEL_SHOW = @json(__('course::text.preview'));
+            var LABEL_HIDE = @json(__('course::text.hide_preview'));
+            var LABEL_BUSY = @json(__('course::text.processing'));
+
+            document.addEventListener('click', function (e) {
+                var btn = e.target.closest('.admin-vimeo-toggle');
+                if (!btn) { return; }
+
+                var row  = btn.closest('.border-bottom') || btn.parentElement;
+                var wrap = row.querySelector('.admin-vimeo-wrap');
+                if (!wrap) { return; }
+
+                if (wrap.style.display === 'none') {
+                    wrap.style.display = 'block';
+                    // Mount the Vimeo Player once, on first open.
+                    if (!wrap._player && window.Vimeo && Vimeo.Player) {
+                        // Processing state: spinner + disabled until the player is ready.
+                        btn.disabled = true;
+                        btn.innerHTML = '<i class="ti ti-loader-2 animate-spin"></i> ' + LABEL_BUSY;
+
+                        wrap._player = new Vimeo.Player(wrap, {
+                            id: parseInt(wrap.dataset.vimeoId, 10),
+                            responsive: true,
+                            byline: false, portrait: false, title: false,
+                            like: false, watch_later: false, share: false,
+                            vimeo_logo: false, chromecast: false,
+                        });
+
+                        wrap._player.ready().catch(function () {}).then(function () {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="ti ti-player-pause"></i> ' + LABEL_HIDE;
+                        });
+                    } else {
+                        btn.innerHTML = '<i class="ti ti-player-pause"></i> ' + LABEL_HIDE;
+                    }
+                } else {
+                    wrap.style.display = 'none';
+                    if (wrap._player) { wrap._player.pause().catch(function () {}); }
+                    btn.innerHTML = '<i class="ti ti-player-play"></i> ' + LABEL_SHOW;
+                }
+            });
+        })();
+    </script>
+@endpush

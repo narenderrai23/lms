@@ -21,7 +21,6 @@ return new class extends Migration
             $table->unsignedSmallInteger('position')->default(1);
             $table->unsignedSmallInteger('release_day')->default(1)->comment('Day-wise visibility offset from enrollment start');
             $table->timestamp('release_at')->nullable()->comment('Optional absolute scheduled release');
-            $table->boolean('downloadable')->default(false);
             $table->string('language', 10)->default('en');
             $table->timestamps();
             $table->softDeletes();

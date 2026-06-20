@@ -85,18 +85,7 @@
             <i class="nav-icon {{ $icon }}" aria-hidden="true"></i>
             &nbsp;{{ $text }}
 
-            @if ($item->route_name === 'backend.notifications.index')
-                @php
-                    static $cachedNotificationCount = null;
-                    if ($cachedNotificationCount === null) {
-                        $notifications = optional(auth()->user())->unreadNotifications;
-                        $cachedNotificationCount = optional($notifications)->count() ?: 0;
-                    }
-                @endphp
-                @if ($cachedNotificationCount > 0)
-                    &nbsp;<span class="badge badge-sm bg-info ms-auto">{{ $cachedNotificationCount }}</span>
-                @endif
-            @elseif ($item->badge_text)
+            @if ($item->badge_text)
                 &nbsp;<span class="badge badge-sm bg-{{ $item->badge_color ?? 'info' }} ms-auto">{{ $item->badge_text }}</span>
             @endif
         </a>

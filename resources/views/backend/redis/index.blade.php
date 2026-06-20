@@ -90,7 +90,7 @@
                                 <span class="text-muted small">{{ $card['label'] }}</span>
                                 <i class="{{ $card['icon'] }} text-{{ $card['accent'] }}"></i>
                             </div>
-                            <div class="fs-4 fw-semibold mt-1">{{ $card['value'] }}</div>
+                            <div class="fw-semibold mt-1">{{ $card['value'] }}</div>
                         </div>
                     </div>
                 </div>

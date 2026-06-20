@@ -211,9 +211,9 @@ class SidebarMenu
      *   trainer → trainer.*
      *   center  → center.*
      *
-     * Many routes below are not registered yet; those items stay hidden until
-     * their module ships (see self::isVisible()). They are listed now so the
-     * menu is complete and self-documenting as the LMS grows.
+     * Only routes that are actually registered are listed here; the
+     * Route::has() gate in self::isVisible() still hides anything that is
+     * temporarily unavailable for the current guard/permission.
      *
      * @return array<string, array<int, array<string, mixed>>>
      */
@@ -268,66 +268,6 @@ class SidebarMenu
                     ],
                 ],
                 [
-                    'title'      => 'Ebook Library',
-                    'icon'       => 'ti ti-book',
-                    'permission' => 'view_ebooks',
-                    'submenu'    => [
-                        ['title' => 'All Ebooks',  'icon' => 'ti ti-book', 'route' => 'backend.ebooks.index',  'permission' => 'view_ebooks'],
-                        ['title' => 'Add Ebook',   'icon' => 'ti ti-book', 'route' => 'backend.ebooks.create', 'permission' => 'create_ebooks'],
-                    ],
-                ],
-                [
-                    'title'      => 'Video Library',
-                    'icon'       => 'ti ti-player-play',
-                    'permission' => 'view_videos',
-                    'submenu'    => [
-                        ['title' => 'All Videos', 'icon' => 'ti ti-player-play', 'route' => 'backend.videos.index',  'permission' => 'view_videos'],
-                        ['title' => 'Add Video',  'icon' => 'ti ti-player-play', 'route' => 'backend.videos.create', 'permission' => 'create_videos'],
-                    ],
-                ],
-                [
-                    'title'      => 'Quiz Management',
-                    'icon'       => 'ti ti-help',
-                    'permission' => 'view_quizzes',
-                    'submenu'    => [
-                        ['title' => 'All Quizzes', 'icon' => 'ti ti-help', 'route' => 'backend.quizzes.index',  'permission' => 'view_quizzes'],
-                        ['title' => 'Create Quiz', 'icon' => 'ti ti-help', 'route' => 'backend.quizzes.create', 'permission' => 'create_quizzes'],
-                    ],
-                ],
-                [
-                    'title'      => 'Assignment Management',
-                    'icon'       => 'ti ti-clipboard',
-                    'permission' => 'view_assignments',
-                    'submenu'    => [
-                        ['title' => 'All Assignments',   'icon' => 'ti ti-clipboard', 'route' => 'backend.assignments.index',  'permission' => 'view_assignments'],
-                        ['title' => 'Create Assignment', 'icon' => 'ti ti-clipboard', 'route' => 'backend.assignments.create', 'permission' => 'create_assignments'],
-                    ],
-                ],
-                [
-                    'title'      => 'Certificate Management',
-                    'icon'       => 'ti ti-certificate',
-                    'permission' => 'view_certificates',
-                    'submenu'    => [
-                        ['title' => 'All Certificates',   'icon' => 'ti ti-certificate', 'route' => 'backend.certificates.index',    'permission' => 'view_certificates'],
-                        ['title' => 'Certificate Templates', 'icon' => 'ti ti-certificate', 'route' => 'backend.certificates.templates', 'permission' => 'edit_certificates'],
-                    ],
-                ],
-                [
-                    'title'      => 'Reports & Analytics',
-                    'icon'       => 'ti ti-chart-bar',
-                    'permission' => 'view_reports',
-                    'submenu'    => [
-                        ['title' => 'Reports',   'icon' => 'ti ti-chart-bar',  'route' => 'backend.reports.index',   'permission' => 'view_reports'],
-                        ['title' => 'Analytics', 'icon' => 'ti ti-chart-bar', 'route' => 'backend.analytics.index', 'permission' => 'view_reports'],
-                    ],
-                ],
-                [
-                    'title'      => 'Notifications',
-                    'icon'       => 'ti ti-bell',
-                    'route'      => 'backend.notifications.index',
-                    'permission' => 'view_backend',
-                ],
-                [
                     'title'      => 'User Management',
                     'icon'       => 'ti ti-users',
                     'permission' => 'view_users',
@@ -367,11 +307,11 @@ class SidebarMenu
                 [
                     'title'      => 'Backup & Logs',
                     'icon'       => 'ti ti-database',
-                    'permission' => 'view_backups',
+                    'permission' => 'view_backend',
                     'submenu'    => [
-                        ['title' => 'Backups',    'icon' => 'ti ti-database',  'route' => 'backend.backups.index', 'permission' => 'view_backups'],
-                        ['title' => 'Log Viewer', 'icon' => 'ti ti-file-text', 'route' => 'log-viewer.index',      'permission' => 'view_logs'],
-                        ['title' => 'Redis',      'icon' => 'ti ti-database', 'route' => 'backend.redis.index', 'permission' => 'view_backend'],
+                        ['title' => 'Backups',       'icon' => 'ti ti-database',  'route' => 'backend.backups.index', 'permission' => 'view_backups'],
+                        ['title' => 'Log Viewer',    'icon' => 'ti ti-file-text', 'route' => 'log-viewer.index',      'permission' => 'view_logs'],
+                        ['title' => 'Redis',         'icon' => 'ti ti-database', 'route' => 'backend.redis.index', 'permission' => 'view_backend'],
                     ],
                 ],
                 [
@@ -390,44 +330,15 @@ class SidebarMenu
 
             // ───────────────────────── TRAINER ─────────────────────────
             'trainer' => [
-                ['title' => 'Dashboard', 'icon' => 'ti ti-smart-home', 'route' => 'trainer.dashboard'],
-                [
-                    'title'   => 'Course Management',
-                    'icon'    => 'ti ti-book',
-                    'submenu' => [
-                        ['title' => 'My Courses',   'icon' => 'ti ti-book', 'route' => 'trainer.courses.index'],
-                        ['title' => 'Create Course','icon' => 'ti ti-book', 'route' => 'trainer.courses.create'],
-                    ],
-                ],
-                ['title' => 'Lesson Management',    'icon' => 'ti ti-list',   'route' => 'trainer.lessons.index'],
-                ['title' => 'Video Library',        'icon' => 'ti ti-player-play',    'route' => 'trainer.videos.index'],
-                ['title' => 'Ebook Library',        'icon' => 'ti ti-book',         'route' => 'trainer.ebooks.index'],
-                ['title' => 'Assignment Management','icon' => 'ti ti-clipboard', 'route' => 'trainer.assignments.index'],
-                ['title' => 'Quiz Management',      'icon' => 'ti ti-help',    'route' => 'trainer.quizzes.index'],
-                ['title' => 'Student Progress',     'icon' => 'ti ti-chart-line',     'route' => 'trainer.progress.index'],
-                ['title' => 'Reports',              'icon' => 'ti ti-chart-bar',      'route' => 'trainer.reports.index'],
-                ['title' => 'Logged In Devices',    'icon' => 'ti ti-devices', 'route' => 'trainer.devices.index'],
-                ['title' => 'Profile',              'icon' => 'ti ti-user',    'route' => 'trainer.profile.edit'],
+                ['title' => 'Dashboard',          'icon' => 'ti ti-smart-home', 'route' => 'trainer.dashboard'],
+                ['title' => 'Assessment Retakes', 'icon' => 'ti ti-refresh',    'route' => 'trainer.retakes.index'],
+                ['title' => 'Logged In Devices',  'icon' => 'ti ti-devices',    'route' => 'trainer.devices.index'],
             ],
 
             // ───────────────────────── CENTER ─────────────────────────
             'center' => [
-                ['title' => 'Dashboard', 'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard'],
-                [
-                    'title'   => 'Student Enrollment',
-                    'icon'    => 'ti ti-user-plus',
-                    'submenu' => [
-                        ['title' => 'Enroll Student', 'icon' => 'ti ti-user-plus', 'route' => 'center.enrollments.create'],
-                        ['title' => 'Enrollments',    'icon' => 'ti ti-user-plus', 'route' => 'center.enrollments.index'],
-                    ],
-                ],
-                ['title' => 'Student Management', 'icon' => 'ti ti-users',                'route' => 'center.students.index'],
-                ['title' => 'Trainer Management', 'icon' => 'ti ti-presentation',  'route' => 'center.trainers.index'],
-                ['title' => 'Course Access',      'icon' => 'ti ti-key',                 'route' => 'center.courses.index'],
-                ['title' => 'Reports',            'icon' => 'ti ti-chart-bar',           'route' => 'center.reports.index'],
-                ['title' => 'Notifications',      'icon' => 'ti ti-bell',                'route' => 'center.notifications.index'],
-                ['title' => 'Logged In Devices',  'icon' => 'ti ti-devices',      'route' => 'center.devices.index'],
-                ['title' => 'Profile',            'icon' => 'ti ti-user',         'route' => 'center.profile.edit'],
+                ['title' => 'Dashboard',         'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard'],
+                ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices',    'route' => 'center.devices.index'],
             ],
         ];
     }

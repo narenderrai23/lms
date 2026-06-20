@@ -140,7 +140,9 @@ class CourseDatabaseSeeder extends Seeder
     private function seedModulesAndContent(array $courses): void
     {
         // A small pool of public Vimeo sample videos to reference.
-        $sampleVimeoIds = ['22439234', '22439234', '125095515', '174312494', '169599296'];
+        // Public, embed-anywhere Vimeo videos (the previous sample ids were
+        // domain-restricted and showed "this video cannot be played here").
+        $sampleVimeoIds = ['76979871', '347119375', '130574462'];
 
         foreach ($courses as $course) {
             if ((int) $course->status !== 1) {
@@ -188,7 +190,6 @@ class CourseDatabaseSeeder extends Seeder
                             'mime'         => null,
                             'size_bytes'   => null,
                             'release_day'  => ($position * 7) + $i,
-                            'downloadable' => false,
                             'language'     => $course->language_default ?? 'en',
                         ]
                     );

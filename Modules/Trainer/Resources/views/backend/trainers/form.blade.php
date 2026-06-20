@@ -65,6 +65,28 @@
     </div>
 </div>
 
+{{-- ── Center ─────────────────────────────────────────────────── --}}
+@php
+    $centers = \Modules\Center\Models\Center::where('status', 1)->orderBy('name')->get(['id', 'name', 'code']);
+    $selectedCenterId = old('center_id', $data->center_id ?? '');
+@endphp
+<div class="row">
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+            <label for="center_id" class="form-label">@lang('trainer::text.center')</label>
+
+            <select name="center_id" id="center_id" class="form-select select2" style="width:100%;">
+                <option value="">-- @lang('trainer::text.select_center') --</option>
+                @foreach ($centers as $center)
+                    <option value="{{ $center->id }}" {{ (string) $selectedCenterId === (string) $center->id ? 'selected' : '' }}>
+                        {{ $center->name }}@if($center->code) ({{ $center->code }})@endif
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+</div>
+
 {{-- ── Row 2: Mobile / Gender / Date of Birth ─────────────────── --}}
 <div class="row">
     <div class="col-12 col-sm-4 mb-3">

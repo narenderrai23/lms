@@ -13,6 +13,8 @@ return [
     'experience_years' => 'Experience (Years)',
     'bio'              => 'Bio',
     'status'           => 'Status',
+    'center'           => 'Center',
+    'select_center'    => 'Select Center',
     'created_by'       => 'Created By',
     'updated_at'       => 'Updated At',
     'updated_by'       => 'Updated By',

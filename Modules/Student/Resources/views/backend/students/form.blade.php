@@ -1,9 +1,12 @@
+@php $wizard = $wizard ?? false; @endphp
+@if ($wizard)<div class="wizard-step" data-step="1">@endif
+
 {{-- ── Profile image ──────────────────────────────────────────── --}}
 <div class="row">
     <div class="col-12 col-sm-4 mb-3">
         <div class="form-group">
             <label for="avatar" class="form-label">{{ __('Profile Image') }}</label>
-            <input type="file" name="avatar" id="avatar" class="form-control" accept="image/*">
+            <input type="file" name="avatar" id="avatar" class="form-control has-preview" accept="image/*">
             <small class="form-text text-muted">
                 {{ __('JPG, PNG or WEBP. Max 2MB.') }}
                 @if (!empty($data) && !empty($data->avatar)) {{ __('Leave empty to keep the current image.') }} @endif
@@ -200,6 +203,8 @@
     </div>
 </div>
 
+@if ($wizard)</div><div class="wizard-step d-none" data-step="2">@endif
+
 {{-- ── Education details ───────────────────────────────────────── --}}
 <hr class="my-3">
 <h6 class="mb-3">@lang('student::text.education_details')</h6>
@@ -362,6 +367,8 @@
     $bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 @endphp
 
+@if ($wizard)</div><div class="wizard-step d-none" data-step="3">@endif
+
 {{-- ── Identity & Verification ─────────────────────────────────── --}}
 <hr class="my-3">
 <h6 class="mb-3">@lang('student::text.identity_verification')</h6>
@@ -444,6 +451,8 @@
     </div>
 </div>
 
+@if ($wizard)</div><div class="wizard-step d-none" data-step="4">@endif
+
 {{-- ── Medical Information (if applicable) ─────────────────────── --}}
 <hr class="my-3">
 <h6 class="mb-3">@lang('student::text.medical_information')</h6>
@@ -507,7 +516,7 @@
     <div class="col-12 col-sm-8 mb-3">
         <div class="form-group">
             <label for="documents_other" class="form-label">@lang('student::text.doc_other')</label>
-            <input type="file" name="documents_other[]" id="documents_other" class="form-control" multiple
+            <input type="file" name="documents_other[]" id="documents_other" class="form-control has-preview" multiple
                    accept=".pdf,image/*">
             @php $others = $docGroups->get('other', collect()); @endphp
             @if ($others->isNotEmpty())
@@ -522,6 +531,8 @@
         </div>
     </div>
 </div>
+
+@if ($wizard)</div>@endif
 
 @empty($data)
     {{-- ── Course enrolments (create only) ─────────────────────────────
@@ -545,6 +556,7 @@
 
 <x-library.select2 />
 <x-library.flatpickr />
+<x-library.file-preview />
 
 @push('after-scripts')
     <script>

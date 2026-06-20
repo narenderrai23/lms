@@ -4,6 +4,7 @@ namespace Modules\Course\Models;
 
 use App\Models\Traits\HasHashedMediaTrait;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -73,6 +74,34 @@ class Course extends Model implements HasMedia
     }
 
     /**
+     * Reliable cover image URL for catalogue and portal cards.
+     *
+     * The `cover_image` column can be null or stale — e.g. legacy courses
+     * created before the column existed, or an upload where the media file
+     * was stored but the follow-up column write failed. In those cases the
+     * media file still exists, which is why the admin view (which reads the
+     * media library directly) shows the image while the student portal —
+     * which trusted the column — fell back to the placeholder icon.
+     *
+     * Resolve from the media library first (preferring the generated
+     * thumb300 conversion), then fall back to the raw column, then null.
+     */
+    protected function thumbnailUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            $media = $this->getFirstMedia('courses');
+
+            if ($media) {
+                return $media->hasGeneratedConversion('thumb300')
+                    ? $media->getUrl('thumb300')
+                    : $media->getUrl();
+            }
+
+            return $this->cover_image ?: null;
+        });
+    }
+
+    /**
      * Resolve the module's factory, which lives outside Laravel's default
      * Database\Factories namespace.
      */
@@ -84,6 +113,15 @@ class Course extends Model implements HasMedia
     public function modules(): HasMany
     {
         return $this->hasMany(CourseModule::class)->orderBy('position');
+    }
+
+    /**
+     * All Assessment Tests for this course (per-module quizzes + any
+     * course-level quizzes such as the Final Exam).
+     */
+    public function quizzes(): HasMany
+    {
+        return $this->hasMany(ModuleQuiz::class);
     }
 
     public function enrollments(): HasMany

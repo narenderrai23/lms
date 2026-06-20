@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Backend\LoggedInDevicesController;
 use App\Http\Controllers\Backend\MagicLinkController;
-use App\Http\Controllers\Backend\NotificationsController;
 use App\Http\Controllers\Backend\RedisDashboardController;
 use App\Http\Controllers\Backend\RolesController;
 use App\Http\Controllers\Backend\UserController as BackendUserController;
@@ -70,13 +69,6 @@ Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['auth:we
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
     Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
     Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
-
-    // Notifications
-    $module_name = 'notifications';
-    Route::get("{$module_name}", [NotificationsController::class, 'index'])->name("{$module_name}.index");
-    Route::get("{$module_name}/markAllAsRead", [NotificationsController::class, 'markAllAsRead'])->name("{$module_name}.markAllAsRead");
-    Route::delete("{$module_name}/deleteAll", [NotificationsController::class, 'deleteAll'])->name("{$module_name}.deleteAll");
-    Route::get("{$module_name}/{id}", [NotificationsController::class, 'show'])->name("{$module_name}.show");
 
     // Roles
     $module_name = 'roles';

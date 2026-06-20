@@ -87,6 +87,11 @@ class Center extends BaseModel implements AuthenticatableContract, CanResetPassw
         return $this->hasMany(\Modules\Student\Models\Student::class);
     }
 
+    public function trainers(): HasMany
+    {
+        return $this->hasMany(\Modules\Trainer\Models\Trainer::class);
+    }
+
     protected static function newFactory()
     {
         return \Modules\Center\database\factories\CenterFactory::new();

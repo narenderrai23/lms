@@ -5,6 +5,9 @@ use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\EnrollmentsController;
+use Modules\Course\Http\Controllers\Backend\QuizRetakesController;
+use Modules\Course\Http\Controllers\Backend\QuizQuestionsController;
+use Modules\Course\Http\Controllers\Backend\QuizzesController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 
@@ -81,6 +84,8 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     // resource wildcard.
     Route::get('course-modules', [CourseModulesController::class, 'index'])
         ->name('courses.modules.index');
+    Route::get('courses/{course}/modules/{module}/edit', [CourseModulesController::class, 'edit'])
+        ->name('courses.modules.edit');
     Route::get('courses/{course}/modules/{module}', [CourseModulesController::class, 'show'])
         ->name('courses.modules.show');
     Route::post('courses/{course}/modules', [CourseModulesController::class, 'store'])
@@ -91,6 +96,35 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->name('courses.modules.update');
     Route::delete('courses/{course}/modules/{module}', [CourseModulesController::class, 'destroy'])
         ->name('courses.modules.destroy');
+
+    // Assessment Tests (quizzes) CRUD — managed inline on the course show page.
+    Route::post('courses/{course}/quizzes', [QuizzesController::class, 'store'])
+        ->middleware('can:edit_courses')->name('courses.quizzes.store');
+    Route::put('courses/{course}/quizzes/{quiz}', [QuizzesController::class, 'update'])
+        ->middleware('can:edit_courses')->whereNumber('quiz')->name('courses.quizzes.update');
+    Route::delete('courses/{course}/quizzes/{quiz}', [QuizzesController::class, 'destroy'])
+        ->middleware('can:edit_courses')->whereNumber('quiz')->name('courses.quizzes.destroy');
+
+    // Assessment Test questions (manual bank management).
+    Route::get('courses/{course}/quizzes/{quiz}/questions', [QuizQuestionsController::class, 'index'])
+        ->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.index');
+    Route::post('courses/{course}/quizzes/{quiz}/questions', [QuizQuestionsController::class, 'store'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.store');
+    Route::put('courses/{course}/quizzes/{quiz}/questions/{question}', [QuizQuestionsController::class, 'update'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.update');
+    Route::delete('courses/{course}/quizzes/{quiz}/questions/{question}', [QuizQuestionsController::class, 'destroy'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.destroy');
+
+    // Assessment Test retake grants (admin).
+    Route::post('courses/{course}/quiz-retakes', [QuizRetakesController::class, 'store'])
+        ->middleware('can:edit_courses')->name('courses.quiz-retakes.store');
+    Route::delete('quiz-retakes/{grant}', [QuizRetakesController::class, 'destroy'])
+        ->middleware('can:edit_courses')->whereNumber('grant')->name('courses.quiz-retakes.destroy');
+
+    // Live markmap preview for the mind-map outline editor. Parses the outline
+    // with the same service the portal uses, so the preview matches the result.
+    Route::post('courses/mindmap-preview', [CourseContentsController::class, 'mindmapPreview'])
+        ->middleware('can:edit_courses')->name('courses.mindmap-preview');
 
     Route::post('courses/{course}/modules/{module}/contents', [CourseContentsController::class, 'store'])
         ->name('courses.modules.contents.store');

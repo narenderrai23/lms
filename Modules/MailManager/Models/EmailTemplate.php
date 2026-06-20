@@ -2,13 +2,14 @@
 
 namespace Modules\MailManager\Models;
 
+use App\Models\Traits\HasTableColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmailTemplate extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, HasTableColumns, SoftDeletes;
 
     protected $fillable = [
         'name',

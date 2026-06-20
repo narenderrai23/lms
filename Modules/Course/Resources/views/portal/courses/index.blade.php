@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <div class="mb-6">
+    <div class="mb-6 animate-fade-up">
         <h1 class="text-2xl sm:text-3xl font-bold text-ink">{{ __('My Courses') }}</h1>
         <p class="mt-1 text-sm text-slate-500">{{ __('All the courses you are currently enrolled in.') }}</p>
     </div>
@@ -23,11 +23,12 @@
             @foreach ($enrollments as $enrollment)
                 @php $course = $enrollment->course; @endphp
                 <div
-                    class="group flex flex-col rounded-2xl bg-white border border-slate-100 overflow-hidden
+                    style="animation-delay: {{ $loop->index * 70 }}ms"
+                    class="group flex flex-col rounded-2xl bg-white border border-slate-100 overflow-hidden animate-fade-up
                             shadow-sm hover:shadow-xl hover:shadow-brand-500/10 hover:-translate-y-1 transition duration-300">
                     <div class="h-56 relative text-white/90 text-4xl overflow-hidden">
-                        @if ($course->cover_image)
-                            <img src="{{ asset($course->cover_image) }}" alt="{{ $course->title }}"
+                        @if ($course->thumbnail_url)
+                            <img src="{{ asset($course->thumbnail_url) }}" alt="{{ $course->title }}"
                                 class="absolute inset-0 w-full object-contain transition-transform duration-500 ease-in-out group-hover:[transform:rotateY(180deg)]">
                         @else
                             <i class="ti ti-book"></i>
@@ -56,7 +57,7 @@
                             @endif
                         </div>
                         <a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}"
-                            class="mt-5 inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl
+                            class="mt-auto inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl
                                   bg-brand-grad text-white text-sm font-semibold
                                   shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition">
                             {{ __('Open Course') }} <i class="ti ti-arrow-right"></i>

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Trainer\Http\Controllers\Backend\TrainersController;
 use Modules\Trainer\Http\Controllers\Portal\LoggedInDevicesController;
+use Modules\Trainer\Http\Controllers\Portal\QuizRetakesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +16,11 @@ require __DIR__.'/auth.php';
 // ── Authenticated trainer routes ──────────────────────────────────────
 Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:trainer'])->group(function () {
     Route::get('dashboard', fn () => view('trainer::portal.dashboard'))->name('dashboard');
+
+    // ── Assessment Test retakes ────────────────────────────────────────
+    Route::get('retakes', [QuizRetakesController::class, 'index'])->name('retakes.index');
+    Route::post('retakes', [QuizRetakesController::class, 'store'])->name('retakes.store');
+    Route::delete('retakes/{grant}', [QuizRetakesController::class, 'destroy'])->whereNumber('grant')->name('retakes.destroy');
 
     // Logged In Devices (active sessions for the current trainer)
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');

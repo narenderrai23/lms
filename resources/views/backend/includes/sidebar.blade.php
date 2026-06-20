@@ -3,7 +3,6 @@ use App\Support\SidebarMenu;
 
 // Resolve the active user across panels: admin (web) first, then student.
 $user        = auth()->user() ?? auth('student')->user();
-$unreadCount = optional($user?->unreadNotifications)->count() ?? 0;
 
 // Role label — only admin/web users have the HasRoles trait; students do not.
 $userRoleLabel = ($user && method_exists($user, 'getRoleNames'))
@@ -75,15 +74,6 @@ $menu = SidebarMenu::for();
                     <i class="ti ti-layout-grid-remove"></i>
                 </a>
             </div>
-            <div class="me-3 notification-item">
-                <a href="{{ route('backend.notifications.index') }}"
-                   class="btn btn-menubar position-relative me-1">
-                    <i class="ti ti-bell"></i>
-                    @if ($unreadCount > 0)
-                        <span class="notification-status-dot"></span>
-                    @endif
-                </a>
-            </div>
         </div>
     </div>
 
@@ -149,11 +139,6 @@ $menu = SidebarMenu::for();
                                     <a href="{{ route($item['route']) }}">
                                         <i class="{{ SidebarMenu::icon($item['icon'] ?? null) }}"></i>
                                         <span>{{ __($item['title']) }}</span>
-                                        @if (($item['route'] ?? null) === 'backend.notifications.index' && $unreadCount > 0)
-                                            <span class="badge badge-danger fs-10 fw-medium text-white p-1">
-                                                {{ $unreadCount }}
-                                            </span>
-                                        @endif
                                     </a>
                                 </li>
                             @endif

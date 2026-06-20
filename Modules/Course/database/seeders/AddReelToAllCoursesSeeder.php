@@ -32,9 +32,9 @@ class AddReelToAllCoursesSeeder extends Seeder
     private function reels(): array
     {
         return [
-            ['title' => 'Course Reel · Intro',      'summary' => 'A quick look at what this course covers.', 'vimeo_id' => '22439234'],
-            ['title' => 'Course Reel · Highlights', 'summary' => 'Key moments and highlights from the course.', 'vimeo_id' => '125095515'],
-            ['title' => 'Course Reel · Tips',       'summary' => 'Short practical tips to get you started.', 'vimeo_id' => '169599296'],
+            ['title' => 'Course Reel · Intro',      'summary' => 'A quick look at what this course covers.', 'vimeo_id' => '76979871'],
+            ['title' => 'Course Reel · Highlights', 'summary' => 'Key moments and highlights from the course.', 'vimeo_id' => '347119375'],
+            ['title' => 'Course Reel · Tips',       'summary' => 'Short practical tips to get you started.', 'vimeo_id' => '130574462'],
         ];
     }
 
@@ -73,7 +73,6 @@ class AddReelToAllCoursesSeeder extends Seeder
                     'size_bytes'   => null,
                     'release_day'  => 1,
                     'release_at'   => null,
-                    'downloadable' => false,
                     'language'     => $course->language_default ?? 'en',
                 ])->save();
 

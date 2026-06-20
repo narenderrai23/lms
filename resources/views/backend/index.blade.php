@@ -193,7 +193,10 @@
                         <li class="list-group-item d-flex align-items-center gap-3">
                             <span class="bg-primary bg-opacity-10 rounded-circle d-grid flex-shrink-0"
                                   style="width:38px;height:38px;place-items:center;">
-                                {{ strtoupper(mb_substr($student->name ?? '?', 0, 1)) }}
+                                @php
+                                    $avatar  = $student->avatar ? asset($student->avatar) : asset('img/default-avatar.jpg');
+                                @endphp
+                                <img src="{{ e($avatar) }}" class="img-fluid rounded-circle" alt="{{ e($student->name) }}" style="object-fit:cover;">
                             </span>
                             <div class="min-w-0 flex-grow-1">
                                 <div class="fw-semibold text-truncate">{{ $student->name }}</div>

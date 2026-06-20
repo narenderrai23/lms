@@ -132,7 +132,6 @@ class FoundationsOfWellnessSeeder extends Seeder
             'mime'         => null,
             'size_bytes'   => null,
             'release_at'   => null,
-            'downloadable' => false,
             'language'     => $course->language_default ?? 'en',
         ];
     }
@@ -153,7 +152,7 @@ class FoundationsOfWellnessSeeder extends Seeder
     }
 
     /**
-     * A downloadable document (pdf/notes) stub on the private "course" disk.
+     * A document (pdf/notes) stub on the private "course" disk.
      *
      * @return array<string, mixed>
      */
@@ -166,7 +165,6 @@ class FoundationsOfWellnessSeeder extends Seeder
             'storage_path' => $path,
             'mime'         => $mime,
             'size_bytes'   => $sizeBytes,
-            'downloadable' => true,
         ];
     }
 
@@ -177,8 +175,9 @@ class FoundationsOfWellnessSeeder extends Seeder
      */
     private function blueprint(): array
     {
-        // A pool of public Vimeo sample videos to reference for lessons.
-        $v = ['22439234', '22439234', '125095515', '174312494', '169599296'];
+        // A pool of public, embed-anywhere Vimeo sample videos (older ids were
+        // domain-restricted and showed "this video cannot be played here").
+        $v = ['76979871', '347119375', '130574462'];
 
         return [
             [

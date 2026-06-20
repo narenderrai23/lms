@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CourseModule extends Model
@@ -34,5 +35,13 @@ class CourseModule extends Model
     public function contents(): HasMany
     {
         return $this->hasMany(CourseContent::class)->orderBy('position');
+    }
+
+    /**
+     * The module's Assessment Test (at most one per module).
+     */
+    public function quiz(): HasOne
+    {
+        return $this->hasOne(ModuleQuiz::class);
     }
 }

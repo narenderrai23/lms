@@ -15,7 +15,7 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
-        $enrollments = CourseEnrollment::with('course')
+        $enrollments = CourseEnrollment::with('course.media')
             ->where('student_id', $student->id)
             ->active()
             ->get();
@@ -27,7 +27,7 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
-        $enrollment = CourseEnrollment::with(['course.modules.contents'])
+        $enrollment = CourseEnrollment::with(['course.modules.contents', 'course.modules.quiz'])
             ->where('student_id', $student->id)
             ->where('course_id', $courseId)
             ->active()
@@ -59,7 +59,7 @@ class CoursesController extends Controller
             ->active()
             ->firstOrFail();
 
-        $module = CourseModule::with('contents')
+        $module = CourseModule::with(['contents', 'quiz'])
             ->where('course_id', $courseId)
             ->findOrFail($moduleId);
 
@@ -77,7 +77,7 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
-        $enrollment = CourseEnrollment::with(['course.modules.contents'])
+        $enrollment = CourseEnrollment::with(['course.modules.contents', 'course.modules.quiz'])
             ->where('student_id', $student->id)
             ->where('course_id', $courseId)
             ->active()

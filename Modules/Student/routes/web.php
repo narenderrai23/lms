@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Student\Http\Controllers\Backend\StudentsController;
 use Modules\Student\Http\Controllers\Portal\LoggedInDevicesController;
+use Modules\Student\Http\Controllers\Portal\QuizzesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +16,15 @@ require __DIR__.'/auth.php';
 // ── Authenticated student routes ──────────────────────────────────────
 Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:student'])->group(function () {
     Route::get('dashboard', fn () => view('student::portal.dashboard'))->name('dashboard');
+
+    // ── Assessment Tests (quizzes) ─────────────────────────────────────
+    Route::prefix('quizzes')->name('quizzes.')->group(function () {
+        Route::get('/', [QuizzesController::class, 'index'])->name('index');
+        Route::get('{quiz}', [QuizzesController::class, 'show'])->whereNumber('quiz')->name('show');
+        Route::post('{quiz}/start', [QuizzesController::class, 'start'])->whereNumber('quiz')->name('start');
+        Route::post('{quiz}/attempts/{attempt}/submit', [QuizzesController::class, 'submit'])->whereNumber(['quiz', 'attempt'])->name('submit');
+        Route::get('{quiz}/attempts/{attempt}', [QuizzesController::class, 'result'])->whereNumber(['quiz', 'attempt'])->name('result');
+    });
 
     // ── Logged In Devices (active browser sessions) ──────────────────
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');

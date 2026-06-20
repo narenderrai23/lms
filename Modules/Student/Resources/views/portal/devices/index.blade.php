@@ -14,7 +14,7 @@
 <div class="max-w-3xl mx-auto space-y-6">
 
     {{-- Header --}}
-    <div>
+    <div class="animate-fade-up">
         <h1 class="text-2xl font-extrabold">{{ __('Logged In Devices') }}</h1>
         <p class="text-slate-500 mt-1 text-sm">
             {{ __('Manage and log out your active sessions on other browsers and devices.') }}
@@ -32,9 +32,10 @@
     @endif
 
     {{-- Sessions list --}}
-    <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 overflow-hidden">
+    <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 overflow-hidden animate-fade-up" style="animation-delay: 80ms">
         @forelse ($sessions as $session)
-            <div class="flex items-center gap-4 p-5 {{ ! $loop->last ? 'border-b border-slate-100' : '' }}">
+            <div class="flex items-center gap-4 p-5 animate-fade-up {{ ! $loop->last ? 'border-b border-slate-100' : '' }}"
+                 style="animation-delay: {{ 120 + $loop->index * 60 }}ms">
                 <span class="grid place-items-center w-12 h-12 rounded-2xl shrink-0
                              {{ $session->is_current_device ? 'bg-brand-50 text-brand-600' : 'bg-slate-50 text-slate-500' }}">
                     <i class="{{ $session->device['icon'] }} text-2xl"></i>
@@ -78,7 +79,7 @@
 
     {{-- Log out other devices --}}
     @if ($sessions->count() > 1)
-        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6">
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 160ms">
             <h3 class="font-bold">{{ __('Log out other devices') }}</h3>
             <p class="text-sm text-slate-500 mt-1">
                 {{ __('If needed, you may log out of all of your other browser sessions across all of your devices. Your current session will remain active.') }}

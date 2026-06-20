@@ -1,4 +1,4 @@
-@push("after-styles")
+@push("before-styles")
     <link rel="stylesheet" href="{{ asset('assets/plugins/flatpickr/flatpickr.min.css') }}" />
 @endpush
 

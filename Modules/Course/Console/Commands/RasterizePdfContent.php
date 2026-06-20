@@ -77,6 +77,8 @@ class RasterizePdfContent extends Command
             $query->where(fn ($q) => $q->whereNull('pages_status')->orWhere('pages_status', '!=', 'ready'));
         }
 
-        return $query->get();
+        // A flipbook-capable type (e.g. slides) may hold a video rather than a
+        // PDF; only PDFs are rasterizable.
+        return $query->get()->filter->isPdfFile()->values();
     }
 }

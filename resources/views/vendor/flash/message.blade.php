@@ -40,7 +40,7 @@
             'body'       => $message['message'],
         ])
     @else
-        <div class="alert alert-{{ $message['level'] }} {{ $message['important'] ? 'alert-dismissible' : '' }}"
+        <div class="alert alert-{{ $message['level'] }} {{ $message['important'] ? 'alert-dismissible' : '' }} animate__animated animate__fadeInDown animate__faster"
             role="alert" fade show>
 
             {!! $icon !!}&nbsp;{!! $message['message'] !!}

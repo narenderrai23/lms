@@ -2,20 +2,30 @@
 
 namespace Modules\Trainer\Models;
 
+use App\Models\Traits\HasTableColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Modules\Center\Models\Center;
 
 class Trainer extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, HasTableColumns, Notifiable, SoftDeletes;
 
     protected $guard = 'trainer';
 
     // protected $table = 'trainers';
 
+    /** The center this trainer belongs to. */
+    public function center(): BelongsTo
+    {
+        return $this->belongsTo(Center::class);
+    }
+
     protected $fillable = [
+        'center_id',
         'name',
         'email',
         'password',

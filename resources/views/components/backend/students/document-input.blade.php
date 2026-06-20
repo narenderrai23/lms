@@ -9,7 +9,7 @@
 
 <div class="form-group">
     <label for="doc_{{ $type }}" class="form-label">{{ __($label) }}</label>
-    <input type="file" name="documents[{{ $type }}]" id="doc_{{ $type }}" class="form-control" accept=".pdf,image/*">
+    <input type="file" name="documents[{{ $type }}]" id="doc_{{ $type }}" class="form-control has-preview" accept=".pdf,image/*">
 
     @if ($document)
         <small class="form-text text-muted d-block mt-1">

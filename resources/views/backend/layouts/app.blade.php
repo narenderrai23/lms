@@ -24,6 +24,7 @@
 
     <!-- Theme Script (must load before CSS to prevent flash) -->
     <script src="{{ asset('assets/js/theme-script.js') }}"></script>
+    @stack('before-styles')
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}">
@@ -33,6 +34,9 @@
 
       <!-- Tabler Icons — preload for faster icon rendering -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.35.0/tabler-icons.min.css">
+
+    <!-- animate.css — used for flash/error/wizard transitions -->
+    <link rel="stylesheet" href="{{ asset('assets/css/animate.min.css') }}">
 
     <style>
          /* Make the AJAX select2 filter match Bootstrap's form-select-sm look. */

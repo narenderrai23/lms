@@ -20,7 +20,7 @@
 
             @if ($sessionDriver !== 'redis')
                 <div class="alert alert-warning d-flex gap-2 align-items-start">
-                    <i class="ti ti-alert-triangle fs-5"></i>
+                    <i class="ti ti-alert-triangle"></i>
                     <div>
                         <div class="fw-semibold">{{ __('Device tracking is not enabled') }}</div>
                         <div class="small">{{ __('Set SESSION_DRIVER=redis to see your active devices here.') }}</div>

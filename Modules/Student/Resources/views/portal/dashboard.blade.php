@@ -47,6 +47,16 @@
 
 @section('content')
 
+{{-- Decorative dual-wave background: purple→blue (top-right), purple→cyan
+     (bottom-left), clean center. Scoped to the content area (offset past the
+     sidebar on desktop) and behind the cards. --}}
+<div aria-hidden="true" class="fixed inset-0 lg:left-[264px] -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -right-40 w-[44rem] h-[44rem] rounded-full blur-3xl opacity-50"
+         style="background: radial-gradient(circle, rgba(109,94,252,.55), rgba(37,99,235,.45) 58%, transparent 72%);"></div>
+    <div class="absolute -bottom-40 -left-40 w-[44rem] h-[44rem] rounded-full blur-3xl opacity-50"
+         style="background: radial-gradient(circle, rgba(124,58,237,.50), rgba(6,182,212,.45) 58%, transparent 72%);"></div>
+</div>
+
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
     {{-- ═══════════════════ MAIN COLUMN ═══════════════════ --}}
@@ -55,32 +65,33 @@
         {{-- Continue learning banner --}}
         @if ($continue)
             @php $cc = $continue->course; @endphp
-            <div class="relative overflow-hidden rounded-3xl bg-brand-grad text-white p-7 sm:p-8 shadow-xl shadow-brand-500/20">
-                <div class="absolute -top-12 -right-10 w-56 h-56 rounded-full bg-white/10"></div>
-                <div class="absolute bottom-0 right-24 w-24 h-24 rounded-full bg-white/10"></div>
+            <div class="relative overflow-hidden rounded-3xl bg-brand-grad text-white p-7 sm:p-8 shadow-xl shadow-brand-500/20 animate-scale-in">
+                <div class="absolute -top-12 -right-10 w-56 h-56 rounded-full bg-white/10 animate-float"></div>
+                <div class="absolute bottom-0 right-24 w-24 h-24 rounded-full bg-white/10 animate-float [animation-delay:1.6s]"></div>
                 <div class="relative">
-                    <p class="text-white/80 text-sm font-medium mb-1">{{ $greeting }}, {{ Str::before($user->name, ' ') }} 👋</p>
+                    <p class="text-white/80 text-sm font-medium mb-1">{{ $greeting }}, {{ Str::before($user->name, ' ') }} <span class="inline-block animate__animated animate__swing animate__infinite animate__slower">👋</span></p>
                     <p class="text-white/70 text-xs uppercase tracking-widest mb-2">{{ __('Continue learning') }}</p>
                     <h2 class="text-2xl sm:text-3xl font-extrabold mb-4 max-w-xl">{{ $cc->title }}</h2>
 
                     <div class="flex items-center gap-3 max-w-md mb-5">
                         <div class="flex-1 h-2.5 rounded-full bg-white/25 overflow-hidden">
-                            <div class="h-full rounded-full bg-white" style="width: {{ $continue->progress }}%"></div>
+                            <div class="h-full rounded-full bg-white origin-left animate-grow-x" style="width: {{ $continue->progress }}%"></div>
                         </div>
                         <span class="text-sm font-bold tabular-nums">{{ $continue->progress }}%</span>
                     </div>
 
                     <a href="{{ route('student.portal.courses.show', $continue->course_id) }}"
+                       data-anim-hover="pulse"
                        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-brand-600 font-semibold shadow-sm hover:bg-white/90 transition">
                         <i class="ti ti-player-play"></i>{{ $continue->progress > 0 ? __('Resume course') : __('Start course') }}
                     </a>
                 </div>
             </div>
         @else
-            <div class="relative overflow-hidden rounded-3xl bg-brand-grad text-white p-8 shadow-xl shadow-brand-500/20">
-                <div class="absolute -top-12 -right-10 w-56 h-56 rounded-full bg-white/10"></div>
+            <div class="relative overflow-hidden rounded-3xl bg-brand-grad text-white p-8 shadow-xl shadow-brand-500/20 animate-scale-in">
+                <div class="absolute -top-12 -right-10 w-56 h-56 rounded-full bg-white/10 animate-float"></div>
                 <div class="relative">
-                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">{{ $greeting }}, {{ Str::before($user->name, ' ') }} 👋</h2>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">{{ $greeting }}, {{ Str::before($user->name, ' ') }} <span class="inline-block animate__animated animate__swing animate__infinite animate__slower">👋</span></h2>
                     <p class="text-white/85">{{ __('You have no active courses yet. They will appear here once you are enrolled.') }}</p>
                 </div>
             </div>
@@ -97,7 +108,8 @@
                 ];
             @endphp
             @foreach ($tiles as [$icon, $tone, $value, $label])
-                <div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40">
+                <div class="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 animate-fade-up hover:-translate-y-1 transition-transform"
+                     style="animation-delay: {{ $loop->index * 80 }}ms">
                     <span class="grid place-items-center w-11 h-11 rounded-xl text-xl mb-3 {{ $tone }}">
                         <i class="ti {{ $icon }}"></i>
                     </span>
@@ -137,7 +149,8 @@
                         @endphp
                         <a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}"
                            class="group flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40
-                                  hover:border-brand-100 hover:shadow-md transition">
+                                  hover:border-brand-100 hover:shadow-md hover:-translate-y-0.5 transition animate-fade-up"
+                           style="animation-delay: {{ $loop->index * 70 }}ms">
                             {{-- Cover / icon --}}
                             <div class="relative w-16 h-16 rounded-xl bg-brand-grad grid place-items-center text-white text-2xl shrink-0 overflow-hidden">
                                 @if ($course->cover_image)
@@ -156,7 +169,7 @@
                                     @endif
                                 </p>
                                 <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden max-w-xs">
-                                    <div class="h-full rounded-full bg-brand-grad" style="width: {{ $p }}%"></div>
+                                    <div class="h-full rounded-full bg-brand-grad origin-left animate-grow-x" style="width: {{ $p }}%"></div>
                                 </div>
                             </div>
                             {{-- Progress ring --}}
@@ -164,7 +177,8 @@
                                 <svg class="w-14 h-14 -rotate-90" viewBox="0 0 48 48">
                                     <circle cx="24" cy="24" r="20" fill="none" stroke="#eef0f6" stroke-width="5"/>
                                     <circle cx="24" cy="24" r="20" fill="none" stroke="#6d5efc" stroke-width="5"
-                                            stroke-linecap="round" stroke-dasharray="{{ $circ }}" stroke-dashoffset="{{ $dash }}"/>
+                                            stroke-linecap="round" stroke-dasharray="{{ $circ }}" stroke-dashoffset="{{ $dash }}"
+                                            class="animate-ring" style="--ring-c: {{ $circ }}"/>
                                 </svg>
                                 <span class="absolute inset-0 grid place-items-center text-xs font-bold text-ink">{{ $p }}%</span>
                             </div>
@@ -184,7 +198,8 @@
             @forelse ($enrollments as $enrollment)
                 @php $course = $enrollment->course; @endphp
                 {{-- Separate modules card for each enrolled course --}}
-                <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 overflow-hidden mb-5 last:mb-0">
+                <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 overflow-hidden mb-5 last:mb-0 animate-fade-up"
+                     style="animation-delay: {{ $loop->index * 90 }}ms">
                     {{-- Card header: course title + module count --}}
                     <div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
                         <a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}"
@@ -246,7 +261,7 @@
     <div class="space-y-6">
 
         {{-- Profile card --}}
-        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 text-center">
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 text-center animate-fade-up" style="animation-delay: 120ms">
             <img src="{{ $user && $user->avatar ? asset($user->avatar) : asset('img/default-avatar.jpg') }}"
                  alt="{{ $user->name }}" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 ring-4 ring-brand-50">
             <h4 class="font-bold">{{ $user->name }}</h4>
@@ -269,7 +284,7 @@
         </div>
 
         {{-- Overall progress donut --}}
-        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6">
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 200ms">
             <h4 class="font-bold mb-4">{{ __('Overall Progress') }}</h4>
             <div class="flex items-center gap-5">
                 @php $ocirc = 219.9; $odash = $ocirc - ($ocirc * $avgProgress / 100); @endphp
@@ -277,7 +292,8 @@
                     <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
                         <circle cx="40" cy="40" r="35" fill="none" stroke="#eef0f6" stroke-width="8"/>
                         <circle cx="40" cy="40" r="35" fill="none" stroke="url(#g)" stroke-width="8"
-                                stroke-linecap="round" stroke-dasharray="{{ $ocirc }}" stroke-dashoffset="{{ $odash }}"/>
+                                stroke-linecap="round" stroke-dasharray="{{ $ocirc }}" stroke-dashoffset="{{ $odash }}"
+                                class="animate-ring" style="--ring-c: {{ $ocirc }}"/>
                         <defs>
                             <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
                                 <stop offset="0%" stop-color="#6d5efc"/><stop offset="100%" stop-color="#ff6b9d"/>
@@ -295,7 +311,7 @@
         </div>
 
         {{-- Upcoming deadlines --}}
-        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6">
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 280ms">
             <div class="flex items-center justify-between mb-4">
                 <h4 class="font-bold">{{ __('Upcoming') }}</h4>
                 <i class="ti ti-calendar-event text-slate-300 text-xl"></i>

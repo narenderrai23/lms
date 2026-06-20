@@ -96,6 +96,8 @@ class CoursesController extends BackendBaseController
 
         $$module_name_singular = $module_model::with([
             'modules.contents',
+            'modules.quiz' => fn ($q) => $q->withCount('questions'),
+            'quizzes' => fn ($q) => $q->withCount('questions'),
             'enrollments.student:id,name,enrollment_number',
         ])->findOrFail($id);
 
@@ -112,11 +114,18 @@ class CoursesController extends BackendBaseController
             ->orderBy('name')
             ->get(['id', 'name', 'enrollment_number']);
 
+        // Outstanding (unconsumed) Assessment Test retake grants for this course.
+        $retakeGrants = \Modules\Course\Models\QuizRetakeGrant::with(['student:id,name,enrollment_number', 'quiz:id,title'])
+            ->whereIn('module_quiz_id', $course->quizzes->pluck('id'))
+            ->unconsumed()
+            ->latest('id')
+            ->get();
+
         logUserAccess($module_title.' '.$module_action.' | Id: '.$$module_name_singular->id);
 
         return view(
             view: "{$module_path}.{$module_name}.show",
-            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular', 'module_action', "{$module_name_singular}", 'availableStudents')
+            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular', 'module_action', "{$module_name_singular}", 'availableStudents', 'retakeGrants')
         );
     }
 

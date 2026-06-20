@@ -27,7 +27,6 @@ class UpdateCourseContentRequest extends FormRequest
             'source'       => ['required', 'in:upload,vimeo'],
             'summary'      => ['nullable', 'string', 'max:1000'],
             'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'downloadable' => ['nullable', 'boolean'],
             'language'     => ['nullable', 'string', 'max:10'],
         ];
     }

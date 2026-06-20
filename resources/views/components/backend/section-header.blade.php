@@ -19,32 +19,43 @@
         @endif
     </div>
 
-    @if (trim($slot) !== '')
         <div class="d-flex my-xl-auto right-content align-items-center flex-wrap row-gap-3">
             {{ $slot }}
-        </div>
-    @endif
 
-    {{-- The edit route needs the record id; only render when $data is given. --}}
-    @if ($data && Route::has("backend.$module_name.edit"))
-        @can('edit_' . $module_name)
-            <div class="mb-2 ms-2">
-                <a href="{{ route("backend.$module_name.edit", $data) }}"
-                    class="btn btn-white d-flex align-items-center">
-                    <i class="ti ti-edit me-2"></i>{{ __('Edit') }}
-                </a>
-            </div>
-        @endcan
-    @endif
+        {{-- Record actions. Edit/Show need the record id (only when $data is given),
+         and the button for the page you're already on is suppressed — so the
+         show page offers Edit + List, and the edit page offers Show + List. --}}
+        @php $currentRoute = Route::currentRouteName(); @endphp
 
-    @if (Route::has("backend.$module_name.index"))
-        @can('view_' . $module_name)
-            <div class="mb-2 ms-2">
-                <a href="{{ route("backend.$module_name.index") }}"
-                    class="btn btn-white d-flex align-items-center">
-                    <i class="ti ti-list me-2"></i>{{ __('List') }}
-                </a>
-            </div>
-        @endcan
-    @endif
+        @if ($data && Route::has("backend.$module_name.edit") && $currentRoute !== "backend.$module_name.edit")
+            @can('edit_' . $module_name)
+                <div class="mb-2 ms-2">
+                    <a href="{{ route("backend.$module_name.edit", $data) }}" class="btn btn-outline-success d-flex align-items-center">
+                        <i class="ti ti-edit me-2"></i>{{ __('Edit') }}
+                    </a>
+                </div>
+            @endcan
+        @endif
+
+        @if ($data && Route::has("backend.$module_name.show") && $currentRoute !== "backend.$module_name.show")
+            @can('view_' . $module_name)
+                <div class="mb-2 ms-2">
+                    <a href="{{ route("backend.$module_name.show", $data) }}"
+                        class="btn btn-info d-flex align-items-center">
+                        <i class="ti ti-eye me-2"></i>{{ __('Show') }}
+                    </a>
+                </div>
+            @endcan
+        @endif
+
+        @if (Route::has("backend.$module_name.index"))
+            @can('view_' . $module_name)
+                <div class="mb-2 ms-2">
+                    <a href="{{ route("backend.$module_name.index") }}" class="btn btn-primary d-flex align-items-center">
+                        <i class="ti ti-list me-2"></i>{{ __('List') }}
+                    </a>
+                </div>
+            @endcan
+        @endif
+    </div>
 </div>

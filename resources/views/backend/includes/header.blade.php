@@ -11,11 +11,6 @@
                     ? asset($authUser->avatar)
                     : asset('img/default-avatar.jpg');
 
-    // Notifications are only available for web-guard users (App\Models\User)
-    $notifications        = $isWebUser ? optional($authUser)->unreadNotifications : collect();
-    $notifications_count  = $notifications->count();
-    $notifications_latest = $notifications->take(5);
-
     // Logout route per guard
     $logoutRoute = match($activeGuard) {
         'student' => 'student.logout',
@@ -72,65 +67,6 @@
                         </a>
                     </div>
 
-                    <!-- Notifications -->
-                    <div class="me-2 notification_item">
-                        <a href="#" class="btn btn-menubar position-relative me-1"
-                           id="notification_popup" data-bs-toggle="dropdown">
-                            <i class="ti ti-bell"></i>
-                            @if ($notifications_count > 0)
-                                <span class="notification-status-dot"></span>
-                            @endif
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-end notification-dropdown p-4">
-                            <div class="d-flex align-items-center justify-content-between border-bottom p-0 pb-3 mb-3">
-                                <h4 class="notification-title">
-                                    {{ __('Notifications') }} ({{ $notifications_count }})
-                                </h4>
-                                @if ($isWebUser)
-                                <div class="d-flex align-items-center">
-                                    <a href="{{ route('backend.notifications.index') }}"
-                                       class="text-primary fs-15 me-3 lh-1">
-                                        {{ __('View all') }}
-                                    </a>
-                                </div>
-                                @endif
-                            </div>
-                            <div class="noti-content">
-                                <div class="d-flex flex-column">
-                                    @forelse ($notifications_latest ?? [] as $notification)
-                                        @php
-                                            $notification_text = $notification->data['title']
-                                                ?? $notification->data['module']
-                                                ?? $notification->data['message']
-                                                ?? __('Notification');
-                                        @endphp
-                                        <div class="border-bottom mb-3 pb-3">
-                                            <a href="{{ route('backend.notifications.show', $notification) }}">
-                                                <div class="d-flex">
-                                                    <span class="avatar avatar-lg me-2 flex-shrink-0">
-                                                        <img src="{{ asset('img/default-avatar.jpg') }}" alt="Notification">
-                                                    </span>
-                                                    <div class="flex-grow-1">
-                                                        <p class="mb-1">{{ $notification_text }}</p>
-                                                        <span>{{ $notification->created_at->diffForHumans() }}</span>
-                                                    </div>
-                                                </div>
-                                            </a>
-                                        </div>
-                                    @empty
-                                        <p class="text-muted text-center mb-0">{{ __('No new notifications') }}</p>
-                                    @endforelse
-                                </div>
-                            </div>
-                            @if ($isWebUser)
-                            <div class="d-flex p-0 mt-3">
-                                <a href="{{ route('backend.notifications.index') }}"
-                                   class="btn btn-primary w-100">{{ __('View All') }}</a>
-                            </div>
-                            @endif
-                        </div>
-                    </div>
-
                     <!-- Profile Dropdown -->
                     <div class="dropdown profile-dropdown">
                         <a href="javascript:void(0);"
@@ -163,13 +99,6 @@
                                     <a class="dropdown-item d-inline-flex align-items-center p-0 py-2"
                                        href="{{ route('backend.settings.index') }}">
                                         <i class="ti ti-settings me-1"></i>{{ __('Settings') }}
-                                    </a>
-                                    <a class="dropdown-item d-inline-flex align-items-center p-0 py-2"
-                                       href="{{ route('backend.notifications.index') }}">
-                                        <i class="ti ti-bell me-1"></i>{{ __('Notifications') }}
-                                        @if ($notifications_count > 0)
-                                            <span class="badge bg-danger ms-2">{{ $notifications_count }}</span>
-                                        @endif
                                     </a>
                                     @else
                                     <p class="mb-0 text-muted small">

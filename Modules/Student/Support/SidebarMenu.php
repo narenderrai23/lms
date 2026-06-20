@@ -31,7 +31,7 @@ class SidebarMenu extends BaseSidebarMenu
             ['title' => 'Video Lessons',     'icon' => 'ti ti-player-play', 'route' => 'student.videos.index'],
             ['title' => 'Ebooks',            'icon' => 'ti ti-book',        'route' => 'student.ebooks.index'],
             ['title' => 'Assignments',       'icon' => 'ti ti-clipboard',   'route' => 'student.assignments.index'],
-            ['title' => 'Quizzes',           'icon' => 'ti ti-help',        'route' => 'student.quizzes.index'],
+            ['title' => 'Assessment Tests',  'icon' => 'ti ti-clipboard-check', 'route' => 'student.quizzes.index'],
             ['title' => 'Certificates',      'icon' => 'ti ti-certificate', 'route' => 'student.certificates.index'],
             ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices',     'route' => 'student.devices.index'],
             ['title' => 'Profile',           'icon' => 'ti ti-user',        'route' => 'student.profile.edit'],

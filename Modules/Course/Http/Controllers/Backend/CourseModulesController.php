@@ -77,6 +77,32 @@ class CourseModulesController extends Controller
     }
 
     /**
+     * Show the edit form for a single module.
+     *
+     * Scoped to the parent course so a module id from another course
+     * can't be edited through a mismatched URL.
+     */
+    public function edit(int $course, int $module): View
+    {
+        $courseModel = Course::findOrFail($course);
+
+        $courseModule = CourseModule::where('course_id', $courseModel->id)
+            ->with('contents')
+            ->findOrFail($module);
+
+        logUserAccess("Course Module Edit | Course: {$courseModel->id} | Module: {$courseModule->id}");
+
+        return view('course::backend.courses.modules.edit', [
+            'course'        => $courseModel,
+            'courseModule'  => $courseModule,
+            'module_title'  => 'Course Modules',
+            'module_name'   => 'courses',
+            'module_icon'   => 'ti ti-list-check',
+            'module_action' => 'Edit',
+        ]);
+    }
+
+    /**
      * Store a new module under the given course.
      */
     public function store(StoreCourseModuleRequest $request, int $course): RedirectResponse

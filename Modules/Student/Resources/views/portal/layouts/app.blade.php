@@ -33,6 +33,26 @@
          CSS changes bust the browser cache instead of serving a stale file. --}}
     <link rel="stylesheet" href="{{ asset('assets/css/lms-portal.css') }}?v={{ @filemtime(public_path('assets/css/lms-portal.css')) ?: '1' }}">
 
+    {{-- Animate.css — motion library for ambient loops + hover-triggered attention
+         animations. Used via animate__* classes (continuous) and data-anim-hover
+         (on-hover, wired below). Ships its own prefers-reduced-motion guard. --}}
+    <link rel="stylesheet" href="{{ asset('assets/css/animate.min.css') }}?v={{ @filemtime(public_path('assets/css/animate.min.css')) ?: '1' }}">
+
+    {{-- AOS — Animate On Scroll: drives load + scroll reveals. The page's
+         animate-* classes are converted to AOS data-attributes at runtime
+         (see the bridge script before </body>); hover stays on Tailwind utils. --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
+    <style>
+        /* Reveal elements start hidden until AOS reveals them — motion users only. */
+        @media (prefers-reduced-motion: no-preference) {
+            .animate-fade-up, .animate-scale-in, .animate-fade-in {
+                opacity: 0 !important;
+                animation: none !important;
+            }
+        }
+    </style>
+    <noscript><style>.animate-fade-up,.animate-scale-in,.animate-fade-in{opacity:1!important;}</style></noscript>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
@@ -51,6 +71,38 @@
             --color-ink: #362F75;
             --color-ink-soft: #6b7280;
             --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+
+            /* ── Animations (use as animate-fade-up, animate-scale-in, …) ── */
+            --animate-fade-up: fade-up .6s cubic-bezier(.21,.6,.35,1) both;
+            --animate-fade-in: fade-in .7s ease-out both;
+            --animate-scale-in: scale-in .55s cubic-bezier(.21,.6,.35,1) both;
+            --animate-float: float 7s ease-in-out infinite;
+            --animate-grow-x: grow-x 1.1s cubic-bezier(.25,.8,.3,1) both;
+            --animate-ring: ring-fill 1.2s cubic-bezier(.25,.8,.3,1) both;
+
+            @keyframes fade-up {
+                from { opacity: 0; transform: translateY(18px); }
+                to   { opacity: 1; transform: translateY(0); }
+            }
+            @keyframes fade-in {
+                from { opacity: 0; }
+                to   { opacity: 1; }
+            }
+            @keyframes scale-in {
+                from { opacity: 0; transform: scale(.94); }
+                to   { opacity: 1; transform: scale(1); }
+            }
+            @keyframes float {
+                0%, 100% { transform: translateY(0); }
+                50%      { transform: translateY(-14px); }
+            }
+            @keyframes grow-x {
+                from { transform: scaleX(0); }
+                to   { transform: scaleX(1); }
+            }
+            @keyframes ring-fill {
+                from { stroke-dashoffset: var(--ring-c, 125.66); }
+            }
         }
 
         @layer utilities {
@@ -65,6 +117,17 @@
                 color: transparent;
             }
         }
+
+        /* Respect users who prefer reduced motion — show the final state, no motion. */
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-up, .animate-fade-in, .animate-scale-in,
+            .animate-grow-x, .animate-ring, .animate-float {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                stroke-dashoffset: revert !important;
+            }
+        }
     </style>
 
     @stack('after-styles')
@@ -77,7 +140,7 @@
         $avatar = $student && !empty($student->avatar) ? asset($student->avatar) : asset('img/default-avatar.jpg');
     @endphp
 
-    <div x-data="{ sidebarOpen: false }" class="min-h-screen lg:flex" x-cloak>
+    <div x-data="{ sidebarOpen: false, headerCollapsed: false }" class="min-h-screen lg:flex" x-cloak>
 
         {{-- ───────────────────────── Sidebar ───────────────────────── --}}
         <aside
@@ -217,6 +280,79 @@
             display: none !important;
         }
     </style>
+
+    {{-- AOS — convert the page's animate-* reveal classes into scroll-triggered
+         reveals (on-load for above-the-fold, on-scroll below). Hover effects are
+         handled by Tailwind hover: utilities; continuous animations (float, ring,
+         progress-bar grow) keep their own CSS. --}}
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        (function () {
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // animate-* class -> AOS animation name.
+            var map = { 'animate-fade-up': 'fade-up', 'animate-scale-in': 'zoom-in', 'animate-fade-in': 'fade' };
+
+            function bridge() {
+                Object.keys(map).forEach(function (cls) {
+                    document.querySelectorAll('.' + cls).forEach(function (el) {
+                        if (!reduce) {
+                            el.setAttribute('data-aos', map[cls]);
+                            var d = parseFloat(el.style.animationDelay);   // "80ms" -> 80
+                            if (d) { el.setAttribute('data-aos-delay', String(Math.round(d / 50) * 50)); }
+                            el.style.animationDelay = '';
+                        }
+                        el.classList.remove(cls);   // hand control to AOS (or just reveal, under reduced motion)
+                    });
+                });
+
+                if (reduce || typeof AOS === 'undefined') { return; }
+
+                AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic', offset: 40 });
+
+                // After a reveal, release AOS's transform so Tailwind hover lifts work freely.
+                document.addEventListener('aos:in', function (e) {
+                    var el = e.detail;
+                    if (!el) { return; }
+                    setTimeout(function () {
+                        el.removeAttribute('data-aos');
+                        el.removeAttribute('data-aos-delay');
+                    }, 800);
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bridge);
+            } else {
+                bridge();
+            }
+        })();
+    </script>
+
+    {{-- Animate.css hover-motion: any [data-anim-hover="<name>"] plays
+         animate__<name> once on hover (e.g. data-anim-hover="pulse"). --}}
+    <script>
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+
+            function play(el) {
+                var name = el.getAttribute('data-anim-hover');
+                if (!name || el.classList.contains('animate__animated')) { return; }
+                var cls = 'animate__' + name;
+                el.classList.add('animate__animated', cls);
+                el.addEventListener('animationend', function done() {
+                    el.classList.remove('animate__animated', cls);
+                    el.removeEventListener('animationend', done);
+                });
+            }
+
+            // Delegated mouseenter (via mouseover + relatedTarget guard).
+            document.addEventListener('mouseover', function (e) {
+                var el = e.target.closest('[data-anim-hover]');
+                if (el && !el.contains(e.relatedTarget)) { play(el); }
+            });
+        })();
+    </script>
+
     @stack('after-scripts')
 </body>
 

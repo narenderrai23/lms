@@ -8,7 +8,7 @@
 ])
 
 <div class="card">
-    <x-backend.section-header :title="__($module_title)" :icon="$module_icon" />
+    <x-backend.section-header :title="__($module_title)" :icon="$module_icon" :module_name="$module_name" :data="$data" />
     
     @if ($slot->isNotEmpty())
         <div class="card-body">

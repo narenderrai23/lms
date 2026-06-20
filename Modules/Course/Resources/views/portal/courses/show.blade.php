@@ -27,7 +27,7 @@
     </div>
 
     {{-- Course hero --}}
-    <div class="lms-hero mb-4">
+    <div class="lms-hero mb-4 animate-scale-in">
         <div class="lms-hero-blob"></div>
         <div class="position-relative">
             <h2 class="mb-2">{{ $enrollment->course->title }}</h2>
@@ -47,7 +47,7 @@
     </div>
 
     {{-- Progress --}}
-    <div class="lms-card lms-card-pad mb-4">
+    <div class="lms-card lms-card-pad mb-4 animate-fade-up" style="animation-delay: 80ms">
         <div class="lms-progress-row">
             <strong>{{ __('Your progress') }}</strong>
             <span>{{ $releasedContents }} / {{ $totalContents }} {{ __('available') }} · {{ $pct }}%</span>
@@ -60,7 +60,7 @@
     </div>
 
     @forelse ($modules as $module)
-        <div class="lms-module">
+        <div class="lms-module animate-fade-up" style="animation-delay: {{ 120 + $loop->index * 70 }}ms">
             <div class="lms-module-head">
                 <div class="num">{{ $module->position }}</div>
                 <div class="flex-grow-1">
@@ -105,6 +105,24 @@
             @empty
                 <div class="lms-lesson text-muted">{{ __('No content in this module yet.') }}</div>
             @endforelse
+
+            @if ($module->quiz && $module->quiz->is_published)
+                <div class="lms-lesson">
+                    <div class="lic"><i class="ti ti-clipboard-check"></i></div>
+                    <div>
+                        <div class="ltitle">{{ $module->quiz->title }}</div>
+                        <div class="lmeta">{{ __('Assessment Test') }} · {{ $module->quiz->pass_percentage }}% {{ __('to pass') }}</div>
+                    </div>
+                    <div class="lright">
+                        @if ($module->unlocked)
+                            <a href="{{ route('student.quizzes.show', $module->quiz->id) }}"
+                               class="lms-btn lms-btn-ghost lms-btn-sm">{{ __('Take Test') }}</a>
+                        @else
+                            <span class="lms-badge lms-badge-locked"><i class="ti ti-lock"></i>{{ __('Locked') }}</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
         </div>
     @empty
         <div class="lms-card lms-empty">

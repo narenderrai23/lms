@@ -70,10 +70,10 @@
                 </select>
             </div>
             <div class="col-12 col-md-4 d-flex gap-2">
-                <button type="submit" class="btn btn-sm btn-primary">
+                <button type="submit" class="btn btn-sm btn-primary d-inline-flex align-items-center justify-content-center gap-1">
                     <i class="ti ti-filter"></i> {{ __('Filter') }}
                 </button>
-                <a href="{{ route('backend.courses.modules.index') }}" class="btn btn-sm btn-outline-secondary">
+                <a href="{{ route('backend.courses.modules.index') }}" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center justify-content-center">
                     {{ __('Reset') }}
                 </a>
             </div>
@@ -150,7 +150,8 @@
             </div>
             <div class="col-5">
                 <div class="float-end">
-                    {!! $modules->render() !!}
+                    {{-- Bootstrap-5 paginator (the backend is Bootstrap, not Tailwind). --}}
+                    {!! $modules->links('pagination::bootstrap-5') !!}
                 </div>
             </div>
         </div>
