@@ -23,11 +23,32 @@ class Student extends Authenticatable
 
     // protected $table = 'students';
 
+    /**
+     * Supported regional / preferred languages (code => label).
+     * Stored as the code on the student; label is shown in the UI.
+     */
+    public const LANGUAGES = [
+        'en' => 'English',
+        'hi' => 'Hindi',
+        'bn' => 'Bengali',
+        'mr' => 'Marathi',
+        'te' => 'Telugu',
+        'ta' => 'Tamil',
+        'gu' => 'Gujarati',
+        'kn' => 'Kannada',
+        'ml' => 'Malayalam',
+        'pa' => 'Punjabi',
+        'or' => 'Odia',
+        'ur' => 'Urdu',
+        'as' => 'Assamese',
+    ];
+
     protected $fillable = [
         'name',
         'email',
         'password',
         'mobile',
+        'preferred_language',
         'gender',
         'date_of_birth',
         'address',

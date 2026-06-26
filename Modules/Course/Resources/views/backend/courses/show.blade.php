@@ -47,7 +47,6 @@
         'reel' => 'ti ti-movie',
         'audio' => 'ti ti-volume',
         'pdf' => 'ti ti-file-text',
-        'ppt' => 'ti ti-presentation',
         'mindmap' => 'ti ti-sitemap',
         'notes' => 'ti ti-file-text',
     ];
@@ -58,7 +57,6 @@
         'reel' => '#ec4899',
         'audio' => '#f59e0b',
         'pdf' => '#ef4444',
-        'ppt' => '#f97316',
         'mindmap' => '#10b981',
         'notes' => '#0ea5e9',
     ];
@@ -403,7 +401,6 @@
                                                         <option value="reel">@lang('course::text.type_reel')</option>
                                                         <option value="audio">@lang('course::text.type_audio')</option>
                                                         <option value="pdf">@lang('course::text.type_pdf')</option>
-                                                        <option value="ppt">@lang('course::text.type_ppt')</option>
                                                         <option value="mindmap">@lang('course::text.type_mindmap')</option>
                                                         <option value="notes">@lang('course::text.type_notes')</option>
                                                     </select>
@@ -416,6 +413,7 @@
                                                         <option value="upload">@lang('course::text.source_upload')</option>
                                                         <option value="vimeo" class="src-vimeo">@lang('course::text.source_vimeo')</option>
                                                         <option value="markmap" class="src-markmap">@lang('course::text.source_markmap')</option>
+                                                        <option value="text" class="src-text">@lang('course::text.source_text')</option>
                                                     </select>
                                                 </div>
                                                 <div class="col-12 col-md-5 content-file-wrap">
@@ -447,6 +445,14 @@
                                                             @lang('course::text.fullscreen')
                                                         </button>
                                                     </div>
+                                                </div>
+                                                <div class="col-12 content-text-wrap" style="display:none;">
+                                                    <label class="form-label">@lang('course::text.notes_text')</label>
+                                                    {!! field_required('required') !!}
+                                                    <textarea name="body" rows="8"
+                                                        class="form-control content-text-input"
+                                                        disabled>{{ old('body') }}</textarea>
+                                                    <small class="text-muted">@lang('course::text.notes_text_hint')</small>
                                                 </div>
                                                 <div class="col-12 col-md-5 content-vimeo-wrap" style="display:none;">
                                                     <label class="form-label">@lang('course::text.vimeo_url')</label>
@@ -552,7 +558,7 @@
                                                                 {!! field_required('required') !!}
                                                                 <select name="type"
                                                                     class="form-select content-type-select" required>
-                                                                    @foreach (['video', 'reel', 'audio', 'pdf', 'ppt', 'mindmap', 'notes'] as $t)
+                                                                    @foreach (['video', 'reel', 'audio', 'pdf', 'mindmap', 'notes'] as $t)
                                                                         <option value="{{ $t }}"
                                                                             @selected(old('type', $content->type) === $t)>
                                                                             @lang('course::text.type_' . $t)
@@ -571,6 +577,8 @@
                                                                         @lang('course::text.source_vimeo')</option>
                                                                     <option value="markmap" class="src-markmap" @selected(old('source', $content->source) === 'markmap')>
                                                                         @lang('course::text.source_markmap')</option>
+                                                                    <option value="text" class="src-text" @selected(old('source', $content->source) === 'text')>
+                                                                        @lang('course::text.source_text')</option>
                                                                 </select>
                                                             </div>
                                                             <div class="col-12 col-md-5 content-file-wrap">
@@ -579,7 +587,14 @@
                                                                     class="content-upload-token">
                                                                 <div class="content-uppy"></div>
                                                                 @if ($content->source === 'upload' && $content->storage_path)
-                                                                    <small class="text-muted">@lang('course::text.keep_file_hint')</small>
+                                                                    <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+                                                                        <a href="{{ route('backend.courses.modules.contents.preview', [$course->id, $courseModule->id, $content->id]) }}"
+                                                                            target="_blank" rel="noopener"
+                                                                            class="btn btn-outline-secondary btn-sm">
+                                                                            <i class="ti ti-eye"></i> @lang('course::text.preview')
+                                                                        </a>
+                                                                        <small class="text-muted">@lang('course::text.keep_file_hint')</small>
+                                                                    </div>
                                                                 @endif
                                                             </div>
                                                             <div class="col-12 content-markmap-wrap" style="display:none;">
@@ -601,6 +616,14 @@
                                                                         @lang('course::text.fullscreen')
                                                                     </button>
                                                                 </div>
+                                                            </div>
+                                                            <div class="col-12 content-text-wrap" style="display:none;">
+                                                                <label class="form-label">@lang('course::text.notes_text')</label>
+                                                                {!! field_required('required') !!}
+                                                                <textarea name="body" rows="8"
+                                                                    class="form-control content-text-input"
+                                                                    disabled>{{ old('body', $content->body) }}</textarea>
+                                                                <small class="text-muted">@lang('course::text.notes_text_hint')</small>
                                                             </div>
                                                             <div class="col-12 col-md-5 content-vimeo-wrap"
                                                                 style="display:none;">
@@ -1770,8 +1793,8 @@
                 var tokenEl = form.querySelector('.content-upload-token');
                 var fileOptional = form.hasAttribute('data-file-optional');
 
-                if (source && (source.value === 'vimeo' || source.value === 'markmap')) {
-                    // Vimeo link / interactive outline need no file upload.
+                if (source && (source.value === 'vimeo' || source.value === 'markmap' || source.value === 'text')) {
+                    // Vimeo link / interactive outline / typed notes need no file upload.
                     submit.disabled = false;
                     return;
                 }
@@ -1926,26 +1949,33 @@
                 var markmapOpt = source ? source.querySelector('.src-markmap') : null;
                 var markmapWrap = form.querySelector('.content-markmap-wrap');
                 var markmapInput = form.querySelector('.content-markmap-input');
+                var textOpt = source ? source.querySelector('.src-text') : null;
+                var textWrap = form.querySelector('.content-text-wrap');
+                var textInput = form.querySelector('.content-text-input');
 
                 function sync() {
                     var type = typeSelect.value;
                     var isVideo = ['video', 'reel'].includes(type);
                     var isMindmap = type === 'mindmap';
+                    var isNotes = type === 'notes';
 
                     // Each alternate source applies to one content family only.
                     if (vimeoOpt) vimeoOpt.hidden = !isVideo;
                     if (markmapOpt) markmapOpt.hidden = !isMindmap;
+                    if (textOpt) textOpt.hidden = !isNotes;
                     // Reset to plain upload when the current source isn't valid here.
                     if (source.value === 'vimeo' && !isVideo) source.value = 'upload';
                     if (source.value === 'markmap' && !isMindmap) source.value = 'upload';
+                    if (source.value === 'text' && !isNotes) source.value = 'upload';
 
                     // The source picker only matters when there's a real choice.
-                    sourceWrap.style.display = (isVideo || isMindmap) ? '' : 'none';
+                    sourceWrap.style.display = (isVideo || isMindmap || isNotes) ? '' : 'none';
 
                     var useVimeo = isVideo && source.value === 'vimeo';
                     var useMarkmap = isMindmap && source.value === 'markmap';
+                    var useText = isNotes && source.value === 'text';
 
-                    fileWrap.style.display = (useVimeo || useMarkmap) ? 'none' : '';
+                    fileWrap.style.display = (useVimeo || useMarkmap || useText) ? 'none' : '';
                     vimeoWrap.style.display = useVimeo ? '' : 'none';
                     vimeoInput.disabled = !useVimeo;
                     vimeoInput.required = useVimeo;
@@ -1953,6 +1983,11 @@
                         markmapWrap.style.display = useMarkmap ? '' : 'none';
                         markmapInput.disabled = !useMarkmap;
                         markmapInput.required = useMarkmap;
+                    }
+                    if (textWrap) {
+                        textWrap.style.display = useText ? '' : 'none';
+                        textInput.disabled = !useText;
+                        textInput.required = useText;
                     }
                     updateSubmit(form);
                 }

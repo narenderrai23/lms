@@ -56,7 +56,6 @@
         'reel'    => 'ti ti-movie',
         'audio'   => 'ti ti-volume',
         'pdf'     => 'ti ti-file-text',
-        'ppt'     => 'ti ti-presentation',
         'mindmap' => 'ti ti-sitemap',
         'notes'   => 'ti ti-file-text',
     ];

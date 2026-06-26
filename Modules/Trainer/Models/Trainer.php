@@ -4,7 +4,7 @@ namespace Modules\Trainer\Models;
 
 use App\Models\Traits\HasTableColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,14 +18,13 @@ class Trainer extends Authenticatable
 
     // protected $table = 'trainers';
 
-    /** The center this trainer belongs to. */
-    public function center(): BelongsTo
+    /** The centers this trainer belongs to. */
+    public function centers(): BelongsToMany
     {
-        return $this->belongsTo(Center::class);
+        return $this->belongsToMany(Center::class, 'center_trainer')->withTimestamps();
     }
 
     protected $fillable = [
-        'center_id',
         'name',
         'email',
         'password',

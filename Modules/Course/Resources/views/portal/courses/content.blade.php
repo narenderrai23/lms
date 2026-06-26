@@ -152,6 +152,52 @@
     .markmap-svg foreignObject,
     .markmap-svg .markmap-foreign { color: #f1f0f6; }
     .markmap-svg a { color: #E75524; }
+
+    /* ── Course Notes card (aggregated, shown on every content page) ────── */
+    .lms-notes-card { padding: 16px 18px; }
+    .lms-notes-head {
+        display: flex; align-items: center; gap: 8px;
+        font-size: .95rem; font-weight: 700; color: #f1f0f6; margin-bottom: 12px;
+    }
+    .lms-notes-head i { color: #E75524; }
+    .lms-notes-list { display: flex; flex-direction: column; gap: 12px; }
+    .lms-note {
+        background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06);
+        border-radius: 10px; padding: 12px 14px;
+    }
+    .lms-note.is-current { border-color: rgba(231, 85, 36, .45); }
+    .lms-note__head {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        font-size: .85rem; font-weight: 600; color: #cfcadf;
+    }
+    .lms-note__head i { color: #E75524; }
+    .lms-note__title { color: #f1f0f6; }
+    .lms-note__mod { opacity: .6; font-weight: 500; }
+    .lms-note__badge {
+        margin-left: auto; font-size: .7rem; font-weight: 600; color: #fff;
+        background: #E75524; border-radius: 999px; padding: 2px 8px;
+    }
+    .lms-note__body {
+        margin-top: 8px; font-size: .9rem; line-height: 1.6; color: #d9d6e6;
+        word-break: break-word; max-height: 220px; overflow: auto;
+    }
+    .lms-note__body a { color: #E75524; text-decoration: none; }
+    .lms-note__body a:hover { text-decoration: underline; }
+    .lms-note__open {
+        display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+        font-size: .82rem; font-weight: 600; color: #E75524; text-decoration: none;
+    }
+    .lms-note__open:hover { text-decoration: underline; }
+
+    /* ── Notes content type: typed text + uploaded image ──────────────── */
+    .notes-doc {
+        padding: 24px 26px; color: #e8e6f0; font-size: 1rem; line-height: 1.75;
+        max-height: 75vh; overflow: auto; white-space: normal; word-break: break-word;
+    }
+    .notes-doc a { color: #E75524; text-decoration: none; }
+    .notes-doc a:hover { text-decoration: underline; }
+    .notes-image { display: flex; justify-content: center; background: #14121d; padding: 12px; }
+    .notes-image img { max-width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
 </style>
 @endpush
 
@@ -166,7 +212,6 @@
         'reel'    => 'ti-movie',
         'pdf'     => 'ti-file-text',
         'mindmap' => 'ti-sitemap',
-        'ppt'     => 'ti-presentation',
         'audio'   => 'ti-volume',
         'notes'   => 'ti-file-text',
     ];
@@ -194,6 +239,18 @@
     $isInteractiveMindmap = $content->isInteractiveMindmap();
     $isImageMindmap = ! $isInteractiveMindmap && $content->type === 'mindmap'
         && (str_starts_with((string) $content->mime, 'image/') || in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true));
+
+    // Notes can be authored as typed text (stored in `body`) or uploaded as a
+    // PDF / image. Text notes render as formatted HTML; an image renders inline;
+    // anything else (a PDF) falls back to the protected iframe.
+    $isTextNotes = $content->isTextNotes();
+    $isImageNotes = $content->type === 'notes' && $content->source === 'upload'
+        && (str_starts_with((string) $content->mime, 'image/') || in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true));
+    $textNotesHtml = $isTextNotes ? preg_replace(
+        '~(https?://[^\s<]+)~',
+        '<a href="$1" target="_blank" rel="noopener nofollow">$1</a>',
+        nl2br(e(trim((string) $content->body)))
+    ) : '';
 
     // Interactive mind maps are authored as an outline and rendered client-side
     // by markmap from this node tree.
@@ -321,37 +378,17 @@
                     @endif
                     @break
 
-                @case('ppt')
-                    {{-- Course Slides: a PDF is shown as the protected flipbook,
-                         a video plays in the player; anything else falls back to
-                         the protected iframe (legacy ppt/pptx). --}}
-                    @if($content->isVideoFile())
-                        <video
-                            class="w-100 d-block"
-                            src="{{ $streamUrl }}"
-                            controls
-                            controlslist="nodownload noremoteplayback"
-                            disablepictureinpicture
-                            playsinline
-                            style="max-height:70vh;background:#000;"
-                        ></video>
-                    @elseif($content->flipbookReady())
-                        <div class="dflip-wrap">
-                            <div class="dflip-loader" id="df-loader">
-                                <div class="df-loader-ring"></div>
-                                <span id="df-loader-text">{{ __('Loading document…') }}</span>
-                            </div>
-                            <div id="df_book" class="df-book"></div>
+                @case('notes')
+                    @if($isTextNotes)
+                        {{-- Typed notes: formatted text, line breaks preserved
+                             and URLs auto-linked. --}}
+                        <div class="notes-doc">{!! $textNotesHtml !!}</div>
+                    @elseif($isImageNotes)
+                        <div class="notes-image">
+                            <img src="{{ $streamUrl }}" alt="{{ $content->title }}" draggable="false">
                         </div>
-                    @elseif($content->isPdfFile() && in_array($content->pages_status, ['pending', 'processing'], true))
-                        {{-- pending / processing: page images are still being generated. --}}
-                        <div class="flipbook-preparing text-light">
-                            <div class="spinner-border mb-3" role="status" aria-hidden="true"></div>
-                            <div>{{ __('Preparing document…') }}</div>
-                            <small class="text-muted">{{ __('This page will refresh automatically.') }}</small>
-                        </div>
-                        <script>setTimeout(function () { window.location.reload(); }, 6000);</script>
                     @else
+                        {{-- Uploaded PDF (or other): protected iframe. --}}
                         <iframe
                             src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
                             style="width:100%;height:75vh;border:0;background:#fff;"
@@ -360,25 +397,68 @@
                     @endif
                     @break
 
-                @case('notes')
-                    <iframe
-                        src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
-                        style="width:100%;height:75vh;border:0;background:#fff;"
-                        sandbox="allow-same-origin allow-scripts"
-                    ></iframe>
-                    @break
-
                 @default
                     <div class="p-4 text-light">{{ __('Unsupported content type.') }}</div>
             @endswitch
         </div>
 
-        @if($content->summary)
-            <div class="lms-card-pad">
-                <p class="text-muted mb-0">{{ $content->summary }}</p>
+       
+    </div>{{-- /lms-card --}}
+
+    {{-- ── Course Notes ───────────────────────────────────────────────────
+         Every "notes" lesson in the course, surfaced on every content page
+         (like the reels strip) so study notes are always at hand. Released +
+         unlocked only. Text notes render inline; uploaded notes link out. --}}
+    @php
+        $courseNotes = collect($modules)
+            ->flatMap(fn ($m) => $m->contents
+                ->where('type', 'notes')
+                ->filter(fn ($c) => $m->unlocked && $c->released)
+                ->map(fn ($c) => (object) ['content' => $c, 'module' => $m]))
+            ->values();
+    @endphp
+
+    @if($courseNotes->isNotEmpty())
+        <div class="lms-card lms-notes-card">
+            <div class="lms-notes-head">
+                <i class="ti ti-file-text"></i>
+                <span>{{ __('Course Notes') }}</span>
             </div>
-        @endif
-    </div>
+            <div class="lms-notes-list">
+                @foreach($courseNotes as $n)
+                    @php
+                        $nc = $n->content;
+                        $nIsText = $nc->source === 'text';
+                        $nHtml = $nIsText ? preg_replace(
+                            '~(https?://[^\s<]+)~',
+                            '<a href="$1" target="_blank" rel="noopener nofollow">$1</a>',
+                            nl2br(e(trim((string) $nc->body)))
+                        ) : '';
+                        $nIsCurrent = $nc->id === $content->id;
+                    @endphp
+                    <div class="lms-note {{ $nIsCurrent ? 'is-current' : '' }}">
+                        <div class="lms-note__head">
+                            <i class="ti ti-file-text"></i>
+                            <span class="lms-note__title">{{ $nc->title }}</span>
+                            <span class="lms-note__mod">{{ $n->module->title }}</span>
+                            @if($nIsCurrent)<span class="lms-note__badge">{{ __('Viewing') }}</span>@endif
+                        </div>
+                        @if($nIsText && $nHtml !== '')
+                            <div class="lms-note__body">{!! $nHtml !!}</div>
+                        @elseif($nc->summary)
+                            <div class="lms-note__body">{{ $nc->summary }}</div>
+                        @endif
+                        @unless($nIsCurrent)
+                            <a class="lms-note__open"
+                               href="{{ route('student.portal.courses.content', [$enrollment->course_id, $n->module->id, $nc->id]) }}">
+                                <i class="ti ti-arrow-right"></i> {{ __('Open notes') }}
+                            </a>
+                        @endunless
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     {{-- ── Reels ──────────────────────────────────────────────────────
          Every reel in the course, shown as a strip of tappable tiles. Reels
@@ -500,17 +580,49 @@
 
             var root;
             try { root = JSON.parse(dataEl.textContent); } catch (e) { return; }
+            // Empty/degenerate tree → markmap's fit() has no content box to scale
+            // against and would emit a NaN transform. Nothing to render anyway.
+            if (!root || typeof root !== 'object') { return; }
 
-            var mm = window.markmap.Markmap.create(svg, {
-                autoFit: true,
-                duration: 250,
-                spacingVertical: 8,
-                spacingHorizontal: 80,
-                paddingX: 16,
-            }, root);
+            var mm = null;
+
+            // markmap's autoFit divides the viewport by the SVG's box. If the SVG
+            // has no layout yet (content loaded via AJAX into a not-yet-shown
+            // container, pre-paint, etc.) that box is 0 and the root <g> gets
+            // transform="translate(NaN,NaN) scale(NaN)". So only create once the
+            // SVG actually has a non-zero size.
+            function hasBox() {
+                var r = svg.getBoundingClientRect();
+                return r.width > 0 && r.height > 0;
+            }
+
+            function ensureCreated() {
+                if (mm) { return true; }
+                if (!hasBox()) { return false; }
+                mm = window.markmap.Markmap.create(svg, {
+                    autoFit: true,
+                    duration: 250,
+                    spacingVertical: 8,
+                    spacingHorizontal: 80,
+                    paddingX: 16,
+                }, root);
+                return true;
+            }
+
+            // Create as soon as the viewer has a real size, and keep the map
+            // fitted as it resizes (e.g. entering fullscreen, hidden → shown).
+            if (window.ResizeObserver) {
+                var ro = new ResizeObserver(function () {
+                    if (ensureCreated() && mm) { mm.fit(); }
+                });
+                ro.observe(viewer);
+            }
+            // Fallback for first paint when ResizeObserver doesn't fire eagerly.
+            requestAnimationFrame(ensureCreated);
 
             viewer.querySelectorAll('[data-mk]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
+                    if (!ensureCreated() || !mm) { return; }
                     var a = btn.dataset.mk;
                     if (a === 'in')  { mm.rescale(1.25); }
                     if (a === 'out') { mm.rescale(0.8); }
@@ -524,7 +636,7 @@
 
             // Re-fit when entering/leaving fullscreen so the map fills the box.
             document.addEventListener('fullscreenchange', function () {
-                setTimeout(function () { mm.fit(); }, 60);
+                if (mm) { setTimeout(function () { mm.fit(); }, 60); }
             });
         })();
 
@@ -594,6 +706,8 @@
             var mount  = document.getElementById('df_book');
             if (!mount || !PAGE_URLS.length) { return; }
 
+            var book = null;   // the DFlip flipbook instance, once created
+
             function hideLoader() { if (loader) { loader.classList.add('is-hidden'); } }
             function bookHeight() { return Math.round(Math.min(Math.max(window.innerHeight * 0.78, 420), 900)); }
 
@@ -603,8 +717,10 @@
                     console.error('[dflip] plugin failed to load');
                     return;
                 }
-                // DFlip lazy-loads each page on demand (current spread ± look-ahead).
-                jQuery(mount).flipBook(PAGE_URLS, {
+                // Create the flipbook instance (DFlip lazy-loads each page on
+                // demand: current spread ± look-ahead) and keep the handle so we
+                // can drive it afterwards — re-fit on resize, dispose on unload.
+                book = jQuery(mount).flipBook(PAGE_URLS, {
                     height: bookHeight(),
                     webgl: true,
                     pageMode: 1,             // 1 = single page (no two-page spread)
@@ -617,8 +733,24 @@
                     paddingTop: 20, paddingBottom: 20, paddingLeft: 24, paddingRight: 24,
                     onReady: hideLoader,
                 });
+                mount._flipBook = book;       // expose the instance for debugging / external control
                 setTimeout(hideLoader, 8000); // safety: drop the preloader even if onReady never fires
             }
+
+            // Re-fit the book when the viewport changes — its height is otherwise
+            // frozen at the value computed on first init. Debounced so a drag-
+            // resize doesn't thrash the WebGL layout.
+            var resizeTimer = null;
+            window.addEventListener('resize', function () {
+                if (!book || typeof book.resize !== 'function') { return; }
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function () { book.resize(); }, 200);
+            });
+
+            // Release the WebGL context / DFlip resources when leaving the page.
+            window.addEventListener('pagehide', function () {
+                if (book && typeof book.dispose === 'function') { book.dispose(); book = null; }
+            });
 
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', start);

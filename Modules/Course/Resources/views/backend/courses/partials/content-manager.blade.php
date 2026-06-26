@@ -34,7 +34,6 @@
                             <option value="reel">@lang('course::text.type_reel')</option>
                             <option value="audio">@lang('course::text.type_audio')</option>
                             <option value="pdf">@lang('course::text.type_pdf')</option>
-                            <option value="ppt">@lang('course::text.type_ppt')</option>
                             <option value="mindmap">@lang('course::text.type_mindmap')</option>
                             <option value="notes">@lang('course::text.type_notes')</option>
                         </select>
@@ -46,6 +45,7 @@
                             <option value="upload">@lang('course::text.source_upload')</option>
                             <option value="vimeo" class="src-vimeo">@lang('course::text.source_vimeo')</option>
                             <option value="markmap" class="src-markmap">@lang('course::text.source_markmap')</option>
+                            <option value="text" class="src-text">@lang('course::text.source_text')</option>
                         </select>
                     </div>
                     <div class="col-12 col-md-5 content-file-wrap">
@@ -69,6 +69,13 @@
                                 <i class="ti ti-arrows-maximize"></i> @lang('course::text.fullscreen')
                             </button>
                         </div>
+                    </div>
+                    <div class="col-12 content-text-wrap" style="display:none;">
+                        <label class="form-label">@lang('course::text.notes_text')</label>
+                        {!! field_required('required') !!}
+                        <textarea name="body" rows="8" class="form-control content-text-input"
+                            disabled>{{ old('body') }}</textarea>
+                        <small class="text-muted">@lang('course::text.notes_text_hint')</small>
                     </div>
                     <div class="col-12 col-md-5 content-vimeo-wrap" style="display:none;">
                         <label class="form-label">@lang('course::text.vimeo_url')</label>
@@ -163,7 +170,7 @@
                                     <label class="form-label">@lang('course::text.type')</label>
                                     {!! field_required('required') !!}
                                     <select name="type" class="form-select content-type-select" required>
-                                        @foreach (['video', 'reel', 'audio', 'pdf', 'ppt', 'mindmap', 'notes'] as $t)
+                                        @foreach (['video', 'reel', 'audio', 'pdf', 'mindmap', 'notes'] as $t)
                                             <option value="{{ $t }}" @selected(old('type', $content->type) === $t)>
                                                 @lang('course::text.type_' . $t)
                                             </option>
@@ -180,6 +187,8 @@
                                             @lang('course::text.source_vimeo')</option>
                                         <option value="markmap" class="src-markmap" @selected(old('source', $content->source) === 'markmap')>
                                             @lang('course::text.source_markmap')</option>
+                                        <option value="text" class="src-text" @selected(old('source', $content->source) === 'text')>
+                                            @lang('course::text.source_text')</option>
                                     </select>
                                 </div>
                                 <div class="col-12 col-md-5 content-file-wrap">
@@ -187,7 +196,14 @@
                                     <input type="hidden" name="upload_token" class="content-upload-token">
                                     <div class="content-uppy"></div>
                                     @if ($content->source === 'upload' && $content->storage_path)
-                                        <small class="text-muted">@lang('course::text.keep_file_hint')</small>
+                                        <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+                                            <a href="{{ route('backend.courses.modules.contents.preview', [$course->id, $courseModule->id, $content->id]) }}"
+                                                target="_blank" rel="noopener"
+                                                class="btn btn-outline-secondary btn-sm">
+                                                <i class="ti ti-eye"></i> @lang('course::text.preview')
+                                            </a>
+                                            <small class="text-muted">@lang('course::text.keep_file_hint')</small>
+                                        </div>
                                     @endif
                                 </div>
                                 <div class="col-12 content-markmap-wrap" style="display:none;">
@@ -206,6 +222,13 @@
                                             <i class="ti ti-arrows-maximize"></i> @lang('course::text.fullscreen')
                                         </button>
                                     </div>
+                                </div>
+                                <div class="col-12 content-text-wrap" style="display:none;">
+                                    <label class="form-label">@lang('course::text.notes_text')</label>
+                                    {!! field_required('required') !!}
+                                    <textarea name="body" rows="8" class="form-control content-text-input"
+                                        disabled>{{ old('body', $content->body) }}</textarea>
+                                    <small class="text-muted">@lang('course::text.notes_text_hint')</small>
                                 </div>
                                 <div class="col-12 col-md-5 content-vimeo-wrap" style="display:none;">
                                     <label class="form-label">@lang('course::text.vimeo_url')</label>

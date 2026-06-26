@@ -41,5 +41,22 @@
 @endsection
 
 @section('content')
-<x-backend.layouts.show :data="$$module_name_singular" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action" />
+@php $trainer->loadMissing('centers'); @endphp
+<x-backend.layouts.show :data="$trainer" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action">
+    <x-backend.section-show-table :data="$trainer" :module_name="$module_name" />
+
+    {{-- Assigned centers (many-to-many) --}}
+    <div class="border rounded-3 p-3 mt-3">
+        <div class="text-muted text-uppercase fw-semibold mb-2" style="font-size:.72rem;letter-spacing:.04em;">
+            {{ __('trainer::text.centers') }}
+        </div>
+        @forelse ($trainer->centers as $center)
+            <span class="badge bg-primary-subtle text-primary me-1 mb-1">
+                {{ $center->name }}@if($center->code) ({{ $center->code }})@endif
+            </span>
+        @empty
+            <span class="text-muted">—</span>
+        @endforelse
+    </div>
+</x-backend.layouts.show>
 @endsection

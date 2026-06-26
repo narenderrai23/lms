@@ -3,7 +3,10 @@
 @section('title', 'Trainer Dashboard')
 
 @section('content')
-@php $user = Auth::guard('trainer')->user(); @endphp
+@php
+    $user = Auth::guard('trainer')->user();
+    $user->loadMissing('centers');
+@endphp
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
@@ -45,6 +48,18 @@
                                 </span>
                             </div>
                         </div>
+                    </div>
+
+                    {{-- Assigned centers --}}
+                    <div class="border rounded p-3 mt-3">
+                        <small class="text-muted d-block mb-2">My Centers</small>
+                        @forelse ($user->centers as $center)
+                            <span class="badge bg-success-subtle text-success me-1 mb-1">
+                                {{ $center->name }}@if($center->code) ({{ $center->code }})@endif
+                            </span>
+                        @empty
+                            <span class="text-muted">No centers assigned yet.</span>
+                        @endforelse
                     </div>
                 </div>
             </div>

@@ -39,6 +39,29 @@ class TrainersController extends BackendBaseController
     }
 
     /**
+     * Overview page: every trainer with the centers assigned to them, in a table.
+     */
+    public function centerAssignments(): \Illuminate\Contracts\View\View
+    {
+        extract($this->moduleContext());
+
+        $module_action = 'Center Assignments';
+
+        $trainers = Trainer::with('centers:id,name,code')
+            ->orderBy('name')
+            ->get();
+
+        return view('trainer::backend.trainers.center-assignments', compact(
+            'trainers',
+            'module_title',
+            'module_name',
+            'module_path',
+            'module_icon',
+            'module_action'
+        ));
+    }
+
+    /**
      * Server-side datatable feed.
      */
     public function index_data(): JsonResponse
@@ -81,7 +104,7 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = $request->except(['_token', '_method', 'password', 'avatar']);
+        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers']);
         $data['password'] = Str::password(12);
 
         // Profile image → stored on the public disk; the path lands in the avatar column.
@@ -89,7 +112,12 @@ class TrainersController extends BackendBaseController
             $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/trainers', 'public');
         }
 
-        $trainer = DB::transaction(fn () => Trainer::create($data));
+        $trainer = DB::transaction(function () use ($data, $request) {
+            $trainer = Trainer::create($data);
+            $trainer->centers()->sync($request->input('centers', []));
+
+            return $trainer;
+        });
 
         flash("New '".Str::singular($module_title)."' Added. A random password was generated — use password reset to set credentials.")->success()->important();
 
@@ -109,7 +137,7 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = $request->except(['_token', '_method', 'password', 'avatar']);
+        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers']);
 
         // Replace the profile image when a new file is uploaded (old file cleaned up).
         if ($request->hasFile('avatar')) {
@@ -120,9 +148,10 @@ class TrainersController extends BackendBaseController
             $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/trainers', 'public');
         }
 
-        $trainer = DB::transaction(function () use ($data, $id) {
+        $trainer = DB::transaction(function () use ($data, $request, $id) {
             $record = Trainer::findOrFail($id);
             $record->update($data);
+            $record->centers()->sync($request->input('centers', []));
 
             return $record;
         });

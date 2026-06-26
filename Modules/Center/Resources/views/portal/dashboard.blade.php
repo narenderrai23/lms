@@ -3,7 +3,10 @@
 @section('title', 'Clinic Dashboard')
 
 @section('content')
-@php $user = Auth::guard('center')->user(); @endphp
+@php
+    $user = Auth::guard('center')->user();
+    $user->loadMissing('trainers');
+@endphp
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-8">
@@ -45,6 +48,18 @@
                                 </span>
                             </div>
                         </div>
+                    </div>
+
+                    {{-- Assigned trainers --}}
+                    <div class="border rounded p-3 mt-3">
+                        <small class="text-muted d-block mb-2">Trainers</small>
+                        @forelse ($user->trainers as $trainer)
+                            <span class="badge bg-warning-subtle text-dark me-1 mb-1">
+                                {{ $trainer->name }}@if($trainer->email) ({{ $trainer->email }})@endif
+                            </span>
+                        @empty
+                            <span class="text-muted">No trainers assigned yet.</span>
+                        @endforelse
                     </div>
                 </div>
             </div>

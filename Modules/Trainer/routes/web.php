@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Trainer\Http\Controllers\Backend\TrainersController;
 use Modules\Trainer\Http\Controllers\Portal\LoggedInDevicesController;
+use Modules\Trainer\Http\Controllers\Portal\ModuleUnlocksController;
 use Modules\Trainer\Http\Controllers\Portal\QuizRetakesController;
 
 /*
@@ -22,6 +23,11 @@ Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:train
     Route::post('retakes', [QuizRetakesController::class, 'store'])->name('retakes.store');
     Route::delete('retakes/{grant}', [QuizRetakesController::class, 'destroy'])->whereNumber('grant')->name('retakes.destroy');
 
+    // ── Per-student module unlocks ─────────────────────────────────────
+    Route::get('module-unlocks', [ModuleUnlocksController::class, 'index'])->name('module-unlocks.index');
+    Route::get('module-unlocks/{enrollment}', [ModuleUnlocksController::class, 'show'])->whereNumber('enrollment')->name('module-unlocks.show');
+    Route::post('module-unlocks/{enrollment}/toggle', [ModuleUnlocksController::class, 'toggle'])->whereNumber('enrollment')->name('module-unlocks.toggle');
+
     // Logged In Devices (active sessions for the current trainer)
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
     Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
@@ -31,6 +37,7 @@ Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:train
 // ── Admin backend — manage trainers ──────────────────────────────────────────
 Route::prefix('admin')->name('backend.')->middleware(['web', 'auth', 'can:view_backend'])->group(function () {
     $module = 'trainers';
+    Route::get("{$module}/center-assignments", [TrainersController::class, 'centerAssignments'])->name("{$module}.center-assignments");
     Route::get("{$module}/index_data",  [TrainersController::class, 'index_data'])->name("{$module}.index_data");
     Route::get("{$module}/index_list",  [TrainersController::class, 'index_list'])->name("{$module}.index_list");
     Route::get("{$module}/trashed",     [TrainersController::class, 'trashed'])->name("{$module}.trashed");

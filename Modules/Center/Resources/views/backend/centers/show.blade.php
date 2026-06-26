@@ -41,5 +41,23 @@
 @endsection
 
 @section('content')
-<x-backend.layouts.show :data="$$module_name_singular" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action" />
+@php $center->loadMissing('trainers'); @endphp
+<x-backend.layouts.show :data="$center" :module_name="$module_name" :module_path="$module_path" :module_title="$module_title" :module_icon="$module_icon" :module_action="$module_action">
+    <x-backend.section-show-table :data="$center" :module_name="$module_name" />
+
+    {{-- Assigned trainers (many-to-many) --}}
+    <div class="border rounded-3 p-3 mt-3">
+        <div class="text-muted text-uppercase fw-semibold mb-2" style="font-size:.72rem;letter-spacing:.04em;">
+            {{ __('center::text.trainers') }}
+        </div>
+        @forelse ($center->trainers as $trainer)
+            <a href="{{ route('backend.trainers.show', $trainer->id) }}"
+               class="badge bg-primary-subtle text-primary text-decoration-none me-1 mb-1">
+                {{ $trainer->name }}@if($trainer->email) ({{ $trainer->email }})@endif
+            </a>
+        @empty
+            <span class="text-muted">—</span>
+        @endforelse
+    </div>
+</x-backend.layouts.show>
 @endsection

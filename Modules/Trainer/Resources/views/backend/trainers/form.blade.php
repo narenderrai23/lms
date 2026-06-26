@@ -65,24 +65,31 @@
     </div>
 </div>
 
-{{-- ── Center ─────────────────────────────────────────────────── --}}
+{{-- ── Centers (a trainer can belong to many) ─────────────────── --}}
 @php
     $centers = \Modules\Center\Models\Center::where('status', 1)->orderBy('name')->get(['id', 'name', 'code']);
-    $selectedCenterId = old('center_id', $data->center_id ?? '');
+
+    // Eager-load explicitly so this is safe under strict (no-lazy-loading) mode.
+    if (!empty($data)) {
+        $data->loadMissing('centers');
+    }
+    $selectedCenterIds = collect(old('centers', !empty($data) ? $data->centers->pluck('id')->all() : []))
+        ->map(fn ($id) => (string) $id)->all();
 @endphp
 <div class="row">
-    <div class="col-12 col-sm-4 mb-3">
+    <div class="col-12 mb-3">
         <div class="form-group">
-            <label for="center_id" class="form-label">@lang('trainer::text.center')</label>
+            <label for="centers" class="form-label">@lang('trainer::text.centers')</label>
 
-            <select name="center_id" id="center_id" class="form-select select2" style="width:100%;">
-                <option value="">-- @lang('trainer::text.select_center') --</option>
+            <select name="centers[]" id="centers" class="form-select select2" multiple
+                    data-placeholder="@lang('trainer::text.select_centers')" style="width:100%;">
                 @foreach ($centers as $center)
-                    <option value="{{ $center->id }}" {{ (string) $selectedCenterId === (string) $center->id ? 'selected' : '' }}>
+                    <option value="{{ $center->id }}" {{ in_array((string) $center->id, $selectedCenterIds, true) ? 'selected' : '' }}>
                         {{ $center->name }}@if($center->code) ({{ $center->code }})@endif
                     </option>
                 @endforeach
             </select>
+            <small class="form-text text-muted">@lang('trainer::text.centers_help')</small>
         </div>
     </div>
 </div>

@@ -151,8 +151,7 @@
             {{-- Brand --}}
             <a href="{{ route('student.dashboard') }}" class="flex items-center gap-3 px-6 py-5">
                 <span class="leading-tight">
-                     <img src="{{ asset('img/logo-with-text-dark.png') }}" alt="{{ app_name() }}" width="100">
-                    <span class="block text-[11px] tracking-wide text-slate-400 font-medium">Learning Portal</span>
+                     <img src="{{ asset('img/logo-with-text-dark.png') }}" alt="{{ app_name() }}">
                 </span>
             </a>
 

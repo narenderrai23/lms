@@ -75,6 +75,9 @@ class StudentsController extends BackendBaseController
                 return '<span class="badge '.$class.' d-inline-flex align-items-center badge-xs">'
                     .'<i class="ti ti-point me-1"></i>'.e($label).'</span>';
             })
+            ->addColumn('preferred_language', fn ($r) => $r->preferred_language
+                ? (Student::LANGUAGES[$r->preferred_language] ?? $r->preferred_language)
+                : '—')
             ->addColumn('center', fn ($r) => $r->center?->name ?? '—')
             ->addColumn('courses', function ($r) {
                 $titles = $r->enrollments->map(fn ($e) => $e->course?->title)->filter();

@@ -205,6 +205,19 @@ class EnrollmentsController extends BackendBaseController
             case 'unapprove':
                 $completion->trainer_approved = false;
                 break;
+            case 'unlock':
+                // Manual per-student unlock — bypasses the sequential lock for
+                // this one module. unlocked_by is a trainers FK, so it stays
+                // null for an admin-initiated unlock.
+                $completion->manually_unlocked = true;
+                $completion->unlocked_by = null;
+                $completion->unlocked_at = Carbon::now();
+                break;
+            case 'lock':
+                $completion->manually_unlocked = false;
+                $completion->unlocked_by = null;
+                $completion->unlocked_at = null;
+                break;
         }
 
         $completion->save();

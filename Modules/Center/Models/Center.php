@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
@@ -87,9 +88,9 @@ class Center extends BaseModel implements AuthenticatableContract, CanResetPassw
         return $this->hasMany(\Modules\Student\Models\Student::class);
     }
 
-    public function trainers(): HasMany
+    public function trainers(): BelongsToMany
     {
-        return $this->hasMany(\Modules\Trainer\Models\Trainer::class);
+        return $this->belongsToMany(\Modules\Trainer\Models\Trainer::class, 'center_trainer')->withTimestamps();
     }
 
     protected static function newFactory()

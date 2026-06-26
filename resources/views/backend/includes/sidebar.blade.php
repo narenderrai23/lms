@@ -19,13 +19,13 @@ $menu = SidebarMenu::for();
     <!-- Logo -->
     <div class="sidebar-logo">
         <a href="{{ route('backend.home') }}" class="logo logo-normal">
-            <img src="{{ asset('img/logo-with-text-dark.png') }}" alt="{{ app_name() }}" width="100">
+            <img src="{{ asset('img/logo-with-text-dark.png') }}" alt="{{ app_name() }}" width="200">
         </a>
         <a href="{{ route('backend.home') }}" class="logo-small">
-            <img src="{{ asset('img/logo-square.jpg') }}" alt="{{ app_name() }}" >
+            <img src="{{ asset('img/favicon.png') }}" alt="{{ app_name() }}" >
         </a>
         <a href="{{ route('backend.home') }}" class="dark-logo">
-            <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ app_name() }}"  width="100">
+            <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ app_name() }}"  width="200">
         </a>
     </div>
     <!-- /Logo -->
@@ -78,7 +78,7 @@ $menu = SidebarMenu::for();
     </div>
 
     <!-- Navigation -->
-    <div class="sidebar-inner slimscroll">
+    <div class="sidebar-inner slimscroll py-4">
         <div id="sidebar-menu" class="sidebar-menu">
             <ul>
 

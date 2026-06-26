@@ -132,6 +132,12 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->name('courses.modules.contents.reorder');
     Route::post('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'update'])
         ->name('courses.modules.contents.update');
+    Route::get('courses/{course}/modules/{module}/contents/{content}/preview', [CourseContentsController::class, 'preview'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'module', 'content'])
+        ->name('courses.modules.contents.preview');
+    Route::get('courses/{course}/modules/{module}/contents/{content}/preview/file', [CourseContentsController::class, 'previewFile'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'module', 'content'])
+        ->name('courses.modules.contents.preview-file');
     Route::delete('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'destroy'])
         ->name('courses.modules.contents.destroy');
 

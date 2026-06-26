@@ -94,8 +94,10 @@
                 <button type="button" class="btn btn-primary wiz-next">
                     {{ __('Next') }}<i class="ti ti-arrow-right ms-1"></i>
                 </button>
-                <button type="submit" class="btn btn-success wiz-last d-none">
-                    <i class="ti ti-device-floppy me-1"></i>{{ __('Save') }}
+                {{-- Always-visible submit: the whole form posts together, so the
+                     student can be updated from any wizard step. --}}
+                <button type="submit" class="btn btn-success">
+                    <i class="ti ti-device-floppy me-1"></i>{{ __('Update') }}
                 </button>
             </div>
         </div>

@@ -16,8 +16,6 @@ class StoreCourseContentRequest extends FormRequest
         'reel'    => 'mimetypes:video/mp4,video/webm,video/quicktime',
         'audio'   => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
         'pdf'     => 'mimes:pdf',
-        // "Course Slides" accepts either a PDF (flipbook) or a video (player).
-        'ppt'     => 'mimetypes:application/pdf,video/mp4,video/webm,video/quicktime',
         'mindmap' => 'mimes:pdf,png,jpg,jpeg',
         'notes'   => 'mimes:pdf,png,jpg,jpeg',
     ];
@@ -39,7 +37,7 @@ class StoreCourseContentRequest extends FormRequest
         return [
             'title'        => ['required', 'string', 'max:255'],
             'type'         => ['required', 'in:'.implode(',', array_keys(self::TYPE_FILE_RULES))],
-            'source'       => ['required', 'in:upload,vimeo'],
+            'source'       => ['required', 'in:upload,vimeo,markmap,text'],
             'summary'      => ['nullable', 'string', 'max:1000'],
             'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
             'language'     => ['nullable', 'string', 'max:10'],

@@ -172,6 +172,21 @@
                                 </form>
                             @endif
                         @endif
+
+                        {{-- Manual unlock: open this module for this student,
+                             overriding the step-by-step order. --}}
+                        <form action="{{ $toggle }}" method="POST" class="d-inline">
+                            @csrf
+                            <input type="hidden" name="course_module_id" value="{{ $courseModule->id }}">
+                            <input type="hidden" name="action" value="{{ $completion && $completion->manually_unlocked ? 'lock' : 'unlock' }}">
+                            <div class="form-check form-switch d-inline-flex align-items-center m-0 ms-1" title="@lang('course::text.manual_unlock')">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       id="unlock_{{ $courseModule->id }}"
+                                       onchange="this.form.submit()"
+                                       @checked($completion && $completion->manually_unlocked)>
+                                <label class="form-check-label small ms-1" for="unlock_{{ $courseModule->id }}">@lang('course::text.manual_unlock')</label>
+                            </div>
+                        </form>
                     </div>
                     @endcan
                 </div>

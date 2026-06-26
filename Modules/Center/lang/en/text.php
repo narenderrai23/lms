@@ -3,6 +3,7 @@
 return [
 
     // Common
+    'trainers'            => 'Trainers',
     'name'                => 'Name',
     'status'              => 'Status',
     'created_by'          => 'Created By',

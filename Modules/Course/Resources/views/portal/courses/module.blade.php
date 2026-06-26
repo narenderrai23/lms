@@ -8,7 +8,6 @@
         'reel'    => 'ti-movie',
         'pdf'     => 'ti-file-text',
         'mindmap' => 'ti-sitemap',
-        'ppt'     => 'ti-presentation',
         'audio'   => 'ti-volume',
         'notes'   => 'ti-file-text',
     ];

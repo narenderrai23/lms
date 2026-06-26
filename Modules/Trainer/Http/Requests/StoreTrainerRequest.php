@@ -17,7 +17,8 @@ class StoreTrainerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'center_id'        => ['nullable', 'integer', 'exists:centers,id'],
+            'centers'          => ['nullable', 'array'],
+            'centers.*'        => ['integer', 'exists:centers,id'],
             'name'             => ['required', 'string', 'max:255'],
             'email'            => ['required', 'email', 'max:255', 'unique:trainers,email'],
             'mobile'           => ['nullable', 'string', 'max:20'],

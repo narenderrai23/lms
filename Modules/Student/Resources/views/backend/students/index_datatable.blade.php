@@ -77,7 +77,8 @@
                             <th>@lang('student::text.name')</th>
                             <th>@lang('student::text.email')</th>
                             <th>@lang('student::text.mobile')</th>
-                            <th>@lang('student::text.enrollment_number')</th>
+                            <th>@lang('student::text.preferred_language')</th>
+                            {{-- <th>@lang('student::text.enrollment_number')</th> --}}
                             <th>@lang('student::text.center')</th>
                             <th>@lang('student::text.enrolled_courses')</th>
                             <th>@lang('student::text.status')</th>
@@ -171,7 +172,7 @@
             order: [[0, 'desc']],
             columnDefs: [
                 {
-                    "targets": [6, 7], // Hides the 7th and 8th columns (zero-based index)
+                    "targets": [4, 6], // Hides the courses + status columns (zero-based index)
                     "visible": false,
                 }
             ],
@@ -180,7 +181,8 @@
                 { data: 'name', name: 'name' },
                 { data: 'email', name: 'email' },
                 { data: 'mobile', name: 'mobile' },
-                { data: 'enrollment_number', name: 'enrollment_number' },
+                { data: 'preferred_language', name: 'preferred_language', orderable: false, searchable: false },
+                // { data: 'enrollment_number', name: 'enrollment_number' },
                 { data: 'center', name: 'center', orderable: false, searchable: false },
                 { data: 'courses', name: 'courses', orderable: false, searchable: false },
                 { data: 'status_label', name: 'status', searchable: false },

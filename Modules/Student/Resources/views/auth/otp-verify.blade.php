@@ -1,28 +1,7 @@
-@extends('layouts.auth-head')
-
-@section('title', __('Verify Student OTP'))
-
-{{-- Student — blue gradient panel --}}
-@section('panel-bg', 'linear-gradient(135deg, #0f4c81 0%, #1a8fe3 100%)')
-@section('btn-color', '#1a8fe3')
-@section('link-color', '#1a8fe3')
-
-@section('panel-content')
-    <div class="text-center mb-3">
-        <span style="font-size:4rem;">✅</span>
-    </div>
-    <h1 class="text-white fs-36 fw-bold text-center">
-        Verify your code<br>and sign in.
-    </h1>
-    <div class="my-4 mx-auto authen-overlay-img">
-        <img src="{{ asset('assets/img/bg/authentication-bg-01.png') }}" alt="">
-    </div>
-    <p class="text-white fs-18 fw-semibold text-center">
-        Enter the 4-digit code we<br>just sent to complete<br>your secure sign in.
-    </p>
-@endsection
-
-@section('content')
+{{-- Student OTP verify — extends the shared standalone Tailwind OTP layout.
+     All backend wiring ($authenticateOtpRoute, $loginRoute, $identifier,
+     $method, otp_code hidden field, validation, old() values, resend link)
+     is preserved. --}}
 @php
     $channelLabel = $method === 'sms' ? __('SMS') : __('Email');
     $maskedTarget = $method === 'sms'
@@ -34,152 +13,148 @@
         })($identifier);
 @endphp
 
-<form method="POST" action="{{ route($authenticateOtpRoute) }}" id="otpVerifyForm">
-    @csrf
+@extends('student::auth.layouts.otp')
 
-    <div class="text-center mb-4">
-        <span class="badge px-3 py-2 mb-2 fw-semibold fs-13"
-              style="background:#e8f4fd; color:#1a8fe3; border-radius:20px;">
-            <i class="ti ti-shield-check me-1"></i>{{ $channelLabel }} OTP
+@section('title', __('Verify Student OTP'))
+
+@section('head')
+    <style>
+        /* Backdrop for the left brand panel. The brand gradient lives on the
+           aside via @yield('panel-class'); this only sets the image. */
+        .authentication-bg {
+            background-image: url("{{ asset('assets/img/bg/attendance-bg-1.png') }}");
+            background-position: center;
+        }
+    </style>
+@endsection
+
+@section('panel-class', 'bg-brand-dark authentication-bg')
+
+@section('brand')
+    <p class="text-lg font-medium text-white/90">
+        {{ __('Enter the 4-digit code we just sent to complete your secure sign in.') }}
+    </p>
+@endsection
+
+@section('content')
+    {{-- heading --}}
+    <div class="mb-8 text-center">
+        <span class="mb-3 inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 text-[13px] font-semibold text-brand">
+            <i class="ti ti-shield-check"></i>{{ $channelLabel }} {{ __('OTP') }}
         </span>
-        <h2 class="fs-28 fw-bold mb-1">{{ __('Enter your code') }}</h2>
-        <p class="text-muted mb-1">
-            {{ __('We sent a 4-digit code via') }} <strong>{{ $channelLabel }}</strong> {{ __('to') }}
+        <h2 class="text-2xl font-bold text-slate-900">{{ __('Enter your code') }}</h2>
+        <p class="mt-1 text-sm text-slate-500">
+            {{ __('We sent a 4-digit code via') }} <strong class="font-semibold text-slate-700">{{ $channelLabel }}</strong> {{ __('to') }}
         </p>
-        <p class="fw-semibold text-dark mb-0">{{ $maskedTarget }}</p>
-        <x-auth-session-status class="text-center mt-2" :status="session('status')" />
+        <p class="mt-0.5 text-sm font-semibold text-slate-900">{{ $maskedTarget }}</p>
+        <x-auth-session-status class="mt-3 text-center text-sm text-emerald-600" :status="session('status')" />
     </div>
 
-    @if ($errors->any())
-        <div class="alert alert-danger py-2 px-3 mb-4 fs-14" role="alert">
-            <ul class="mb-0 ps-3">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+    <form method="POST" action="{{ route($authenticateOtpRoute) }}" id="otpVerifyForm" class="space-y-5">
+        @csrf
+
+        @if ($errors->any())
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <ul class="list-disc space-y-1 pl-4">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <input type="hidden" name="identifier" value="{{ $identifier }}">
+        <input type="hidden" name="method" value="{{ $method }}">
+        <input type="hidden" name="otp_code" id="otp_code" value="{{ old('otp_code') }}">
+
+        <div>
+            <label class="mb-3 block text-center text-sm font-medium text-slate-700">{{ __('One-Time Code') }}</label>
+            <div class="flex justify-center gap-2 sm:gap-3">
+                @for ($i = 0; $i < 4; $i++)
+                    <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+                           class="otp-digit h-14 w-12 rounded-xl border-[1.5px] @error('otp_code') border-red-400 @else border-slate-200 @enderror bg-slate-50 text-center text-2xl font-semibold text-slate-900 outline-none transition focus:border-brand focus:bg-white focus:ring-[3px] focus:ring-brand/20"
+                           data-otp-index="{{ $i }}" autocomplete="one-time-code"
+                           {{ $i === 0 ? 'autofocus' : '' }}>
+                @endfor
+            </div>
+            @error('otp_code')
+                <p class="mt-2 text-center text-sm text-red-600">{{ $message }}</p>
+            @enderror
         </div>
-    @endif
 
-    <input type="hidden" name="identifier" value="{{ $identifier }}">
-    <input type="hidden" name="method" value="{{ $method }}">
-    <input type="hidden" name="otp_code" id="otp_code" value="{{ old('otp_code') }}">
-
-    <div class="mb-4">
-        <label class="form-label d-block text-center mb-3">{{ __('One-Time Code') }}</label>
-        <div class="otp-input-group d-flex justify-content-center gap-2">
-            @for ($i = 0; $i < 4; $i++)
-                <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
-                       class="otp-digit form-control text-center @error('otp_code') is-invalid @enderror"
-                       data-otp-index="{{ $i }}" autocomplete="one-time-code"
-                       {{ $i === 0 ? 'autofocus' : '' }}>
-            @endfor
-        </div>
-        @error('otp_code')
-            <div class="invalid-feedback d-block mt-2 text-center">{{ $message }}</div>
-        @enderror
-    </div>
-
-    <div class="mb-3">
-        <button type="submit" class="portal-btn btn w-100 py-2 fs-16 fw-semibold text-white">
-            <i class="ti ti-login me-1"></i>{{ __('Verify & Sign In') }}
+        <button type="submit"
+                class="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus:ring-2 focus:ring-brand/40">
+            <i class="ti ti-login"></i>{{ __('Verify & Sign In') }}
         </button>
-    </div>
+    </form>
 
-    <div class="text-center mb-2">
-        <span class="text-muted fs-13">{{ __("Didn't receive the code?") }}</span>
-        <a href="{{ route('student.login.otp.request') }}" class="portal-link text-decoration-none fs-13 ms-1">
+    {{-- resend --}}
+    <div class="mt-6 text-center text-sm text-slate-500">
+        {{ __("Didn't receive the code?") }}
+        <a href="{{ route('student.login.otp.request') }}" class="ml-1 font-semibold text-brand hover:underline">
             {{ __('Resend') }}
         </a>
     </div>
 
-    <div class="text-center">
-        <a href="{{ route($loginRoute) }}" class="portal-link text-decoration-none fs-13">
-            <i class="ti ti-arrow-left me-1"></i>{{ __('Back to login') }}
+    {{-- back to login --}}
+    <div class="mt-2 text-center">
+        <a href="{{ route($loginRoute) }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-brand hover:underline">
+            <i class="ti ti-arrow-left"></i>{{ __('Back to login') }}
         </a>
     </div>
-</form>
+@endsection
 
-@push('styles')
-<style>
-    .otp-digit {
-        width: 48px;
-        height: 56px;
-        font-size: 24px;
-        font-weight: 600;
-        border-radius: 10px;
-        border: 1.5px solid #e2e8f0;
-        background: #f8fafc;
-        transition: all .15s ease;
-        padding: 0;
-    }
-    .otp-digit:focus {
-        border-color: #1a8fe3;
-        background: #fff;
-        box-shadow: 0 0 0 3px rgba(26,143,227,.18);
-        outline: none;
-    }
-    .otp-digit.filled {
-        border-color: #1a8fe3;
-        background: #e8f4fd;
-        color: #0f4c81;
-    }
-    @media (max-width: 380px) {
-        .otp-digit { width: 40px; height: 48px; font-size: 20px; }
-    }
-</style>
-@endpush
+@section('scripts')
+    <script src="{{ asset('assets/js/otp.js') }}"></script>
+    <script>
+    (function () {
+        const digits = document.querySelectorAll('.otp-digit');
+        const hidden = document.getElementById('otp_code');
+        const form   = document.getElementById('otpVerifyForm');
 
-@push('after-scripts')
-	<script src="{{ asset('assets/js/otp.js') }}"></script>
+        const filledClasses = ['border-brand', 'bg-brand/10'];
 
-<script>
-(function () {
-    const digits = document.querySelectorAll('.otp-digit');
-    const hidden = document.getElementById('otp_code');
-    const form   = document.getElementById('otpVerifyForm');
+        const sync = () => {
+            const value = Array.from(digits).map(d => d.value).join('');
+            hidden.value = value;
+            digits.forEach(d => filledClasses.forEach(c => d.classList.toggle(c, d.value !== '')));
+            return value;
+        };
 
-    const sync = () => {
-        const value = Array.from(digits).map(d => d.value).join('');
-        hidden.value = value;
-        digits.forEach(d => d.classList.toggle('filled', d.value !== ''));
-        return value;
-    };
+        const prefill = (hidden.value || '').toString().slice(0, digits.length);
+        if (prefill) {
+            prefill.split('').forEach((ch, i) => { if (digits[i]) digits[i].value = ch; });
+            sync();
+        }
 
-    const prefill = (hidden.value || '').toString().slice(0, digits.length);
-    if (prefill) {
-        prefill.split('').forEach((ch, i) => { if (digits[i]) digits[i].value = ch; });
-        sync();
-    }
+        digits.forEach((input, idx) => {
+            input.addEventListener('input', (e) => {
+                const v = e.target.value.replace(/\D/g, '');
+                e.target.value = v.slice(-1);
+                if (e.target.value && idx < digits.length - 1) digits[idx + 1].focus();
+                if (sync().length === digits.length) form.submit();
+            });
 
-    digits.forEach((input, idx) => {
-        input.addEventListener('input', (e) => {
-            const v = e.target.value.replace(/\D/g, '');
-            e.target.value = v.slice(-1);
-            if (e.target.value && idx < digits.length - 1) digits[idx + 1].focus();
-            if (sync().length === digits.length) form.submit();
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+                    digits[idx - 1].focus();
+                    digits[idx - 1].value = '';
+                    sync();
+                }
+                if (e.key === 'ArrowLeft' && idx > 0) digits[idx - 1].focus();
+                if (e.key === 'ArrowRight' && idx < digits.length - 1) digits[idx + 1].focus();
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, digits.length);
+                if (!text) return;
+                text.split('').forEach((ch, i) => { if (digits[i]) digits[i].value = ch; });
+                const next = Math.min(text.length, digits.length - 1);
+                digits[next].focus();
+                if (sync().length === digits.length) form.submit();
+            });
         });
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Backspace' && !e.target.value && idx > 0) {
-                digits[idx - 1].focus();
-                digits[idx - 1].value = '';
-                sync();
-            }
-            if (e.key === 'ArrowLeft' && idx > 0) digits[idx - 1].focus();
-            if (e.key === 'ArrowRight' && idx < digits.length - 1) digits[idx + 1].focus();
-        });
-
-        input.addEventListener('paste', (e) => {
-            e.preventDefault();
-            const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, digits.length);
-            if (!text) return;
-            text.split('').forEach((ch, i) => { if (digits[i]) digits[i].value = ch; });
-            const next = Math.min(text.length, digits.length - 1);
-            digits[next].focus();
-            if (sync().length === digits.length) form.submit();
-        });
-    });
-})();
-</script>
-@endpush
+    })();
+    </script>
 @endsection

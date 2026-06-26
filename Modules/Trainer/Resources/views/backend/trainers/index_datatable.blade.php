@@ -19,6 +19,13 @@
                 </a>
             </div>
 
+            <div class="mb-2 ms-2">
+                <a href="{{ route('backend.trainers.center-assignments') }}"
+                   class="btn btn-white d-flex align-items-center">
+                    <i class="ti ti-building-community me-2"></i>{{ __('Center Assignments') }}
+                </a>
+            </div>
+
             @if (Route::has("backend.$module_name.trashed"))
                 @can('restore_' . $module_name)
                     <div class="mb-2 ms-2">

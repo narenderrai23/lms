@@ -5,6 +5,7 @@ return [
     'name'              => 'Name',
     'email'             => 'Email',
     'mobile'            => 'Mobile',
+    'preferred_language' => 'Preferred Language',
     'password'              => 'Password',
     'password_confirmation' => 'Confirm Password',
     'password_help_create'  => 'Optional. Leave blank to create the student without a password (they can set it via password reset).',

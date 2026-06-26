@@ -24,7 +24,7 @@ class UpdateCourseContentRequest extends FormRequest
         return [
             'title'        => ['required', 'string', 'max:255'],
             'type'         => ['required', 'in:'.implode(',', array_keys(StoreCourseContentRequest::TYPE_FILE_RULES))],
-            'source'       => ['required', 'in:upload,vimeo'],
+            'source'       => ['required', 'in:upload,vimeo,markmap,text'],
             'summary'      => ['nullable', 'string', 'max:1000'],
             'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
             'language'     => ['nullable', 'string', 'max:10'],

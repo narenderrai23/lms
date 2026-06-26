@@ -19,6 +19,7 @@ use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
 use Modules\Course\Services\MindmapOutline;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CourseContentsController extends Controller
 {
@@ -32,9 +33,6 @@ class CourseContentsController extends Controller
         'reel'    => 'mimetypes:video/mp4,video/webm,video/quicktime',
         'audio'   => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
         'pdf'     => 'mimes:pdf',
-        // "Course Slides" accepts either a PDF (shown as a protected flipbook)
-        // or a video (shown in the player).
-        'ppt'     => 'mimetypes:application/pdf,video/mp4,video/webm,video/quicktime',
         'mindmap' => 'mimes:pdf,png,jpg,jpeg',
         'notes'   => 'mimes:pdf,png,jpg,jpeg',
     ];
@@ -57,6 +55,7 @@ class CourseContentsController extends Controller
         $source = $request->input('source');
         $isVimeo = $source === 'vimeo';
         $isMarkmap = $source === 'markmap';
+        $isText = $source === 'text';
         $vimeoId = null;
 
         // Vimeo is only meaningful for playable video content.
@@ -73,11 +72,26 @@ class CourseContentsController extends Controller
                 ->withInput();
         }
 
+        // Typed text is only meaningful for notes content.
+        if ($isText && $request->input('type') !== 'notes') {
+            return back()
+                ->withErrors(['source' => 'Typed text is only available for notes content.'])
+                ->withInput();
+        }
+
         if ($isMarkmap) {
             $request->validate([
                 'body' => ['required', 'string', 'max:20000'],
             ], [
                 'body.required' => 'Please enter the mind map outline.',
+            ]);
+        }
+
+        if ($isText) {
+            $request->validate([
+                'body' => ['required', 'string', 'max:20000'],
+            ], [
+                'body.required' => 'Please enter the notes text.',
             ]);
         }
 
@@ -98,7 +112,7 @@ class CourseContentsController extends Controller
         }
 
         $uploaded = null;
-        if (! $isVimeo && ! $isMarkmap) {
+        if (! $isVimeo && ! $isMarkmap && ! $isText) {
             // Large files arrive chunked via Uppy; the form carries an
             // upload_token (uploadId) naming the assembled file on the private
             // disk rather than a direct multipart "file" field.
@@ -117,20 +131,20 @@ class CourseContentsController extends Controller
             }
         }
 
-        $content = DB::transaction(function () use ($request, $courseModel, $courseModule, $isVimeo, $isMarkmap, $vimeoId, $uploaded) {
+        $content = DB::transaction(function () use ($request, $courseModel, $courseModule, $isVimeo, $isMarkmap, $isText, $vimeoId, $uploaded) {
             $nextPosition = (int) $courseModule->contents()->max('position') + 1;
 
             $attributes = [
                 'title'        => $request->input('title'),
                 'summary'      => $request->input('summary'),
                 'type'         => $request->input('type'),
-                'source'       => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : 'upload'),
+                'source'       => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : ($isText ? 'text' : 'upload')),
                 'position'     => $nextPosition,
                 'release_day'  => (int) ($request->input('release_day') ?: 1),
                 'language'     => $request->input('language') ?: ($courseModel->language_default ?? 'en'),
             ];
 
-            if ($isMarkmap) {
+            if ($isMarkmap || $isText) {
                 $attributes += [
                     'body'         => $request->input('body'),
                     'storage_disk' => 'local',
@@ -156,11 +170,8 @@ class CourseContentsController extends Controller
 
                 // PDFs are shown as a protected page-image flipbook; mark them
                 // pending so the viewer shows a "preparing" state until the
-                // rasterization job (dispatched below) finishes. A flipbook type
-                // uploaded as a video (slides) skips this and plays instead.
-                $isPdfUpload = str_contains((string) $uploaded->getMimeType(), 'pdf')
-                    || strtolower($uploaded->getClientOriginalExtension()) === 'pdf';
-                if (in_array($request->input('type'), CourseContent::FLIPBOOK_TYPES, true) && $isPdfUpload) {
+                // rasterization job (dispatched below) finishes.
+                if ($request->input('type') === 'pdf') {
                     $attributes['pages_status'] = 'pending';
                 }
             }
@@ -169,7 +180,7 @@ class CourseContentsController extends Controller
         });
 
         // The assembled chunk file has been copied into place; drop the temp dir.
-        if (! $isVimeo && ! $isMarkmap) {
+        if (! $isVimeo && ! $isMarkmap && ! $isText) {
             $this->discardUpload($request->input('upload_token'));
         }
 
@@ -208,6 +219,7 @@ class CourseContentsController extends Controller
         $type    = $request->input('type');
         $isVimeo = $request->input('source') === 'vimeo';
         $isMarkmap = $request->input('source') === 'markmap';
+        $isText = $request->input('source') === 'text';
         $vimeoId = null;
 
         // Vimeo is only meaningful for playable video content.
@@ -224,11 +236,26 @@ class CourseContentsController extends Controller
                 ->withInput();
         }
 
+        // Typed text is only meaningful for notes content.
+        if ($isText && $type !== 'notes') {
+            return back()
+                ->withErrors(['source' => 'Typed text is only available for notes content.'])
+                ->withInput();
+        }
+
         if ($isMarkmap) {
             $request->validate([
                 'body' => ['required', 'string', 'max:20000'],
             ], [
                 'body.required' => 'Please enter the mind map outline.',
+            ]);
+        }
+
+        if ($isText) {
+            $request->validate([
+                'body' => ['required', 'string', 'max:20000'],
+            ], [
+                'body.required' => 'Please enter the notes text.',
             ]);
         }
 
@@ -249,7 +276,7 @@ class CourseContentsController extends Controller
         }
 
         $uploaded = null;
-        if (! $isVimeo && ! $isMarkmap) {
+        if (! $isVimeo && ! $isMarkmap && ! $isText) {
             // For upload source, a new chunked file is required only when
             // switching away from Vimeo (no existing file to keep). Otherwise
             // it's optional and the existing file is kept.
@@ -274,20 +301,21 @@ class CourseContentsController extends Controller
         $obsoletePath = null;
 
         DB::transaction(function () use (
-            $request, $courseModel, $courseContent, $type, $isVimeo, $isMarkmap, $vimeoId, $uploaded, &$obsoletePath
+            $request, $courseModel, $courseContent, $type, $isVimeo, $isMarkmap, $isText, $vimeoId, $uploaded, &$obsoletePath
         ) {
             $attributes = [
                 'title'        => $request->input('title'),
                 'summary'      => $request->input('summary'),
                 'type'         => $type,
-                'source'       => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : 'upload'),
+                'source'       => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : ($isText ? 'text' : 'upload')),
                 'release_day'  => (int) ($request->input('release_day') ?: 1),
                 'language'     => $request->input('language') ?: ($courseModel->language_default ?? 'en'),
             ];
 
-            if ($isMarkmap) {
-                // Switching to / staying on an interactive outline: drop any
-                // stored file and keep the outline in `body`.
+            if ($isMarkmap || $isText) {
+                // Switching to / staying on a body-text source (interactive
+                // outline or typed notes): drop any stored file, keep the text
+                // in `body`.
                 if ($courseContent->source === 'upload' && $courseContent->storage_path) {
                     $obsoletePath = ['disk' => $courseContent->storage_disk, 'path' => $courseContent->storage_path];
                 }
@@ -414,6 +442,114 @@ class CourseContentsController extends Controller
         logUserAccess("Course Content Reorder | Course: {$courseModel->id} | Module: {$courseModule->id}");
 
         return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Admin preview page for an uploaded content file. PDFs are shown in a DFlip
+     * flipbook (the same viewer the student portal uses, but pointed straight at
+     * the raw PDF via DFlip's bundled pdf.js — no rasterisation needed, since a
+     * course editor is allowed to see the original). Video/audio/image fall back
+     * to a plain inline player. The bytes are streamed by previewFile(). Gated by
+     * can:edit_courses on the route.
+     */
+    public function preview(int $course, int $module, int $content)
+    {
+        [$courseModel, $courseModule, $courseContent] = $this->resolvePreviewContent($course, $module, $content);
+
+        abort_unless(
+            $courseContent->source === 'upload' && $courseContent->storage_path,
+            404,
+            'This content has no uploaded file to preview.'
+        );
+
+        $disk = Storage::disk($courseContent->storage_disk ?: 'local');
+        $exists = $disk->exists($courseContent->storage_path);
+
+        $mime = $courseContent->mime
+            ?: ($exists ? ($disk->mimeType($courseContent->storage_path) ?: '') : '');
+        $ext = strtolower(pathinfo($courseContent->storage_path, PATHINFO_EXTENSION));
+
+        $kind = 'other';
+        if (str_contains($mime, 'pdf') || $ext === 'pdf') {
+            $kind = 'pdf';
+        } elseif (str_starts_with($mime, 'video') || in_array($ext, ['mp4', 'webm', 'mov'], true)) {
+            $kind = 'video';
+        } elseif (str_starts_with($mime, 'audio') || in_array($ext, ['mp3', 'wav', 'm4a', 'aac'], true)) {
+            $kind = 'audio';
+        } elseif (str_starts_with($mime, 'image') || in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true)) {
+            $kind = 'image';
+        }
+
+        return view('course::backend.courses.content-preview', [
+            'course'       => $courseModel,
+            'courseModule' => $courseModule,
+            'content'      => $courseContent,
+            'fileUrl'      => route('backend.courses.modules.contents.preview-file', [$courseModel->id, $courseModule->id, $courseContent->id]),
+            'kind'         => $kind,
+            'exists'       => $exists,
+        ]);
+    }
+
+    /**
+     * Stream the raw bytes of an uploaded content file inline. Used as the source
+     * for the preview() viewer (DFlip / native players). Gated by can:edit_courses.
+     */
+    public function previewFile(Request $request, int $course, int $module, int $content): BinaryFileResponse
+    {
+        // Only allow this raw-bytes endpoint to be loaded as a sub-resource of the
+        // preview page (pdf.js fetch, <video>, <img>) — never opened directly. The
+        // browser-set Sec-Fetch metadata (which JS cannot forge) marks a top-level
+        // navigation as document/navigate, so we reject those.
+        $dest = $request->header('Sec-Fetch-Dest');
+        $mode = $request->header('Sec-Fetch-Mode');
+        abort_if(
+            $dest === 'document' || $mode === 'navigate',
+            403,
+            'This file can only be viewed inside the content preview.'
+        );
+
+        [$courseModel, , $courseContent] = $this->resolvePreviewContent($course, $module, $content);
+
+        abort_unless(
+            $courseContent->source === 'upload' && $courseContent->storage_path,
+            404,
+            'This content has no uploaded file to preview.'
+        );
+
+        $disk = Storage::disk($courseContent->storage_disk ?: 'local');
+        abort_unless($disk->exists($courseContent->storage_path), 404, 'File not found.');
+
+        $mime = $courseContent->mime
+            ?: ($disk->mimeType($courseContent->storage_path) ?: 'application/octet-stream');
+
+        logUserAccess("Course Content Preview | Course: {$courseModel->id} | Content: {$courseContent->id}");
+
+        // Serve from the local filesystem path via BinaryFileResponse, which
+        // answers HTTP Range requests with 206 Partial Content (and sets
+        // Accept-Ranges: bytes). That lets pdf.js (DFlip) fetch the PDF
+        // progressively in chunks instead of downloading the whole file up front.
+        return response()->file($disk->path($courseContent->storage_path), [
+            'Content-Type'           => $mime,
+            'Content-Disposition'    => 'inline; filename="'.addslashes(basename($courseContent->storage_path)).'"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Resolve and scope course → module → content for the preview routes, so a
+     * tampered id can't reach another module's file. Returns [course, module, content].
+     */
+    private function resolvePreviewContent(int $course, int $module, int $content): array
+    {
+        $courseModel = Course::findOrFail($course);
+
+        $courseModule = CourseModule::where('course_id', $courseModel->id)
+            ->findOrFail($module);
+
+        $courseContent = CourseContent::where('course_module_id', $courseModule->id)
+            ->findOrFail($content);
+
+        return [$courseModel, $courseModule, $courseContent];
     }
 
     /**

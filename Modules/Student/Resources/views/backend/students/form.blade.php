@@ -151,6 +151,19 @@
             </select>
         </div>
     </div>
+
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
+            <label for="preferred_language" class="form-label">@lang('student::text.preferred_language')</label>
+
+            <select name="preferred_language" id="preferred_language" class="form-select select2">
+                <option value="">-- Select --</option>
+                @foreach (\Modules\Student\Models\Student::LANGUAGES as $code => $label)
+                    <option value="{{ $code }}" {{ old('preferred_language', $data->preferred_language ?? '') === $code ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
 </div>
 
 {{-- ── Row 4: Password (create only — admin may set one manually) ──

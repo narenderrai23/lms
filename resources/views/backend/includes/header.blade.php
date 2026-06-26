@@ -48,14 +48,6 @@
                     <a id="toggle_btn" href="javascript:void(0);" class="btn btn-menubar me-2">
                         <i class="ti ti-arrow-bar-to-left"></i>
                     </a>
-                    <!-- Search -->
-                    <div class="input-group input-group-flat d-inline-flex me-2">
-                        <input type="text" class="form-control" placeholder="{{ __('Search...') }}">
-                        <span class="input-group-text">
-                            <kbd>CTRL + /</kbd>
-                        </span>
-                    </div>
-                    <!-- /Search -->
                 </div>
 
                 <div class="d-flex align-items-center">

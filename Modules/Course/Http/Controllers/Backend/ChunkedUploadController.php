@@ -91,7 +91,14 @@ class ChunkedUploadController extends Controller
         // works; md5 also gives a light integrity signal.
         $etag = '"'.md5_file($partPath).'"';
 
-        return response('', 200)->header('ETag', $etag);
+        // Uppy's S3-multipart uploader reads the ETag response header after each
+        // part PUT and won't call /complete until it has them all. Browsers hide
+        // ETag from JS unless it's explicitly exposed (the non-S3 equivalent of
+        // an S3 bucket's CORS ExposeHeaders), so without this the upload sticks
+        // at 100% and never finalises.
+        return response('', 200)
+            ->header('ETag', $etag)
+            ->header('Access-Control-Expose-Headers', 'ETag');
     }
 
     /** List already-uploaded parts so Uppy can resume an interrupted upload. */

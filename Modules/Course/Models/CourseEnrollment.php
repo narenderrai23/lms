@@ -126,6 +126,16 @@ class CourseEnrollment extends Model
 
     public function isModuleUnlocked(CourseModule $module): bool
     {
+        // Trainer manual override: a module unlocked for this specific student
+        // is accessible directly, regardless of the sequential chain.
+        $own = $this->moduleCompletions()
+            ->where('course_module_id', $module->id)
+            ->first();
+
+        if ($own && $own->manually_unlocked) {
+            return true;
+        }
+
         $previous = CourseModule::where('course_id', $this->course_id)
             ->where('position', '<', $module->position)
             ->orderByDesc('position')

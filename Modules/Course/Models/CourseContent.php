@@ -21,15 +21,6 @@ class CourseContent extends Model
         'position', 'release_day', 'release_at', 'language',
     ];
 
-    /**
-     * Content types whose uploaded file is rasterized into per-page images and
-     * presented as a protected flipbook (the original file is never served to
-     * students) — but only when the uploaded file is actually a PDF. "Course
-     * Slides" (ppt) accepts either a PDF (flipbook) or a video (player), so the
-     * type alone isn't enough; see usesFlipbook()/isPdfFile().
-     */
-    public const FLIPBOOK_TYPES = ['pdf', 'ppt'];
-
     protected function casts(): array
     {
         return [
@@ -42,14 +33,13 @@ class CourseContent extends Model
 
     /**
      * True when this is an uploaded content type that should be shown as a
-     * page-image flipbook rather than streamed as its original file. A
-     * flipbook-capable type only flipbooks when its file is actually a PDF, so
-     * a "slides" (ppt) item uploaded as a video falls through to the player.
+     * page-image flipbook rather than streamed as its original file — i.e. an
+     * uploaded PDF.
      */
     public function usesFlipbook(): bool
     {
         return $this->source === 'upload'
-            && in_array($this->type, self::FLIPBOOK_TYPES, true)
+            && $this->type === 'pdf'
             && $this->isPdfFile();
     }
 
@@ -63,21 +53,6 @@ class CourseContent extends Model
     }
 
     /**
-     * True when this is an uploaded video file (by mime or extension). Used for
-     * "slides" (ppt) content that was uploaded as a video rather than a PDF.
-     */
-    public function isVideoFile(): bool
-    {
-        return $this->source === 'upload'
-            && (str_starts_with((string) $this->mime, 'video/')
-                || in_array(
-                    strtolower(pathinfo((string) $this->storage_path, PATHINFO_EXTENSION)),
-                    ['mp4', 'webm', 'mov', 'm4v'],
-                    true
-                ));
-    }
-
-    /**
      * True when this is a data-driven mind map authored as an outline (stored in
      * `body`) and rendered client-side with markmap, rather than an uploaded
      * image/PDF.
@@ -85,6 +60,15 @@ class CourseContent extends Model
     public function isInteractiveMindmap(): bool
     {
         return $this->type === 'mindmap' && $this->source === 'markmap';
+    }
+
+    /**
+     * True when this is a notes item authored as typed text (stored in `body`)
+     * rather than an uploaded PDF/image.
+     */
+    public function isTextNotes(): bool
+    {
+        return $this->type === 'notes' && $this->source === 'text';
     }
 
     /**
