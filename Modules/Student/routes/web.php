@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Student\Http\Controllers\Backend\StudentsController;
 use Modules\Student\Http\Controllers\Portal\LoggedInDevicesController;
-use Modules\Student\Http\Controllers\Portal\QuizzesController;
+use Modules\Assessment\Http\Controllers\Portal\AssessmentsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,11 +19,11 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
 
     // ── Assessment Tests (quizzes) ─────────────────────────────────────
     Route::prefix('quizzes')->name('quizzes.')->group(function () {
-        Route::get('/', [QuizzesController::class, 'index'])->name('index');
-        Route::get('{quiz}', [QuizzesController::class, 'show'])->whereNumber('quiz')->name('show');
-        Route::post('{quiz}/start', [QuizzesController::class, 'start'])->whereNumber('quiz')->name('start');
-        Route::post('{quiz}/attempts/{attempt}/submit', [QuizzesController::class, 'submit'])->whereNumber(['quiz', 'attempt'])->name('submit');
-        Route::get('{quiz}/attempts/{attempt}', [QuizzesController::class, 'result'])->whereNumber(['quiz', 'attempt'])->name('result');
+        Route::get('/', [AssessmentsController::class, 'index'])->name('index');
+        Route::get('{quiz}', [AssessmentsController::class, 'show'])->whereNumber('quiz')->name('show');
+        Route::post('{quiz}/start', [AssessmentsController::class, 'start'])->whereNumber('quiz')->name('start');
+        Route::post('{quiz}/attempts/{attempt}/submit', [AssessmentsController::class, 'submit'])->whereNumber(['quiz', 'attempt'])->name('submit');
+        Route::get('{quiz}/attempts/{attempt}', [AssessmentsController::class, 'result'])->whereNumber(['quiz', 'attempt'])->name('result');
     });
 
     // ── Logged In Devices (active browser sessions) ──────────────────

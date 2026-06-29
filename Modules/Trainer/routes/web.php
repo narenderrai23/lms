@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Trainer\Http\Controllers\Backend\TrainersController;
 use Modules\Trainer\Http\Controllers\Portal\LoggedInDevicesController;
 use Modules\Trainer\Http\Controllers\Portal\ModuleUnlocksController;
-use Modules\Trainer\Http\Controllers\Portal\QuizRetakesController;
+use Modules\Assessment\Http\Controllers\Trainer\AssessmentRetakesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,9 +19,9 @@ Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:train
     Route::get('dashboard', fn () => view('trainer::portal.dashboard'))->name('dashboard');
 
     // ── Assessment Test retakes ────────────────────────────────────────
-    Route::get('retakes', [QuizRetakesController::class, 'index'])->name('retakes.index');
-    Route::post('retakes', [QuizRetakesController::class, 'store'])->name('retakes.store');
-    Route::delete('retakes/{grant}', [QuizRetakesController::class, 'destroy'])->whereNumber('grant')->name('retakes.destroy');
+    Route::get('retakes', [AssessmentRetakesController::class, 'index'])->name('retakes.index');
+    Route::post('retakes', [AssessmentRetakesController::class, 'store'])->name('retakes.store');
+    Route::delete('retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])->whereNumber('grant')->name('retakes.destroy');
 
     // ── Per-student module unlocks ─────────────────────────────────────
     Route::get('module-unlocks', [ModuleUnlocksController::class, 'index'])->name('module-unlocks.index');

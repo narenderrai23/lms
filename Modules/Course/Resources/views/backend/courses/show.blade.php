@@ -1025,7 +1025,7 @@
                         {{-- Add Assessment Test --}}
                         <div class="collapse mb-4" id="add-quiz-form">
                             <div class="border rounded p-3 bg-light">
-                                @include('course::backend.courses.partials.quiz-form', [
+                                @include('assessment::backend.partials.assessment-form', [
                                     'course' => $course,
                                     'quiz' => null,
                                     'moduleOptions' => $noQuizModules,
@@ -1151,7 +1151,7 @@
                                         @can('edit_' . $module_name)
                                             <tr class="collapse" id="edit-quiz-{{ $q->id }}">
                                                 <td colspan="8" class="bg-light">
-                                                    @include('course::backend.courses.partials.quiz-form', [
+                                                    @include('assessment::backend.partials.assessment-form', [
                                                         'course' => $course,
                                                         'quiz' => $q,
                                                         'moduleOptions' => $noQuizModules->concat([$m])->sortBy('position'),
@@ -1213,7 +1213,7 @@
                                         @can('edit_' . $module_name)
                                             <tr class="collapse" id="edit-quiz-{{ $q->id }}">
                                                 <td colspan="8" class="bg-light">
-                                                    @include('course::backend.courses.partials.quiz-form', [
+                                                    @include('assessment::backend.partials.assessment-form', [
                                                         'course' => $course,
                                                         'quiz' => $q,
                                                         'moduleOptions' => $noQuizModules->sortBy('position'),
@@ -1261,7 +1261,7 @@
                                     @csrf
                                     <div class="col-12 col-md-4">
                                         <label class="form-label text-muted">@lang('course::text.assessment_test')</label>
-                                        <select name="module_quiz_id" class="form-select form-select-sm" required>
+                                        <select name="module_assessment_id" class="form-select form-select-sm" required>
                                             <option value="">{{ __('Select') }}…</option>
                                             @foreach ($course->quizzes->sortBy('course_module_id') as $q)
                                                 <option value="{{ $q->id }}">{{ $q->title }}</option>

@@ -12,6 +12,7 @@ use Modules\Course\database\factories\CourseFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Student\Models\Student;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -121,7 +122,7 @@ class Course extends Model implements HasMedia
      */
     public function quizzes(): HasMany
     {
-        return $this->hasMany(ModuleQuiz::class);
+        return $this->hasMany(ModuleAssessment::class);
     }
 
     public function enrollments(): HasMany

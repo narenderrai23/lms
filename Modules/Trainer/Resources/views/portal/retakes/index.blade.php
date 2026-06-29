@@ -24,7 +24,7 @@
             @csrf
             <div class="col-12 col-md-5">
                 <label class="form-label text-muted">@lang('course::text.assessment_test')</label>
-                <select name="module_quiz_id" class="form-select form-select-sm" required>
+                <select name="module_assessment_id" class="form-select form-select-sm" required>
                     <option value="">{{ __('Select') }}…</option>
                     @foreach ($quizzes as $q)
                         <option value="{{ $q->id }}">{{ $q->course?->title }} — {{ $q->title }}</option>

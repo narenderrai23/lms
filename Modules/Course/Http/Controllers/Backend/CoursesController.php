@@ -115,8 +115,8 @@ class CoursesController extends BackendBaseController
             ->get(['id', 'name', 'enrollment_number']);
 
         // Outstanding (unconsumed) Assessment Test retake grants for this course.
-        $retakeGrants = \Modules\Course\Models\QuizRetakeGrant::with(['student:id,name,enrollment_number', 'quiz:id,title'])
-            ->whereIn('module_quiz_id', $course->quizzes->pluck('id'))
+        $retakeGrants = \Modules\Assessment\Models\AssessmentRetakeGrant::with(['student:id,name,enrollment_number', 'quiz:id,title'])
+            ->whereIn('module_assessment_id', $course->quizzes->pluck('id'))
             ->unconsumed()
             ->latest('id')
             ->get();

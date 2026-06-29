@@ -5,9 +5,10 @@ use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\EnrollmentsController;
-use Modules\Course\Http\Controllers\Backend\QuizRetakesController;
-use Modules\Course\Http\Controllers\Backend\QuizQuestionsController;
-use Modules\Course\Http\Controllers\Backend\QuizzesController;
+use Modules\Assessment\Http\Controllers\Backend\AssessmentResultsController;
+use Modules\Assessment\Http\Controllers\Backend\AssessmentRetakesController;
+use Modules\Assessment\Http\Controllers\Backend\AssessmentQuestionsController;
+use Modules\Assessment\Http\Controllers\Backend\CourseAssessmentsController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 
@@ -97,28 +98,33 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::delete('courses/{course}/modules/{module}', [CourseModulesController::class, 'destroy'])
         ->name('courses.modules.destroy');
 
+    // Assessment Test results — admin read-only view of every student's attempts.
+    Route::get('quiz-results', [AssessmentResultsController::class, 'index'])->name('quiz-results.index');
+    Route::get('quiz-results/{attempt}', [AssessmentResultsController::class, 'show'])
+        ->whereNumber('attempt')->name('quiz-results.show');
+
     // Assessment Tests (quizzes) CRUD — managed inline on the course show page.
-    Route::post('courses/{course}/quizzes', [QuizzesController::class, 'store'])
+    Route::post('courses/{course}/quizzes', [CourseAssessmentsController::class, 'store'])
         ->middleware('can:edit_courses')->name('courses.quizzes.store');
-    Route::put('courses/{course}/quizzes/{quiz}', [QuizzesController::class, 'update'])
+    Route::put('courses/{course}/quizzes/{quiz}', [CourseAssessmentsController::class, 'update'])
         ->middleware('can:edit_courses')->whereNumber('quiz')->name('courses.quizzes.update');
-    Route::delete('courses/{course}/quizzes/{quiz}', [QuizzesController::class, 'destroy'])
+    Route::delete('courses/{course}/quizzes/{quiz}', [CourseAssessmentsController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber('quiz')->name('courses.quizzes.destroy');
 
     // Assessment Test questions (manual bank management).
-    Route::get('courses/{course}/quizzes/{quiz}/questions', [QuizQuestionsController::class, 'index'])
+    Route::get('courses/{course}/quizzes/{quiz}/questions', [AssessmentQuestionsController::class, 'index'])
         ->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.index');
-    Route::post('courses/{course}/quizzes/{quiz}/questions', [QuizQuestionsController::class, 'store'])
+    Route::post('courses/{course}/quizzes/{quiz}/questions', [AssessmentQuestionsController::class, 'store'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.store');
-    Route::put('courses/{course}/quizzes/{quiz}/questions/{question}', [QuizQuestionsController::class, 'update'])
+    Route::put('courses/{course}/quizzes/{quiz}/questions/{question}', [AssessmentQuestionsController::class, 'update'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.update');
-    Route::delete('courses/{course}/quizzes/{quiz}/questions/{question}', [QuizQuestionsController::class, 'destroy'])
+    Route::delete('courses/{course}/quizzes/{quiz}/questions/{question}', [AssessmentQuestionsController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.destroy');
 
     // Assessment Test retake grants (admin).
-    Route::post('courses/{course}/quiz-retakes', [QuizRetakesController::class, 'store'])
+    Route::post('courses/{course}/quiz-retakes', [AssessmentRetakesController::class, 'store'])
         ->middleware('can:edit_courses')->name('courses.quiz-retakes.store');
-    Route::delete('quiz-retakes/{grant}', [QuizRetakesController::class, 'destroy'])
+    Route::delete('quiz-retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber('grant')->name('courses.quiz-retakes.destroy');
 
     // Live markmap preview for the mind-map outline editor. Parses the outline

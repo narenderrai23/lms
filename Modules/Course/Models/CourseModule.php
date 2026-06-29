@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Assessment\Models\ModuleAssessment;
 
 class CourseModule extends Model
 {
@@ -42,6 +43,6 @@ class CourseModule extends Model
      */
     public function quiz(): HasOne
     {
-        return $this->hasOne(ModuleQuiz::class);
+        return $this->hasOne(ModuleAssessment::class);
     }
 }

@@ -7,5 +7,6 @@
     "Student": true,
     "Trainer": true,
     "Course": true,
-    "MailManager": true
+    "MailManager": true,
+    "Assessment": true
 }
