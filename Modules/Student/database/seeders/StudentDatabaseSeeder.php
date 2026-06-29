@@ -54,8 +54,8 @@ class StudentDatabaseSeeder extends Seeder
                 'updated_at'        => $now,
             ],
             [
-                'name'              => 'Priya Sharma',
-                'email'             => 'priya.sharma@example.com',
+                'name'              => 'Esha Sonwar',
+                'email'             => 'esha@gmail.com',
                 'email_verified_at' => $now,
                 'password'          => 'student',
                 'mobile'            => '9000000003',

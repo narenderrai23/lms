@@ -39,6 +39,18 @@ class CourseDatabaseSeeder extends Seeder
         if (! app()->runningUnitTests()) {
             $this->command?->info('  ✓ Course module seeded (courses, modules, content, enrollments, completions, views).');
         }
+
+        // Run the remaining Course-module seeders so a fresh --seed builds the
+        // full catalogue. Order matters: course-creating seeders first, then the
+        // "add to every course" seeders which require courses/modules to exist.
+        $this->call([
+            AdvancedLaserTechnicianSeeder::class,
+            FoundationsOfWellnessSeeder::class,
+            AddDocumentsToAllCoursesSeeder::class,
+            AddReelToAllCoursesSeeder::class,
+            AddPicoLaserMindmapSeeder::class,
+            CourseSlidesPdfSeeder::class,
+        ]);
     }
 
     /**

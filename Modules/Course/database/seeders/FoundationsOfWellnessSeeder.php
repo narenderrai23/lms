@@ -177,7 +177,9 @@ class FoundationsOfWellnessSeeder extends Seeder
     {
         // A pool of public, embed-anywhere Vimeo sample videos (older ids were
         // domain-restricted and showed "this video cannot be played here").
-        $v = ['76979871', '347119375', '130574462'];
+        // The blueprint references indices 0–4, so keep at least five entries
+        // (cycled) to avoid an "undefined array key" when seeding.
+        $v = ['76979871', '347119375', '130574462', '76979871', '347119375'];
 
         return [
             [
