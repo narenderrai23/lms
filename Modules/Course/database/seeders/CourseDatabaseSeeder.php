@@ -306,7 +306,13 @@ class CourseDatabaseSeeder extends Seeder
         $created = collect();
 
         // center_id is required on students (course enrolment is separate).
-        $centerId = Center::orderBy('id')->value('id');
+        // Guarantee a center exists even when this seeder runs standalone, before
+        // CenterDatabaseSeeder — otherwise the NOT NULL center_id insert fails.
+        $centerId = Center::orderBy('id')->value('id')
+            ?? Center::query()->firstOrCreate(
+                ['code' => 'DEMO'],
+                ['name' => 'Demo Center', 'status' => 1],
+            )->id;
 
         foreach ($demos as $demo) {
             $student = Student::query()->firstOrCreate(
