@@ -116,6 +116,12 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.index');
     Route::post('courses/{course}/quizzes/{quiz}/questions', [AssessmentQuestionsController::class, 'store'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.store');
+    Route::get('courses/{course}/quizzes/{quiz}/questions/import/template', [AssessmentQuestionsController::class, 'importTemplate'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.import-template');
+    Route::post('courses/{course}/quizzes/{quiz}/questions/import', [AssessmentQuestionsController::class, 'import'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.import');
+    Route::get('courses/{course}/quizzes/{quiz}/questions/export', [AssessmentQuestionsController::class, 'export'])
+        ->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.export');
     Route::put('courses/{course}/quizzes/{quiz}/questions/{question}', [AssessmentQuestionsController::class, 'update'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.update');
     Route::delete('courses/{course}/quizzes/{quiz}/questions/{question}', [AssessmentQuestionsController::class, 'destroy'])

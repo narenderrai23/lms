@@ -37,12 +37,24 @@
                 <h4 class="text-white mb-0 text-truncate">{{ $quiz->title }}</h4>
                 <small class="text-white-50">{{ $course->title }}</small>
             </div>
-            @can('edit_courses')
-                <button class="btn btn-light d-inline-flex align-items-center gap-1" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#add-question-form">
-                    <i class="ti ti-plus"></i> @lang('course::text.add_question')
-                </button>
-            @endcan
+            <div class="d-flex flex-wrap gap-2">
+                @can('edit_courses')
+                    <button class="btn btn-light d-inline-flex align-items-center gap-1" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#add-question-form">
+                        <i class="ti ti-plus"></i> @lang('course::text.add_question')
+                    </button>
+                    <button class="btn btn-outline-light d-inline-flex align-items-center gap-1" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#import-questions-form">
+                        <i class="ti ti-file-upload"></i> @lang('course::text.import_questions')
+                    </button>
+                @endcan
+                @if ($total > 0)
+                    <a href="{{ route('backend.courses.quizzes.questions.export', [$course->id, $quiz->id]) }}"
+                        class="btn btn-outline-light d-inline-flex align-items-center gap-1">
+                        <i class="ti ti-file-download"></i> @lang('course::text.export_questions')
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -91,6 +103,63 @@
         </div>
     @endcan
 
+    {{-- ── Import questions (CSV) ─────────────────────────────────────── --}}
+    @can('edit_courses')
+        @php $importErrors = session('import_errors', []); @endphp
+        <div class="collapse mb-3 {{ ! empty($importErrors) || $errors->has('file') ? 'show' : '' }}" id="import-questions-form">
+            <div class="card border-primary mb-0">
+                <div class="card-header bg-primary-subtle d-flex align-items-center">
+                    <h6 class="mb-0 text-primary"><i class="ti ti-file-upload"></i> @lang('course::text.import_questions_title')</h6>
+                </div>
+                <div class="card-body">
+                    {{-- Validation error summary (file-level + per-row) --}}
+                    @if ($errors->has('file') || ! empty($importErrors))
+                        <div class="alert alert-danger">
+                            <p class="fw-semibold mb-2"><i class="ti ti-alert-triangle me-1"></i>@lang('course::text.import_failed_heading')</p>
+                            <ul class="mb-0 ps-3">
+                                @foreach ($errors->get('file') as $msg)
+                                    <li>{{ $msg }}</li>
+                                @endforeach
+                                @foreach ($importErrors as $msg)
+                                    <li>{{ $msg }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form action="{{ route('backend.courses.quizzes.questions.import', [$course->id, $quiz->id]) }}"
+                        method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-md">
+                                <label class="form-label" for="import-file">@lang('course::text.import_file')</label>
+                                <input type="file" name="file" id="import-file"
+                                    accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+                                    class="form-control @error('file') is-invalid @enderror" required>
+                            </div>
+                            <div class="col-12 col-md-auto">
+                                <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-1">
+                                    <i class="ti ti-upload"></i> @lang('course::text.import_button')
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="border rounded-3 bg-light p-3 mt-3 small text-muted">
+                        <p class="mb-1">{{ __('course::text.import_help_intro') }}</p>
+                        <p class="mb-1">{{ __('course::text.import_help_required') }}</p>
+                        <p class="mb-1">{{ __('course::text.import_help_optional') }}</p>
+                        <p class="mb-2">{{ __('course::text.import_help_atomic') }}</p>
+                        <a href="{{ route('backend.courses.quizzes.questions.import-template', [$course->id, $quiz->id]) }}"
+                            class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                            <i class="ti ti-download"></i> @lang('course::text.import_download_template')
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endcan
+
     {{-- ── Question list ──────────────────────────────────────────────── --}}
     <div class="card mt-0">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -103,10 +172,16 @@
                     <i class="ti ti-clipboard-off d-block mb-2 opacity-50"></i>
                     <p class="mb-3">@lang('course::text.no_questions_yet')</p>
                     @can('edit_courses')
-                        <button class="btn btn-success btn-sm" type="button" data-bs-toggle="collapse"
-                            data-bs-target="#add-question-form">
-                            <i class="ti ti-plus"></i> @lang('course::text.add_question')
-                        </button>
+                        <div class="d-inline-flex flex-wrap gap-2 justify-content-center">
+                            <button class="btn btn-success btn-sm" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#add-question-form">
+                                <i class="ti ti-plus"></i> @lang('course::text.add_question')
+                            </button>
+                            <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#import-questions-form">
+                                <i class="ti ti-file-upload"></i> @lang('course::text.import_questions')
+                            </button>
+                        </div>
                     @endcan
                 </div>
             @else
