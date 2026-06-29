@@ -14,10 +14,18 @@
 <style>
     /* Keep the Assessment Test filter from overflowing the card header.
        select2 copies the element's computed width (Bootstrap .form-select is 100%),
-       so pin the rendered container and stop it growing in the flex row. */
-    .assessment-filter > * { flex: 0 0 auto; }
-    .assessment-filter span.select2-container { width: 230px !important; max-width: 100%; }
+       so pin the rendered container and let the row wrap instead of pushing
+       siblings off the right edge of the card. */
+    .assessment-filter { flex-wrap: wrap; }
+    .assessment-filter > * { flex: 0 0 auto; min-width: 0; }
+    .assessment-filter .select2,
+    .assessment-filter .select2-container,
+    .assessment-filter span.select2-container--default { width: 230px !important; max-width: 100%; }
+    .assessment-filter .select2-selection { max-width: 100%; }
     .assessment-filter .select2-selection__rendered { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* The dropdown panel is appended to <body>; cap it so a long test title
+       cannot stretch it past the viewport. */
+    .select2-container .select2-dropdown { max-width: 100vw; }
 </style>
 @endpush
 <div class="card shadow-sm animate__animated animate__fadeIn animate__faster">
@@ -31,7 +39,7 @@
         <div class="d-flex my-xl-auto right-content align-items-center flex-wrap row-gap-3">
             <div class="me-3">
                 {{-- Filters --}}
-                <form method="GET" class="assessment-filter d-flex flex-nowrap align-items-center gap-2">
+                <form method="GET" class="assessment-filter d-flex flex-wrap align-items-center gap-2">
                     <input type="text" name="q" value="{{ $filters['q'] }}" class="form-control form-control-sm" style="width:200px;"
                         placeholder="{{ __('Student name / enrolment') }}">
 

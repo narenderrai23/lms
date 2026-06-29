@@ -76,6 +76,43 @@ class SidebarMenu
     }
 
     /**
+     * The route-name patterns that mark a menu item active.
+     *
+     * A coarse "{resource}.*" wildcard is wrong when siblings share a resource
+     * (e.g. courses.index and courses.create both collapse to courses.*), which
+     * lights up two items at once. Instead match precisely:
+     *   • an explicit 'active' key (string|array) always wins;
+     *   • otherwise the item's own route, exactly;
+     *   • plus, for an ".index" listing, the resource's .show/.edit pages so that
+     *     viewing or editing a record keeps the "All X" item highlighted — but
+     *     NOT a sibling .create, which is its own menu item.
+     *
+     * @return array<int, string>
+     */
+    public static function activePatterns(array $item): array
+    {
+        if (! empty($item['active'])) {
+            return (array) $item['active'];
+        }
+
+        $route = $item['route'] ?? null;
+
+        if ($route === null) {
+            return [];
+        }
+
+        $patterns = [$route];
+
+        if (Str::endsWith($route, '.index')) {
+            $base = Str::beforeLast($route, '.index');
+            $patterns[] = $base . '.show';
+            $patterns[] = $base . '.edit';
+        }
+
+        return $patterns;
+    }
+
+    /**
      * Decide whether a single menu item is visible to the given guard.
      *
      * Order of checks:

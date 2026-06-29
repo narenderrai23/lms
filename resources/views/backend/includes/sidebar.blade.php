@@ -96,38 +96,33 @@ $menu = SidebarMenu::for();
                         @foreach ($menu as $item)
                             @php
                                 $hasChildren = ! empty($item['submenu']);
-                                // Wildcard pattern for active-state matching (e.g. backend.courses.*).
-                                $pattern = isset($item['route'])
-                                    ? \Illuminate\Support\Str::beforeLast($item['route'], '.') . '.*'
-                                    : null;
                             @endphp
 
                             @if ($hasChildren)
                                 @php
+                                    // A parent is open when any one of its children is active.
                                     $childPatterns = collect($item['submenu'])
-                                        ->pluck('route')
-                                        ->filter()
-                                        ->map(fn ($r) => \Illuminate\Support\Str::beforeLast($r, '.') . '.*')
+                                        ->flatMap(fn ($child) => SidebarMenu::activePatterns($child))
                                         ->all();
                                     $open = SidebarMenu::isActive(...$childPatterns);
                                 @endphp
                                 <li class="submenu {{ $open ? 'active' : '' }}">
-                                    <a href="javascript:void(0);">
+                                    <a href="javascript:void(0);" class="{{ $open ? 'subdrop active' : '' }}">
                                         <i class="{{ SidebarMenu::icon($item['icon'] ?? null) }}"></i>
                                         <span>{{ __($item['title']) }}</span>
                                         <span class="menu-arrow"></span>
                                     </a>
-                                    <ul>
+                                    <ul @if ($open) style="display: block;" @endif>
                                         @foreach ($item['submenu'] as $child)
                                             @php
-                                                $childPattern = \Illuminate\Support\Str::beforeLast($child['route'], '.') . '.*';
                                                 $childHref = route($child['route']);
                                                 if (! empty($child['fragment'])) {
                                                     $childHref .= '#' . $child['fragment'];
                                                 }
+                                                $childActive = SidebarMenu::isActive(...SidebarMenu::activePatterns($child));
                                             @endphp
-                                            <li class="{{ SidebarMenu::isActive($childPattern) ? 'active' : '' }}">
-                                                <a href="{{ $childHref }}">
+                                            <li class="{{ $childActive ? 'active' : '' }}">
+                                                <a href="{{ $childHref }}" class="{{ $childActive ? 'active' : '' }}">
                                                     <i class="{{ SidebarMenu::icon($child['icon'] ?? null) }}"></i>{{ __($child['title']) }}
                                                 </a>
                                             </li>
@@ -135,8 +130,9 @@ $menu = SidebarMenu::for();
                                     </ul>
                                 </li>
                             @else
-                                <li class="{{ SidebarMenu::isActive($pattern) ? 'active' : '' }}">
-                                    <a href="{{ route($item['route']) }}">
+                                @php $itemActive = SidebarMenu::isActive(...SidebarMenu::activePatterns($item)); @endphp
+                                <li class="{{ $itemActive ? 'active' : '' }}">
+                                    <a href="{{ route($item['route']) }}" class="{{ $itemActive ? 'active' : '' }}">
                                         <i class="{{ SidebarMenu::icon($item['icon'] ?? null) }}"></i>
                                         <span>{{ __($item['title']) }}</span>
                                     </a>

@@ -2,6 +2,14 @@
 
 use Illuminate\Support\Str;
 
+// PHP 8.5 deprecated the PDO::MYSQL_ATTR_SSL_CA constant in favour of the
+// dedicated Pdo\Mysql::ATTR_SSL_CA (available since PHP 8.4). Prefer the new
+// constant when present and fall back to the old one on older runtimes — the
+// deprecated constant is only evaluated when the new one does not exist.
+$mysqlSslCa = defined('Pdo\Mysql::ATTR_SSL_CA')
+    ? \Pdo\Mysql::ATTR_SSL_CA
+    : constant('PDO::MYSQL_ATTR_SSL_CA');
+
 return [
 
     /*
@@ -55,7 +63,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlSslCa => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
             'dump' => [
                 'dump_binary_path' => env('MYSQL_DUMP_BINARY_PATH', ''),
@@ -78,7 +86,7 @@ return [
             'strict' => true,
             'engine' => 'InnoDB',
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                $mysqlSslCa => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
