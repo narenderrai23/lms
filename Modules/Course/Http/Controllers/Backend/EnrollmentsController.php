@@ -13,10 +13,8 @@ use Illuminate\Support\Str;
 use Modules\Course\Http\Requests\StoreEnrollmentRequest;
 use Modules\Course\Http\Requests\ToggleModuleRequest;
 use Modules\Course\Http\Requests\UpdateEnrollmentRequest;
-use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\ModuleCompletion;
-use Modules\Student\Models\Student;
 
 /**
  * Admin management of course enrollments — the link between students and
@@ -48,10 +46,9 @@ class EnrollmentsController extends BackendBaseController
 
         $module_action = 'Create';
 
-        $students = Student::orderBy('name')->get(['id', 'name', 'enrollment_number']);
-        $courses = Course::orderBy('title')->get(['id', 'title']);
-        $statuses = CourseEnrollment::statuses();
-
+        // The form itself is a Livewire component (course.enrollment-form), which
+        // loads the student/course/status options. We only pass through the
+        // optional pre-selection coming from the inline "enroll" panels.
         $selectedStudent = request()->integer('student_id') ?: null;
         $selectedCourse = request()->integer('course_id') ?: null;
 
@@ -59,7 +56,7 @@ class EnrollmentsController extends BackendBaseController
 
         return view("{$module_path}.{$module_name}.create", compact(
             'module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular',
-            'module_action', 'students', 'courses', 'statuses', 'selectedStudent', 'selectedCourse'
+            'module_action', 'selectedStudent', 'selectedCourse'
         ));
     }
 

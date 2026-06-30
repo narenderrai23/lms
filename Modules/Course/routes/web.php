@@ -1,23 +1,25 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Assessment\Http\Controllers\Backend\AssessmentQuestionsController;
+use Modules\Assessment\Http\Controllers\Backend\AssessmentResultsController;
+use Modules\Assessment\Http\Controllers\Backend\AssessmentRetakesController;
+use Modules\Assessment\Http\Controllers\Backend\CourseAssessmentsController;
 use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
-use Modules\Course\Http\Controllers\Backend\EnrollmentsController;
-use Modules\Assessment\Http\Controllers\Backend\AssessmentResultsController;
-use Modules\Assessment\Http\Controllers\Backend\AssessmentRetakesController;
-use Modules\Assessment\Http\Controllers\Backend\AssessmentQuestionsController;
-use Modules\Assessment\Http\Controllers\Backend\CourseAssessmentsController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
+use Modules\Course\Livewire\CourseContentPage;
 
 // ── Student-facing course portal ──────────────────────────────────────
 Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'auth.guard:student'])->group(function () {
     Route::get('courses', [CoursesController::class, 'index'])->name('courses.index');
     Route::get('courses/{course}', [CoursesController::class, 'show'])->name('courses.show');
     Route::get('courses/{course}/modules/{module}', [CoursesController::class, 'module'])->name('courses.module');
-    Route::get('courses/{course}/modules/{module}/contents/{content}', [CoursesController::class, 'content'])->name('courses.content');
+    // Full-page Livewire component: the student content viewer, with in-place
+    // lesson navigation (see Modules\Course\Livewire\CourseContentPage).
+    Route::get('courses/{course}/modules/{module}/contents/{content}', CourseContentPage::class)->name('courses.content');
 
     Route::get('content/{content}/stream', [ContentStreamController::class, 'stream'])->name('content.stream');
     Route::get('content/{content}/page/{page}', [ContentStreamController::class, 'page'])

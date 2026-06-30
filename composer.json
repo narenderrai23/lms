@@ -20,6 +20,7 @@
         "laravel/framework": "^13.0",
         "laravel/socialite": "^5.0",
         "laravel/tinker": "^3.0",
+        "livewire/livewire": "^4.3",
         "maatwebsite/excel": "^3.1",
         "nasirkhan/laravel-jodit": "^1.0.0",
         "nasirkhan/module-manager": "^6.7",
@@ -50,8 +51,7 @@
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/",
-            "Modules\\": "Modules/",
-            "Livewire\\": "app/Stubs/Livewire/"
+            "Modules\\": "Modules/"
         },
         "files": [
             "app/helpers.php"

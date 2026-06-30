@@ -4,6 +4,12 @@ namespace Modules\Course\Providers;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Modules\Course\Livewire\CourseContentPage;
+use Modules\Course\Livewire\CourseContentViewer;
+use Modules\Course\Livewire\CourseNotesCard;
+use Modules\Course\Livewire\CourseReelsStrip;
+use Modules\Course\Livewire\EnrollmentForm;
 use Symfony\Component\Finder\Finder;
 
 class CourseServiceProvider extends ServiceProvider
@@ -20,8 +26,6 @@ class CourseServiceProvider extends ServiceProvider
 
     /**
      * Boot the application events.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -31,14 +35,22 @@ class CourseServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('Modules/Course/routes/web.php'));
         $this->loadMigrationsFrom(base_path('Modules/Course/database/migrations'));
 
+        // Module-scoped Livewire components live under Modules\Course\Livewire and
+        // aren't auto-discovered (discovery only scans App\Livewire), so register
+        // them explicitly.
+        Livewire::component('course.enrollment-form', EnrollmentForm::class);
+        Livewire::component('course.content-page', CourseContentPage::class);
+        // Child components composed inside the content page.
+        Livewire::component('course.content-viewer', CourseContentViewer::class);
+        Livewire::component('course.notes-card', CourseNotesCard::class);
+        Livewire::component('course.reels-strip', CourseReelsStrip::class);
+
         // register commands
         $this->registerCommands('\Modules\Course\Console\Commands');
     }
 
     /**
      * Register the service provider.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -86,7 +98,7 @@ class CourseServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'course');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'course');
     }
 
     /**
@@ -123,7 +135,7 @@ class CourseServiceProvider extends ServiceProvider
             return;
         }
 
-        $finder = new Finder(); // from Symfony\Component\Finder;
+        $finder = new Finder; // from Symfony\Component\Finder;
         $finder->files()->name('*.php')->in($consolePath);
 
         $classes = [];

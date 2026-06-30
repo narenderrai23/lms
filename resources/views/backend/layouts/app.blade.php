@@ -66,6 +66,8 @@
     </style>
 
     @stack('after-styles')
+
+    @livewireStyles
 </head>
 
 <body>
@@ -160,6 +162,8 @@
             form.submit();
         });
     </script>
+
+    @livewireScripts
 
 </body>
 </html>

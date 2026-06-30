@@ -3,7 +3,6 @@
 namespace Modules\Course\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseEnrollment;
@@ -67,44 +66,13 @@ class CoursesController extends Controller
 
         $contents = $module->contents->map(function (CourseContent $c) use ($enrollment) {
             $c->released = $c->isReleasedFor($enrollment);
+
             return $c;
         });
 
         return view('course::portal.courses.module', compact('enrollment', 'module', 'contents'));
     }
 
-    public function content(int $courseId, int $moduleId, int $contentId)
-    {
-        $student = Auth::guard('student')->user();
-
-        $enrollment = CourseEnrollment::with(['course.modules.contents', 'course.modules.quiz'])
-            ->where('student_id', $student->id)
-            ->where('course_id', $courseId)
-            ->active()
-            ->firstOrFail();
-
-        $module = CourseModule::where('course_id', $courseId)->findOrFail($moduleId);
-        abort_unless($enrollment->isModuleUnlocked($module), 423, 'Module is locked.');
-
-        $content = CourseContent::where('course_module_id', $module->id)->findOrFail($contentId);
-        abort_unless($content->isReleasedFor($enrollment), 425, 'Content not yet released.');
-
-        // Build the full course outline for the navigation panel so the student
-        // can jump between modules and lessons without leaving the viewer.
-        $modules = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment) {
-            $m->unlocked = $enrollment->isModuleUnlocked($m);
-
-            $m->contents->each(function (CourseContent $c) use ($enrollment) {
-                $c->released = $c->isReleasedFor($enrollment);
-            });
-
-            return $m;
-        });
-
-        // Two flipbook viewers are available; the student can switch between them
-        // from the breadcrumb. DFlip is the default; the StPageFlip ("classic")
-        // reader is opt-in via ?viewer=classic.
-        // $viewer = request('viewer') === 'classic' ? 'classic' : 'dflip';
-        return view("course::portal.courses.content", compact('enrollment', 'module', 'content', 'modules'));
-    }
+    // The content viewer (courses.content) is now a full-page Livewire component:
+    // Modules\Course\Livewire\CourseContentPage.
 }

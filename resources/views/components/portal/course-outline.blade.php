@@ -14,6 +14,7 @@
     'module',       // the currently-open module
     'content',      // the currently-open content
     'enrollment',   // active enrollment (for course_id + route binding)
+    'reactive' => false, // kept for back-compat; wire:navigate now handles SPA nav.
 ])
 
 @php
@@ -63,8 +64,10 @@
                         @php $accent = $contentColors[$c->type] ?? '#64748b'; @endphp
                         @if ($c->released)
                             <a href="{{ route('student.portal.courses.content', [$enrollment->course_id, $m->id, $c->id]) }}"
+                               wire:navigate
+                               wire:key="lesson-{{ $c->id }}"
                                class="lms-nav-lesson {{ $isCurrent ? 'is-active' : '' }}">
-                                <span class="content-row__icon" style="background:{{ $accent }}1a;color:{{ $accent }};">
+                                <span class="content-row__icon" style="background:{{ $accent }}1a;color:{{ $accent }};flex: 0 0 22px;height: 22px;display: grid;place-items: center;border-radius: 6px;font-size: 12px;font-weight: 700;">
                                     <i class="{{ $contentIcons[$c->type] ?? 'ti ti-file' }}"></i>
                                 </span>
                                 <span class="t">{{ $c->title }}</span>
