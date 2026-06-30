@@ -151,14 +151,15 @@
                            class="group flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40
                                   hover:border-brand-100 hover:shadow-md hover:-translate-y-0.5 transition animate-fade-up"
                            style="animation-delay: {{ $loop->index * 70 }}ms">
-                            {{-- Cover / icon --}}
-                            <div class="relative w-16 h-16 rounded-xl bg-brand-grad grid place-items-center text-white text-2xl shrink-0 overflow-hidden">
-                                @if ($course->cover_image)
-                                    <img src="{{ asset($course->cover_image) }}" alt="" class="absolute inset-0 w-full h-full object-cover">
-                                @else
+                            {{-- Cover / icon — keeps the image's natural aspect ratio (fixed height, auto width) --}}
+                            @if ($course->thumbnail_small_url)
+                                <img src="{{ asset($course->thumbnail_small_url) }}" alt=""
+                                     class="h-16 w-auto max-w-28 rounded-xl object-contain bg-slate-50 shrink-0">
+                            @else
+                                <div class="w-16 h-16 rounded-xl bg-brand-grad grid place-items-center text-white text-2xl shrink-0">
                                     <i class="ti ti-book"></i>
-                                @endif
-                            </div>
+                                </div>
+                            @endif
                             {{-- Title + meta --}}
                             <div class="min-w-0 flex-1">
                                 <h4 class="font-bold truncate group-hover:text-brand-600 transition">{{ $course->title }}</h4>

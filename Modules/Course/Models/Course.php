@@ -69,9 +69,9 @@ class Course extends Model implements HasMedia
             ->quality(70);
 
         $this->addMediaConversion('thumb300')
-            ->width(300)
-            ->height(300)
-            ->quality(70);
+            ->width(600)
+            ->height(600)
+            ->quality(100);
     }
 
     /**
@@ -95,6 +95,28 @@ class Course extends Model implements HasMedia
             if ($media) {
                 return $media->hasGeneratedConversion('thumb300')
                     ? $media->getUrl('thumb300')
+                    : $media->getUrl();
+            }
+
+            return $this->cover_image ?: null;
+        });
+    }
+
+    /**
+     * Small cover thumbnail for compact UI (dashboard list rows, avatars).
+     *
+     * Prefers the 250×250 `thumb` conversion so we ship a lightweight image
+     * instead of the larger `thumb300`. Falls back to the same resolution
+     * chain as {@see thumbnailUrl()} when the conversion isn't available.
+     */
+    protected function thumbnailSmallUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            $media = $this->getFirstMedia('courses');
+
+            if ($media) {
+                return $media->hasGeneratedConversion('thumb')
+                    ? $media->getUrl('thumb')
                     : $media->getUrl();
             }
 

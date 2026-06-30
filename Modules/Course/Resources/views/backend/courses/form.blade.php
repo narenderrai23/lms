@@ -119,12 +119,24 @@
 
             {!! field_required($required) !!}
 
+            {{-- Uppy drag-and-drop dashboard with a live image preview. The chosen
+                 file is synced back into the hidden <input> below via DataTransfer
+                 so the normal multipart form submit still carries `cover_image`
+                 (no backend change required). --}}
+            <div
+                class="cover-uppy"
+                data-uppy-cover
+                data-input="{{ $field_name }}"
+            ></div>
+
             <input
                 type="file"
                 name="{{ $field_name }}"
                 id="{{ $field_name }}"
-                class="form-control"
+                class="visually-hidden"
                 accept="image/*"
+                tabindex="-1"
+                aria-hidden="true"
             >
 
         </div>
@@ -360,3 +372,35 @@
     </div>
 
 </div>
+
+@push('after-styles')
+    <link href="{{ asset('assets/plugins/uppy/uppy.min.css') }}" rel="stylesheet">
+    <style>
+        /* Cover-image Uppy uploader (course create/edit form) */
+        .cover-uppy {
+            --uppy-accent: #f97316;
+        }
+
+        .cover-uppy .uppy-Dashboard-inner {
+            width: 100% !important;
+            min-height: 220px;
+            border-radius: 0.5rem;
+            border: 1px dashed #d1d5db;
+        }
+
+        .cover-uppy .uppy-Dashboard--isDraggingOver .uppy-Dashboard-AddFiles,
+        .cover-uppy .uppy-Dashboard-inner:hover .uppy-Dashboard-AddFiles {
+            border-color: var(--uppy-accent);
+            background: #fff7ed;
+        }
+
+        .cover-uppy .uppy-Dashboard-browse {
+            color: var(--uppy-accent);
+        }
+    </style>
+@endpush
+
+@push('after-scripts')
+    <script src="{{ asset('assets/plugins/uppy/uppy.min.js') }}"></script>
+    <script src="{{ asset('assets/js/cover-image-uppy.js') }}"></script>
+@endpush
