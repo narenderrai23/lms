@@ -706,9 +706,9 @@
                                                 <i class="ti ti-clipboard-off me-1"></i>@lang('course::text.no_module_quiz')
                                             </span>
                                             @can('edit_' . $module_name)
-                                                <a href="#tab-assessments" data-bs-toggle="tab"
-                                                    data-bs-target="#tab-assessments"
-                                                    class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1">
+                                                <a href="#tab-assessments"
+                                                    class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1 js-add-assessment"
+                                                    data-module-id="{{ $courseModule->id }}">
                                                     <i class="ti ti-plus"></i> @lang('course::text.add_assessment_test')
                                                 </a>
                                             @endcan
@@ -1616,13 +1616,7 @@
             border-bottom: 1px solid #eef0f7;
         }
 
-        .module-collapse-toggle .ti {
-            transition: transform .2s ease;
-        }
-
-        .module-collapse-toggle.collapsed .ti {
-            transform: rotate(180deg);
-        }
+        /* Chevron icon (ti-chevron-up / ti-chevron-down) is swapped in JS on collapse. */
 
         .module-card__num {
             flex: 0 0 28px;
@@ -1737,6 +1731,31 @@
                         bootstrap.Tab.getOrCreateInstance(btn).show();
                         if (btn.dataset.bsTarget) {
                             history.replaceState(null, '', btn.dataset.bsTarget);
+                        }
+                    });
+                });
+
+                // Per-module "Add Assessment Test" buttons live outside .nav-tabs,
+                // so Bootstrap's data-api can't drive them. Forward each to the
+                // Assessments nav tab, open the create form and pre-select the module.
+                document.querySelectorAll('.js-add-assessment').forEach(function(link) {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        var navBtn = document.querySelector('.nav-tabs [data-bs-target="#tab-assessments"]');
+                        if (!navBtn) {
+                            return;
+                        }
+                        bootstrap.Tab.getOrCreateInstance(navBtn).show();
+                        history.replaceState(null, '', '#tab-assessments');
+
+                        var form = document.getElementById('add-quiz-form');
+                        if (form) {
+                            bootstrap.Collapse.getOrCreateInstance(form).show();
+                            var select = form.querySelector('select[name="course_module_id"]');
+                            if (select && link.dataset.moduleId) {
+                                select.value = link.dataset.moduleId;
+                            }
+                            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         }
                     });
                 });
@@ -2149,10 +2168,27 @@
                 });
             });
 
-            // Keep the button in step when a single module is toggled on its own.
+            // Swap a single module's chevron: up when open, down when closed.
+            function setToggleIcon(bodyEl, open) {
+                var toggle = document.querySelector(
+                    '.module-collapse-toggle[data-bs-target="#' + bodyEl.id + '"]');
+                if (!toggle) return;
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                var i = toggle.querySelector('.ti');
+                if (i) i.className = 'ti ' + (open ? 'ti-chevron-up' : 'ti-chevron-down');
+            }
+
+            // Keep the "collapse all" button and each chevron in step when a
+            // single module is toggled on its own (or via collapse-all).
             document.querySelectorAll('#modules-sortable [id^="module-body-"]').forEach(function(el) {
-                el.addEventListener('shown.bs.collapse', syncButton);
-                el.addEventListener('hidden.bs.collapse', syncButton);
+                el.addEventListener('shown.bs.collapse', function() {
+                    syncButton();
+                    setToggleIcon(el, true);
+                });
+                el.addEventListener('hidden.bs.collapse', function() {
+                    syncButton();
+                    setToggleIcon(el, false);
+                });
             });
 
             syncButton();

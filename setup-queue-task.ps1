@@ -128,6 +128,21 @@ try {
         $cmd = Get-Command php -ErrorAction SilentlyContinue
         if ($cmd) { $Php = $cmd.Source }
     }
+    if (-not $Php) {
+        # Common Windows stacks (WAMP/XAMPP/Laragon/standalone) - pick the newest.
+        $found = @()
+        foreach ($glob in @(
+            'C:\wamp64\bin\php\php*\php.exe',
+            'C:\wamp\bin\php\php*\php.exe',
+            'C:\laragon\bin\php\php*\php.exe',
+            'C:\xampp\php\php.exe',
+            'C:\php\php.exe'
+        )) { $found += Get-ChildItem $glob -ErrorAction SilentlyContinue }
+        if ($found) {
+            $Php = ($found | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+            Warn "PHP auto-detected at $Php (pass -Php to override)."
+        }
+    }
     if (-not $Php -or -not (Test-Path $Php)) {
         Die "PHP not found. Install PHP or pass -Php C:\path\to\php.exe."
     }
@@ -184,7 +199,13 @@ try {
         Ok ".env QUEUE_CONNECTION matches '$Connection'"
     }
 
-    if (-not (Get-ChildItem "$AppDir\database\migrations\*create_failed_jobs_table*" -ErrorAction SilentlyContinue)) {
+    # failed_jobs may live in its own migration (older Laravel) or inside the
+    # combined create_jobs_table migration (Laravel 11+). Detect either.
+    $hasFailedJobs = Get-ChildItem "$AppDir\database\migrations\*.php" -ErrorAction SilentlyContinue |
+                     Select-String -Pattern 'failed_jobs' -List -Quiet
+    if ($hasFailedJobs) {
+        Ok "failed_jobs table migration present"
+    } else {
         Warn "No failed_jobs migration found. Create + migrate it:"
         Warn "    $Php artisan queue:failed-table ; $Php artisan migrate"
     }
@@ -202,6 +223,11 @@ try {
         if (-not $Nssm) {
             $cmd = Get-Command nssm -ErrorAction SilentlyContinue
             if ($cmd) { $Nssm = $cmd.Source }
+        }
+        if (-not $Nssm) {
+            foreach ($p in @('C:\nssm\nssm.exe', 'C:\ProgramData\chocolatey\bin\nssm.exe')) {
+                if (Test-Path $p) { $Nssm = $p; break }
+            }
         }
         if (-not $Nssm -or -not (Test-Path $Nssm)) {
             Warn "NSSM not found. Download it from https://nssm.cc/ and either add it to PATH"
