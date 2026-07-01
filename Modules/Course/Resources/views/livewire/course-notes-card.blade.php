@@ -50,7 +50,7 @@
                     @unless($nIsCurrent)
                         <a class="lms-note__open"
                            href="{{ route('student.portal.courses.content', [$courseId, $n->module->id, $nc->id]) }}"
-                           wire:navigate>
+                           wire:navigate.hover>
                             <i class="ti ti-arrow-right"></i> {{ __('Open notes') }}
                         </a>
                     @endunless

@@ -23,10 +23,16 @@ use Modules\Course\Models\CourseModule;
 trait ResolvesCourseAccess
 {
     /**
-     * The active enrollment, scoped to the authenticated student. Course-wide and
-     * stable while navigating, so it is cached for the request.
+     * The active enrollment, scoped to the authenticated student. Memoised for the
+     * request (plain #[Computed]) so each component on the page resolves it once.
+     *
+     * Deliberately NOT persist:true — that caches on the default store for an hour
+     * keyed by the per-load component id (so cross-request reuse is marginal here),
+     * and would let a stale unlock/release gate survive up to 3600s after an admin
+     * changes the rules. The real win is the in-request memo, which plain #[Computed]
+     * already gives us, without the staleness window.
      */
-    #[Computed(persist: true)]
+    #[Computed]
     public function enrollment(): CourseEnrollment
     {
         $student = Auth::guard('student')->user();
@@ -40,9 +46,10 @@ trait ResolvesCourseAccess
 
     /**
      * Full course outline with per-module unlock and per-content release flags —
-     * drives the navigation sidebar, reels strip and notes card.
+     * drives the navigation sidebar, reels strip and notes card. Plain #[Computed]
+     * (request memo only) for the same reason as enrollment() above.
      */
-    #[Computed(persist: true)]
+    #[Computed]
     public function modules()
     {
         return $this->enrollment->course->modules->map(function (CourseModule $m) {

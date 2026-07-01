@@ -64,7 +64,7 @@
                         @php $accent = $contentColors[$c->type] ?? '#64748b'; @endphp
                         @if ($c->released)
                             <a href="{{ route('student.portal.courses.content', [$enrollment->course_id, $m->id, $c->id]) }}"
-                               wire:navigate
+                               wire:navigate.hover
                                wire:key="lesson-{{ $c->id }}"
                                class="lms-nav-lesson {{ $isCurrent ? 'is-active' : '' }}">
                                 <span class="content-row__icon" style="background:{{ $accent }}1a;color:{{ $accent }};flex: 0 0 22px;height: 22px;display: grid;place-items: center;border-radius: 6px;font-size: 12px;font-weight: 700;">
