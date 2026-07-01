@@ -8,9 +8,11 @@ use Modules\Assessment\Http\Controllers\Backend\CourseAssessmentsController;
 use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
+use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Livewire\CourseContentPage;
+use Modules\Course\Livewire\CourseShow;
 
 // ── Student-facing course portal ──────────────────────────────────────
 Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'auth.guard:student'])->group(function () {
@@ -76,7 +78,9 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::patch("$module_name/bulk-restore", ['as' => "$module_name.bulk-restore", 'uses' => "$controller_name@bulkRestore"]);
     Route::delete("$module_name/bulk-force-delete", ['as' => "$module_name.bulk-force-delete", 'uses' => "$controller_name@bulkForceDelete"]);
     Route::delete("$module_name/trashed/{id}/force", ['as' => "$module_name.force-delete", 'uses' => "$controller_name@forceDelete"]);
-    Route::resource("$module_name", "$controller_name");
+    // `show` is overridden below to render the full-page Livewire editor by
+    // default (the classic controller page stays at courses/{course}/classic).
+    Route::resource("$module_name", "$controller_name")->except(['show']);
 
     /*
      *  Course Modules & Content (managed inline on the course show page)
@@ -187,4 +191,25 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::get($enroll, fn () => redirect()->route('backend.students.index'))->name("$enroll.index");
     Route::post("$enroll/{id}/module", ['as' => "$enroll.module", 'uses' => "$enrollController@toggleModule"]);
     Route::resource($enroll, $enrollController)->except(['index']);
+});
+
+/*
+* Course editor — the full-page Livewire component is now the DEFAULT course
+* page (no-reload create/save). The classic controller-rendered page (also
+* Livewire-powered) stays reachable at courses/{course}/classic.
+*
+* Registered outside the namespaced backend group above so the component class
+* isn't prefixed with the backend controller namespace (Livewire full-page
+* components are invoked as a class route action, like the portal content page).
+*/
+Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_backend'], 'prefix' => 'admin'], function () {
+    // Default: the Livewire page (same edit_courses gate the classic edit flow uses).
+    Route::get('courses/{course}', CourseShow::class)
+        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.show');
+    // Livewire page alias (kept so existing /live links keep working).
+    Route::get('courses/{course}/live', CourseShow::class)
+        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.show-live');
+    // Classic controller-rendered page (view_backend), kept for reference/comparison.
+    Route::get('courses/{course}/classic', [BackendCoursesController::class, 'show'])
+        ->whereNumber('course')->name('courses.show-classic');
 });

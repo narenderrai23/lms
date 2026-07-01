@@ -13,9 +13,14 @@ use Modules\Course\Http\Requests\StoreCourseModuleRequest;
 use Modules\Course\Http\Requests\UpdateCourseModuleRequest;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseModule;
+use Modules\Course\Services\CourseModuleWriter;
 
 class CourseModulesController extends Controller
 {
+    public function __construct(private CourseModuleWriter $moduleWriter)
+    {
+    }
+
     /**
      * Standalone listing of every course module across all courses.
      *
@@ -109,17 +114,12 @@ class CourseModulesController extends Controller
     {
         $courseModel = Course::findOrFail($course);
 
-        $module = DB::transaction(function () use ($courseModel, $request) {
-            $nextPosition = (int) $courseModel->modules()->max('position') + 1;
-
-            return $courseModel->modules()->create([
-                'title'                     => $request->input('title'),
-                'summary'                   => $request->input('summary'),
-                'position'                  => $nextPosition,
-                'kind'                      => $request->input('kind'),
-                'requires_trainer_approval' => $request->boolean('requires_trainer_approval'),
-            ]);
-        });
+        $module = $this->moduleWriter->create($courseModel, [
+            'title'                     => $request->input('title'),
+            'summary'                   => $request->input('summary'),
+            'kind'                      => $request->input('kind'),
+            'requires_trainer_approval' => $request->boolean('requires_trainer_approval'),
+        ]);
 
         flash('Module added to course.')->success()->important();
 
@@ -140,7 +140,7 @@ class CourseModulesController extends Controller
 
         $validated = $request->validated();
 
-        $courseModule->update([
+        $this->moduleWriter->update($courseModule, [
             'title'                     => $validated['title'],
             'summary'                   => $validated['summary'] ?? null,
             'kind'                      => $validated['kind'],
@@ -195,11 +195,7 @@ class CourseModulesController extends Controller
         $courseModule = CourseModule::where('course_id', $courseModel->id)
             ->findOrFail($module);
 
-        DB::transaction(function () use ($courseModule) {
-            // Soft-delete child contents first, then the module.
-            $courseModule->contents()->delete();
-            $courseModule->delete();
-        });
+        $this->moduleWriter->delete($courseModule);
 
         flash('Module removed.')->success()->important();
 

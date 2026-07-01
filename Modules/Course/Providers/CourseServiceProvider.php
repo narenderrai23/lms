@@ -8,8 +8,14 @@ use Livewire\Livewire;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseContentViewer;
 use Modules\Course\Livewire\CourseNotesCard;
+use Modules\Course\Livewire\AssessmentsManager;
 use Modules\Course\Livewire\CourseReelsStrip;
+use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\EnrollmentForm;
+use Modules\Course\Livewire\EnrollmentsManager;
+use Modules\Course\Livewire\ModulesManager;
+use Modules\Course\Livewire\ReelsManager;
+use Modules\Course\Livewire\RetakesManager;
 use Symfony\Component\Finder\Finder;
 
 class CourseServiceProvider extends ServiceProvider
@@ -44,6 +50,15 @@ class CourseServiceProvider extends ServiceProvider
         Livewire::component('course.content-viewer', CourseContentViewer::class);
         Livewire::component('course.notes-card', CourseNotesCard::class);
         Livewire::component('course.reels-strip', CourseReelsStrip::class);
+
+        // Admin course-show tab managers (no-reload create/save).
+        Livewire::component('course.modules-manager', ModulesManager::class);
+        Livewire::component('course.reels-manager', ReelsManager::class);
+        Livewire::component('course.assessments-manager', AssessmentsManager::class);
+        Livewire::component('course.retakes-manager', RetakesManager::class);
+        Livewire::component('course.enrollments-manager', EnrollmentsManager::class);
+        // Version 1: full-page Livewire course editor.
+        Livewire::component('course.course-show', CourseShow::class);
 
         // register commands
         $this->registerCommands('\Modules\Course\Console\Commands');
