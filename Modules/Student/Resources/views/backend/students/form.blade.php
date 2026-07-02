@@ -158,7 +158,7 @@
 
             <select name="preferred_language" id="preferred_language" class="form-select select2">
                 <option value="">-- Select --</option>
-                @foreach (\Modules\Student\Models\Student::LANGUAGES as $code => $label)
+                @foreach (\Modules\Language\Models\Language::options() as $code => $label)
                     <option value="{{ $code }}" {{ old('preferred_language', $data->preferred_language ?? '') === $code ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
             </select>

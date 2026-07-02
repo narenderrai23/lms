@@ -3,11 +3,13 @@
 namespace Modules\Assessment\Providers;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assessment\Models\AssessmentQuestion;
 use Modules\Assessment\Observers\AssessmentQuestionObserver;
 use Modules\Assessment\Services\Translation\Translator;
 use Modules\Assessment\Services\Translation\TranslatorFactory;
+use Modules\Settings\Models\Setting;
 use Symfony\Component\Finder\Finder;
 
 class AssessmentServiceProvider extends ServiceProvider
@@ -40,6 +42,53 @@ class AssessmentServiceProvider extends ServiceProvider
 
         // register commands
         $this->registerCommands('\Modules\Assessment\Console\Commands');
+
+        $this->applyTranslationSettings();
+    }
+
+    /**
+     * Let the admin Settings → Translation tab override the translation config
+     * at runtime, so enable/disable, the provider (AI) and models can be changed
+     * without editing .env. Only settings the admin has actually saved override
+     * the .env/config defaults; API keys stay in .env. Guarded so a migrate/
+     * console run before the settings table exists keeps the file defaults.
+     */
+    protected function applyTranslationSettings(): void
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return;
+            }
+
+            if (Setting::has('assessment_translation_enabled')) {
+                config(['assessment.translation.enabled' => (bool) Setting::get('assessment_translation_enabled')]);
+            }
+
+            // setting key => config key (skipped unless the admin saved a value).
+            $map = [
+                'assessment_translation_driver'           => 'assessment.translation.driver',
+                'assessment_translation_gemini_model'     => 'assessment.translation.gemini.model',
+                'assessment_translation_openrouter_model' => 'assessment.translation.openrouter.model',
+                'assessment_translation_ollama_endpoint'  => 'assessment.translation.ollama.endpoint',
+                'assessment_translation_ollama_model'     => 'assessment.translation.ollama.model',
+            ];
+
+            foreach ($map as $settingKey => $configKey) {
+                if (! Setting::has($settingKey)) {
+                    continue;
+                }
+
+                $val = Setting::get($settingKey);
+
+                if ($val === null || $val === '') {
+                    continue; // don't blank a real .env value with an empty field
+                }
+
+                config([$configKey => $val]);
+            }
+        } catch (\Throwable) {
+            // Settings unavailable (DB down, etc.) — keep the config-file defaults.
+        }
     }
 
     /**

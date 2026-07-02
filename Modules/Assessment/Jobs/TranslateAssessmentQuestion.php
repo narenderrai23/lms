@@ -60,7 +60,7 @@ class TranslateAssessmentQuestion implements ShouldQueue
             $fields[$field] = $question->{$field};
         }
 
-        $failed = false;
+        $errors = [];
 
         foreach ($targets as $locale) {
             $existing = $question->translationFor($locale);
@@ -93,7 +93,7 @@ class TranslateAssessmentQuestion implements ShouldQueue
                     ]
                 );
             } catch (Throwable $e) {
-                $failed = true;
+                $errors[$locale] = $e->getMessage();
                 Log::warning("Translation failed for question {$this->questionId} → {$locale}: {$e->getMessage()}");
 
                 $question->translations()->updateOrCreate(
@@ -103,10 +103,12 @@ class TranslateAssessmentQuestion implements ShouldQueue
             }
         }
 
-        // Surface the failure so the queue retries the still-broken locales
-        // (the done ones are skipped on the retry, so this stays idempotent).
-        if ($failed) {
-            throw new \RuntimeException("One or more locales failed to translate for question {$this->questionId}.");
+        // Surface the failure so the queue retries the still-broken locales (the
+        // done ones are skipped on the retry, so this stays idempotent). Bubble
+        // the actual provider error message (rate limit, auth, …) up so callers
+        // can show *why* it failed rather than a generic notice.
+        if ($errors) {
+            throw new \RuntimeException(reset($errors));
         }
     }
 

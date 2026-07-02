@@ -36,7 +36,7 @@
 
 @section('content')
 
-<div x-data="quizTest(@js($quizData), {{ $quiz->effectiveTimeLimitMinutes() * 60 }})"
+<div x-data="quizTest(@js($quizData), {{ (int) $remaining }})"
      class="max-w-3xl mx-auto space-y-6">
 
     {{-- Header: progress + score + timer --}}

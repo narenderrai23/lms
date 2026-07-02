@@ -28,8 +28,8 @@ class UpdateStudentRequest extends FormRequest
             'email'         => ['required', 'email', 'max:255', Rule::unique('students', 'email')->ignore($studentId)],
             'mobile'        => ['required', 'string', 'max:20'],
             // Regional / preferred language — optional, validated against the
-            // supported language codes on the Student model.
-            'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Student\Models\Student::LANGUAGES))],
+            // active language codes managed in the Language module.
+            'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Language\Models\Language::options()))],
             // Optional — leave blank to keep the current password.
             'password'      => ['nullable', 'string', 'min:8', 'confirmed'],
             // Optional profile image — leave empty to keep the current one.

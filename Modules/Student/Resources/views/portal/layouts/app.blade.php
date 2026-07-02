@@ -921,5 +921,8 @@
         })();
     </script>
 
+    {{-- Global loading bar for any Livewire request (actions, wire:model, navigate). --}}
+    @include('partials.livewire-loader')
+
 </body>
 </html>

@@ -7,7 +7,7 @@
 --}}
 @php
     $locales = (array) config('assessment.translation.locales', []);
-    $names = \Modules\Student\Models\Student::LANGUAGES;
+    $names = \Modules\Language\Models\Language::names();
     $badge = [
         'done'    => ['bg-success-subtle text-success', 'ti-circle-check', __('course::text.translation_done')],
         'edited'  => ['bg-info-subtle text-info', 'ti-pencil', __('course::text.translation_edited')],

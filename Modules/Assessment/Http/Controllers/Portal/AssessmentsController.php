@@ -89,7 +89,12 @@ class AssessmentsController extends Controller
     }
 
     /**
-     * Begin an attempt: open the attempt row, pick the question set, render the test.
+     * Begin (or resume) an attempt and render the test.
+     *
+     * Refreshing this page must NOT restart the quiz: once an attempt is open we
+     * resume the SAME attempt — same presented questions, same option order and a
+     * countdown that continues from the original start time — instead of creating
+     * a fresh attempt (which reset the timer and reshuffled the questions).
      */
     public function start(ModuleAssessment $quiz)
     {
@@ -97,63 +102,131 @@ class AssessmentsController extends Controller
 
         $student = Auth::guard('student')->user();
 
-        // Gate retakes: a 2nd+ attempt needs an unconsumed grant from a trainer/admin.
-        $isRetake = RetakePolicy::isRetake($quiz->id, $student->id);
-        $grant    = $isRetake ? RetakePolicy::pendingGrant($quiz->id, $student->id) : null;
-
-        if ($isRetake && ! $grant) {
-            flash(__('A retake must be approved by your trainer before you can take this Assessment Test again.'))->error();
-
-            return redirect()->route('student.quizzes.show', $quiz->id);
-        }
-
         // Serve the test in the student's preferred language (English fallback).
-        $locale = $this->studentLocale($student);
+        $locale  = $this->studentLocale($student);
+        $minutes = $quiz->effectiveTimeLimitMinutes();
 
-        $questions = $quiz->questions()
-            ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
-            ->get();
+        // ── Resume an in-progress attempt (page refresh / back navigation) ────
+        $attempt = AssessmentAttempt::where('module_assessment_id', $quiz->id)
+            ->where('student_id', $student->id)
+            ->whereNull('completed_at')
+            ->whereNotNull('started_at')
+            ->latest('started_at')
+            ->first();
 
-        if ($quiz->shuffle_questions) {
-            $questions = $questions->shuffle();
+        if ($attempt) {
+            // Time already ran out while the student was away → grade it now (no
+            // answers) and send them to the result, same as the landing page's
+            // auto-submit. Otherwise resume the exact same question set.
+            if ($minutes > 0 && now()->greaterThanOrEqualTo($attempt->started_at->copy()->addMinutes($minutes))) {
+                $this->autoSubmitExpired($attempt);
+
+                return redirect()->route('student.quizzes.result', [$quiz->id, $attempt->id]);
+            }
+
+            $questions = $this->resumeQuestionSet($quiz, $attempt, $locale);
+        } else {
+            // ── Fresh attempt: gate retakes, pick the set, open the row ───────
+            // A 2nd+ attempt needs an unconsumed grant from a trainer/admin.
+            $isRetake = RetakePolicy::isRetake($quiz->id, $student->id);
+            $grant    = $isRetake ? RetakePolicy::pendingGrant($quiz->id, $student->id) : null;
+
+            if ($isRetake && ! $grant) {
+                flash(__('A retake must be approved by your trainer before you can take this Assessment Test again.'))->error();
+
+                return redirect()->route('student.quizzes.show', $quiz->id);
+            }
+
+            $questions = $quiz->questions()
+                ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
+                ->get();
+
+            if ($quiz->shuffle_questions) {
+                $questions = $questions->shuffle();
+            }
+
+            if ($quiz->question_count && $quiz->question_count < $questions->count()) {
+                $questions = $questions->take($quiz->question_count)->values();
+            }
+
+            $attempt = AssessmentAttempt::create([
+                'module_assessment_id'   => $quiz->id,
+                'student_id'             => $student->id,
+                'total_questions'        => $questions->count(),
+                // Persist the exact presented set so grading/review — and a resume
+                // on refresh — never depend on the client echoing question ids back.
+                'presented_question_ids' => $questions->pluck('id')->values()->all(),
+                'started_at'             => now(),
+            ]);
+
+            // Spend the retake grant on this attempt.
+            if ($grant) {
+                $grant->update(['consumed_at' => now(), 'assessment_attempt_id' => $attempt->id]);
+            }
+
+            $this->decorateOptions($questions, $quiz, $locale, $attempt->id);
         }
 
-        if ($quiz->question_count && $quiz->question_count < $questions->count()) {
-            $questions = $questions->take($quiz->question_count)->values();
-        }
-
-        // Build the option list to render. Each entry keeps its original letter
-        // (A..D) so the posted value still maps to the correct answer, even when
-        // the display order is shuffled; the text is localized to $locale.
-        $questions->each(function ($q) use ($quiz, $locale) {
-            $options = collect($q->localized($locale)->options)
-                ->map(fn ($text, $letter) => ['letter' => $letter, 'text' => $text])
-                ->values();
-
-            $q->displayOptions = $quiz->shuffle_options ? $options->shuffle() : $options;
-        });
-
-        $attempt = AssessmentAttempt::create([
-            'module_assessment_id'         => $quiz->id,
-            'student_id'             => $student->id,
-            'total_questions'        => $questions->count(),
-            // Persist the exact presented set so grading/review never depends on
-            // the client echoing every question id back.
-            'presented_question_ids' => $questions->pluck('id')->values()->all(),
-            'started_at'             => now(),
-        ]);
-
-        // Spend the retake grant on this attempt.
-        if ($grant) {
-            $grant->update(['consumed_at' => now(), 'assessment_attempt_id' => $attempt->id]);
-        }
+        // Seconds left on the clock, continuing from the original start time (0 for
+        // untimed quizzes — the view hides the timer in that case).
+        $remaining = $minutes > 0
+            ? max(0, $attempt->started_at->copy()->addMinutes($minutes)->timestamp - now()->timestamp)
+            : 0;
 
         return view('assessment::portal.assessments.take', [
             'quiz'      => $quiz,
             'attempt'   => $attempt,
             'questions' => $questions,
             'locale'    => $locale,
+            'remaining' => $remaining,
         ]);
+    }
+
+    /**
+     * Rebuild the exact question set an in-progress attempt was started with, in
+     * the stored order, so a refresh shows the same questions.
+     */
+    private function resumeQuestionSet(ModuleAssessment $quiz, AssessmentAttempt $attempt, string $locale)
+    {
+        $ids = collect($attempt->presented_question_ids ?? [])->map('intval')->filter()->all();
+
+        $questions = $quiz->questions()
+            ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
+            ->when($ids, fn ($query) => $query->whereIn('id', $ids))
+            ->get();
+
+        if ($ids) {
+            $order = array_flip($ids);
+            $questions = $questions->sortBy(fn ($q) => $order[$q->id] ?? PHP_INT_MAX)->values();
+        }
+
+        $this->decorateOptions($questions, $quiz, $locale, $attempt->id);
+
+        return $questions;
+    }
+
+    /**
+     * Attach the display option list (letter + localized text) to each question.
+     * Each entry keeps its original letter (A..D) so the posted value still maps
+     * to the correct answer. When option shuffling is on, the order is made
+     * deterministic per (attempt, question) so a page refresh keeps the same
+     * order instead of reshuffling.
+     */
+    private function decorateOptions(\Illuminate\Support\Collection $questions, ModuleAssessment $quiz, string $locale, int $seed): void
+    {
+        $questions->each(function ($q) use ($quiz, $locale, $seed) {
+            $options = collect($q->localized($locale)->options)
+                ->map(fn ($text, $letter) => ['letter' => $letter, 'text' => $text])
+                ->values();
+
+            if ($quiz->shuffle_options) {
+                $options = $options
+                    ->sortBy(fn ($opt) => md5($seed.':'.$q->id.':'.$opt['letter']))
+                    ->values();
+            }
+
+            $q->displayOptions = $options;
+        });
     }
 
     /**

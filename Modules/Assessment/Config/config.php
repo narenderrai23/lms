@@ -16,14 +16,16 @@ return [
     |
     | `driver` selects the provider. "null" (default) returns the source text
     | unchanged so the pipeline works with no API key; switch to "anthropic",
-    | "gemini" (both LLM, whole-question JSON context) or "google" (Cloud
-    | Translation, per-string) once a key is set.
+    | "gemini" (both LLM, whole-question JSON context), "google" (Cloud
+    | Translation, per-string), "ollama" (a local Ollama server — no API key,
+    | no rate limits/cost), or "openrouter" (one key, many hosted models) once
+    | configured.
     |
     */
     'translation' => [
         'enabled' => env('ASSESSMENT_TRANSLATION_ENABLED', true),
 
-        'driver' => env('ASSESSMENT_TRANSLATION_DRIVER', 'gemini'), // gemini | anthropic | google | null
+        'driver' => env('ASSESSMENT_TRANSLATION_DRIVER', 'gemini'), // gemini | anthropic | google | ollama | openrouter | null
 
         'source' => 'en',
 
@@ -42,6 +44,22 @@ return [
 
         'google' => [
             'key' => env('GOOGLE_TRANSLATE_API_KEY'),
+        ],
+
+        // Local Ollama server (no API key). Pull a multilingual model first, e.g.
+        // `ollama pull qwen2.5`, and set OLLAMA_TRANSLATION_MODEL to match.
+        'ollama' => [
+            'endpoint' => env('OLLAMA_ENDPOINT', 'http://localhost:11434'),
+            'model' => env('OLLAMA_TRANSLATION_MODEL', 'llama3.1'),
+            'timeout' => env('OLLAMA_TRANSLATION_TIMEOUT', 120),
+        ],
+
+        // OpenRouter — one key, many hosted models (openai/gpt-4o, anthropic/*, …).
+        'openrouter' => [
+            'key' => env('OPENROUTER_API_KEY'),
+            'model' => env('OPENROUTER_TRANSLATION_MODEL', 'openai/gpt-4o'),
+            'endpoint' => env('OPENROUTER_ENDPOINT', 'https://openrouter.ai/api/v1'),
+            'max_tokens' => env('OPENROUTER_MAX_TOKENS', 2000),
         ],
     ],
 ];

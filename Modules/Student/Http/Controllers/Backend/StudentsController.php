@@ -76,7 +76,7 @@ class StudentsController extends BackendBaseController
                     .'<i class="ti ti-point me-1"></i>'.e($label).'</span>';
             })
             ->addColumn('preferred_language', fn ($r) => $r->preferred_language
-                ? (Student::LANGUAGES[$r->preferred_language] ?? $r->preferred_language)
+                ? (\Modules\Language\Models\Language::nameFor($r->preferred_language) ?? $r->preferred_language)
                 : '—')
             ->addColumn('center', fn ($r) => $r->center?->name ?? '—')
             ->addColumn('courses', function ($r) {

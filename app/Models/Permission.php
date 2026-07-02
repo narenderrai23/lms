@@ -49,6 +49,12 @@ class Permission extends \Spatie\Permission\Models\Permission
             'delete_courses',
             'restore_courses',
 
+            'view_languages',
+            'add_languages',
+            'edit_languages',
+            'delete_languages',
+            'restore_languages',
+
             'view_enrollments',
             'add_enrollments',
             'edit_enrollments',

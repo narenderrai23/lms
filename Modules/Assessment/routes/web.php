@@ -50,4 +50,14 @@ Route::group(['namespace' => '\Modules\Assessment\Http\Controllers\Backend', 'as
      */
     Route::get('assessment-results', ['as' => 'assessment-results.index', 'uses' => 'AssessmentResultsController@index']);
     Route::get('assessment-results/{attempt}', ['as' => 'assessment-results.show', 'uses' => 'AssessmentResultsController@show']);
+
+    /*
+     *
+     *  Translation settings — assessment auto-translation config (enable, driver, models)
+     *
+     * ---------------------------------------------------------------------
+     */
+    Route::get('translation-settings', ['as' => 'translation-settings.index', 'uses' => 'TranslationSettingsController@index'])->middleware('can:edit_settings');
+    Route::put('translation-settings', ['as' => 'translation-settings.update', 'uses' => 'TranslationSettingsController@update'])->middleware('can:edit_settings');
+    Route::post('translation-settings/test', ['as' => 'translation-settings.test', 'uses' => 'TranslationSettingsController@test'])->middleware('can:edit_settings');
 });

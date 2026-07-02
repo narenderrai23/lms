@@ -30,6 +30,9 @@ class QuestionsManager extends Component
 
     public ?string $notice = null;
 
+    /** Error banner (e.g. a translation-provider failure), shown as a danger alert. */
+    public ?string $error = null;
+
     // ── Add / edit question form ─────────────────────────────────────────
     public bool $showAddForm = false;
 
@@ -321,6 +324,7 @@ class QuestionsManager extends Component
 
         try {
             TranslateAssessmentQuestion::dispatchSync($questionId, $locale ? [$locale] : null, true);
+            $this->error = null;
             $this->notice = __('course::text.translation_updated');
 
             // If a locale's edit panel is open and we just refreshed it, reload the
@@ -330,12 +334,91 @@ class QuestionsManager extends Component
                 $this->startEditTranslation($questionId, $this->txLocale);
             }
         } catch (\Throwable $e) {
-            // handle() already marked the affected locale row 'failed'; surface it.
+            // handle() already marked the affected locale row 'failed'; surface the
+            // actual reason (rate limit, quota, auth, …) to the admin.
             report($e);
-            $this->notice = __('course::text.translation_failed_notice');
+            $this->notice = null;
+            $this->error = $this->friendlyTranslationError($e->getMessage());
+            $this->dispatch('translation-error');
         }
 
         unset($this->quiz); // bust the computed cache so the new text renders now
+    }
+
+    /**
+     * Translate every question in this quiz into all configured target locales.
+     * Non-forced: it fills in missing/outdated translations and leaves ones that
+     * are already up to date or hand-edited by an admin untouched (so repeat runs
+     * are cheap and manual edits are preserved). Runs synchronously like the
+     * per-question button — no queue worker needed; use that button to force a
+     * re-translate of a single question.
+     */
+    public function retranslateAll(): void
+    {
+        $ids = $this->quiz->questions->pluck('id');
+        $failed = 0;
+        $firstError = null;
+
+        foreach ($ids as $id) {
+            try {
+                TranslateAssessmentQuestion::dispatchSync($id, null, false);
+            } catch (\Throwable $e) {
+                report($e);
+                $failed++;
+                $firstError ??= $e->getMessage();
+            }
+        }
+
+        unset($this->quiz); // bust the computed cache so the new badges/panels render
+
+        if ($failed === 0) {
+            $this->error = null;
+            $this->notice = __('course::text.translate_all_done', ['count' => $ids->count()]);
+
+            return;
+        }
+
+        // Surface the count plus the actual provider reason for the failures.
+        $this->notice = null;
+        $this->error = __('course::text.translate_all_partial', ['ok' => $ids->count() - $failed, 'failed' => $failed])
+            . ' ' . $this->friendlyTranslationError((string) $firstError);
+        $this->dispatch('translation-error');
+    }
+
+    /**
+     * Condense a raw translation-provider exception message into a short, admin
+     * friendly line. Detects the common cases (rate limit / quota, auth) and
+     * otherwise returns a trimmed one-liner of the provider's own message.
+     */
+    private function friendlyTranslationError(string $raw): string
+    {
+        $lc = strtolower($raw);
+
+        // Transport failure — the translation server (e.g. a local Ollama) is
+        // down, on the wrong host, or otherwise unreachable.
+        if (str_contains($lc, 'could not connect') || str_contains($lc, 'failed to connect')
+            || str_contains($lc, "couldn't connect") || str_contains($lc, 'connection refused')
+            || str_contains($lc, 'connection timed out') || str_contains($lc, 'curl error 7')
+            || str_contains($lc, 'curl error 28')) {
+            return __('course::text.translation_error_unreachable');
+        }
+
+        if (str_contains($raw, '(429)') || str_contains($lc, 'resource_exhausted')
+            || str_contains($lc, 'quota') || str_contains($lc, 'rate limit')) {
+            if (preg_match('/retry in ([\d.]+)s/i', $raw, $m) || preg_match('/"retryDelay":\s*"(\d+)s"/', $raw, $m)) {
+                return __('course::text.translation_error_rate_limit_retry', ['seconds' => (int) round((float) $m[1])]);
+            }
+
+            return __('course::text.translation_error_rate_limit');
+        }
+
+        if (str_contains($raw, '(401)') || str_contains($raw, '(403)')
+            || str_contains($lc, 'permission_denied') || str_contains($lc, 'unauthenticated')
+            || str_contains($lc, 'api key') || str_contains($lc, 'api_key')) {
+            return __('course::text.translation_error_auth');
+        }
+
+        return \Illuminate\Support\Str::limit(trim((string) preg_replace('/\s+/', ' ', $raw)), 200);
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────

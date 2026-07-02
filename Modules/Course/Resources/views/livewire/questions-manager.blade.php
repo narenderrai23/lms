@@ -2,6 +2,9 @@
     $questions = $quiz->questions;
     $total = $questions->count();
     $perAttempt = $quiz->question_count ? min($quiz->question_count, $total) : $total;
+    // Translation is offered only when it's enabled and target locales are configured.
+    $canTranslate = config('assessment.translation.enabled', true)
+        && count((array) config('assessment.translation.locales', [])) > 0;
     $tiles = [
         ['label' => __('course::text.total_questions'), 'value' => $total, 'icon' => 'ti ti-help-circle', 'accent' => '#6366f1', 'bg' => '#eef2ff'],
         ['label' => __('course::text.per_attempt'), 'value' => $perAttempt, 'icon' => 'ti ti-dice', 'accent' => '#f97316', 'bg' => '#fff7ed'],
@@ -18,6 +21,31 @@
             <button type="button" class="btn-close" wire:click="$set('notice', null)"></button>
         </div>
     @endif
+
+    {{-- Translation (or other) error shown in a popup. Auto-opens when the
+         component dispatches 'translation-error'; wire:ignore.self lets Bootstrap
+         own the show/backdrop state while Livewire still refreshes the message. --}}
+    <div class="modal fade" id="qbankErrorModal" tabindex="-1" aria-labelledby="qbankErrorModalLabel"
+        aria-hidden="true" wire:ignore.self
+        x-data
+        x-on:translation-error.window="window.bootstrap && window.bootstrap.Modal.getOrCreateInstance($el).show()">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-danger">
+                <div class="modal-header bg-danger-subtle">
+                    <h5 class="modal-title text-danger d-flex align-items-center gap-2" id="qbankErrorModalLabel">
+                        <i class="ti ti-alert-triangle"></i> @lang('course::text.translation_failed_title')
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@lang('Close')"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">{{ $error }}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@lang('Close')</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- ── Quiz hero ──────────────────────────────────────────────────── --}}
     <div class="card overflow-hidden mt-3 qbank-hero">
@@ -40,6 +68,19 @@
                 <button class="btn btn-outline-light d-inline-flex align-items-center gap-1" type="button" wire:click="startImport">
                     <i class="ti ti-file-upload"></i> @lang('course::text.import_questions')
                 </button>
+                @if ($total > 0 && $canTranslate)
+                    <button class="btn btn-outline-light d-inline-flex align-items-center gap-1" type="button"
+                        wire:click="retranslateAll"
+                        wire:confirm="{{ __('course::text.translate_all_confirm') }}"
+                        wire:loading.attr="disabled" wire:target="retranslateAll">
+                        <span wire:loading.remove wire:target="retranslateAll">
+                            <i class="ti ti-language"></i> @lang('course::text.translate_all')
+                        </span>
+                        <span wire:loading wire:target="retranslateAll">
+                            <span class="spinner-border spinner-border-sm"></span> @lang('course::text.translate_all')
+                        </span>
+                    </button>
+                @endif
                 @if ($total > 0)
                     <a href="{{ route('backend.courses.quizzes.questions.export', [$course->id, $quiz->id]) }}"
                         class="btn btn-outline-light d-inline-flex align-items-center gap-1">

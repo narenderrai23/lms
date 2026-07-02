@@ -30,6 +30,17 @@ class TranslatorFactory
                 (string) config('assessment.translation.gemini.model', 'gemini-2.5-flash'),
             )),
             'google' => self::withKey('google', fn (string $key) => new GoogleTranslator($key)),
+            // Local Ollama server — no API key required.
+            'ollama' => new OllamaTranslator(
+                (string) config('assessment.translation.ollama.endpoint', 'http://localhost:11434'),
+                (string) config('assessment.translation.ollama.model', 'llama3.1'),
+                (int) config('assessment.translation.ollama.timeout', 120),
+            ),
+            'openrouter' => self::withKey('openrouter', fn (string $key) => new OpenRouterTranslator(
+                $key,
+                (string) config('assessment.translation.openrouter.model', 'openai/gpt-4o'),
+                (string) config('assessment.translation.openrouter.endpoint', 'https://openrouter.ai/api/v1'),
+            )),
             default => throw new InvalidArgumentException("Unknown translation driver [{$driver}]."),
         };
     }

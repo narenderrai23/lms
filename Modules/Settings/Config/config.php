@@ -15,7 +15,7 @@ return [
                     'label' => 'App Name', // you know what label it is
                     'rules' => 'required|min:2|max:50', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'Laravel Starter', // default value if you want
+                    'value' => 'VIBES', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -24,7 +24,7 @@ return [
                     'label' => 'App Description', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'Laravel Starter is a CMS like modular starter application project built with Laravel. This starter project can be used as a foundation to build your own projects.', // default value if you want
+                    'value' => 'VIBES, a venture by the Alankar Group, has been redefining beauty and wellness since 2005. India\'s most trusted and advanced wellness & beauty chain, offering personalized slimming, skin, hair and laser transformations with globally advanced technologies and expert care under one roof.', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -33,7 +33,7 @@ return [
                     'label' => 'Footer Text', // you know what label it is
                     'rules' => 'required|min:2', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '<a href="https://github.com/nasirkhan/laravel-starter/" class="text-muted">Built with ♥ from Bangladesh</a>', // default value if you want
+                    'value' => 'Copyright © 2026 <a href="https://www.vibes.in/" class="text-muted">Vibes Healthcare Limited</a>. All rights reserved.', // default value if you want
                 ],
                 [
                     'type' => 'checkbox', // input fields type
@@ -82,7 +82,7 @@ return [
                     'label' => 'Email', // you know what label it is
                     'rules' => 'required|email', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'info@example.com', // default value if you want
+                    'value' => 'customercare@vibes.co.in', // default value if you want
                 ],
             ],
 
@@ -114,7 +114,7 @@ return [
                     'label' => 'Website URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'https://nasirkhn.com', // default value if you want
+                    'value' => 'https://www.vibes.in', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -123,7 +123,7 @@ return [
                     'label' => 'Facebook Page URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '#', // default value if you want
+                    'value' => 'https://www.facebook.com/Vibeshealthcare', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -132,7 +132,7 @@ return [
                     'label' => 'Twitter Profile URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'https://twitter.com/nasirkhansaikat', // default value if you want
+                    'value' => '#', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -141,7 +141,7 @@ return [
                     'label' => 'Instagram Account URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'https://www.instagram.com/nasirkhansaikat', // default value if you want
+                    'value' => 'https://www.instagram.com/vibeshealthcare/', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -150,7 +150,7 @@ return [
                     'label' => 'Youtube Channel URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'https://www.youtube.com/@nasirkhan', // default value if you want
+                    'value' => 'https://www.youtube.com/user/vibeshealthcare', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -159,7 +159,7 @@ return [
                     'label' => 'LinkedIn URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '#', // default value if you want
+                    'value' => 'https://www.linkedin.com/company/vibes-healthcare-ltd./', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -168,7 +168,7 @@ return [
                     'label' => 'WhatsApp URL', // you know what label it is
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '#', // default value if you want
+                    'value' => 'https://api.whatsapp.com/send?phone=919999999552', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -178,6 +178,33 @@ return [
                     'rules' => 'nullable|max:191', // validation rule of laravel
                     'class' => '', // any class for input
                     'value' => '#', // default value if you want
+                ],
+                [
+                    'type' => 'text', // input fields type
+                    'data' => 'string', // data type, string, int, boolean
+                    'name' => 'pinterest_url', // unique name for field
+                    'label' => 'Pinterest URL', // you know what label it is
+                    'rules' => 'nullable|max:191', // validation rule of laravel
+                    'class' => '', // any class for input
+                    'value' => 'https://www.pinterest.com/vibeshealthcare/', // default value if you want
+                ],
+                [
+                    'type' => 'text', // input fields type
+                    'data' => 'string', // data type, string, int, boolean
+                    'name' => 'phone_number', // unique name for field
+                    'label' => 'Phone Number', // you know what label it is
+                    'rules' => 'nullable|max:191', // validation rule of laravel
+                    'class' => '', // any class for input
+                    'value' => '+91 9899886644', // default value if you want
+                ],
+                [
+                    'type' => 'text', // input fields type
+                    'data' => 'string', // data type, string, int, boolean
+                    'name' => 'address', // unique name for field
+                    'label' => 'Address', // you know what label it is
+                    'rules' => 'nullable|max:191', // validation rule of laravel
+                    'class' => '', // any class for input
+                    'value' => 'D-5, Hauz Khas, New Delhi-110016', // default value if you want
                 ],
             ],
 
@@ -195,7 +222,7 @@ return [
                     'label' => 'Meta Site Name', // you know what label it is
                     'rules' => 'required', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'Laravel Starter | An Awesome Laravel Starter Project', // default value if you want
+                    'value' => 'VIBES | Slimming, Beauty & Laser Clinic', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -204,7 +231,7 @@ return [
                     'label' => 'Meta Description', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'Laravel Starter is a CMS like modular starter application project built with latest Laravel. This starter project can be used as a foundation to build your own projects.', // default value if you want
+                    'value' => 'India\'s most trusted and advanced wellness & beauty chain since 2005. VIBES offers expert slimming, skin, hair and laser treatments across 32 clinics in India and Bangladesh, backed by 500+ certified professionals.', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -213,7 +240,7 @@ return [
                     'label' => 'Meta Keyword', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'Web Application, web app, Laravel, Laravel starter, Bootstrap, Admin, Template, Open Source, nasir khan saikat, nasirkhansaikat', // default value if you want
+                    'value' => 'VIBES, Vibes Healthcare, slimming clinic, weight loss, skin treatment, laser hair removal, hair treatment, CoolSculpting, body contouring, aesthetic clinic, beauty and wellness, Delhi, Kolkata, Bangalore, Hyderabad, Pune, Jaipur', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -222,7 +249,7 @@ return [
                     'label' => 'Meta Image', // you know what label it is
                     'rules' => 'required', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => 'img/default_banner.jpg', // default value if you want
+                    'value' => 'https://www.vibes.in/wp-content/uploads/2025/11/vibe-logo-blue-300x92.webp', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -231,7 +258,7 @@ return [
                     'label' => 'Meta Facebook App Id', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '569561286532601', // default value if you want
+                    'value' => '', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -240,7 +267,7 @@ return [
                     'label' => 'Meta Twitter Site Account', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '@nasirkhansaikat', // default value if you want
+                    'value' => '', // default value if you want
                 ],
                 [
                     'type' => 'text', // input fields type
@@ -249,7 +276,7 @@ return [
                     'label' => 'Meta Twitter Creator Account', // you know what label it is
                     'rules' => 'nullable', // validation rule of laravel
                     'class' => '', // any class for input
-                    'value' => '@nasirkhansaikat', // default value if you want
+                    'value' => '', // default value if you want
                 ],
             ],
         ],

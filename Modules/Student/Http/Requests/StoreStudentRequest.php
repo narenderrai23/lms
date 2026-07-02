@@ -28,8 +28,8 @@ class StoreStudentRequest extends FormRequest
             'email'         => ['required', 'email', 'max:255', 'unique:students,email'],
             'mobile'        => ['required', 'string', 'max:20'],
             // Regional / preferred language — optional, validated against the
-            // supported language codes on the Student model.
-            'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Student\Models\Student::LANGUAGES))],
+            // active language codes managed in the Language module.
+            'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Language\Models\Language::options()))],
             // Optional — admin may set a password manually, else it stays null.
             'password'      => ['nullable', 'string', 'min:8', 'confirmed'],
             // Optional profile image (create form).

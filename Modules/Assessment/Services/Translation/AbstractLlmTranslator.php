@@ -46,8 +46,8 @@ abstract class AbstractLlmTranslator implements Translator
 
     protected function systemPrompt(string $from, string $to): string
     {
-        $fromName = self::LANGUAGE_NAMES[$from] ?? $from;
-        $toName = self::LANGUAGE_NAMES[$to] ?? $to;
+        $fromName = $this->languageName($from);
+        $toName = $this->languageName($to);
 
         return 'You are a professional translator localising a multiple-choice assessment '
             ."question from {$fromName} to {$toName}.\n"
@@ -55,6 +55,27 @@ abstract class AbstractLlmTranslator implements Translator
             .'the JSON keys exactly as given. Preserve meaning over literal wording. Keep technical '
             .'terms, product names, units, numbers and any Latin-script acronyms intact. Do not add, '
             .'remove or reorder keys, and do not add commentary. Respond with ONLY the JSON object.';
+    }
+
+    /**
+     * Human-readable name for a locale code used in the prompt. Prefers the
+     * admin-managed Language table (single source of truth), falling back to the
+     * built-in map and finally the raw code — so the prompt stays sensible even
+     * before the table exists (early boot / tests) or for an unlisted code.
+     */
+    protected function languageName(string $code): string
+    {
+        if (class_exists(\Modules\Language\Models\Language::class)) {
+            try {
+                if ($name = \Modules\Language\Models\Language::nameFor($code)) {
+                    return $name;
+                }
+            } catch (\Throwable) {
+                // Table missing / DB error — fall through to the static map.
+            }
+        }
+
+        return self::LANGUAGE_NAMES[$code] ?? $code;
     }
 
     /**

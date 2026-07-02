@@ -8,5 +8,6 @@
     "Trainer": true,
     "Course": true,
     "MailManager": true,
-    "Assessment": true
+    "Assessment": true,
+    "Language": true
 }

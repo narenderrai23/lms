@@ -57,9 +57,14 @@
     </div>
 
     <div class="mt-2 d-flex gap-2">
-        <button type="submit" class="btn btn-primary btn-sm">
-            <i class="ti ti-device-floppy"></i> @lang('course::text.save_question')
+        <button type="submit" class="btn btn-primary btn-sm" wire:loading.attr="disabled" wire:target="{{ $submitAction }}">
+            <span wire:loading.remove wire:target="{{ $submitAction }}">
+                <i class="ti ti-device-floppy"></i> @lang('course::text.save_question')
+            </span>
+            <span wire:loading wire:target="{{ $submitAction }}">
+                <span class="spinner-border spinner-border-sm"></span> @lang('course::text.save_question')
+            </span>
         </button>
-        <button type="button" class="btn btn-light btn-sm" wire:click="cancelForm">@lang('Cancel')</button>
+        <button type="button" class="btn btn-light btn-sm" wire:click="cancelForm" wire:loading.attr="disabled" wire:target="{{ $submitAction }}">@lang('Cancel')</button>
     </div>
 </form>

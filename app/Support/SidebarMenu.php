@@ -340,6 +340,8 @@ class SidebarMenu
                     'submenu'    => [
                         ['title' => 'General Settings', 'icon' => 'ti ti-settings',    'route' => 'backend.settings.index',       'permission' => 'edit_settings'],
                         ['title' => 'Login Methods',    'icon' => 'ti ti-shield-lock', 'route' => 'backend.login-methods.index',  'permission' => 'edit_settings'],
+                        ['title' => 'Languages',        'icon' => 'ti ti-language',    'route' => 'backend.languages.index',      'permission' => 'view_languages'],
+                        ['title' => 'Translation',      'icon' => 'ti ti-language',    'route' => 'backend.translation-settings.index', 'permission' => 'edit_settings'],
                     ],
                 ],
                 [
