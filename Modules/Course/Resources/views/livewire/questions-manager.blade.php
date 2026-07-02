@@ -225,11 +225,10 @@
 
     {{-- ── Fixed right-edge tab → opens the Assessment Test switcher offcanvas ── --}}
     @if ($this->courseQuizzes->count() > 1)
-        <button class="btn btn-primary qbank-switcher qbank-switcher__btn" type="button"
+        <button class="btn btn-success qbank-switcher qbank-switcher__btn" type="button"
             data-bs-toggle="offcanvas" data-bs-target="#assessmentSwitcher" aria-controls="assessmentSwitcher"
             title="{{ __('course::text.switch_assessment') }}">
             <i class="ti ti-clipboard-list"></i>
-            <span class="qbank-switcher__label">@lang('course::text.switch_assessment')</span>
         </button>
 
         {{-- wire:ignore.self keeps Bootstrap in charge of the panel's show/backdrop
@@ -271,6 +270,18 @@
             </div>
         </div>
     @endif
+
+    {{-- ── Back-to-top floating button (shows after scrolling down) ─────── --}}
+    <button type="button"
+        x-data="{ shown: false }"
+        x-init="shown = window.scrollY > 300"
+        @scroll.window="shown = window.scrollY > 300"
+        x-show="shown" x-transition.opacity x-cloak
+        @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        class="btn btn-dark qbank-to-top"
+        title="{{ __('Back to top') }}" aria-label="{{ __('Back to top') }}">
+        <i class="ti ti-arrow-up"></i>
+    </button>
 </div>
 
 @push('after-styles')
@@ -288,13 +299,32 @@
            z-index sits below the offcanvas backdrop (1040) so the panel covers
            the tab when open. */
         .qbank-switcher.qbank-switcher__btn {
-            position: fixed; top: 50%; right: 0; transform: translateY(-50%); z-index: 1039;
-            display: flex; flex-direction: column; align-items: center; gap: .4rem;
+            position: fixed;
+            top: 46%;
+            right: 0;
+            transform: translateY(-50%);
+            z-index: 1039;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .4rem;
             padding: .85rem .5rem;
-            border-top-right-radius: 0; border-bottom-right-radius: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
             box-shadow: 0 8px 24px rgba(79, 70, 229, .35);
+            width: 47px;
         }
         .qbank-switcher__btn > i { font-size: 1.15rem; }
         .qbank-switcher__label { writing-mode: vertical-rl; text-orientation: mixed; font-size: .78rem; font-weight: 600; letter-spacing: .01em; }
+
+        /* Back-to-top floating button (bottom-right corner). */
+        [x-cloak] { display: none !important; }
+        .qbank-to-top {
+            position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 1039;
+            width: 44px; height: 44px; padding: 0; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+        }
+        .qbank-to-top > i { font-size: 1.2rem; }
     </style>
 @endpush
