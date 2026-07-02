@@ -14,6 +14,7 @@ use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\EnrollmentForm;
 use Modules\Course\Livewire\EnrollmentsManager;
 use Modules\Course\Livewire\ModulesManager;
+use Modules\Course\Livewire\QuestionsManager;
 use Modules\Course\Livewire\ReelsManager;
 use Modules\Course\Livewire\RetakesManager;
 use Symfony\Component\Finder\Finder;
@@ -59,6 +60,8 @@ class CourseServiceProvider extends ServiceProvider
         Livewire::component('course.enrollments-manager', EnrollmentsManager::class);
         // Version 1: full-page Livewire course editor.
         Livewire::component('course.course-show', CourseShow::class);
+        // Full-page Livewire question-bank manager (per Assessment Test).
+        Livewire::component('course.questions-manager', QuestionsManager::class);
 
         // register commands
         $this->registerCommands('\Modules\Course\Console\Commands');

@@ -4,6 +4,10 @@ namespace Modules\Assessment\Providers;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
+use Modules\Assessment\Models\AssessmentQuestion;
+use Modules\Assessment\Observers\AssessmentQuestionObserver;
+use Modules\Assessment\Services\Translation\Translator;
+use Modules\Assessment\Services\Translation\TranslatorFactory;
 use Symfony\Component\Finder\Finder;
 
 class AssessmentServiceProvider extends ServiceProvider
@@ -31,6 +35,9 @@ class AssessmentServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('Modules/Assessment/routes/web.php'));
         $this->loadMigrationsFrom(base_path('Modules/Assessment/database/migrations'));
 
+        // Auto-translate questions whenever their English content is written.
+        AssessmentQuestion::observe(AssessmentQuestionObserver::class);
+
         // register commands
         $this->registerCommands('\Modules\Assessment\Console\Commands');
     }
@@ -44,6 +51,9 @@ class AssessmentServiceProvider extends ServiceProvider
     {
         // Event Service Provider
         $this->app->register(EventServiceProvider::class);
+
+        // Provider-agnostic machine translator; driver chosen by config.
+        $this->app->bind(Translator::class, fn () => TranslatorFactory::make());
     }
 
     /**

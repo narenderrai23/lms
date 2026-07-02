@@ -22,12 +22,12 @@
             <label class="form-label">@lang('course::text.type')</label>
             {!! field_required('required') !!}
             <select wire:model="cType" class="form-select content-type-select">
-                <option value="video">@lang('course::text.type_video')</option>
-                <option value="reel">@lang('course::text.type_reel')</option>
-                <option value="audio">@lang('course::text.type_audio')</option>
-                <option value="pdf">@lang('course::text.type_pdf')</option>
-                <option value="mindmap">@lang('course::text.type_mindmap')</option>
-                <option value="notes">@lang('course::text.type_notes')</option>
+                <option value="video" @selected($cType === 'video')>@lang('course::text.type_video')</option>
+                <option value="reel" @selected($cType === 'reel')>@lang('course::text.type_reel')</option>
+                <option value="audio" @selected($cType === 'audio')>@lang('course::text.type_audio')</option>
+                <option value="pdf" @selected($cType === 'pdf')>@lang('course::text.type_pdf')</option>
+                <option value="mindmap" @selected($cType === 'mindmap')>@lang('course::text.type_mindmap')</option>
+                <option value="notes" @selected($cType === 'notes')>@lang('course::text.type_notes')</option>
             </select>
             @error('cType')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>
@@ -35,10 +35,10 @@
             <label class="form-label">@lang('course::text.source')</label>
             {!! field_required('required') !!}
             <select wire:model="cSource" class="form-select content-source-select">
-                <option value="upload">@lang('course::text.source_upload')</option>
-                <option value="vimeo" class="src-vimeo">@lang('course::text.source_vimeo')</option>
-                <option value="markmap" class="src-markmap">@lang('course::text.source_markmap')</option>
-                <option value="text" class="src-text">@lang('course::text.source_text')</option>
+                <option value="upload" @selected($cSource === 'upload')>@lang('course::text.source_upload')</option>
+                <option value="vimeo" class="src-vimeo" @selected($cSource === 'vimeo')>@lang('course::text.source_vimeo')</option>
+                <option value="markmap" class="src-markmap" @selected($cSource === 'markmap')>@lang('course::text.source_markmap')</option>
+                <option value="text" class="src-text" @selected($cSource === 'text')>@lang('course::text.source_text')</option>
             </select>
             @error('source')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>

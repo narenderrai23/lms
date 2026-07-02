@@ -2,16 +2,9 @@
 
 @section('title', $enrollment->course->title)
 
-@php
-    $contentIcons = [
-        'video'   => 'ti-player-play',
-        'reel'    => 'ti-movie',
-        'pdf'     => 'ti-file-text',
-        'mindmap' => 'ti-sitemap',
-        'audio'   => 'ti-volume',
-        'notes'   => 'ti-file-text',
-    ];
+@use('Modules\Course\Enums\ContentType')
 
+@php
     $totalContents    = $modules->sum(fn ($m) => $m->contents->count());
     $releasedContents = $modules->sum(fn ($m) => $m->unlocked ? $m->contents->where('released', true)->count() : 0);
     $pct = $totalContents > 0 ? round($releasedContents / $totalContents * 100) : 0;
@@ -82,7 +75,7 @@
 
             @forelse ($module->contents as $content)
                 <div class="lms-lesson">
-                    <div class="lic"><i class="ti {{ $contentIcons[$content->type] ?? 'ti-file' }}"></i></div>
+                    <div class="lic"><i class="{{ ContentType::iconFor($content->type) }}"></i></div>
                     <div>
                         <div class="ltitle">{{ $content->title }}</div>
                         <div class="lmeta">

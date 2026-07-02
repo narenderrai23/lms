@@ -2,16 +2,7 @@
 
 @section('title', $module->title)
 
-@php
-    $contentIcons = [
-        'video'   => 'ti-player-play',
-        'reel'    => 'ti-movie',
-        'pdf'     => 'ti-file-text',
-        'mindmap' => 'ti-sitemap',
-        'audio'   => 'ti-volume',
-        'notes'   => 'ti-file-text',
-    ];
-@endphp
+@use('Modules\Course\Enums\ContentType')
 
 @section('content')
 
@@ -33,7 +24,7 @@
     <div class="lms-module">
         @forelse ($contents as $content)
             <div class="lms-lesson animate-fade-up" style="animation-delay: {{ $loop->index * 60 }}ms">
-                <div class="lic"><i class="ti {{ $contentIcons[$content->type] ?? 'ti-file' }}"></i></div>
+                <div class="lic"><i class="{{ ContentType::iconFor($content->type) }}"></i></div>
                 <div>
                     <div class="ltitle">{{ $content->title }}</div>
                     <div class="lmeta">{{ ucfirst($content->type) }} · {{ __('Day') }} {{ $content->release_day }}</div>

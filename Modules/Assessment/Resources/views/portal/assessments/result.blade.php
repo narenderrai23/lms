@@ -62,22 +62,37 @@
     <div class="space-y-4">
         <h2 class="text-lg font-bold text-slate-900 text-ink">{{ __('Review answers') }}</h2>
 
+        {{-- English (source) is shown first, the student's preferred-language
+             translation below it — only when they differ. --}}
+        @php $bilingual = $locale !== (string) config('assessment.translation.source', 'en'); @endphp
+
         @foreach ($attempt->answers as $i => $answer)
             @php $question = $answer->question; @endphp
             @continue(! $question)
+            @php
+                $localized = $question->localized($locale);
+                $english   = $question->options();
+            @endphp
             <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 animate-fade-up" style="animation-delay: {{ min($i * 40, 360) }}ms">
                 <div class="flex gap-3 mb-4">
                     <span class="shrink-0 grid place-items-center w-7 h-7 rounded-full text-sm font-bold {{ $answer->is_correct ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }}">
                         <i class="ti {{ $answer->is_correct ? 'ti-check' : 'ti-x' }}"></i>
                     </span>
-                    <p class="font-semibold text-slate-900 dark:text-white pt-0.5">{{ $i + 1 }}. {{ $question->question }}</p>
+                    <div class="pt-0.5">
+                        <p class="font-semibold text-slate-900 dark:text-white">{{ $i + 1 }}. {{ $question->question }}</p>
+                        @if ($bilingual && $localized->question !== $question->question)
+                            <p class="mt-0.5 text-sm font-medium text-slate-500 dark:text-slate-400">{{ $localized->question }}</p>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="space-y-2 pl-10">
-                    @foreach ($question->options() as $letter => $text)
+                    @foreach ($english as $letter => $text)
                         @php
                             $isCorrect  = strtoupper((string) $question->correct_option) === $letter;
                             $isSelected = strtoupper((string) $answer->selected_option) === $letter;
+                            $textTr     = ($bilingual && ($localized->options[$letter] ?? null) !== $text)
+                                ? ($localized->options[$letter] ?? null) : null;
                         @endphp
                         <div @class([
                             'flex items-center gap-3 p-3 rounded-xl border',
@@ -86,7 +101,12 @@
                             'border-slate-200 dark:border-slate-700' => ! $isCorrect && ! $isSelected,
                         ])>
                             <span class="shrink-0 w-6 h-6 grid place-items-center rounded-full border text-xs font-bold {{ $isCorrect ? 'border-emerald-400 text-emerald-600' : ($isSelected ? 'border-rose-400 text-rose-600' : 'border-slate-300 text-slate-400') }}">{{ $letter }}</span>
-                            <span class="text-slate-700 dark:text-slate-300 flex-1">{{ $text }}</span>
+                            <span class="text-slate-700 dark:text-slate-300 flex-1">
+                                <span class="block">{{ $text }}</span>
+                                @if ($textTr)
+                                    <span class="block text-sm text-slate-500 dark:text-slate-400">{{ $textTr }}</span>
+                                @endif
+                            </span>
                             @if ($isCorrect)
                                 <span class="text-xs font-semibold text-emerald-600">{{ __('Correct answer') }}</span>
                             @elseif ($isSelected)
@@ -103,6 +123,9 @@
                     <div class="mt-4 ml-10 p-4 rounded-xl bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700">
                         <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">{{ __('Explanation') }}</p>
                         <p class="text-sm text-slate-600 dark:text-slate-300">{{ $question->explanation }}</p>
+                        @if ($bilingual && $localized->explanation !== $question->explanation)
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ $localized->explanation }}</p>
+                        @endif
                     </div>
                 @endif
             </div>

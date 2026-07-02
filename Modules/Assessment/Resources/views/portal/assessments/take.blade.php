@@ -6,13 +6,32 @@
     // Question set for the client wizard. Correct option + explanation are
     // included so each answer can be revealed immediately; the final score is
     // still graded server-side on submit.
-    $quizData = $questions->map(fn ($q) => [
-        'id'          => $q->id,
-        'question'    => $q->question,
-        'options'     => $q->displayOptions->values(),
-        'correct'     => strtoupper((string) $q->correct_option),
-        'explanation' => $q->explanation,
-    ])->values();
+    //
+    // Bilingual display: the English (source) text is shown first, with the
+    // student's preferred-language translation below it. The `*_tr` fields are
+    // null when the student prefers English or a question has no translation
+    // (localized() falls back to English), so no line is ever duplicated.
+    $source = (string) config('assessment.translation.source', 'en');
+    $bilingual = $locale !== $source;
+
+    $quizData = $questions->map(function ($q) use ($locale, $bilingual) {
+        $loc     = $q->localized($locale);
+        $english = $q->options(); // letter => English text
+
+        return [
+            'id'             => $q->id,
+            'question_en'    => $q->question,
+            'question_tr'    => ($bilingual && $loc->question !== $q->question) ? $loc->question : null,
+            'options'        => $q->displayOptions->map(fn ($o) => [
+                'letter'  => $o['letter'],
+                'text_en' => $english[$o['letter']] ?? $o['text'],
+                'text_tr' => ($bilingual && $o['text'] !== ($english[$o['letter']] ?? null)) ? $o['text'] : null,
+            ])->values(),
+            'correct'        => strtoupper((string) $q->correct_option),
+            'explanation_en' => $q->explanation,
+            'explanation_tr' => ($bilingual && $loc->explanation !== $q->explanation) ? $loc->explanation : null,
+        ];
+    })->values();
 @endphp
 
 @section('content')
@@ -49,7 +68,11 @@
     {{-- Current question --}}
     <template x-if="current">
         <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
-            <p class="font-semibold text-lg text-slate-900 dark:text-white mb-5" x-text="current.question"></p>
+            <div class="mb-5">
+                <p class="font-semibold text-lg text-slate-900 dark:text-white" x-text="current.question_en"></p>
+                <p class="mt-1 text-base font-medium text-slate-500 dark:text-slate-400"
+                   x-show="current.question_tr" x-text="current.question_tr"></p>
+            </div>
 
             <div class="space-y-3">
                 <template x-for="option in current.options" :key="option.letter">
@@ -62,7 +85,11 @@
                             <template x-if="revealed && option.letter === selected && option.letter !== current.correct"><i class="ti ti-x"></i></template>
                             <template x-if="!(revealed && (option.letter === current.correct || option.letter === selected))"><span x-text="option.letter"></span></template>
                         </span>
-                        <span class="text-slate-700 dark:text-slate-200 pt-0.5" x-text="option.text"></span>
+                        <span class="pt-0.5">
+                            <span class="block text-slate-700 dark:text-slate-200" x-text="option.text_en"></span>
+                            <span class="block text-sm text-slate-500 dark:text-slate-400"
+                                  x-show="option.text_tr" x-text="option.text_tr"></span>
+                        </span>
                     </button>
                 </template>
             </div>
@@ -75,10 +102,12 @@
                         <i class="ti" :class="selected === current.correct ? 'ti-circle-check' : 'ti-circle-x'"></i>
                         <span x-text="selected === current.correct ? '{{ __('Correct!') }}' : '{{ __('Incorrect') }}'"></span>
                     </div>
-                    <template x-if="current.explanation">
+                    <template x-if="current.explanation_en">
                         <div class="mt-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700">
                             <p class="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-1">{{ __('Explanation') }}</p>
-                            <p class="text-sm text-slate-600 dark:text-slate-300" x-text="current.explanation"></p>
+                            <p class="text-sm text-slate-600 dark:text-slate-300" x-text="current.explanation_en"></p>
+                            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400"
+                               x-show="current.explanation_tr" x-text="current.explanation_tr"></p>
                         </div>
                     </template>
                 </div>

@@ -17,28 +17,7 @@
     'reactive' => false, // kept for back-compat; wire:navigate now handles SPA nav.
 ])
 
-@php
-    // Lesson-type → full Tabler icon class.
-    $contentIcons = [
-        'video'   => 'ti ti-player-play',
-        'reel'    => 'ti ti-movie',
-        'audio'   => 'ti ti-volume',
-        'pdf'     => 'ti ti-file-text',
-        'mindmap' => 'ti ti-sitemap',
-        'notes'   => 'ti ti-file-text',
-    ];
-
-        // Type → accent colour for the content row icon chip.
-    $contentColors = [
-        'video'   => '#6366f1',
-        'reel'    => '#ec4899',
-        'audio'   => '#f59e0b',
-        'pdf'     => '#ef4444',
-        'mindmap' => '#10b981',
-        'notes'   => '#0ea5e9',
-    ];
-
-@endphp
+@use('Modules\Course\Enums\ContentType')
 
 <aside class="lms-content-nav animate-fade-up" style="animation-delay: 120ms">
     <div class="lms-nav-head">
@@ -61,14 +40,14 @@
                     @foreach ($m->contents as $c)
                         @continue($c->type === 'reel') {{-- reels live in their own card, not the outline --}}
                         @php $isCurrent = $c->id === $content->id; @endphp
-                        @php $accent = $contentColors[$c->type] ?? '#64748b'; @endphp
+                        @php $accent = ContentType::colorFor($c->type); @endphp
                         @if ($c->released)
                             <a href="{{ route('student.portal.courses.content', [$enrollment->course_id, $m->id, $c->id]) }}"
                                wire:navigate.hover
                                wire:key="lesson-{{ $c->id }}"
                                class="lms-nav-lesson {{ $isCurrent ? 'is-active' : '' }}">
                                 <span class="content-row__icon" style="background:{{ $accent }}1a;color:{{ $accent }};flex: 0 0 22px;height: 22px;display: grid;place-items: center;border-radius: 6px;font-size: 12px;font-weight: 700;">
-                                    <i class="{{ $contentIcons[$c->type] ?? 'ti ti-file' }}"></i>
+                                    <i class="{{ ContentType::iconFor($c->type) }}"></i>
                                 </span>
                                 <span class="t">{{ $c->title }}</span>
                                 @if ($isCurrent)<i class="ti ti-player-play ms-auto"></i>@endif

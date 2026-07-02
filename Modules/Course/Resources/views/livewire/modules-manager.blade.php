@@ -1,13 +1,7 @@
+@use('Modules\Course\Enums\ContentType')
+
 @php
-    // Type → Tabler icon / accent colour (same mapping as the show page).
-    $contentIcons = [
-        'video' => 'ti ti-player-play', 'reel' => 'ti ti-movie', 'audio' => 'ti ti-volume',
-        'pdf' => 'ti ti-file-text', 'mindmap' => 'ti ti-sitemap', 'notes' => 'ti ti-file-text',
-    ];
-    $contentColors = [
-        'video' => '#6366f1', 'reel' => '#ec4899', 'audio' => '#f59e0b',
-        'pdf' => '#ef4444', 'mindmap' => '#10b981', 'notes' => '#0ea5e9',
-    ];
+    // Icons/colours come from the ContentType enum; only the byte formatter is local.
     $humanSize = function ($bytes) {
         if (!$bytes) return '—';
         $units = ['B', 'KB', 'MB', 'GB'];
@@ -211,7 +205,7 @@
                             <div class="p-3 contents-sortable"
                                 data-reorder-url="{{ route('backend.courses.modules.contents.reorder', [$course->id, $courseModule->id]) }}">
                                 @forelse($courseModule->contents as $content)
-                                    @php $accent = $contentColors[$content->type] ?? '#64748b'; @endphp
+                                    @php $accent = ContentType::colorFor($content->type); @endphp
                                     <div class="content-item content-row" data-content-id="{{ $content->id }}"
                                         wire:key="content-{{ $content->id }}">
                                         <div class="d-flex justify-content-between align-items-center gap-2">
@@ -220,7 +214,7 @@
                                                     title="@lang('course::text.drag_to_reorder')"></i>
                                                 <span class="content-row__icon"
                                                     style="background:{{ $accent }}1a;color:{{ $accent }};">
-                                                    <i class="{{ $contentIcons[$content->type] ?? 'ti ti-file' }}"></i>
+                                                    <i class="{{ ContentType::iconFor($content->type) }}"></i>
                                                 </span>
                                                 <div class="min-w-0">
                                                     <div class="d-flex align-items-center flex-wrap gap-2">

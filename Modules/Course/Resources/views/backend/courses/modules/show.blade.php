@@ -50,16 +50,8 @@
 @endsection
 
 @php
-    // Type → Tabler icon (same mapping used on the course show page / student portal).
-    $contentIcons = [
-        'video'   => 'ti ti-player-play',
-        'reel'    => 'ti ti-movie',
-        'audio'   => 'ti ti-volume',
-        'pdf'     => 'ti ti-file-text',
-        'mindmap' => 'ti ti-sitemap',
-        'notes'   => 'ti ti-file-text',
-    ];
-
+    // Icons/colours for content rows now come from the ContentType enum (used by
+    // the content-manager partial). Only the byte formatter stays local.
     $humanSize = function ($bytes) {
         if (! $bytes) {
             return '—';
@@ -116,106 +108,22 @@
     </div>
 </div>
 
-{{-- ── Module contents ────────────────────────────────────────────── --}}
-<div class="card mt-3">
-    <x-backend.section-header :title="__('course::text.module_contents')" icon="ti ti-files" />
+{{-- ── Module contents: add / edit / preview / reorder / delete ─────────
+     Reuses the shared content-manager partial (same component the course
+     show + module edit pages use), so this page gets the Add Content form,
+     a per-row Edit form and the per-row Preview link for uploaded files. --}}
+@include('course::backend.courses.partials.content-manager', [
+    'course'       => $course,
+    'courseModule' => $courseModule,
+])
 
-    <div class="card-body">
-        @forelse($courseModule->contents as $content)
-            <div class="d-flex justify-content-between align-items-center py-2 border-bottom flex-wrap gap-2">
-                <div class="d-flex align-items-center">
-                    <span class="badge bg-light text-dark me-2">{{ $content->position }}</span>
-                    <span>
-                        <i class="{{ $contentIcons[$content->type] ?? 'ti ti-file' }}"></i>
-                        <strong class="ms-1">{{ $content->title }}</strong>
-                        <span class="badge bg-secondary ms-2">{{ ucfirst($content->type) }}</span>
-                        @if($content->source === 'vimeo')
-                            <span class="badge bg-primary ms-2"><i class="ti ti-brand-vimeo"></i> @lang('course::text.source_vimeo')</span>
-                        @endif
-                        <small class="text-muted ms-2">
-                            @lang('course::text.release_day'): {{ $content->release_day }}
-                            @if($content->source === 'vimeo')
-                                · <a href="{{ $content->external_url }}" target="_blank" rel="noopener">@lang('course::text.vimeo_url')</a>
-                            @else
-                                · {{ $humanSize($content->size_bytes) }}
-                            @endif
-                        </small>
-                    </span>
-                </div>
-
-                {{-- Inline Vimeo preview (Vimeo Player API) for video content. --}}
-                @if($content->type === 'video' && $content->source === 'vimeo' && $content->external_id)
-                    <button type="button" class="btn btn-sm btn-outline-primary admin-vimeo-toggle"
-                            data-vimeo-id="{{ $content->external_id }}">
-                        <i class="ti ti-player-play"></i> @lang('course::text.preview')
-                    </button>
-                    <div class="admin-vimeo-wrap w-100 mt-2" data-vimeo-id="{{ $content->external_id }}"
-                         style="display:none;max-width:640px;"></div>
-                @endif
-            </div>
-        @empty
-            <div class="alert alert-info mb-0">
-                <i class="ti ti-info-circle"></i> @lang('course::text.no_content')
-            </div>
-        @endforelse
-    </div>
-</div>
+@include('course::backend.courses.partials.markmap-modal')
 @endsection
 
 @push('after-styles')
-    {{-- Tailwind-style spin utility (the backend has no Tailwind). --}}
-    <style>
-        @keyframes animate-spin { to { transform: rotate(360deg); } }
-        .animate-spin { display: inline-block; animation: animate-spin 1s linear infinite; }
-    </style>
+    @include('course::backend.courses.partials.content-styles')
 @endpush
 
 @push('after-scripts')
-    {{-- Vimeo Player SDK (vendored) — drives the inline admin previews above. --}}
-    <script src="{{ asset('assets/plugins/vimeo/player.min.js') }}"></script>
-    <script>
-        (function () {
-            var LABEL_SHOW = @json(__('course::text.preview'));
-            var LABEL_HIDE = @json(__('course::text.hide_preview'));
-            var LABEL_BUSY = @json(__('course::text.processing'));
-
-            document.addEventListener('click', function (e) {
-                var btn = e.target.closest('.admin-vimeo-toggle');
-                if (!btn) { return; }
-
-                var row  = btn.closest('.border-bottom') || btn.parentElement;
-                var wrap = row.querySelector('.admin-vimeo-wrap');
-                if (!wrap) { return; }
-
-                if (wrap.style.display === 'none') {
-                    wrap.style.display = 'block';
-                    // Mount the Vimeo Player once, on first open.
-                    if (!wrap._player && window.Vimeo && Vimeo.Player) {
-                        // Processing state: spinner + disabled until the player is ready.
-                        btn.disabled = true;
-                        btn.innerHTML = '<i class="ti ti-loader-2 animate-spin"></i> ' + LABEL_BUSY;
-
-                        wrap._player = new Vimeo.Player(wrap, {
-                            id: parseInt(wrap.dataset.vimeoId, 10),
-                            responsive: true,
-                            byline: false, portrait: false, title: false,
-                            like: false, watch_later: false, share: false,
-                            vimeo_logo: false, chromecast: false,
-                        });
-
-                        wrap._player.ready().catch(function () {}).then(function () {
-                            btn.disabled = false;
-                            btn.innerHTML = '<i class="ti ti-player-pause"></i> ' + LABEL_HIDE;
-                        });
-                    } else {
-                        btn.innerHTML = '<i class="ti ti-player-pause"></i> ' + LABEL_HIDE;
-                    }
-                } else {
-                    wrap.style.display = 'none';
-                    if (wrap._player) { wrap._player.pause().catch(function () {}); }
-                    btn.innerHTML = '<i class="ti ti-player-play"></i> ' + LABEL_SHOW;
-                }
-            });
-        })();
-    </script>
+    @include('course::backend.courses.partials.content-scripts')
 @endpush

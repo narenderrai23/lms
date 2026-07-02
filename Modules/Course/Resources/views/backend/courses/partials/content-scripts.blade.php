@@ -71,6 +71,27 @@
             });
         }
 
+        // ── Content preview popup ─────────────────────────────────────────
+        // Point the modal iframe at the standalone preview page on open, and
+        // reset it on close so any playing video/audio stops immediately.
+        var previewModal = document.getElementById('contentPreviewModal');
+        if (previewModal) {
+            var previewFrame = previewModal.querySelector('.content-preview-frame');
+            var previewTitle = previewModal.querySelector('.content-preview-title');
+
+            previewModal.addEventListener('show.bs.modal', function(e) {
+                var btn = e.relatedTarget;
+                if (!btn) return;
+                if (previewFrame) previewFrame.src = btn.getAttribute('data-preview-url') || 'about:blank';
+                if (previewTitle) previewTitle.textContent =
+                    btn.getAttribute('data-preview-title') || previewTitle.textContent;
+            });
+
+            previewModal.addEventListener('hidden.bs.modal', function() {
+                if (previewFrame) previewFrame.src = 'about:blank';
+            });
+        }
+
         // ── Content within each module ────────────────────────────────────
         if (window.Sortable) {
             document.querySelectorAll('.contents-sortable').forEach(function(listEl) {

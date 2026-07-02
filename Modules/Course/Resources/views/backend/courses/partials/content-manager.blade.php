@@ -3,9 +3,10 @@
     per-row inline edit form. Drives the same .content-* classes the shared
     upload/type-toggle/markmap scripts hook into (see partials/content-scripts).
 
-    Expects: $course, $courseModule and the $contentIcons / $contentColors /
-    $humanSize helpers defined by the host view's @php block.
+    Expects: $course, $courseModule and the $humanSize helper defined by the host
+    view's @php block. Icons/colours come from the ContentType enum.
 --}}
+@use('Modules\Course\Enums\ContentType')
 <div class="card mt-3" id="module-contents">
     <x-backend.section-header :title="__('course::text.module_contents')" icon="ti ti-files">
         <button class="btn btn-success btn-sm" type="button" data-bs-toggle="collapse"
@@ -102,19 +103,20 @@
     <div class="p-3 contents-sortable"
         data-reorder-url="{{ route('backend.courses.modules.contents.reorder', [$course->id, $courseModule->id]) }}">
         @forelse($courseModule->contents as $content)
+            @php $accent = ContentType::colorFor($content->type); @endphp
             <div class="content-item content-row" data-content-id="{{ $content->id }}">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <div class="d-flex align-items-center min-w-0">
                         <i class="ti ti-grip-vertical content-drag-handle" role="button"
                             title="@lang('course::text.drag_to_reorder')"></i>
-                        <span class="content-row__icon" style="background:{{ $contentColors[$content->type] ?? '#64748b' }}1a;color:{{ $contentColors[$content->type] ?? '#64748b' }};">
-                            <i class="{{ $contentIcons[$content->type] ?? 'ti ti-file' }}"></i>
+                        <span class="content-row__icon" style="background:{{ $accent }}1a;color:{{ $accent }};">
+                            <i class="{{ ContentType::iconFor($content->type) }}"></i>
                         </span>
                         <div class="min-w-0">
                             <div class="d-flex align-items-center flex-wrap gap-2">
                                 <strong class="text-truncate">{{ $content->title }}</strong>
                                 <span class="badge content-type-badge"
-                                    style="background:{{ $contentColors[$content->type] ?? '#64748b' }}1a;color:{{ $contentColors[$content->type] ?? '#64748b' }};">{{ ucfirst($content->type) }}</span>
+                                    style="background:{{ $accent }}1a;color:{{ $accent }};">{{ ucfirst($content->type) }}</span>
                                 @if ($content->source === 'vimeo')
                                     <span class="badge bg-primary-subtle text-primary"><i class="ti ti-brand-vimeo"></i>
                                         @lang('course::text.source_vimeo')</span>
@@ -133,6 +135,15 @@
                         </div>
                     </div>
                     <div class="d-flex gap-1 flex-shrink-0">
+                        @if ($content->source === 'upload' && $content->storage_path)
+                            <button class="btn btn-outline-secondary btn-sm content-preview-btn" type="button"
+                                data-bs-toggle="modal" data-bs-target="#contentPreviewModal"
+                                data-preview-url="{{ route('backend.courses.modules.contents.preview', [$course->id, $courseModule->id, $content->id]) }}"
+                                data-preview-title="{{ $content->title }}"
+                                title="{{ __('course::text.preview') }}">
+                                <i class="ti ti-eye"></i>
+                            </button>
+                        @endif
                         <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse"
                             data-bs-target="#edit-content-{{ $content->id }}"
                             title="{{ __('course::text.edit_content') }}">
@@ -197,11 +208,12 @@
                                     <div class="content-uppy"></div>
                                     @if ($content->source === 'upload' && $content->storage_path)
                                         <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
-                                            <a href="{{ route('backend.courses.modules.contents.preview', [$course->id, $courseModule->id, $content->id]) }}"
-                                                target="_blank" rel="noopener"
-                                                class="btn btn-outline-secondary btn-sm">
+                                            <button type="button" class="btn btn-outline-secondary btn-sm content-preview-btn"
+                                                data-bs-toggle="modal" data-bs-target="#contentPreviewModal"
+                                                data-preview-url="{{ route('backend.courses.modules.contents.preview', [$course->id, $courseModule->id, $content->id]) }}"
+                                                data-preview-title="{{ $content->title }}">
                                                 <i class="ti ti-eye"></i> @lang('course::text.preview')
-                                            </a>
+                                            </button>
                                             <small class="text-muted">@lang('course::text.keep_file_hint')</small>
                                         </div>
                                     @endif
@@ -256,5 +268,24 @@
         @empty
             <p class="text-muted mb-0">@lang('course::text.no_content')</p>
         @endforelse
+    </div>
+</div>
+
+{{-- Shared content preview popup. The .content-preview-btn buttons above set the
+     iframe src (to the self-contained preview page) via content-scripts. --}}
+<div class="modal fade" id="contentPreviewModal" tabindex="-1" aria-labelledby="contentPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h5 class="modal-title" id="contentPreviewModalLabel">
+                    <i class="ti ti-eye me-1"></i> <span class="content-preview-title">@lang('course::text.preview')</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@lang('Close')"></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe class="content-preview-frame" src="about:blank" title="@lang('course::text.preview')"
+                    style="width:100%;height:80vh;border:0;display:block;"></iframe>
+            </div>
+        </div>
     </div>
 </div>

@@ -13,6 +13,7 @@ use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseShow;
+use Modules\Course\Livewire\QuestionsManager;
 
 // ── Student-facing course portal ──────────────────────────────────────
 Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'auth.guard:student'])->group(function () {
@@ -117,21 +118,14 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::delete('courses/{course}/quizzes/{quiz}', [CourseAssessmentsController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber('quiz')->name('courses.quizzes.destroy');
 
-    // Assessment Test questions (manual bank management).
-    Route::get('courses/{course}/quizzes/{quiz}/questions', [AssessmentQuestionsController::class, 'index'])
-        ->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.index');
-    Route::post('courses/{course}/quizzes/{quiz}/questions', [AssessmentQuestionsController::class, 'store'])
-        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.store');
+    // Assessment Test question bank — add/edit/delete/import + per-language
+    // translation review are handled by the full-page Livewire QuestionsManager
+    // (route registered in the non-namespaced group below). These two remain
+    // plain controller endpoints because they stream file downloads.
     Route::get('courses/{course}/quizzes/{quiz}/questions/import/template', [AssessmentQuestionsController::class, 'importTemplate'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.import-template');
-    Route::post('courses/{course}/quizzes/{quiz}/questions/import', [AssessmentQuestionsController::class, 'import'])
-        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.import');
     Route::get('courses/{course}/quizzes/{quiz}/questions/export', [AssessmentQuestionsController::class, 'export'])
-        ->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.export');
-    Route::put('courses/{course}/quizzes/{quiz}/questions/{question}', [AssessmentQuestionsController::class, 'update'])
-        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.update');
-    Route::delete('courses/{course}/quizzes/{quiz}/questions/{question}', [AssessmentQuestionsController::class, 'destroy'])
-        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->name('courses.quizzes.questions.destroy');
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.export');
 
     // Assessment Test retake grants (admin).
     Route::post('courses/{course}/quiz-retakes', [AssessmentRetakesController::class, 'store'])
@@ -212,4 +206,11 @@ Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_back
     // Classic controller-rendered page (view_backend), kept for reference/comparison.
     Route::get('courses/{course}/classic', [BackendCoursesController::class, 'show'])
         ->whereNumber('course')->name('courses.show-classic');
+
+    // Full-page Livewire question-bank manager (replaces the controller page).
+    // Registered here (not the namespaced backend group) so the component class
+    // route action isn't prefixed with the controller namespace.
+    Route::get('courses/{course}/quizzes/{quiz}/questions', QuestionsManager::class)
+        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])
+        ->name('courses.quizzes.questions.index');
 });

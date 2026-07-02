@@ -169,6 +169,9 @@
 
         typeSelect.addEventListener('change', sync);
         if (source) source.addEventListener('change', sync);
+        // Expose sync so initAll() can re-assert visibility after a Livewire
+        // morph resets the wraps' inline display styles to their defaults.
+        form._lmsSync = sync;
         sync();
     }
 
@@ -249,10 +252,15 @@
 
     function initAll(root) {
         root.querySelectorAll('.lms-content-form').forEach(function (form) {
-            if (form._lmsInited) return;
-            form._lmsInited = true;
-            initTypeSource(form);
-            initUppy(form);
+            if (!form._lmsInited) {
+                form._lmsInited = true;
+                initTypeSource(form);
+                initUppy(form);
+            }
+            // Re-run the show/hide toggle on every pass so a Livewire re-render
+            // that reset the wraps' inline styles can't leave a vimeo/markmap/text
+            // content showing the file uploader.
+            if (form._lmsSync) form._lmsSync();
             updateSubmit(form);
         });
         initSortable(root);
@@ -261,6 +269,26 @@
 
     var root = $wire.$el;
     initAll(root);
+
+    // Per-module "Add Assessment Test" button (rendered in the modules list) →
+    // switch to the Assessments tab and open the Livewire create form with the
+    // module preselected. Delegated + guarded so it survives Livewire re-renders
+    // and binds only once across the page.
+    if (!window.__lmsAddAssessmentBound) {
+        window.__lmsAddAssessmentBound = true;
+        document.addEventListener('click', function (e) {
+            var link = e.target.closest('.js-add-assessment');
+            if (!link) return;
+            e.preventDefault();
+            var navBtn = document.querySelector('.nav-tabs [data-bs-target="#tab-assessments"]');
+            if (navBtn && window.bootstrap && window.bootstrap.Tab) {
+                window.bootstrap.Tab.getOrCreateInstance(navBtn).show();
+            }
+            if (window.Livewire) {
+                window.Livewire.dispatch('open-add-assessment', { moduleId: link.dataset.moduleId || null });
+            }
+        });
+    }
 
     // Re-wire after any Livewire re-render / wire:click-revealed form.
     var scheduled = false;

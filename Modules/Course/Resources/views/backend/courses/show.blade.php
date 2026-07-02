@@ -41,26 +41,6 @@
 @endsection
 
 @php
-    // Type → Tabler icon (same mapping used in the student portal).
-    $contentIcons = [
-        'video' => 'ti ti-player-play',
-        'reel' => 'ti ti-movie',
-        'audio' => 'ti ti-volume',
-        'pdf' => 'ti ti-file-text',
-        'mindmap' => 'ti ti-sitemap',
-        'notes' => 'ti ti-file-text',
-    ];
-
-    // Type → accent colour for the content row icon chip.
-    $contentColors = [
-        'video' => '#6366f1',
-        'reel' => '#ec4899',
-        'audio' => '#f59e0b',
-        'pdf' => '#ef4444',
-        'mindmap' => '#10b981',
-        'notes' => '#0ea5e9',
-    ];
-
     $humanSize = function ($bytes) {
         if (!$bytes) {
             return '—';
@@ -198,30 +178,9 @@
                     });
                 });
 
-                // Per-module "Add Assessment Test" buttons live outside .nav-tabs,
-                // so Bootstrap's data-api can't drive them. Forward each to the
-                // Assessments nav tab, open the create form and pre-select the module.
-                document.querySelectorAll('.js-add-assessment').forEach(function(link) {
-                    link.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        var navBtn = document.querySelector('.nav-tabs [data-bs-target="#tab-assessments"]');
-                        if (!navBtn) {
-                            return;
-                        }
-                        bootstrap.Tab.getOrCreateInstance(navBtn).show();
-                        history.replaceState(null, '', '#tab-assessments');
-
-                        var form = document.getElementById('add-quiz-form');
-                        if (form) {
-                            bootstrap.Collapse.getOrCreateInstance(form).show();
-                            var select = form.querySelector('select[name="course_module_id"]');
-                            if (select && link.dataset.moduleId) {
-                                select.value = link.dataset.moduleId;
-                            }
-                            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                    });
-                });
+                // The per-module "Add Assessment Test" buttons are handled by the
+                // Livewire modules-manager script (switch tab + dispatch the
+                // 'open-add-assessment' event to the Assessments manager).
 
                 // Re-open the tab named in the URL hash (e.g. #tab-students) on load.
                 if (location.hash) {

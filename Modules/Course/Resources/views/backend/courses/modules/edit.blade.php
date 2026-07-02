@@ -29,26 +29,8 @@
 @endsection
 
 @php
-    // Type → Tabler icon / accent colour for the content rows (mirrors the
-    // course show page so the manager looks identical in both places).
-    $contentIcons = [
-        'video' => 'ti ti-player-play',
-        'reel' => 'ti ti-movie',
-        'audio' => 'ti ti-volume',
-        'pdf' => 'ti ti-file-text',
-        'mindmap' => 'ti ti-sitemap',
-        'notes' => 'ti ti-file-text',
-    ];
-
-    $contentColors = [
-        'video' => '#6366f1',
-        'reel' => '#ec4899',
-        'audio' => '#f59e0b',
-        'pdf' => '#ef4444',
-        'mindmap' => '#10b981',
-        'notes' => '#0ea5e9',
-    ];
-
+    // Icons/colours for content rows now come from the ContentType enum (used by
+    // the content-manager partial). Only the byte formatter stays local.
     $humanSize = function ($bytes) {
         if (!$bytes) {
             return '—';

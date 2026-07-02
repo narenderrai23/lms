@@ -107,7 +107,12 @@ class AssessmentsController extends Controller
             return redirect()->route('student.quizzes.show', $quiz->id);
         }
 
-        $questions = $quiz->questions()->get();
+        // Serve the test in the student's preferred language (English fallback).
+        $locale = $this->studentLocale($student);
+
+        $questions = $quiz->questions()
+            ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
+            ->get();
 
         if ($quiz->shuffle_questions) {
             $questions = $questions->shuffle();
@@ -119,9 +124,9 @@ class AssessmentsController extends Controller
 
         // Build the option list to render. Each entry keeps its original letter
         // (A..D) so the posted value still maps to the correct answer, even when
-        // the display order is shuffled.
-        $questions->each(function ($q) use ($quiz) {
-            $options = collect($q->options())
+        // the display order is shuffled; the text is localized to $locale.
+        $questions->each(function ($q) use ($quiz, $locale) {
+            $options = collect($q->localized($locale)->options)
                 ->map(fn ($text, $letter) => ['letter' => $letter, 'text' => $text])
                 ->values();
 
@@ -147,6 +152,7 @@ class AssessmentsController extends Controller
             'quiz'      => $quiz,
             'attempt'   => $attempt,
             'questions' => $questions,
+            'locale'    => $locale,
         ]);
     }
 
@@ -225,12 +231,26 @@ class AssessmentsController extends Controller
         $this->authorizeQuiz($quiz);
         $this->authorizeAttempt($attempt, $quiz);
 
-        $attempt->load(['answers.question']);
+        $locale = $this->studentLocale(Auth::guard('student')->user());
+
+        $attempt->load(['answers.question.translations' => fn ($q) => $q->where('locale', $locale)]);
 
         return view('assessment::portal.assessments.result', [
             'quiz'    => $quiz,
             'attempt' => $attempt,
+            'locale'  => $locale,
         ]);
+    }
+
+    /**
+     * The locale to render questions in: the student's preferred language, or the
+     * configured source language (English) when they have none. When a question
+     * lacks a translation for the locale, {@see AssessmentQuestion::localized()}
+     * falls back to English field-by-field.
+     */
+    private function studentLocale(object $student): string
+    {
+        return $student->preferred_language ?: (string) config('assessment.translation.source', 'en');
     }
 
     /**

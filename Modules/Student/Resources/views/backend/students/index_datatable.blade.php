@@ -93,6 +93,24 @@
 
     {{-- ── Assign Course modal (shared; student is set per-row via JS) ──── --}}
     @can('add_enrollments')
+        @php
+            $assignCourses = \Modules\Course\Models\Course::active()
+                ->withCount('modules')
+                ->orderBy('title')
+                ->get();
+
+            // Compact per-course details for the "show details on select" panel below.
+            $assignCourseDetails = $assignCourses->mapWithKeys(fn ($c) => [$c->id => [
+                'title'            => $c->title,
+                'summary'          => \Illuminate\Support\Str::limit((string) $c->summary, 160),
+                'duration_weeks'   => $c->duration_weeks,
+                'fee_min'          => $c->fee_min,
+                'fee_max'          => $c->fee_max,
+                'modules_count'    => $c->modules_count,
+                'language_default' => $c->language_default,
+                'thumbnail'        => $c->thumbnail_small_url ? asset($c->thumbnail_small_url) : null,
+            ]]);
+        @endphp
         <div class="modal fade" id="assignCourseModal" tabindex="-1" aria-labelledby="assignCourseModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
@@ -123,12 +141,31 @@
                                 <div class="col-12">
                                     <label class="form-label">@lang('course::text.course')</label>
                                     {!! field_required('required') !!}
-                                    <select name="course_id" class="form-select" required>
+                                    <select name="course_id" id="assign_course_id" class="form-select"
+                                            style="width:100%;" data-placeholder="{{ __('course::text.select_course') }}" required>
                                         <option value="">{{ __('course::text.select_course') }}</option>
-                                        @foreach(\Modules\Course\Models\Course::active()->orderBy('title')->get(['id', 'title']) as $course)
+                                        @foreach($assignCourses as $course)
                                             <option value="{{ $course->id }}">{{ $course->title }}</option>
                                         @endforeach
                                     </select>
+
+                                    {{-- Details of the picked course (filled via JS on select). --}}
+                                    <div id="assign_course_details" class="d-none mt-3 border rounded p-3 bg-body-tertiary">
+                                        <div class="d-flex gap-3">
+                                            <img class="acd-thumb rounded d-none" width="72" height="72"
+                                                 style="object-fit:cover;" alt="">
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold acd-title"></div>
+                                                <p class="text-muted small mb-2 acd-summary"></p>
+                                                <div class="d-flex flex-wrap gap-3 small text-muted">
+                                                    <span class="acd-duration"><i class="ti ti-calendar-week me-1"></i><span></span></span>
+                                                    <span class="acd-modules"><i class="ti ti-list-check me-1"></i><span></span></span>
+                                                    <span class="acd-fee"><i class="ti ti-cash me-1"></i><span></span></span>
+                                                    <span class="acd-language"><i class="ti ti-language me-1"></i><span></span></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-12 col-md-6">
                                     <label class="form-label">@lang('course::text.started_at')</label>
@@ -200,7 +237,66 @@
         // Bootstrap delegates [data-bs-toggle="modal"] on document, so this works
         // for the datatable's dynamically-rendered rows too.
         const assignModal = document.getElementById('assignCourseModal');
+        // Snapshot the full course list once, so the dropdown can be rebuilt per row
+        // (dropping courses the student already has) even after select2 wraps it.
+        const $assignCourseSelect = $('#assign_course_id');
+        const allCourseOptions = $assignCourseSelect.find('option').map(function () {
+            return { value: this.value, text: this.textContent };
+        }).get();
         if (assignModal) {
+            // Per-course details, rendered into #assign_course_details on select.
+            const courseDetails = @json($assignCourseDetails ?? (object) []);
+            const LBL = {
+                weeks: @json(__('weeks')),
+                modules: @json(__('course::text.modules')),
+                fee: @json(__('Fee')),
+                language: @json(__('Language')),
+            };
+            const detailsPanel = document.getElementById('assign_course_details');
+
+            function setMeta(sel, text) {
+                const el = detailsPanel && detailsPanel.querySelector(sel);
+                if (!el) return;
+                el.querySelector('span').textContent = text || '';
+                el.classList.toggle('d-none', !text);
+            }
+
+            function renderCourseDetails(id) {
+                if (!detailsPanel) return;
+                const d = id ? courseDetails[id] : null;
+                if (!d) { detailsPanel.classList.add('d-none'); return; }
+
+                const img = detailsPanel.querySelector('.acd-thumb');
+                if (d.thumbnail) { img.src = d.thumbnail; img.classList.remove('d-none'); }
+                else { img.removeAttribute('src'); img.classList.add('d-none'); }
+
+                detailsPanel.querySelector('.acd-title').textContent = d.title || '';
+                const summaryEl = detailsPanel.querySelector('.acd-summary');
+                summaryEl.textContent = d.summary || '';
+                summaryEl.classList.toggle('d-none', !d.summary);
+
+                setMeta('.acd-duration', d.duration_weeks ? `${d.duration_weeks} ${LBL.weeks}` : '');
+                setMeta('.acd-modules', (d.modules_count != null) ? `${d.modules_count} ${LBL.modules}` : '');
+
+                const min = parseFloat(d.fee_min) || 0, max = parseFloat(d.fee_max) || 0;
+                let feeText = '';
+                if (min || max) {
+                    const lo = Math.min(min || max, max || min), hi = Math.max(min, max);
+                    feeText = `${LBL.fee}: ` + (lo !== hi
+                        ? `${lo.toLocaleString()} – ${hi.toLocaleString()}`
+                        : hi.toLocaleString());
+                }
+                setMeta('.acd-fee', feeText);
+                setMeta('.acd-language', d.language_default ? `${LBL.language}: ${d.language_default}` : '');
+
+                detailsPanel.classList.remove('d-none');
+            }
+
+            // select2 fires a native (bubbling) change on the underlying select.
+            $(assignModal).on('change', '#assign_course_id', function () {
+                renderCourseDetails(this.value);
+            });
+
             assignModal.addEventListener('show.bs.modal', function (event) {
                 const btn = event.relatedTarget;
                 if (!btn) return;
@@ -257,17 +353,24 @@
                 }
                 if (wrap) wrap.classList.toggle('d-none', enrolled.length === 0);
 
-                // Reset the dropdown and hide courses the student already has, so the
-                // same course can't be assigned twice.
-                const courseSelect = assignModal.querySelector('select[name="course_id"]');
-                if (courseSelect) {
-                    courseSelect.value = '';
-                    Array.from(courseSelect.options).forEach(opt => {
-                        if (!opt.value) return; // keep the placeholder
-                        const taken = enrolledIds.has(opt.value);
-                        opt.hidden = taken;
-                        opt.disabled = taken;
+                // Rebuild the select2 dropdown for this row, dropping courses the
+                // student already has so the same course can't be assigned twice.
+                if ($assignCourseSelect.length) {
+                    if ($assignCourseSelect.data('select2')) {
+                        $assignCourseSelect.select2('destroy');
+                    }
+                    $assignCourseSelect.empty();
+                    allCourseOptions.forEach(o => {
+                        if (o.value && enrolledIds.has(o.value)) return; // hide taken
+                        $assignCourseSelect.append(new Option(o.text, o.value, false, false));
                     });
+                    $assignCourseSelect.select2({
+                        dropdownParent: $(assignModal),
+                        width: '100%',
+                        placeholder: $assignCourseSelect.data('placeholder'),
+                    });
+                    $assignCourseSelect.val('').trigger('change.select2');
+                    renderCourseDetails(''); // reset the details panel for the new row
                 }
             });
         }

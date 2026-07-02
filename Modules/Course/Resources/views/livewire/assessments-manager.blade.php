@@ -23,21 +23,16 @@
     <div class="card mt-3">
         <x-backend.section-header :title="__('course::text.assessment_tests')" icon="ti ti-clipboard-check">
             @can('edit_courses')
-                <button class="btn btn-success btn-sm" type="button" wire:click="startAddQuiz">
-                    <i class="ti ti-plus"></i> @lang('course::text.add_assessment_test')
+                <button class="btn btn-success btn-sm" type="button" wire:click="startAddQuiz"
+                    wire:loading.attr="disabled" wire:target="startAddQuiz">
+                    <span class="spinner-border spinner-border-sm" wire:loading wire:target="startAddQuiz"></span>
+                    <i class="ti ti-plus" wire:loading.remove wire:target="startAddQuiz"></i>
+                    @lang('course::text.add_assessment_test')
                 </button>
             @endcan
         </x-backend.section-header>
 
         <div class="card-body">
-            @can('edit_courses')
-                @if ($showAddQuiz)
-                    <div class="border rounded p-3 bg-light mb-4">
-                        @include('course::livewire.partials.quiz-form-fields', ['submitAction' => 'saveQuiz', 'moduleOptions' => $noQuizModules])
-                    </div>
-                @endif
-            @endcan
-
             @if ($moduleQuizzes->isEmpty() && $finalQuizzes->isEmpty())
                 <div class="alert alert-info mb-0"><i class="ti ti-info-circle"></i> @lang('course::text.no_quizzes')</div>
             @else
@@ -97,16 +92,11 @@
                                     @can('edit_courses')
                                         <td class="text-end text-nowrap">
                                             <a href="{{ route('backend.courses.quizzes.questions.index', [$course->id, $q->id]) }}" class="btn btn-outline-info btn-sm" title="{{ __('course::text.manage_questions') }}"><i class="ti ti-list-details"></i></a>
-                                            <button class="btn btn-outline-primary btn-sm" type="button" wire:click="startEditQuiz({{ $q->id }})" title="{{ __('course::text.edit_assessment_test') }}"><i class="ti ti-pencil"></i></button>
-                                            <button type="button" class="btn btn-outline-danger btn-sm" wire:click="deleteQuiz({{ $q->id }})" wire:confirm="{{ __('course::text.confirm_delete_quiz') }}" title="{{ __('Delete') }}"><i class="ti ti-trash"></i></button>
+                                            <button class="btn btn-outline-primary btn-sm" type="button" wire:click="startEditQuiz({{ $q->id }})" title="{{ __('course::text.edit_assessment_test') }}" wire:loading.attr="disabled" wire:target="startEditQuiz({{ $q->id }})"><i class="ti ti-pencil" wire:loading.remove wire:target="startEditQuiz({{ $q->id }})"></i><span class="spinner-border spinner-border-sm" wire:loading wire:target="startEditQuiz({{ $q->id }})"></span></button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" wire:click="deleteQuiz({{ $q->id }})" wire:confirm="{{ __('course::text.confirm_delete_quiz') }}" title="{{ __('Delete') }}" wire:loading.attr="disabled" wire:target="deleteQuiz({{ $q->id }})"><i class="ti ti-trash" wire:loading.remove wire:target="deleteQuiz({{ $q->id }})"></i><span class="spinner-border spinner-border-sm" wire:loading wire:target="deleteQuiz({{ $q->id }})"></span></button>
                                         </td>
                                     @endcan
                                 </tr>
-                                @if ($editingQuizId === $q->id)
-                                    <tr wire:key="edit-quiz-{{ $q->id }}"><td colspan="8" class="bg-light">
-                                        @include('course::livewire.partials.quiz-form-fields', ['submitAction' => 'updateQuiz', 'moduleOptions' => $editOptions])
-                                    </td></tr>
-                                @endif
                             @endforeach
 
                             @foreach ($finalQuizzes as $q)
@@ -121,16 +111,11 @@
                                     @can('edit_courses')
                                         <td class="text-end text-nowrap">
                                             <a href="{{ route('backend.courses.quizzes.questions.index', [$course->id, $q->id]) }}" class="btn btn-outline-info btn-sm" title="{{ __('course::text.manage_questions') }}"><i class="ti ti-list-details"></i></a>
-                                            <button class="btn btn-outline-primary btn-sm" type="button" wire:click="startEditQuiz({{ $q->id }})" title="{{ __('course::text.edit_assessment_test') }}"><i class="ti ti-pencil"></i></button>
-                                            <button type="button" class="btn btn-outline-danger btn-sm" wire:click="deleteQuiz({{ $q->id }})" wire:confirm="{{ __('course::text.confirm_delete_quiz') }}" title="{{ __('Delete') }}"><i class="ti ti-trash"></i></button>
+                                            <button class="btn btn-outline-primary btn-sm" type="button" wire:click="startEditQuiz({{ $q->id }})" title="{{ __('course::text.edit_assessment_test') }}" wire:loading.attr="disabled" wire:target="startEditQuiz({{ $q->id }})"><i class="ti ti-pencil" wire:loading.remove wire:target="startEditQuiz({{ $q->id }})"></i><span class="spinner-border spinner-border-sm" wire:loading wire:target="startEditQuiz({{ $q->id }})"></span></button>
+                                            <button type="button" class="btn btn-outline-danger btn-sm" wire:click="deleteQuiz({{ $q->id }})" wire:confirm="{{ __('course::text.confirm_delete_quiz') }}" title="{{ __('Delete') }}" wire:loading.attr="disabled" wire:target="deleteQuiz({{ $q->id }})"><i class="ti ti-trash" wire:loading.remove wire:target="deleteQuiz({{ $q->id }})"></i><span class="spinner-border spinner-border-sm" wire:loading wire:target="deleteQuiz({{ $q->id }})"></span></button>
                                         </td>
                                     @endcan
                                 </tr>
-                                @if ($editingQuizId === $q->id)
-                                    <tr wire:key="edit-quiz-{{ $q->id }}"><td colspan="8" class="bg-light">
-                                        @include('course::livewire.partials.quiz-form-fields', ['submitAction' => 'updateQuiz', 'moduleOptions' => $editOptions])
-                                    </td></tr>
-                                @endif
                             @endforeach
                         </tbody>
                     </table>
@@ -144,4 +129,55 @@
             @endif
         </div>
     </div>
+
+    {{-- Add / Edit Assessment Test — popup form --}}
+    @can('edit_courses')
+        <div wire:ignore.self class="modal fade" id="quiz-form-modal" tabindex="-1"
+            aria-labelledby="quiz-form-modal-label" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <form wire:submit="{{ $editingQuizId ? 'updateQuiz' : 'saveQuiz' }}">
+                        <div class="modal-header">
+                            <h5 class="modal-title d-inline-flex align-items-center gap-1" id="quiz-form-modal-label">
+                                <i class="ti ti-clipboard-check"></i>
+                                {{ $editingQuizId ? __('course::text.edit_assessment_test') : __('course::text.add_assessment_test') }}
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Cancel') }}"></button>
+                        </div>
+                        <div class="modal-body">
+                            @include('course::livewire.partials.quiz-form-fields', [
+                                'moduleOptions' => $editingQuizId ? $editOptions : $noQuizModules,
+                            ])
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                            <button type="submit" class="btn btn-primary btn-sm"
+                                wire:loading.attr="disabled" wire:target="saveQuiz, updateQuiz">
+                                <span class="spinner-border spinner-border-sm" wire:loading wire:target="saveQuiz, updateQuiz"></span>
+                                <i class="ti ti-device-floppy" wire:loading.remove wire:target="saveQuiz, updateQuiz"></i>
+                                @lang('course::text.save_assessment_test')
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @script
+        <script>
+            const el = document.getElementById('quiz-form-modal');
+            const modal = () => window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(el) : null;
+
+            $wire.on('open-quiz-modal', () => modal()?.show());
+            $wire.on('close-quiz-modal', () => modal()?.hide());
+
+            // Dismissing the popup (×, Cancel, backdrop, Esc) clears the form state.
+            el.addEventListener('hidden.bs.modal', () => {
+                if ($wire.get('showAddQuiz') || $wire.get('editingQuizId')) {
+                    $wire.cancelQuizForm();
+                }
+            });
+        </script>
+        @endscript
+    @endcan
 </div>
