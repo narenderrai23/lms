@@ -31,7 +31,7 @@
 
         <div class="card-body">
             <p class="text-muted">
-                {{ __('Control how Assessment Test questions are auto-translated. API keys stay in your .env file; this page controls whether translation runs, which provider (AI) is used, and the model.') }}
+                {{ __('Assessment Test questions are auto-translated via the Laravel AI SDK. Configure everything here — enable/disable, provider, model, the provider API key and (for Ollama) the server URL. Keys are stored encrypted and override config/ai.php.') }}
             </p>
 
             <form action="{{ route('backend.translation-settings.update') }}" method="POST" class="mt-3">
@@ -62,9 +62,9 @@
                             @endforeach
                         </select>
                         @error('driver') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        <small class="text-muted">{{ __('The matching API key must be set in .env (except Ollama, which is local).') }}</small>
+                        <small class="text-muted">{{ __('Set the provider API key below (Ollama needs none — it is local).') }}</small>
 
-                        {{-- Which provider keys are configured in .env --}}
+                        {{-- Which provider keys are currently configured (setting or config/ai.php) --}}
                         <div class="mt-2 d-flex flex-wrap gap-2">
                             @foreach ($keyStatus as $prov => $set)
                                 <span class="badge bg-{{ $set ? 'success' : 'secondary' }}-subtle text-{{ $set ? 'success' : 'secondary' }} border">
@@ -73,29 +73,42 @@
                             @endforeach
                         </div>
                     </div>
+
+                    {{-- Model — a provider-dependent dropdown (options injected by JS) --}}
+                    <div class="col-12 col-md-6">
+                        <label for="model" class="form-label"><strong>{{ __('Model') }}</strong></label>
+                        <select name="model" id="model" class="form-select @error('model') is-invalid @enderror"
+                                data-current="{{ old('model', $model) }}"></select>
+                        <input type="text" name="model_custom" id="model_custom" class="form-control mt-2"
+                               style="display:none" value="{{ old('model_custom') }}"
+                               placeholder="{{ __('Custom model id') }}">
+                        <small class="text-muted">{{ __('Models depend on the selected provider. Blank = provider default.') }}</small>
+                        @error('model') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
                 </div>
 
-                {{-- Provider-specific model / endpoint (shown for the active provider) --}}
-                <div class="row g-3 mb-4" id="provider-fields">
-                    <div class="col-12 col-md-6 driver-field" data-driver="gemini">
-                        <label for="gemini_model" class="form-label">{{ __('Gemini Model') }}</label>
-                        <input type="text" name="gemini_model" id="gemini_model" class="form-control"
-                               value="{{ old('gemini_model', $values['gemini_model']) }}" placeholder="gemini-2.5-flash">
+                {{-- API key + Ollama URL (shown per provider) --}}
+                <div class="row mb-4">
+                    <div class="col-12 col-md-6" id="api-key-field">
+                        <label for="api_key" class="form-label"><strong>{{ __('API Key') }}</strong>
+                            <span class="text-muted small" id="api-key-provider"></span></label>
+                        <div class="input-group">
+                            <input type="password" name="api_key" id="api_key" autocomplete="off"
+                                   class="form-control @error('api_key') is-invalid @enderror"
+                                   placeholder="{{ __('Leave blank to keep the current key') }}">
+                            <button type="button" class="btn btn-outline-secondary" id="api-key-toggle" tabindex="-1"
+                                    title="{{ __('Show / hide') }}"><i class="ti ti-eye"></i></button>
+                        </div>
+                        <small class="text-muted">{{ __('Stored encrypted. Overrides the key in config/ai.php for this provider. Leave blank to keep the current one.') }}</small>
+                        @error('api_key') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                     </div>
-                    <div class="col-12 col-md-6 driver-field" data-driver="openrouter">
-                        <label for="openrouter_model" class="form-label">{{ __('OpenRouter Model') }}</label>
-                        <input type="text" name="openrouter_model" id="openrouter_model" class="form-control"
-                               value="{{ old('openrouter_model', $values['openrouter_model']) }}" placeholder="openai/gpt-4o">
-                    </div>
-                    <div class="col-12 col-md-6 driver-field" data-driver="ollama">
-                        <label for="ollama_endpoint" class="form-label">{{ __('Ollama Endpoint') }}</label>
-                        <input type="text" name="ollama_endpoint" id="ollama_endpoint" class="form-control"
-                               value="{{ old('ollama_endpoint', $values['ollama_endpoint']) }}" placeholder="http://localhost:11434">
-                    </div>
-                    <div class="col-12 col-md-6 driver-field" data-driver="ollama">
-                        <label for="ollama_model" class="form-label">{{ __('Ollama Model') }}</label>
-                        <input type="text" name="ollama_model" id="ollama_model" class="form-control"
-                               value="{{ old('ollama_model', $values['ollama_model']) }}" placeholder="llama3.1">
+
+                    <div class="col-12 col-md-6 driver-field" data-driver="ollama" id="ollama-url-field">
+                        <label for="ollama_url" class="form-label"><strong>{{ __('Ollama Server URL') }}</strong></label>
+                        <input type="text" name="ollama_url" id="ollama_url" class="form-control @error('ollama_url') is-invalid @enderror"
+                               value="{{ old('ollama_url', $ollamaUrl) }}" placeholder="http://localhost:11434">
+                        <small class="text-muted">{{ __('Base URL of the Ollama server (on WSL, the Windows host IP).') }}</small>
+                        @error('ollama_url') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                     </div>
                 </div>
 
@@ -129,17 +142,74 @@
 
 @push('after-scripts')
     <script>
-        // Show only the model/endpoint fields for the selected provider.
+        // ── Provider-dependent Model dropdown ──────────────────────────────────
         (function () {
-            var driver = document.getElementById('driver');
-            var fields = Array.prototype.slice.call(document.querySelectorAll('#provider-fields .driver-field'));
+            var PROVIDER_MODELS = @json($providerModels);
+            var driverEl = document.getElementById('driver');
+            var modelEl  = document.getElementById('model');
+            var customEl = document.getElementById('model_custom');
+            if (!driverEl || !modelEl) { return; }
+
+            var DEFAULT_LABEL = @json(__('Provider default'));
+            var OTHER_LABEL   = @json(__('Other (custom)…'));
+
+            function syncCustom() {
+                customEl.style.display = (modelEl.value === '__other__') ? '' : 'none';
+            }
+
+            function build(keep) {
+                var list = PROVIDER_MODELS[driverEl.value] || [];
+                modelEl.innerHTML = '';
+                modelEl.add(new Option(DEFAULT_LABEL, ''));
+                list.forEach(function (m) { modelEl.add(new Option(m, m)); });
+                modelEl.add(new Option(OTHER_LABEL, '__other__'));
+
+                var inList = keep && Array.prototype.some.call(modelEl.options, function (o) { return o.value === keep; });
+                if (inList) {
+                    modelEl.value = keep;
+                } else if (keep) {
+                    modelEl.value = '__other__';
+                    customEl.value = keep;
+                } else {
+                    modelEl.value = '';
+                }
+                syncCustom();
+            }
+
+            // Changing the provider resets the model to its default.
+            driverEl.addEventListener('change', function () { build(''); });
+            modelEl.addEventListener('change', syncCustom);
+
+            // Initial load keeps the currently-saved model.
+            build(modelEl.getAttribute('data-current') || '');
+        })();
+
+        // ── API key + Ollama URL visibility (per provider) + password toggle ───
+        (function () {
+            var driverEl = document.getElementById('driver');
+            var keyField = document.getElementById('api-key-field');
+            var keyHint  = document.getElementById('api-key-provider');
+            var urlField = document.getElementById('ollama-url-field');
+            if (!driverEl) { return; }
+
             function sync() {
-                var v = driver.value;
-                fields.forEach(function (el) {
-                    el.style.display = (el.getAttribute('data-driver') === v) ? '' : 'none';
+                var p = driverEl.value;
+                if (keyField) keyField.style.display = (p === 'null') ? 'none' : '';
+                if (keyHint)  keyHint.textContent = (p && p !== 'null') ? '(' + p + ')' : '';
+                if (urlField) urlField.style.display = (p === 'ollama') ? '' : 'none';
+            }
+            driverEl.addEventListener('change', sync);
+            sync();
+
+            var toggle = document.getElementById('api-key-toggle');
+            var input  = document.getElementById('api_key');
+            if (toggle && input) {
+                toggle.addEventListener('click', function () {
+                    input.type = (input.type === 'password') ? 'text' : 'password';
+                    var i = toggle.querySelector('i');
+                    if (i) i.className = (input.type === 'password') ? 'ti ti-eye' : 'ti ti-eye-off';
                 });
             }
-            if (driver) { driver.addEventListener('change', sync); sync(); }
         })();
 
         // ── Live "Test translation" — runs a sample translation with the current
@@ -168,10 +238,10 @@
 
                 var body = new URLSearchParams({
                     driver: val('driver'),
-                    gemini_model: val('gemini_model'),
-                    openrouter_model: val('openrouter_model'),
-                    ollama_endpoint: val('ollama_endpoint'),
-                    ollama_model: val('ollama_model')
+                    model: val('model'),
+                    model_custom: val('model_custom'),
+                    api_key: val('api_key'),
+                    ollama_url: val('ollama_url')
                 });
 
                 fetch(btn.getAttribute('data-url'), {

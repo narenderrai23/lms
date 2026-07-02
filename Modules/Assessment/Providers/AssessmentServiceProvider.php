@@ -3,6 +3,7 @@
 namespace Modules\Assessment\Providers;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assessment\Models\AssessmentQuestion;
@@ -47,11 +48,13 @@ class AssessmentServiceProvider extends ServiceProvider
     }
 
     /**
-     * Let the admin Settings → Translation tab override the translation config
-     * at runtime, so enable/disable, the provider (AI) and models can be changed
-     * without editing .env. Only settings the admin has actually saved override
-     * the .env/config defaults; API keys stay in .env. Guarded so a migrate/
-     * console run before the settings table exists keeps the file defaults.
+     * Let the admin Translation settings page override the whole AI config at
+     * runtime — enable/disable, provider, model, per-provider API keys and the
+     * Ollama URL — without editing .env. Only settings the admin has actually
+     * saved override the .env/config defaults. API keys are stored encrypted;
+     * they're decrypted here and fed into the Laravel AI SDK's config/ai.php.
+     * Guarded so a migrate/console run before the settings table exists keeps
+     * the file defaults.
      */
     protected function applyTranslationSettings(): void
     {
@@ -66,11 +69,9 @@ class AssessmentServiceProvider extends ServiceProvider
 
             // setting key => config key (skipped unless the admin saved a value).
             $map = [
-                'assessment_translation_driver'           => 'assessment.translation.driver',
-                'assessment_translation_gemini_model'     => 'assessment.translation.gemini.model',
-                'assessment_translation_openrouter_model' => 'assessment.translation.openrouter.model',
-                'assessment_translation_ollama_endpoint'  => 'assessment.translation.ollama.endpoint',
-                'assessment_translation_ollama_model'     => 'assessment.translation.ollama.model',
+                'assessment_translation_driver'     => 'assessment.translation.driver',
+                'assessment_translation_model'      => 'assessment.translation.model',
+                'assessment_translation_ollama_url' => 'ai.providers.ollama.url',
             ];
 
             foreach ($map as $settingKey => $configKey) {
@@ -85,6 +86,27 @@ class AssessmentServiceProvider extends ServiceProvider
                 }
 
                 config([$configKey => $val]);
+            }
+
+            // Per-provider API keys (stored encrypted) → the SDK's config/ai.php.
+            foreach (array_keys((array) config('ai.providers', [])) as $provider) {
+                $settingKey = "assessment_translation_key_{$provider}";
+
+                if (! Setting::has($settingKey)) {
+                    continue;
+                }
+
+                $encrypted = (string) Setting::get($settingKey);
+
+                if ($encrypted === '') {
+                    continue;
+                }
+
+                try {
+                    config(["ai.providers.{$provider}.key" => Crypt::decryptString($encrypted)]);
+                } catch (\Throwable) {
+                    // Undecryptable (e.g. APP_KEY changed) — keep the .env key.
+                }
             }
         } catch (\Throwable) {
             // Settings unavailable (DB down, etc.) — keep the config-file defaults.

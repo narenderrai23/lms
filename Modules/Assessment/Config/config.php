@@ -14,52 +14,27 @@ return [
     | Translations are stored per-locale in assessment_question_translations and
     | served to students by their preferred_language, falling back to English.
     |
-    | `driver` selects the provider. "null" (default) returns the source text
-    | unchanged so the pipeline works with no API key; switch to "anthropic",
-    | "gemini" (both LLM, whole-question JSON context), "google" (Cloud
-    | Translation, per-string), "ollama" (a local Ollama server — no API key,
-    | no rate limits/cost), or "openrouter" (one key, many hosted models) once
-    | configured.
+    | Translation runs entirely on the first-party Laravel AI SDK (laravel/ai).
+    | `driver` is a SDK provider name from config/ai.php — gemini, openai,
+    | anthropic, ollama, openrouter, groq, deepseek, mistral, xai, … — or "null"
+    | to disable (returns the source text unchanged). `model` is the model id for
+    | that provider (blank = the provider's default). Provider API keys and URLs
+    | are configured in the SDK's config/ai.php (read from the standard *_API_KEY
+    | env vars, e.g. GEMINI_API_KEY, OPENROUTER_API_KEY).
     |
     */
     'translation' => [
         'enabled' => env('ASSESSMENT_TRANSLATION_ENABLED', true),
 
-        'driver' => env('ASSESSMENT_TRANSLATION_DRIVER', 'gemini'), // gemini | anthropic | google | ollama | openrouter | null
+        // A Laravel AI SDK provider name, or "null" to disable.
+        'driver' => env('ASSESSMENT_TRANSLATION_DRIVER', 'gemini'),
 
+        // Model id for the chosen provider (blank = the provider's default).
+        'model' => env('ASSESSMENT_TRANSLATION_MODEL'),
+
+        // Source + target locales are managed in the Language module (which
+        // overrides these at runtime); the values here are just fallbacks.
         'source' => 'en',
-
-        // Target languages (subset of Modules\Student\Models\Student::LANGUAGES).
         'locales' => ['bn', 'hi', 'kn', 'te'],
-
-        'anthropic' => [
-            'key' => env('ANTHROPIC_API_KEY'),
-            'model' => env('ASSESSMENT_TRANSLATION_MODEL', 'claude-sonnet-5'),
-        ],
-
-        'gemini' => [
-            'key' => env('GEMINI_API_KEY'),
-            'model' => env('GEMINI_TRANSLATION_MODEL', 'gemini-2.5-flash'),
-        ],
-
-        'google' => [
-            'key' => env('GOOGLE_TRANSLATE_API_KEY'),
-        ],
-
-        // Local Ollama server (no API key). Pull a multilingual model first, e.g.
-        // `ollama pull qwen2.5`, and set OLLAMA_TRANSLATION_MODEL to match.
-        'ollama' => [
-            'endpoint' => env('OLLAMA_ENDPOINT', 'http://localhost:11434'),
-            'model' => env('OLLAMA_TRANSLATION_MODEL', 'llama3.1'),
-            'timeout' => env('OLLAMA_TRANSLATION_TIMEOUT', 120),
-        ],
-
-        // OpenRouter — one key, many hosted models (openai/gpt-4o, anthropic/*, …).
-        'openrouter' => [
-            'key' => env('OPENROUTER_API_KEY'),
-            'model' => env('OPENROUTER_TRANSLATION_MODEL', 'openai/gpt-4o'),
-            'endpoint' => env('OPENROUTER_ENDPOINT', 'https://openrouter.ai/api/v1'),
-            'max_tokens' => env('OPENROUTER_MAX_TOKENS', 2000),
-        ],
     ],
 ];

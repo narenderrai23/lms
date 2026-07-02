@@ -68,8 +68,9 @@ class TestTranslationCommand extends Command
     /** Check the Ollama server is reachable and has the configured model. */
     private function pingOllama(): bool
     {
-        $endpoint = rtrim((string) config('assessment.translation.ollama.endpoint', 'http://localhost:11434'), '/');
-        $model    = (string) config('assessment.translation.ollama.model', 'llama3.1');
+        // Ollama runs through the Laravel AI SDK, which reads its URL from config/ai.php (OLLAMA_URL).
+        $endpoint = rtrim((string) config('ai.providers.ollama.url', 'http://localhost:11434'), '/');
+        $model    = (string) config('assessment.translation.model');
 
         $this->line("Ollama:   endpoint <info>{$endpoint}</info>   model <info>{$model}</info>");
 
@@ -106,8 +107,8 @@ class TestTranslationCommand extends Command
         $this->line('   1. On Windows set the env var  OLLAMA_HOST=0.0.0.0  and restart Ollama');
         $this->line('      (so it listens on all interfaces, not just 127.0.0.1).');
         $this->line('   2. Allow inbound TCP port 11434 through Windows Defender Firewall.');
-        $this->line('   3. Set OLLAMA_ENDPOINT to the Windows host IP — your WSL default gateway.');
+        $this->line('   3. Set OLLAMA_URL to the Windows host IP — your WSL default gateway.');
         $this->line('      Find it with:  ip route | awk \'/default/{print $3}\'');
-        $this->line('      then set e.g.  OLLAMA_ENDPOINT=http://<that-ip>:11434  and run  php artisan config:clear');
+        $this->line('      then set e.g.  OLLAMA_URL=http://<that-ip>:11434  and run  php artisan config:clear');
     }
 }
