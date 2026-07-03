@@ -48,11 +48,9 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate(): void
     {
-        // Show Horizon to any authenticated (logged-in) user; guests are denied.
-        // The Sentinel override in boot() only relaxes the local-tunnel 401, so this
-        // gate is the real access control in every environment.
-        // To restrict further to admins only:
-        //   fn ($user = null) => $user?->hasRole('super admin') || $user?->hasRole('administrator');
-        Gate::define('viewHorizon', fn ($user = null) => $user !== null);
+        // Show Horizon only to a logged-in "super admin"; guests and every other role
+        // are denied. Enforced in every environment via the Horizon::auth override in
+        // boot() (which drops Horizon's default `|| app()->environment('local')` bypass).
+        Gate::define('viewHorizon', fn ($user = null) => (bool) $user?->hasRole('super admin'));
     }
 }

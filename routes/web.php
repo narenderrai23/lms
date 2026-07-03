@@ -65,6 +65,11 @@ Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['auth:we
     Route::post('redis/flush-cache', [RedisDashboardController::class, 'flushCache'])->name('redis.flush-cache');
     Route::post('redis/flush-sessions', [RedisDashboardController::class, 'flushSessions'])->name('redis.flush-sessions');
 
+    // Queue Manager — Laravel Horizon embedded in the admin layout (super admin only,
+    // reusing the viewHorizon gate defined in App\Providers\HorizonServiceProvider).
+    Route::get('queue-manager', fn () => view('backend.horizon'))
+        ->middleware('can:viewHorizon')->name('queue-manager');
+
     // Logged In Devices (active sessions for the current admin)
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
     Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
