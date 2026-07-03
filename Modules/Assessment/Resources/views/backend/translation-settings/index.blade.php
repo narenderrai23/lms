@@ -93,9 +93,12 @@
                         <label for="api_key" class="form-label"><strong>{{ __('API Key') }}</strong>
                             <span class="text-muted small" id="api-key-provider"></span></label>
                         <div class="input-group">
-                            <input type="password" name="api_key" id="api_key" autocomplete="off"
+                            <input type="password" name="api_key" id="api_key" autocomplete="off" readonly
                                    class="form-control @error('api_key') is-invalid @enderror"
-                                   placeholder="{{ __('Leave blank to keep the current key') }}">
+                                   placeholder="{{ __('Locked — click the lock to change the key') }}"
+                                   data-edit-placeholder="{{ __('Enter a new key — leave blank to keep the current one') }}">
+                            <button type="button" class="btn btn-outline-secondary" id="api-key-edit"
+                                    title="{{ __('Edit key') }}"><i class="ti ti-lock"></i></button>
                             <button type="button" class="btn btn-outline-secondary" id="api-key-toggle" tabindex="-1"
                                     title="{{ __('Show / hide') }}"><i class="ti ti-eye"></i></button>
                         </div>
@@ -208,6 +211,32 @@
                     input.type = (input.type === 'password') ? 'text' : 'password';
                     var i = toggle.querySelector('i');
                     if (i) i.className = (input.type === 'password') ? 'ti ti-eye' : 'ti ti-eye-off';
+                });
+            }
+
+            // API key is read-only on load so a saved key is never overwritten by
+            // accident. The lock button unlocks it for editing; clicking again
+            // re-locks and clears whatever was typed.
+            var editBtn  = document.getElementById('api-key-edit');
+            if (editBtn && input) {
+                var lockedPh = input.getAttribute('placeholder') || '';
+                var editPh   = input.getAttribute('data-edit-placeholder') || '';
+                editBtn.addEventListener('click', function () {
+                    var icon = editBtn.querySelector('i');
+                    if (input.readOnly) {
+                        input.readOnly = false;
+                        input.placeholder = editPh;
+                        if (icon) icon.className = 'ti ti-lock-open';
+                        input.focus();
+                    } else {
+                        input.readOnly = true;
+                        input.value = '';
+                        input.type = 'password';
+                        input.placeholder = lockedPh;
+                        if (icon) icon.className = 'ti ti-lock';
+                        var eye = toggle && toggle.querySelector('i');
+                        if (eye) eye.className = 'ti ti-eye';
+                    }
                 });
             }
         })();

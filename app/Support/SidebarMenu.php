@@ -352,6 +352,11 @@ class SidebarMenu
                         ['title' => 'Backups',       'icon' => 'ti ti-database',  'route' => 'backend.backups.index', 'permission' => 'view_backups'],
                         ['title' => 'Log Viewer',    'icon' => 'ti ti-file-text', 'route' => 'log-viewer.index',      'permission' => 'view_logs'],
                         ['title' => 'Redis',         'icon' => 'ti ti-database', 'route' => 'backend.redis.index', 'permission' => 'view_backend'],
+                        // Laravel Horizon queue dashboard. Gated to admins to match the
+                        // viewHorizon gate (see App\Providers\HorizonServiceProvider).
+                        ['title' => 'Queue Manager', 'icon' => 'ti ti-stack-2', 'route' => 'horizon.index',
+                            'can' => fn () => ($u = Auth::guard('web')->user())
+                                && ($u->hasRole('super admin') || $u->hasRole('administrator'))],
                     ],
                 ],
                 [
