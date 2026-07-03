@@ -10,6 +10,7 @@ use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseFaqController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
+use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Livewire\CourseContentPage;
@@ -193,6 +194,19 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::get($enroll, fn () => redirect()->route('backend.students.index'))->name("$enroll.index");
     Route::post("$enroll/{id}/module", ['as' => "$enroll.module", 'uses' => "$enrollController@toggleModule"]);
     Route::resource($enroll, $enrollController)->except(['index']);
+
+    /*
+     *  Per-student Module Unlocks — dedicated admin screen (mirrors the trainer
+     *  portal's Module Unlocks, but across all centers). View needs view_courses;
+     *  the toggle mutation needs edit_courses.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('module-unlocks', [ModuleUnlocksController::class, 'index'])
+        ->middleware('can:view_courses')->name('module-unlocks.index');
+    Route::get('module-unlocks/{enrollment}', [ModuleUnlocksController::class, 'show'])
+        ->whereNumber('enrollment')->middleware('can:view_courses')->name('module-unlocks.show');
+    Route::post('module-unlocks/{enrollment}/toggle', [ModuleUnlocksController::class, 'toggle'])
+        ->whereNumber('enrollment')->middleware('can:edit_courses')->name('module-unlocks.toggle');
 });
 
 /*

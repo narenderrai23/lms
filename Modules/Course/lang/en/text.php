@@ -256,4 +256,10 @@ return [
     'locked' => 'Locked',
     'back_to_list' => 'Back to list',
 
+    // Per-student module unlock (admin backend — all centers)
+    'module_unlocks_admin_help' => 'Unlock specific course modules for a student, overriding the normal step-by-step order. Every enrollment across all centers is listed.',
+    'center' => 'Center',
+    'search' => 'Search',
+    'search_enrollments' => 'Search by student, enrollment no. or course…',
+
 ];
