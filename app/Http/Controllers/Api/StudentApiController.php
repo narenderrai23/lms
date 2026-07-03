@@ -7,6 +7,8 @@ use App\Http\Requests\Api\StoreStudentApiRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Center\Models\Center;
+use Modules\Course\Models\Course;
 use Modules\Student\Models\Student;
 use Modules\Student\Services\StudentWelcomeMailer;
 
@@ -22,15 +24,18 @@ class StudentApiController extends Controller
     public function store(StoreStudentApiRequest $request, StudentWelcomeMailer $mailer): JsonResponse
     {
         $data = $request->safe()->only([
-            'name', 'email', 'mobile', 'center_id',
+            'name', 'email', 'mobile',
             'preferred_language', 'gender', 'date_of_birth', 'address',
         ]);
         $data['status'] = 1; // Active
 
-        $courseIds = collect($request->input('course_ids', []))
-            ->filter()
-            ->map(fn ($id) => (int) $id)
-            ->unique()
+        // Resolve the human-readable center code to the id stored on the student
+        // (the code is validated to exist, so this always finds a row).
+        $data['center_id'] = Center::where('code', $request->input('center_code'))->value('id');
+
+        // Resolve course codes to ids to enrol the student (codes validated to exist).
+        $courseIds = Course::whereIn('code', (array) $request->input('course_codes', []))
+            ->pluck('id')
             ->values();
 
         $student = DB::transaction(function () use ($data, $courseIds) {
@@ -62,6 +67,7 @@ class StudentApiController extends Controller
                 'name'                => $student->name,
                 'email'               => $student->email,
                 'mobile'              => $student->mobile,
+                'center_code'         => $request->input('center_code'),
                 'center_id'           => $student->center_id,
                 'enrolled_course_ids' => $courseIds->all(),
                 'welcome_email_sent'  => $emailSent,
