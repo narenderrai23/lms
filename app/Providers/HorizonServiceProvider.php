@@ -30,6 +30,12 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
             });
         }
 
+        // Horizon's default authorization is `Gate::check('viewHorizon') || app()->environment('local')`,
+        // so in the local environment it lets EVERYONE in and the gate is ignored — which is why
+        // the dashboard was still open to anyone. Re-register the auth callback WITHOUT the local
+        // bypass so the viewHorizon gate is enforced in every environment.
+        Horizon::auth(fn ($request) => Gate::check('viewHorizon', [$request->user()]));
+
         // Horizon::routeSmsNotificationsTo('15556667777');
         // Horizon::routeMailNotificationsTo('example@example.com');
         // Horizon::routeSlackNotificationsTo('slack-webhook-url', '#channel');
@@ -42,12 +48,11 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      */
     protected function gate(): void
     {
-        // Open to everyone (requested). ⚠ Combined with the Sentinel override above,
-        // this makes /admin/horizon reachable WITHOUT a login in every environment —
-        // including production, where anyone with the URL can view/retry/delete jobs.
-        // To restrict again, replace with one of:
-        //   return $user !== null;                                   // any logged-in user
-        //   return $user?->hasRole('super admin') || $user?->hasRole('administrator');
-        Gate::define('viewHorizon', fn ($user = null) => true);
+        // Show Horizon to any authenticated (logged-in) user; guests are denied.
+        // The Sentinel override in boot() only relaxes the local-tunnel 401, so this
+        // gate is the real access control in every environment.
+        // To restrict further to admins only:
+        //   fn ($user = null) => $user?->hasRole('super admin') || $user?->hasRole('administrator');
+        Gate::define('viewHorizon', fn ($user = null) => $user !== null);
     }
 }
