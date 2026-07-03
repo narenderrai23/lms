@@ -40,5 +40,12 @@ Route::group(['namespace' => '\Modules\Language\Http\Controllers\Backend', 'as' 
     Route::get("$module_name/index_data", ['as' => "$module_name.index_data", 'uses' => "$controller_name@index_data"]);
     Route::get("$module_name/trashed", ['as' => "$module_name.trashed", 'uses' => "$controller_name@trashed"]);
     Route::patch("$module_name/trashed/{id}", ['as' => "$module_name.restore", 'uses' => "$controller_name@restore"]);
+
+    // Excel import / export. Registered before the resource routes so the fixed
+    // paths aren't captured by the languages/{language} show wildcard.
+    Route::get("$module_name/export", ['as' => "$module_name.export", 'uses' => "$controller_name@export"]);
+    Route::get("$module_name/import/template", ['as' => "$module_name.import-template", 'uses' => "$controller_name@importTemplate"]);
+    Route::post("$module_name/import", ['as' => "$module_name.import", 'uses' => "$controller_name@import"])->middleware('can:add_languages');
+
     Route::resource("$module_name", "$controller_name");
 });

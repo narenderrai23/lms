@@ -27,6 +27,22 @@
                 @endcan
             @endif
 
+            <div class="mb-2 ms-2">
+                <a href="{{ route("backend.$module_name.export") }}"
+                   class="btn btn-white d-flex align-items-center">
+                    <i class="ti ti-file-download me-2"></i>{{ __('language::text.export') }}
+                </a>
+            </div>
+
+            @can('add_' . $module_name)
+                <div class="mb-2 ms-2">
+                    <button type="button" class="btn btn-white d-flex align-items-center"
+                            data-bs-toggle="modal" data-bs-target="#languageImportModal">
+                        <i class="ti ti-file-upload me-2"></i>{{ __('language::text.import') }}
+                    </button>
+                </div>
+            @endcan
+
             @can('add_' . $module_name)
                 <div class="mb-2 ms-2">
                     <a href="{{ route("backend.$module_name.create") }}"
@@ -68,6 +84,53 @@
         </div>
         <div class="card-footer"></div>
     </div>
+
+    {{-- Bulk-import languages (Excel / CSV) --}}
+    @can('add_' . $module_name)
+        <div class="modal fade" id="languageImportModal" tabindex="-1" aria-labelledby="languageImportLabel"
+             aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form action="{{ route("backend.$module_name.import") }}" method="POST"
+                          enctype="multipart/form-data">
+                        @csrf
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="languageImportLabel">
+                                <i class="ti ti-file-upload me-2"></i>@lang('language::text.import_title')
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="@lang('Close')"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label class="form-label" for="import_file">@lang('language::text.import_file')</label>
+                            <input type="file" name="import_file" id="import_file" required
+                                   accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+                                   class="form-control @error('import_file') is-invalid @enderror">
+                            @error('import_file')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+
+                            <div class="border rounded-3 bg-light p-3 mt-3 small text-muted">
+                                <p class="mb-1">@lang('language::text.import_help_intro')</p>
+                                <p class="mb-1">@lang('language::text.import_help_required')</p>
+                                <p class="mb-2">@lang('language::text.import_help_optional')</p>
+                                <a href="{{ route("backend.$module_name.import-template") }}"
+                                   class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                                    <i class="ti ti-download"></i> @lang('language::text.import_download_template')
+                                </a>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-white" data-bs-dismiss="modal">@lang('Cancel')</button>
+                            <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-1">
+                                <i class="ti ti-upload"></i> @lang('language::text.import_button')
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endcan
 @endsection
 
 @push('after-scripts')
@@ -89,4 +152,13 @@
             ]
         });
     </script>
+
+    {{-- Re-open the import modal if the uploaded file failed validation, so the
+         inline error is visible instead of being hidden behind a closed modal. --}}
+    @if ($errors->has('import_file'))
+        <script type="module">
+            const el = document.getElementById('languageImportModal');
+            if (el && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(el).show();
+        </script>
+    @endif
 @endpush

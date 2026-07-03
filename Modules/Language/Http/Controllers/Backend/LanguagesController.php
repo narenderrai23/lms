@@ -10,12 +10,19 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
+use Modules\Language\Exports\SheetExport;
 use Modules\Language\Models\Language;
+use Modules\Language\Services\LanguageImporter;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Yajra\DataTables\DataTables;
 
 class LanguagesController extends BackendBaseController
 {
     use Authorizable;
+
+    /** Column order shared by the export and the template (round-trippable). */
+    private const IMPORT_COLUMNS = ['code', 'name', 'native_name', 'is_source', 'is_translation_target', 'sort_order', 'status'];
 
     public function __construct()
     {
@@ -142,5 +149,65 @@ class LanguagesController extends BackendBaseController
         }
 
         Cache::forget('languages.lookup');
+    }
+
+    // ── Excel import / export ────────────────────────────────────────────
+
+    /**
+     * Export every language to an Excel file. The column layout matches the
+     * importer exactly, so an exported file can be edited and re-imported.
+     */
+    public function export(): BinaryFileResponse
+    {
+        $rows = Language::orderBy('sort_order')->orderBy('name')->get()->map(fn (Language $l) => [
+            $l->code,
+            $l->name,
+            $l->native_name,
+            $l->is_source ? 1 : 0,
+            $l->is_translation_target ? 1 : 0,
+            $l->sort_order,
+            $l->status,
+        ]);
+
+        logUserAccess("{$this->module_title} Export | Rows: {$rows->count()}");
+
+        return Excel::download(new SheetExport(self::IMPORT_COLUMNS, $rows), 'languages.xlsx');
+    }
+
+    /**
+     * Download a ready-to-fill Excel template (header + one example row).
+     */
+    public function importTemplate(): BinaryFileResponse
+    {
+        $example = collect([['hi', 'Hindi', 'हिन्दी', 0, 1, 1, 1]]);
+
+        return Excel::download(new SheetExport(self::IMPORT_COLUMNS, $example), 'languages-template.xlsx');
+    }
+
+    /**
+     * Import (upsert) languages from an uploaded Excel/CSV file. Validation and
+     * the atomic write live in {@see LanguageImporter}; here we just surface the
+     * outcome through the standard flash channel.
+     */
+    public function import(Request $request, LanguageImporter $importer): RedirectResponse
+    {
+        $request->validate(
+            ['import_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:4096']],
+            [],
+            ['import_file' => __('language::text.import_file')]
+        );
+
+        $result = $importer->import($request->file('import_file'));
+
+        if (! empty($result['errors'])) {
+            flash(__('language::text.import_failed_heading').' '.implode(' | ', $result['errors']))->error()->important();
+
+            return redirect()->route("backend.{$this->module_name}.index");
+        }
+
+        flash(__('language::text.import_success', ['count' => $result['count']]))->success()->important();
+        logUserAccess("{$this->module_title} Import | Rows: {$result['count']}");
+
+        return redirect()->route("backend.{$this->module_name}.index");
     }
 }
