@@ -24,9 +24,13 @@ class CourseFactory extends Factory
      */
     public function definition()
     {
+        $title = $this->faker->unique()->words(2, true);
+
         return [
-            'title'              => $this->faker->unique()->words(2, true),
-            'slug'              => '',
+            'title'              => $title,
+            // Required + unique on courses; generate one so factory-made courses are valid.
+            'code'              => strtoupper($this->faker->unique()->bothify('C-####')),
+            'slug'              => \Illuminate\Support\Str::slug($title),
             'description'       => $this->faker->paragraph,
             'status'            => 1,
             'created_at'        => Carbon::now(),
