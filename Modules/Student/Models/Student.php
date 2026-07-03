@@ -180,6 +180,16 @@ class Student extends Authenticatable
     }
 
     /**
+     * Batches (cohorts) this student is part of, via their enrollments.
+     * Through the batch a student reaches its trainer and offering center.
+     */
+    public function batches(): BelongsToMany
+    {
+        return $this->belongsToMany(\Modules\Course\Models\Batch::class, 'course_enrollments')
+            ->distinct();
+    }
+
+    /**
      * 1:1 supplementary identity / communication / medical details.
      */
     public function profile(): HasOne

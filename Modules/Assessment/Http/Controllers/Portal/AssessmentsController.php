@@ -95,8 +95,13 @@ class AssessmentsController extends Controller
      * resume the SAME attempt — same presented questions, same option order and a
      * countdown that continues from the original start time — instead of creating
      * a fresh attempt (which reset the timer and reshuffled the questions).
+     *
+     * The route accepts GET as well as POST so a refresh / back-navigation lands
+     * here cleanly instead of hitting a 405. Creating a *new* attempt still needs
+     * a deliberate POST (the "Start" button); a GET with nothing to resume falls
+     * back to the landing page.
      */
-    public function start(ModuleAssessment $quiz)
+    public function start(Request $request, ModuleAssessment $quiz)
     {
         $this->authorizeQuiz($quiz);
 
@@ -126,6 +131,15 @@ class AssessmentsController extends Controller
 
             $questions = $this->resumeQuestionSet($quiz, $attempt, $locale);
         } else {
+            // Nothing to resume. Starting a fresh attempt is a deliberate action
+            // (it opens a timed row and may spend a retake grant), so only a POST
+            // may create one. A GET here is a stray refresh/navigation after the
+            // attempt ended — send the student to the landing page, not a 405 and
+            // not a surprise new attempt.
+            if (! $request->isMethod('post')) {
+                return redirect()->route('student.quizzes.show', $quiz->id);
+            }
+
             // ── Fresh attempt: gate retakes, pick the set, open the row ───────
             // A 2nd+ attempt needs an unconsumed grant from a trainer/admin.
             $isRetake = RetakePolicy::isRetake($quiz->id, $student->id);

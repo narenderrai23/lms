@@ -20,20 +20,69 @@ class AssessmentRetakesController extends Controller
 {
     public function index(): View
     {
-        $quizzes = ModuleAssessment::with('course:id,title')
+        // Published Assessment Tests, grouped by the course they belong to so we
+        // can offer each student only the tests for courses they're enrolled in.
+        $quizzesByCourse = ModuleAssessment::with('course:id,title')
             ->where('is_published', true)
             ->get()
             ->sortBy(fn ($q) => ($q->course?->title ?? '').' '.$q->title)
-            ->values();
+            ->groupBy('course_id');
 
-        $students = Student::orderBy('name')->get(['id', 'name', 'enrollment_number']);
+        // student_id => [enrolled course_ids]
+        $courseIdsByStudent = CourseEnrollment::query()
+            ->get(['student_id', 'course_id'])
+            ->groupBy('student_id')
+            ->map(fn ($rows) => $rows->pluck('course_id')->unique()->values());
 
-        $grants = AssessmentRetakeGrant::with(['student:id,name,enrollment_number', 'quiz:id,title,course_id', 'quiz.course:id,title'])
+        // Outstanding (unconsumed) grants, grouped per student for the modal.
+        $grantsByStudent = AssessmentRetakeGrant::with(['quiz:id,title,course_id', 'quiz.course:id,title'])
             ->unconsumed()
             ->latest('id')
-            ->get();
+            ->get()
+            ->groupBy('student_id');
 
-        return view('trainer::portal.retakes.index', compact('quizzes', 'students', 'grants'));
+        // Build one row per student, carrying the Assessment Tests available to
+        // them and their pending grants — the modal is populated from these.
+        $students = Student::orderBy('name')
+            ->get(['id', 'name', 'enrollment_number'])
+            ->map(function (Student $student) use ($quizzesByCourse, $courseIdsByStudent, $grantsByStudent) {
+                $courseIds = $courseIdsByStudent->get($student->id, collect());
+
+                $quizzes = $courseIds
+                    ->flatMap(fn ($cid) => $quizzesByCourse->get($cid, collect()))
+                    ->sortBy(fn ($q) => ($q->course?->title ?? '').' '.$q->title)
+                    ->values()
+                    ->map(fn ($q) => [
+                        'id'    => $q->id,
+                        'label' => trim(($q->course?->title ? $q->course->title.' — ' : '').$q->title),
+                    ]);
+
+                $grants = ($grantsByStudent->get($student->id) ?? collect())
+                    ->map(fn ($g) => [
+                        'id'              => $g->id,
+                        'quiz'            => $g->quiz?->title ?? '—',
+                        'course'          => $g->quiz?->course?->title ?? '',
+                        'granted_by_type' => $g->granted_by_type,
+                        'granted_by'      => $g->granted_by_name,
+                        'granted_on'      => $g->created_at?->format('d M Y, g:i A'),
+                        'note'            => $g->note,
+                        'revoke_url'      => route('trainer.retakes.destroy', $g->id),
+                    ])
+                    ->values();
+
+                return [
+                    'id'                => $student->id,
+                    'name'              => $student->name,
+                    'enrollment_number' => $student->enrollment_number,
+                    'quizzes'           => $quizzes,
+                    'grants'            => $grants,
+                ];
+            })
+            // Only students who have at least one Assessment Test they could retake.
+            ->filter(fn ($row) => $row['quizzes']->isNotEmpty())
+            ->values();
+
+        return view('trainer::portal.retakes.index', compact('students'));
     }
 
     public function store(Request $request): RedirectResponse

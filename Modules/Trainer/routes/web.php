@@ -2,8 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Trainer\Http\Controllers\Backend\TrainersController;
+use Modules\Trainer\Http\Controllers\Portal\CertificationController;
+use Modules\Trainer\Http\Controllers\Portal\ClassSessionsController;
+use Modules\Trainer\Http\Controllers\Portal\DashboardController;
 use Modules\Trainer\Http\Controllers\Portal\LoggedInDevicesController;
 use Modules\Trainer\Http\Controllers\Portal\ModuleUnlocksController;
+use Modules\Trainer\Http\Controllers\Portal\MyCentersController;
+use Modules\Trainer\Http\Controllers\Portal\StudentJourneyController;
+use Modules\Trainer\Http\Controllers\Portal\StudentsController;
 use Modules\Assessment\Http\Controllers\Trainer\AssessmentRetakesController;
 
 /*
@@ -16,7 +22,32 @@ require __DIR__.'/auth.php';
 
 // ── Authenticated trainer routes ──────────────────────────────────────
 Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:trainer'])->group(function () {
-    Route::get('dashboard', fn () => view('trainer::portal.dashboard'))->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // ── My Centers (centers this trainer is assigned to) ───────────────
+    Route::get('centers', [MyCentersController::class, 'index'])->name('centers.index');
+
+    // ── Students (roster across the trainer's centers) ─────────────────
+    Route::get('students', [StudentsController::class, 'index'])->name('students.index');
+
+    // ── Monitor Students (Journey) ─────────────────────────────────────
+    Route::get('journey', [StudentJourneyController::class, 'index'])->name('journey.index');
+    Route::get('journey/{enrollment}', [StudentJourneyController::class, 'show'])->whereNumber('enrollment')->name('journey.show');
+
+    // ── Theory Classes (schedule + attendance) ─────────────────────────
+    Route::get('classes', [ClassSessionsController::class, 'index'])->name('classes.index');
+    Route::get('classes/create', [ClassSessionsController::class, 'create'])->name('classes.create');
+    Route::post('classes', [ClassSessionsController::class, 'store'])->name('classes.store');
+    Route::get('classes/{session}', [ClassSessionsController::class, 'show'])->whereNumber('session')->name('classes.show');
+    Route::patch('classes/{session}/status', [ClassSessionsController::class, 'updateStatus'])->whereNumber('session')->name('classes.status');
+    Route::post('classes/{session}/attendance', [ClassSessionsController::class, 'saveAttendance'])->whereNumber('session')->name('classes.attendance');
+    Route::delete('classes/{session}', [ClassSessionsController::class, 'destroy'])->whereNumber('session')->name('classes.destroy');
+
+    // ── Evaluation & Certification ─────────────────────────────────────
+    Route::get('certificates', [CertificationController::class, 'index'])->name('certificates.index');
+    Route::post('certificates', [CertificationController::class, 'store'])->name('certificates.store');
+    Route::get('certificates/{certificate}', [CertificationController::class, 'show'])->whereNumber('certificate')->name('certificates.show');
+    Route::delete('certificates/{certificate}', [CertificationController::class, 'destroy'])->whereNumber('certificate')->name('certificates.revoke');
 
     // ── Assessment Test retakes ────────────────────────────────────────
     Route::get('retakes', [AssessmentRetakesController::class, 'index'])->name('retakes.index');

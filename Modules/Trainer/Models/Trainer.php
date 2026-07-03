@@ -5,10 +5,15 @@ namespace Modules\Trainer\Models;
 use App\Models\Traits\HasTableColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Modules\Center\Models\Center;
+use Modules\Course\Models\Batch;
+use Modules\Course\Models\Course;
+use Modules\Student\Models\Student;
 
 class Trainer extends Authenticatable
 {
@@ -22,6 +27,47 @@ class Trainer extends Authenticatable
     public function centers(): BelongsToMany
     {
         return $this->belongsToMany(Center::class, 'center_trainer')->withTimestamps();
+    }
+
+    /** Batches (cohorts) this trainer teaches. */
+    public function batches(): HasMany
+    {
+        return $this->hasMany(Batch::class);
+    }
+
+    /** Courses this trainer teaches, derived from their batches (distinct). */
+    public function courses(): BelongsToMany
+    {
+        return $this->belongsToMany(Course::class, 'batches')->distinct();
+    }
+
+    /**
+     * Enrollments in this trainer's batches (Trainer -> batches -> enrollments).
+     */
+    public function enrollments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            \Modules\Course\Models\CourseEnrollment::class,
+            Batch::class,
+            'trainer_id', // FK on batches -> trainers
+            'batch_id',   // FK on course_enrollments -> batches
+            'id',         // local key on trainers
+            'id'          // local key on batches
+        );
+    }
+
+    /**
+     * Students this trainer teaches, across all their batches.
+     *
+     * Returns a query builder (not an Eloquent relation) because a student
+     * reaches a batch through two hops — enrollments then batch. Use
+     * {@see $trainer->students()->get()}.
+     */
+    public function students(): \Illuminate\Database\Eloquent\Builder
+    {
+        return Student::whereHas('enrollments.batch', function ($q) {
+            $q->where('trainer_id', $this->getKey());
+        });
     }
 
     protected $fillable = [

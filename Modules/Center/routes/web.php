@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Center\Http\Controllers\Auth\LoginController;
 use Modules\Center\Http\Controllers\Portal\LoggedInDevicesController;
+use Modules\Center\Http\Controllers\Portal\StudentsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +16,9 @@ require __DIR__.'/auth.php';
 // ── Authenticated center routes ──────────────────────────────────────
 Route::prefix('center')->name('center.')->middleware(['web', 'auth.guard:center'])->group(function () {
     Route::get('dashboard', fn () => view('center::portal.dashboard'))->name('dashboard');
+
+    // Students assigned to this center (scoped to the logged-in center only)
+    Route::get('students', [StudentsController::class, 'index'])->name('students.index');
 
     // Logged In Devices (active sessions for the current center user)
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');

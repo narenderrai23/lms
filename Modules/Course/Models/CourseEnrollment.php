@@ -16,7 +16,7 @@ class CourseEnrollment extends Model
     // protected $table = 'course_enrollments';
 
     protected $fillable = [
-        'student_id', 'course_id', 'started_at', 'expires_at', 'status',
+        'student_id', 'course_id', 'batch_id', 'started_at', 'expires_at', 'status',
     ];
 
     protected function casts(): array
@@ -36,6 +36,15 @@ class CourseEnrollment extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    /**
+     * The batch (cohort) this enrollment belongs to, if any. Through the batch
+     * the enrollment resolves its center and trainer.
+     */
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(Batch::class);
     }
 
     public function moduleCompletions(): HasMany

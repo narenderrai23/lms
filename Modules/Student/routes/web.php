@@ -21,7 +21,10 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
     Route::prefix('quizzes')->name('quizzes.')->group(function () {
         Route::get('/', [AssessmentsController::class, 'index'])->name('index');
         Route::get('{quiz}', [AssessmentsController::class, 'show'])->whereNumber('quiz')->name('show');
-        Route::post('{quiz}/start', [AssessmentsController::class, 'start'])->whereNumber('quiz')->name('start');
+        // GET is accepted too so a page refresh / back-navigation resumes the
+        // in-progress attempt instead of hitting a 405. Starting a *fresh*
+        // attempt still requires POST (see AssessmentsController::start()).
+        Route::match(['get', 'post'], '{quiz}/start', [AssessmentsController::class, 'start'])->whereNumber('quiz')->name('start');
         Route::post('{quiz}/attempts/{attempt}/submit', [AssessmentsController::class, 'submit'])->whereNumber(['quiz', 'attempt'])->name('submit');
         Route::get('{quiz}/attempts/{attempt}', [AssessmentsController::class, 'result'])->whereNumber(['quiz', 'attempt'])->name('result');
     });

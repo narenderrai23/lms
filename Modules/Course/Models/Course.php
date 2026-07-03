@@ -154,6 +154,14 @@ class Course extends Model implements HasMedia
     }
 
     /**
+     * Batches (cohorts) running this course across centers.
+     */
+    public function batches(): HasMany
+    {
+        return $this->hasMany(Batch::class);
+    }
+
+    /**
      * Students enrolled in this course (many-to-many through course_enrollments).
      */
     public function students(): BelongsToMany

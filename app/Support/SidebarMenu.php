@@ -301,6 +301,7 @@ class SidebarMenu
                     'submenu'    => [
                         ['title' => 'All Courses',     'icon' => 'ti ti-book', 'route' => 'backend.courses.index',  'permission' => 'view_courses'],
                         ['title' => 'Course Modules',  'icon' => 'ti ti-list-check', 'route' => 'backend.courses.modules.index', 'permission' => 'view_courses'],
+                        ['title' => 'Monitor Students', 'icon' => 'ti ti-route', 'route' => 'backend.journey.index', 'permission' => 'view_courses'],
                         ['title' => 'Assessment Results', 'icon' => 'ti ti-checkup-list', 'route' => 'backend.quiz-results.index', 'permission' => 'view_courses'],
                         ['title' => 'Module Unlocks',  'icon' => 'ti ti-lock-open', 'route' => 'backend.module-unlocks.index', 'permission' => 'view_courses'],
                         ['title' => 'Create Course',   'icon' => 'ti ti-book', 'route' => 'backend.courses.create', 'permission' => 'create_courses'],
@@ -375,14 +376,21 @@ class SidebarMenu
 
             // ───────────────────────── TRAINER ─────────────────────────
             'trainer' => [
-                ['title' => 'Dashboard',          'icon' => 'ti ti-smart-home', 'route' => 'trainer.dashboard'],
-                ['title' => 'Assessment Retakes', 'icon' => 'ti ti-refresh',    'route' => 'trainer.retakes.index'],
-                ['title' => 'Logged In Devices',  'icon' => 'ti ti-devices',    'route' => 'trainer.devices.index'],
+                ['title' => 'Dashboard',                  'icon' => 'ti ti-smart-home',       'route' => 'trainer.dashboard'],
+                ['title' => 'My Centers',                 'icon' => 'ti ti-building-community','route' => 'trainer.centers.index'],
+                ['title' => 'Students',                   'icon' => 'ti ti-users',          'route' => 'trainer.students.index'],
+                ['title' => 'Student Journey',            'icon' => 'ti ti-route',          'route' => 'trainer.journey.index'],
+                ['title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event', 'route' => 'trainer.classes.index'],
+                ['title' => 'Evaluation & Certification', 'icon' => 'ti ti-certificate',    'route' => 'trainer.certificates.index'],
+                ['title' => 'Module Unlocks',             'icon' => 'ti ti-lock-open',      'route' => 'trainer.module-unlocks.index'],
+                ['title' => 'Assessment Retakes',         'icon' => 'ti ti-refresh',        'route' => 'trainer.retakes.index'],
+                ['title' => 'Logged In Devices',          'icon' => 'ti ti-devices',        'route' => 'trainer.devices.index'],
             ],
 
             // ───────────────────────── CENTER ─────────────────────────
             'center' => [
                 ['title' => 'Dashboard',         'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard'],
+                ['title' => 'Students',          'icon' => 'ti ti-users',      'route' => 'center.students.index'],
                 ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices',    'route' => 'center.devices.index'],
             ],
         ];

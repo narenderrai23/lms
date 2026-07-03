@@ -93,6 +93,23 @@ class Center extends BaseModel implements AuthenticatableContract, CanResetPassw
         return $this->belongsToMany(\Modules\Trainer\Models\Trainer::class, 'center_trainer')->withTimestamps();
     }
 
+    /**
+     * Batches (cohorts) run at this center.
+     */
+    public function batches(): HasMany
+    {
+        return $this->hasMany(\Modules\Course\Models\Batch::class);
+    }
+
+    /**
+     * Courses this center offers, derived from its batches (distinct).
+     */
+    public function courses(): BelongsToMany
+    {
+        return $this->belongsToMany(\Modules\Course\Models\Course::class, 'batches')
+            ->distinct();
+    }
+
     protected static function newFactory()
     {
         return \Modules\Center\database\factories\CenterFactory::new();

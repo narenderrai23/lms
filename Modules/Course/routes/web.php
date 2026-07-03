@@ -11,6 +11,7 @@ use Modules\Course\Http\Controllers\Backend\CourseFaqController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
 use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
+use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Livewire\CourseContentPage;
@@ -207,6 +208,16 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->whereNumber('enrollment')->middleware('can:view_courses')->name('module-unlocks.show');
     Route::post('module-unlocks/{enrollment}/toggle', [ModuleUnlocksController::class, 'toggle'])
         ->whereNumber('enrollment')->middleware('can:edit_courses')->name('module-unlocks.toggle');
+
+    /*
+     *  Monitor Students (Student Journey) — admin-wide progress monitor
+     *  (mirrors the trainer portal's Monitor Students, across all centers).
+     * ---------------------------------------------------------------------
+     */
+    Route::get('journey', [StudentJourneyController::class, 'index'])
+        ->middleware('can:view_courses')->name('journey.index');
+    Route::get('journey/{enrollment}', [StudentJourneyController::class, 'show'])
+        ->whereNumber('enrollment')->middleware('can:view_courses')->name('journey.show');
 });
 
 /*
