@@ -60,6 +60,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
     {
         $data = [
             'title'               => 'Advanced Laser (Hair Removal) Technician',
+            'code'                => 'ALHT',
             'summary'             => 'Hands-on training to become a certified laser hair removal technician.',
             'description'         => 'A focused programme covering laser physics, skin typing, safety protocols, and practical hair-removal procedures. Learners gain the confidence to operate laser equipment and manage client consultations.',
             'cover_image'         => null,

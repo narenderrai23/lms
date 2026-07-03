@@ -56,6 +56,7 @@ class FoundationsOfWellnessSeeder extends Seeder
     {
         $attributes = [
             'title'               => 'Foundations of Wellness',
+            'code'                => 'FOW',
             'summary'             => 'A beginner-friendly introduction to holistic wellness and healthy living.',
             'description'         => 'This six-week programme covers the core pillars of wellness — nutrition, '
                 .'movement, sleep, and stress management. Through guided video lessons, downloadable workbooks, '

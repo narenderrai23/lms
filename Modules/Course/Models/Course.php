@@ -24,9 +24,10 @@ class Course extends Model implements HasMedia
     // protected $table = 'courses';
 
     protected $fillable = [
-        'title', 
-        'slug', 
-        'summary', 
+        'title',
+        'code',
+        'slug',
+        'summary',
         'description', 
         'cover_image',
         'duration_weeks', 

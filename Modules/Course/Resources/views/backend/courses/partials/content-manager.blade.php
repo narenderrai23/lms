@@ -162,8 +162,7 @@
                     </div>
                 </div>
 
-                {{-- Edit this content. Reuses the .content-* classes so the same
-                     type/source toggle script drives this form too. --}}
+                
                 <div class="collapse pb-3" id="edit-content-{{ $content->id }}">
                     <div class="border rounded p-3 bg-light">
                         <form

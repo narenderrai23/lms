@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Observers\UserObserver;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -86,6 +89,12 @@ class AppServiceProvider extends ServiceProvider
 
             return null;
         });
+
+        // Named rate limiter backing the "api" middleware group (routes/api.php).
+        // Individual routes layer their own tighter throttle on top of this.
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by(
+            $request->user()?->id ?: $request->ip()
+        ));
     }
 
     public function registerEventListeners(): void

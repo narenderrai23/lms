@@ -47,4 +47,10 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT'),
     ],
+
+    // Shared static key the external billing portal uses to call the LMS API
+    // (routes/api.php). Keep it secret; rotate by changing BILLING_API_KEY.
+    'billing' => [
+        'api_key' => env('BILLING_API_KEY'),
+    ],
 ];

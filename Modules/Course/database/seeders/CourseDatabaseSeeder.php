@@ -64,6 +64,7 @@ class CourseDatabaseSeeder extends Seeder
         $courses = [
             [
                 'title'               => 'Advanced Laser (Hair Removal) Technician',
+                'code'                => 'ALHT',
                 'summary'             => 'Hands-on training to become a certified laser hair removal technician.',
                 'description'         => 'A focused programme covering laser physics, skin typing, safety protocols, and practical hair-removal procedures. Learners gain the confidence to operate laser equipment and manage client consultations.',
                 'cover_image'         => null,
@@ -76,6 +77,7 @@ class CourseDatabaseSeeder extends Seeder
             ],
             [
                 'title'               => 'Skin & Aesthetic Therapist Certification (Advanced)',
+                'code'                => 'SATC',
                 'summary'             => 'Advanced certification in skin care and aesthetic therapy treatments.',
                 'description'         => 'An in-depth course on skin analysis, advanced facials, chemical peels, and aesthetic treatment planning. Combines theory with extensive practical training for aspiring skin therapists.',
                 'cover_image'         => null,
@@ -88,6 +90,7 @@ class CourseDatabaseSeeder extends Seeder
             ],
             [
                 'title'               => 'Slimming & Body Contouring Specialist',
+                'code'                => 'SBCS',
                 'summary'             => 'Specialise in modern slimming and body-contouring techniques.',
                 'description'         => 'Covers body analysis, slimming therapies, and non-invasive body-contouring technologies. Learners are trained to design and deliver result-oriented client programmes.',
                 'cover_image'         => null,
@@ -100,6 +103,7 @@ class CourseDatabaseSeeder extends Seeder
             ],
             [
                 'title'               => 'Clinic Management & Client Counsellor',
+                'code'                => 'CMCC',
                 'summary'             => 'Learn to run an aesthetic clinic and counsel clients effectively.',
                 'description'         => 'Focuses on clinic operations, client counselling, sales, and service workflows. Ideal for front-desk staff and managers looking to deliver a professional client experience.',
                 'cover_image'         => null,
@@ -112,6 +116,7 @@ class CourseDatabaseSeeder extends Seeder
             ],
             [
                 'title'               => 'Certified Aesthetic & Slimming Expert (Flagship)',
+                'code'                => 'CASE',
                 'summary'             => 'The flagship programme combining aesthetics, slimming, and clinic skills.',
                 'description'         => 'A comprehensive flagship certification covering advanced aesthetics, slimming, laser, and clinic management. Designed to produce well-rounded experts ready to lead in the wellness industry.',
                 'cover_image'         => null,
