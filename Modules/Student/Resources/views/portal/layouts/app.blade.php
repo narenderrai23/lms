@@ -212,30 +212,34 @@
         .markmap-svg foreignObject, .markmap-svg .markmap-foreign { color:#f1f0f6; }
         .markmap-svg a { color:#E75524; }
 
-        /* ── Course Notes card ────────────────────────────────────────────── */
-        .lms-notes-card { padding:16px 18px; }
-        .lms-notes-head { display:flex; align-items:center; gap:8px; font-size:.95rem; font-weight:700; color:#f1f0f6; margin-bottom:12px; }
-        .lms-notes-head i { color:#E75524; }
-        .lms-notes-list { display:flex; flex-direction:column; gap:12px; }
-        .lms-note { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:10px; padding:12px 14px; }
-        .lms-note.is-current { border-color:rgba(231,85,36,.45); }
-        .lms-note__head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.85rem; font-weight:600; color:#cfcadf; }
-        .lms-note__head i { color:#E75524; }
-        .lms-note__title { color:#f1f0f6; }
-        .lms-note__mod { opacity:.6; font-weight:500; }
-        .lms-note__badge { margin-left:auto; font-size:.7rem; font-weight:600; color:#fff; background:#E75524; border-radius:999px; padding:2px 8px; }
-        .lms-note__body { margin-top:8px; font-size:.9rem; line-height:1.6; color:#d9d6e6; word-break:break-word; max-height:220px; overflow:auto; }
-        .lms-note__body a { color:#E75524; text-decoration:none; }
-        .lms-note__body a:hover { text-decoration:underline; }
-        .lms-note__open { display:inline-flex; align-items:center; gap:6px; margin-top:10px; font-size:.82rem; font-weight:600; color:#E75524; text-decoration:none; }
-        .lms-note__open:hover { text-decoration:underline; }
+        /* ── Course FAQ card (light theme, brand #362F75 / #E75524) ───────── */
+        .lms-faqs-card { margin-top:16px; padding:22px 24px; }
+        .lms-faqs-head { display:flex; align-items:center; gap:8px; font-weight:700; font-size:18px; color:#362F75; margin-bottom:14px; }
+        .lms-faqs-head i { font-size:22px; color:#E75524; }
+        .lms-faqs-list { display:flex; flex-direction:column; gap:10px; }
 
-        /* ── Notes typed text + image ─────────────────────────────────────── */
-        .notes-doc { padding:24px 26px; color:#e8e6f0; font-size:1rem; line-height:1.75; max-height:75vh; overflow:auto; white-space:normal; word-break:break-word; }
-        .notes-doc a { color:#E75524; text-decoration:none; }
-        .notes-doc a:hover { text-decoration:underline; }
-        .notes-image { display:flex; justify-content:center; background:#14121d; padding:12px; }
-        .notes-image img { max-width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; }
+        .lms-faq { border:1px solid #eceef5; border-radius:12px; background:#fff; overflow:hidden; transition:border-color .15s, box-shadow .15s; }
+        .lms-faq[open] { border-color:#e2ddf6; box-shadow:0 8px 20px -14px rgba(54,47,117,.45); }
+        .lms-faq.is-current { border-color:#E75524; }
+        .lms-faq__q { list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:13px 15px; font-weight:600; font-size:14.5px; color:#2c2b3f; }
+        .lms-faq__q::-webkit-details-marker { display:none; }
+        .lms-faq__q .faq-ic { color:#E75524; font-size:18px; flex-shrink:0; }
+        .lms-faq__qtext { min-width:0; }
+        .lms-faq__q .chev { margin-left:auto; color:#9aa1b1; transition:transform .2s; flex-shrink:0; }
+        .lms-faq[open] .lms-faq__q .chev { transform:rotate(180deg); }
+        .lms-faq__badge { flex-shrink:0; font-size:.7rem; font-weight:600; color:#fff; background:#E75524; border-radius:999px; padding:2px 9px; }
+        .lms-faq__a { padding:2px 16px 15px 43px; font-size:.92rem; line-height:1.65; color:#5c5c6e; word-break:break-word; }
+        .lms-faq__a a { color:#E75524; text-decoration:none; }
+        .lms-faq__a a:hover { text-decoration:underline; }
+        .lms-faq__open { display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:.82rem; font-weight:600; color:#E75524; text-decoration:none; }
+        .lms-faq__open:hover { text-decoration:underline; }
+
+        /* ── FAQ typed answer + image (full-lesson viewer) ────────────────── */
+        .faq-doc { padding:24px 26px; color:#2c2b3f; font-size:1rem; line-height:1.75; max-height:75vh; overflow:auto; white-space:normal; word-break:break-word; }
+        .faq-doc a { color:#E75524; text-decoration:none; }
+        .faq-doc a:hover { text-decoration:underline; }
+        .faq-image { display:flex; justify-content:center; background:#f4f5fb; padding:12px; }
+        .faq-image img { max-width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; }
     </style>
 
     {{-- wire:navigate progress bar ─────────────────────────────────────────

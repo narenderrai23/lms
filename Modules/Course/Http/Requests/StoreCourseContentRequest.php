@@ -17,7 +17,7 @@ class StoreCourseContentRequest extends FormRequest
         'audio'   => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
         'pdf'     => 'mimes:pdf',
         'mindmap' => 'mimes:pdf,png,jpg,jpeg',
-        'notes'   => 'mimes:pdf,png,jpg,jpeg',
+        'faq'     => 'mimes:pdf,png,jpg,jpeg',
     ];
 
     public function authorize(): bool

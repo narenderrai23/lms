@@ -4,11 +4,13 @@ namespace Modules\Course\Livewire;
 
 use Livewire\Attributes\Computed;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
 use Modules\Course\Services\CourseContentWriter;
 use Modules\Course\Services\CourseModuleWriter;
+use Modules\Course\Services\FaqImporter;
 
 /**
  * Livewire manager for the "Modules & Content" tab of the admin course page.
@@ -26,6 +28,8 @@ use Modules\Course\Services\CourseModuleWriter;
  */
 class ModulesManager extends Component
 {
+    use WithFileUploads;
+
     public int $courseId;
 
     /** Inline success feedback (rendered inside the component, since the layout
@@ -57,6 +61,12 @@ class ModulesManager extends Component
     public ?string $cBody = null;
     public ?string $cVimeoUrl = null;
     public ?string $cUploadToken = null;
+
+    // --- FAQ bulk import (Excel / CSV) ------------------------------------
+    public bool $showFaqImport = false;
+    public $faqImportFile = null;
+    /** @var array<int, string> */
+    public array $faqImportErrors = [];
 
     public function mount(int $courseId): void
     {
@@ -220,13 +230,52 @@ class ModulesManager extends Component
     }
 
     // ---------------------------------------------------------------------
+    // FAQ bulk import (Excel / CSV)
+    // ---------------------------------------------------------------------
+    public function startFaqImport(): void
+    {
+        $this->reset('faqImportFile', 'faqImportErrors');
+        $this->showAddModule = false;
+        $this->showFaqImport = true;
+    }
+
+    public function cancelFaqImport(): void
+    {
+        $this->reset('faqImportFile', 'faqImportErrors');
+        $this->showFaqImport = false;
+    }
+
+    public function importFaq(FaqImporter $importer): void
+    {
+        $this->validate(
+            ['faqImportFile' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:4096']],
+            [],
+            ['faqImportFile' => __('course::text.import_file')]
+        );
+
+        $result = $importer->import($this->course, $this->faqImportFile);
+
+        if (! empty($result['errors'])) {
+            $this->faqImportErrors = $result['errors'];
+
+            return;
+        }
+
+        $this->faqImportErrors = [];
+        $this->reset('faqImportFile');
+        $this->showFaqImport = false;
+        unset($this->course);
+        $this->notice = __('course::text.faq_import_success', ['count' => $result['count']]);
+    }
+
+    // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
     private function validateContentBase(): void
     {
         $this->validate([
             'cTitle'      => ['required', 'string', 'max:255'],
-            'cType'       => ['required', 'in:video,reel,audio,pdf,mindmap,notes'],
+            'cType'       => ['required', 'in:video,reel,audio,pdf,mindmap,faq'],
             'cSource'     => ['required', 'in:upload,vimeo,markmap,text'],
             'cSummary'    => ['nullable', 'string', 'max:1000'],
             'cReleaseDay' => ['nullable', 'integer', 'min:1', 'max:3650'],

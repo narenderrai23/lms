@@ -31,12 +31,71 @@
                     <i class="ti ti-chevrons-up"></i> <span class="label">@lang('course::text.collapse_all')</span>
                 </button>
             @endif
+            <button class="btn btn-outline-secondary btn-sm" type="button" wire:click="startFaqImport">
+                <i class="ti ti-file-upload"></i> @lang('course::text.import_faq')
+            </button>
+            <a href="{{ route('backend.courses.faq.export', $course->id) }}"
+                class="btn btn-outline-secondary btn-sm">
+                <i class="ti ti-file-download"></i> @lang('course::text.export_faq')
+            </a>
             <button class="btn btn-success btn-sm" type="button" wire:click="$toggle('showAddModule')">
                 <i class="ti ti-plus"></i> @lang('course::text.add_module')
             </button>
         </x-backend.section-header>
 
         <div class="card-body">
+
+            {{-- FAQ bulk import (Excel / CSV) --}}
+            @if ($showFaqImport)
+                <div class="card border-primary mb-4">
+                    <div class="card-header bg-primary-subtle d-flex align-items-center justify-content-between">
+                        <h6 class="mb-0 text-primary"><i class="ti ti-file-upload"></i> @lang('course::text.faq_import_title')</h6>
+                        <button type="button" class="btn-close" wire:click="cancelFaqImport"></button>
+                    </div>
+                    <div class="card-body">
+                        @if (! empty($faqImportErrors))
+                            <div class="alert alert-danger">
+                                <p class="fw-semibold mb-2"><i class="ti ti-alert-triangle me-1"></i>@lang('course::text.import_failed_heading')</p>
+                                <ul class="mb-0 ps-3">
+                                    @foreach ($faqImportErrors as $msg)
+                                        <li>{{ $msg }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <form wire:submit="importFaq">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-12 col-md">
+                                    <label class="form-label" for="faq-import-file">@lang('course::text.import_file')</label>
+                                    <input type="file" wire:model="faqImportFile" id="faq-import-file"
+                                        accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+                                        class="form-control @error('faqImportFile') is-invalid @enderror" required>
+                                    @error('faqImportFile') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="col-12 col-md-auto">
+                                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-1"
+                                        wire:loading.attr="disabled" wire:target="importFaq,faqImportFile">
+                                        <span wire:loading.remove wire:target="importFaq,faqImportFile"><i class="ti ti-upload"></i> @lang('course::text.import_button')</span>
+                                        <span wire:loading wire:target="importFaq,faqImportFile"><span class="spinner-border spinner-border-sm"></span> @lang('course::text.import_button')</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="border rounded-3 bg-light p-3 mt-3 small text-muted">
+                            <p class="mb-1">{{ __('course::text.faq_import_help_intro') }}</p>
+                            <p class="mb-1">{{ __('course::text.faq_import_help_required') }}</p>
+                            <p class="mb-1">{{ __('course::text.faq_import_help_optional') }}</p>
+                            <p class="mb-2">{{ __('course::text.import_help_atomic') }}</p>
+                            <a href="{{ route('backend.courses.faq.import-template', $course->id) }}"
+                                class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+                                <i class="ti ti-download"></i> @lang('course::text.import_download_template')
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
             {{-- Add module --}}
             @if ($showAddModule)

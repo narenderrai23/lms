@@ -63,12 +63,12 @@ class CourseContent extends Model
     }
 
     /**
-     * True when this is a notes item authored as typed text (stored in `body`)
+     * True when this is a FAQ item authored as typed text (stored in `body`)
      * rather than an uploaded PDF/image.
      */
-    public function isTextNotes(): bool
+    public function isTextFaq(): bool
     {
-        return $this->type === 'notes' && $this->source === 'text';
+        return $this->type === 'faq' && $this->source === 'text';
     }
 
     /**

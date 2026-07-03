@@ -36,7 +36,7 @@
                             <option value="audio">@lang('course::text.type_audio')</option>
                             <option value="pdf">@lang('course::text.type_pdf')</option>
                             <option value="mindmap">@lang('course::text.type_mindmap')</option>
-                            <option value="notes">@lang('course::text.type_notes')</option>
+                            <option value="faq">@lang('course::text.type_faq')</option>
                         </select>
                     </div>
                     <div class="col-12 col-md-2 content-source-wrap">
@@ -72,11 +72,11 @@
                         </div>
                     </div>
                     <div class="col-12 content-text-wrap" style="display:none;">
-                        <label class="form-label">@lang('course::text.notes_text')</label>
+                        <label class="form-label">@lang('course::text.faq_answer')</label>
                         {!! field_required('required') !!}
                         <textarea name="body" rows="8" class="form-control content-text-input"
                             disabled>{{ old('body') }}</textarea>
-                        <small class="text-muted">@lang('course::text.notes_text_hint')</small>
+                        <small class="text-muted">@lang('course::text.faq_answer_hint')</small>
                     </div>
                     <div class="col-12 col-md-5 content-vimeo-wrap" style="display:none;">
                         <label class="form-label">@lang('course::text.vimeo_url')</label>
@@ -181,7 +181,7 @@
                                     <label class="form-label">@lang('course::text.type')</label>
                                     {!! field_required('required') !!}
                                     <select name="type" class="form-select content-type-select" required>
-                                        @foreach (['video', 'reel', 'audio', 'pdf', 'mindmap', 'notes'] as $t)
+                                        @foreach (['video', 'reel', 'audio', 'pdf', 'mindmap', 'faq'] as $t)
                                             <option value="{{ $t }}" @selected(old('type', $content->type) === $t)>
                                                 @lang('course::text.type_' . $t)
                                             </option>
@@ -236,11 +236,11 @@
                                     </div>
                                 </div>
                                 <div class="col-12 content-text-wrap" style="display:none;">
-                                    <label class="form-label">@lang('course::text.notes_text')</label>
+                                    <label class="form-label">@lang('course::text.faq_answer')</label>
                                     {!! field_required('required') !!}
                                     <textarea name="body" rows="8" class="form-control content-text-input"
                                         disabled>{{ old('body', $content->body) }}</textarea>
-                                    <small class="text-muted">@lang('course::text.notes_text_hint')</small>
+                                    <small class="text-muted">@lang('course::text.faq_answer_hint')</small>
                                 </div>
                                 <div class="col-12 col-md-5 content-vimeo-wrap" style="display:none;">
                                     <label class="form-label">@lang('course::text.vimeo_url')</label>

@@ -47,6 +47,7 @@ class CourseDatabaseSeeder extends Seeder
             AdvancedLaserTechnicianSeeder::class,
             FoundationsOfWellnessSeeder::class,
             AddDocumentsToAllCoursesSeeder::class,
+            AddFaqToAllCoursesSeeder::class,
             AddReelToAllCoursesSeeder::class,
             AddPicoLaserMindmapSeeder::class,
             CourseSlidesPdfSeeder::class,

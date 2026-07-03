@@ -7,6 +7,7 @@ use Modules\Assessment\Http\Controllers\Backend\AssessmentRetakesController;
 use Modules\Assessment\Http\Controllers\Backend\CourseAssessmentsController;
 use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
+use Modules\Course\Http\Controllers\Backend\CourseFaqController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
@@ -132,6 +133,13 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->middleware('can:edit_courses')->name('courses.quiz-retakes.store');
     Route::delete('quiz-retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber('grant')->name('courses.quiz-retakes.destroy');
+
+    // Course FAQ list — the Excel import runs through the Livewire ModulesManager;
+    // these two stream file downloads (fillable template + export of existing FAQ).
+    Route::get('courses/{course}/faq/import/template', [CourseFaqController::class, 'importTemplate'])
+        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.faq.import-template');
+    Route::get('courses/{course}/faq/export', [CourseFaqController::class, 'export'])
+        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.faq.export');
 
     // Live markmap preview for the mind-map outline editor. Parses the outline
     // with the same service the portal uses, so the preview matches the result.

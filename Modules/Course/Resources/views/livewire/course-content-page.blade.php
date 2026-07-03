@@ -6,7 +6,7 @@
 
  This page is composed of three child Livewire components:
    <livewire:course.content-viewer>  — the keyed media viewer (per lesson)
-   <livewire:course.notes-card>       — aggregated Course Notes card
+   <livewire:course.faq-card>         — aggregated Course FAQ card
    <livewire:course.reels-strip>      — course-wide reels strip + feed
 
  SINGLE ROOT ELEMENT (Livewire requirement):
@@ -18,7 +18,7 @@
    unconditionally so a wire:navigate page swap always finds them present.
 
  HOW LESSON NAVIGATION WORKS (wire:navigate):
-   Sidebar links and notes-card links carry wire:navigate. Livewire intercepts
+   Sidebar links and faq-card links carry wire:navigate. Livewire intercepts
    the click, fetches the new page over XHR, swaps the <body>, and updates the
    URL + browser history — no custom pushState or popstate handling needed.
    After the DOM swap the `livewire:navigated` event fires; the orchestrator in
@@ -58,7 +58,7 @@
     <div class="lms-content-main animate-fade-in">
 
         <div class="lms-card" style="overflow:hidden;">
-            {{-- ── Media viewer (video / audio / pdf / mindmap / notes) ─── --}}
+            {{-- ── Media viewer (video / audio / pdf / mindmap / faq) ──── --}}
             <livewire:course.content-viewer
                 :course-id="$courseId"
                 :module-id="$moduleId"
@@ -66,11 +66,11 @@
                 :key="'content-viewer'" />
         </div>{{-- /lms-card --}}
 
-        {{-- ── Course Notes card ─────────────────────────────────────── --}}
-        <livewire:course.notes-card
+        {{-- ── Course FAQ card ──────────────────────────────────────── --}}
+        <livewire:course.faq-card
             :course-id="$courseId"
             :current-content-id="$contentId"
-            :key="'notes-card'" />
+            :key="'faq-card'" />
 
         {{-- ── Reels strip + full-screen feed ───────────────────────── --}}
         <livewire:course.reels-strip

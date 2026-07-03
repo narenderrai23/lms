@@ -12,8 +12,8 @@
    $streamUrl      — signed URL for protected streams (null if not released)
    $pdfPages       — Collection of signed page-image URLs (pdf/flipbook)
    $mindmapTree    — decoded markmap node tree (interactive mindmap only)
-   $isInteractiveMindmap / $isImageMindmap / $isTextNotes / $isImageNotes — bool
-   $textNotesHtml  — auto-linked HTML string for text notes
+   $isInteractiveMindmap / $isImageMindmap / $isTextFaq / $isImageFaq — bool
+   $textFaqHtml  — auto-linked HTML string for a typed FAQ answer
    $watermark      — "Name · enrollment_number" overlay string
 --}}
 <div class="protected-viewer position-relative bg-dark"
@@ -123,7 +123,7 @@
                     </div>
                 </div>
             @else
-                {{-- PDF mind map: same protected iframe as notes/ppt. --}}
+                {{-- PDF mind map: same protected iframe as faq/ppt. --}}
                 <iframe
                     src="{{ $streamUrl }}#toolbar=0&navpanes=0&scrollbar=0"
                     style="width:100%;height:75vh;border:0;background:#fff;"
@@ -132,13 +132,13 @@
             @endif
             @break
 
-        @case('notes')
-            @if($isTextNotes)
-                {{-- Typed notes: formatted text, line breaks preserved
+        @case('faq')
+            @if($isTextFaq)
+                {{-- Typed answer: formatted text, line breaks preserved
                      and URLs auto-linked. --}}
-                <div class="notes-doc">{!! $textNotesHtml !!}</div>
-            @elseif($isImageNotes)
-                <div class="notes-image">
+                <div class="faq-doc">{!! $textFaqHtml !!}</div>
+            @elseif($isImageFaq)
+                <div class="faq-image">
                     <img src="{{ $streamUrl }}" alt="{{ $content->title }}" draggable="false">
                 </div>
             @else

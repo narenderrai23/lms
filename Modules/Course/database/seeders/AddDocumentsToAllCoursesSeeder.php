@@ -9,13 +9,13 @@ use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
 
 /**
- * Add a "ppt", "mindmap" and "notes" document to one module of every course.
+ * Add a "ppt", "mindmap" and "faq" document to one module of every course.
  *
  * Run command:
  * php artisan db:seed --class="Modules\\Course\\database\\seeders\\AddDocumentsToAllCoursesSeeder"
  *
  * These are upload-type documents served through the protected stream endpoint
- * and shown in the portal's document iframe (see the 'ppt' / 'mindmap' / 'notes'
+ * and shown in the portal's document iframe (see the 'ppt' / 'mindmap' / 'faq'
  * cases in the content viewer). The files are referenced as stubs on the private
  * "course" disk — like the other course seeders — so the records exist even when
  * the actual files have not been uploaded yet. All three are attached to the
@@ -37,7 +37,7 @@ class AddDocumentsToAllCoursesSeeder extends Seeder
         return [
             ['type' => 'ppt',     'title' => 'Course Slides',   'summary' => 'Presentation slides for this course.', 'file' => 'slides.pdf',  'mime' => 'application/pdf', 'size' => 800_000],
             ['type' => 'mindmap', 'title' => 'Course Mind Map', 'summary' => 'A mind-map overview of the course.',   'file' => 'mindmap.pdf', 'mime' => 'application/pdf', 'size' => 300_000],
-            ['type' => 'notes',   'title' => 'Course Notes',    'summary' => 'Reference notes for this course.',     'file' => 'notes.pdf',   'mime' => 'application/pdf', 'size' => 250_000],
+            ['type' => 'faq',     'title' => 'Course FAQ',      'summary' => 'Frequently asked questions for this course.', 'file' => 'faq.pdf',     'mime' => 'application/pdf', 'size' => 250_000],
         ];
     }
 
@@ -101,7 +101,7 @@ class AddDocumentsToAllCoursesSeeder extends Seeder
         return CourseModule::query()->create([
             'course_id'                 => $course->id,
             'title'                     => 'Resources',
-            'summary'                   => 'Slides, mind maps and notes for this course.',
+            'summary'                   => 'Slides, mind maps and FAQ for this course.',
             'position'                  => 1,
             'kind'                      => 'theory',
             'requires_trainer_approval' => false,

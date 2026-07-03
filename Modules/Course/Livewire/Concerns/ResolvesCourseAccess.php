@@ -10,7 +10,7 @@ use Modules\Course\Models\CourseModule;
 
 /**
  * Shared course-access resolution for the content-page Livewire components
- * (the page itself and its viewer / notes / reels children).
+ * (the page itself and its viewer / faq / reels children).
  *
  * Each component is handed only scalar IDs (courseId/moduleId/contentId) and
  * rebuilds the enrollment + outline tree itself, instead of receiving heavy
@@ -46,7 +46,7 @@ trait ResolvesCourseAccess
 
     /**
      * Full course outline with per-module unlock and per-content release flags —
-     * drives the navigation sidebar, reels strip and notes card. Plain #[Computed]
+     * drives the navigation sidebar, reels strip and faq card. Plain #[Computed]
      * (request memo only) for the same reason as enrollment() above.
      */
     #[Computed]

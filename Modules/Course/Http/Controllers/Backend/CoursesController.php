@@ -52,7 +52,8 @@ class CoursesController extends BackendBaseController
         $page_heading = label_case($module_title);
         $title = $page_heading.' '.label_case($module_action);
 
-        $$module_name = $module_model::select('id', 'title as name', 'updated_at')
+        $$module_name = $module_model::select('id', 'title as name', 'cover_image', 'updated_at')
+            ->with('media') // eager-load the cover so the thumbnail column doesn't N+1
             ->withCount('modules');
 
         return DataTables::of($$module_name)
@@ -60,6 +61,18 @@ class CoursesController extends BackendBaseController
                 $module_name = $this->module_name;
 
                 return view(view: 'backend.includes.action_column', data: compact('module_name', 'data'));
+            })
+            // Small cover thumbnail (falls back to a placeholder when a course has no cover).
+            ->addColumn('thumbnail', function ($data) {
+                $url = $data->thumbnail_small_url;
+
+                if ($url) {
+                    return '<img src="'.e($url).'" alt="" class="rounded" '
+                        .'style="width:44px;height:44px;object-fit:cover;">';
+                }
+
+                return '<span class="d-inline-flex align-items-center justify-content-center rounded bg-light '
+                    .'text-muted border" style="width:44px;height:44px;"><i class="ti ti-photo"></i></span>';
             })
             // Number of modules belonging to the course (from withCount above).
             ->editColumn('modules_count', fn ($data) => $data->modules_count)
@@ -77,7 +90,7 @@ class CoursesController extends BackendBaseController
 
                 return $data->updated_at->isoFormat('llll');
             })
-            ->rawColumns(['action'])
+            ->rawColumns(['action', 'thumbnail'])
             ->orderColumns(['id'], '-:column $1')
             ->make(true);
     }

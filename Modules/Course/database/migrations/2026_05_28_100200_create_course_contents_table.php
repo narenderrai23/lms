@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('course_module_id')->constrained('course_modules')->cascadeOnDelete();
             $table->string('title');
             $table->text('summary')->nullable();
-            $table->string('type', 20)->comment('video|reel|pdf|mindmap|ppt|audio|notes');
+            $table->string('type', 20)->comment('video|reel|pdf|mindmap|ppt|audio|faq');
             $table->string('storage_disk', 30)->default('local');
             $table->string('storage_path');
             $table->string('mime', 100)->nullable();

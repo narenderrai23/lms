@@ -26,7 +26,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
      *
      * All video content references public Vimeo sample videos (source = vimeo)
      * so records play through the portal's Vimeo embed without any backing file
-     * on disk. Documents (pdf/notes) reference a stub path on the private
+     * on disk. Documents (pdf/faq) reference a stub path on the private
      * "course" disk; admins replace these via the upload form when real files
      * are ready. Modules unlock day-wise: module N becomes visible on day N.
      */
@@ -157,7 +157,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
     }
 
     /**
-     * A document (pdf/notes) stub on the private "course" disk.
+     * A document (pdf/faq) stub on the private "course" disk.
      *
      * @return array<string, mixed>
      */
@@ -222,7 +222,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
                         'title'   => 'Fitzpatrick Skin Type Chart',
                         'summary' => 'A reference chart for classifying client skin types in consultation.',
                     ]),
-                    array_merge($this->doc('notes', 'advanced-laser-technician/m2/skin-conditions-glossary.pdf', 'application/pdf', 240_000), [
+                    array_merge($this->doc('faq','advanced-laser-technician/m2/skin-conditions-glossary.pdf', 'application/pdf', 240_000), [
                         'title'   => 'Common Skin Conditions Glossary',
                         'summary' => 'Conditions such as melasma, hyperpigmentation, and folliculitis to watch for.',
                     ]),
@@ -322,7 +322,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
                         'title'   => 'Safety Protocols & Eye Protection',
                         'summary' => 'Mandatory eyewear, skin testing, and emergency procedures.',
                     ]),
-                    array_merge($this->doc('notes', 'advanced-laser-technician/m8/contra-indications-checklist.pdf', 'application/pdf', 260_000), [
+                    array_merge($this->doc('faq','advanced-laser-technician/m8/contra-indications-checklist.pdf', 'application/pdf', 260_000), [
                         'title'   => 'Contra-indications Checklist',
                         'summary' => 'Medications, conditions, and situations that rule out treatment.',
                     ]),
@@ -354,7 +354,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
                         'title'   => 'Pre-Treatment Shaving Technique',
                         'summary' => 'Why the area is shaved (not waxed) and how to do it cleanly.',
                     ]),
-                    array_merge($this->doc('notes', 'advanced-laser-technician/m10/shaving-prep-checklist.pdf', 'application/pdf', 200_000), [
+                    array_merge($this->doc('faq','advanced-laser-technician/m10/shaving-prep-checklist.pdf', 'application/pdf', 200_000), [
                         'title'   => 'Shaving & Prep Checklist',
                         'summary' => 'A step-by-step area-preparation checklist for every session.',
                     ]),
@@ -370,7 +370,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
                         'title'   => 'Professional Grooming & Client Communication',
                         'summary' => 'Appearance, etiquette, and clear communication that builds trust.',
                     ]),
-                    array_merge($this->doc('notes', 'advanced-laser-technician/m11/soft-skills-reference.pdf', 'application/pdf', 220_000), [
+                    array_merge($this->doc('faq','advanced-laser-technician/m11/soft-skills-reference.pdf', 'application/pdf', 220_000), [
                         'title'   => 'Soft Skills Quick Reference',
                         'summary' => 'Phrases and tips for handling sensitive client conversations.',
                     ]),
@@ -450,7 +450,7 @@ class AdvancedLaserTechnicianSeeder extends Seeder
                         'title'   => 'Assisting in a Live Session',
                         'summary' => 'Your responsibilities as an assistant: prep, hygiene, and client comfort.',
                     ]),
-                    array_merge($this->doc('notes', 'advanced-laser-technician/m16/assistant-checklist.pdf', 'application/pdf', 240_000), [
+                    array_merge($this->doc('faq','advanced-laser-technician/m16/assistant-checklist.pdf', 'application/pdf', 240_000), [
                         'title'   => "Assistant's Session Checklist",
                         'summary' => 'A checklist of assistant duties before, during, and after a session.',
                     ]),

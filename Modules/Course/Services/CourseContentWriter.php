@@ -262,7 +262,7 @@ class CourseContentWriter
 
     /**
      * Vimeo is only meaningful for video/reel, markmap only for mindmap, text
-     * only for notes. Throws ValidationException('source') otherwise.
+     * only for FAQ. Throws ValidationException('source') otherwise.
      */
     private function guardSourceForType(?string $source, ?string $type): void
     {
@@ -274,13 +274,13 @@ class CourseContentWriter
             throw ValidationException::withMessages(['source' => 'Interactive outlines are only available for mind map content.']);
         }
 
-        if ($source === 'text' && $type !== 'notes') {
-            throw ValidationException::withMessages(['source' => 'Typed text is only available for notes content.']);
+        if ($source === 'text' && $type !== 'faq') {
+            throw ValidationException::withMessages(['source' => 'Typed text is only available for FAQ content.']);
         }
     }
 
     /**
-     * Require the body text for markmap / typed-notes sources.
+     * Require the body text for markmap / typed-FAQ sources.
      */
     private function requireBody(array $data, bool $isMarkmap): void
     {
@@ -288,7 +288,7 @@ class CourseContentWriter
 
         if (! is_string($body) || trim($body) === '' || mb_strlen($body) > 20000) {
             throw ValidationException::withMessages([
-                'body' => $isMarkmap ? 'Please enter the mind map outline.' : 'Please enter the notes text.',
+                'body' => $isMarkmap ? 'Please enter the mind map outline.' : 'Please enter the answer text.',
             ]);
         }
     }

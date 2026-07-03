@@ -56,6 +56,9 @@
                             <th>
                                 #
                             </th>
+                            <th class="text-center">
+                                @lang("course::text.image")
+                            </th>
                             <th>
                                 @lang("course::text.name")
                             </th>
@@ -101,6 +104,13 @@
         columns: [{
                 data: 'id',
                 name: 'id'
+            },
+            {
+                data: 'thumbnail',
+                name: 'thumbnail',
+                className: 'text-center',
+                orderable: false,
+                searchable: false
             },
             {
                 data: 'name',

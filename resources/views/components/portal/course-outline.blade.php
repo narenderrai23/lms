@@ -39,6 +39,7 @@
                 <div class="lms-nav-lessons">
                     @foreach ($m->contents as $c)
                         @continue($c->type === 'reel') {{-- reels live in their own card, not the outline --}}
+                        @continue($c->type === 'faq') {{-- FAQs live in their own card, not the outline --}}
                         @php $isCurrent = $c->id === $content->id; @endphp
                         @php $accent = ContentType::colorFor($c->type); @endphp
                         @if ($c->released)

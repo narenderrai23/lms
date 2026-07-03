@@ -7,7 +7,7 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseContentViewer;
-use Modules\Course\Livewire\CourseNotesCard;
+use Modules\Course\Livewire\CourseFaqCard;
 use Modules\Course\Livewire\AssessmentsManager;
 use Modules\Course\Livewire\CourseReelsStrip;
 use Modules\Course\Livewire\CourseShow;
@@ -49,7 +49,7 @@ class CourseServiceProvider extends ServiceProvider
         Livewire::component('course.content-page', CourseContentPage::class);
         // Child components composed inside the content page.
         Livewire::component('course.content-viewer', CourseContentViewer::class);
-        Livewire::component('course.notes-card', CourseNotesCard::class);
+        Livewire::component('course.faq-card', CourseFaqCard::class);
         Livewire::component('course.reels-strip', CourseReelsStrip::class);
 
         // Admin course-show tab managers (no-reload create/save).

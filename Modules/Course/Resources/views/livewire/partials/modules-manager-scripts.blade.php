@@ -144,20 +144,20 @@
             var type = typeSelect.value;
             var isVideo = ['video', 'reel'].indexOf(type) !== -1;
             var isMindmap = type === 'mindmap';
-            var isNotes = type === 'notes';
+            var isFaq = type === 'faq';
 
             if (vimeoOpt) vimeoOpt.hidden = !isVideo;
             if (markmapOpt) markmapOpt.hidden = !isMindmap;
-            if (textOpt) textOpt.hidden = !isNotes;
+            if (textOpt) textOpt.hidden = !isFaq;
             if (source.value === 'vimeo' && !isVideo) setSynced(source, 'upload');
             if (source.value === 'markmap' && !isMindmap) setSynced(source, 'upload');
-            if (source.value === 'text' && !isNotes) setSynced(source, 'upload');
+            if (source.value === 'text' && !isFaq) setSynced(source, 'upload');
 
-            if (sourceWrap) sourceWrap.style.display = (isVideo || isMindmap || isNotes) ? '' : 'none';
+            if (sourceWrap) sourceWrap.style.display = (isVideo || isMindmap || isFaq) ? '' : 'none';
 
             var useVimeo = isVideo && source.value === 'vimeo';
             var useMarkmap = isMindmap && source.value === 'markmap';
-            var useText = isNotes && source.value === 'text';
+            var useText = isFaq && source.value === 'text';
 
             if (fileWrap) fileWrap.style.display = (useVimeo || useMarkmap || useText) ? 'none' : '';
             if (vimeoWrap) vimeoWrap.style.display = useVimeo ? '' : 'none';

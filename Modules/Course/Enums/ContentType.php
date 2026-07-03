@@ -22,7 +22,7 @@ enum ContentType: string
     case Audio = 'audio';
     case Pdf = 'pdf';
     case Mindmap = 'mindmap';
-    case Notes = 'notes';
+    case Faq = 'faq';
 
     /** Fallbacks used when a raw type value doesn't map to a known case. */
     public const FALLBACK_ICON = 'ti ti-file';
@@ -37,7 +37,7 @@ enum ContentType: string
             self::Audio   => 'ti ti-volume',
             self::Pdf     => 'ti ti-file-text',
             self::Mindmap => 'ti ti-sitemap',
-            self::Notes   => 'ti ti-file-text',
+            self::Faq     => 'ti ti-help',
         };
     }
 
@@ -50,7 +50,7 @@ enum ContentType: string
             self::Audio   => '#f59e0b',
             self::Pdf     => '#ef4444',
             self::Mindmap => '#10b981',
-            self::Notes   => '#0ea5e9',
+            self::Faq     => '#0ea5e9',
         };
     }
 

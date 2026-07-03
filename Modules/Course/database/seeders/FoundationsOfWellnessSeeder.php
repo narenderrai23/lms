@@ -30,7 +30,7 @@ class FoundationsOfWellnessSeeder extends Seeder
      *
      * All video content is sourced from public Vimeo sample videos (source =
      * vimeo) so the records play through the portal's Vimeo embed without any
-     * backing file on disk. Non-video items (pdf/notes) reference a stub path
+     * backing file on disk. Non-video items (pdf/faq) reference a stub path
      * under the private "course" disk; admins replace these through the upload
      * form when real files are available.
      *
@@ -152,7 +152,7 @@ class FoundationsOfWellnessSeeder extends Seeder
     }
 
     /**
-     * A document (pdf/notes) stub on the private "course" disk.
+     * A document (pdf/faq) stub on the private "course" disk.
      *
      * @return array<string, mixed>
      */
@@ -220,7 +220,7 @@ class FoundationsOfWellnessSeeder extends Seeder
                         'title'   => 'Balanced Plate Guide (Download)',
                         'summary' => 'A one-page visual guide to assembling balanced meals.',
                     ]),
-                    array_merge($this->doc('notes', 'foundations-of-wellness/m2/grocery-checklist.pdf', 'application/pdf', 220_000), [
+                    array_merge($this->doc('faq','foundations-of-wellness/m2/grocery-checklist.pdf', 'application/pdf', 220_000), [
                         'title'   => 'Smart Grocery Checklist',
                         'summary' => 'A printable checklist to plan a week of wholesome groceries.',
                     ]),
@@ -260,7 +260,7 @@ class FoundationsOfWellnessSeeder extends Seeder
                         'title'   => 'Designing Your Wind-Down Routine',
                         'summary' => 'Evening habits that signal your body it is time to rest.',
                     ]),
-                    array_merge($this->doc('notes', 'foundations-of-wellness/m4/sleep-hygiene-checklist.pdf', 'application/pdf', 180_000), [
+                    array_merge($this->doc('faq','foundations-of-wellness/m4/sleep-hygiene-checklist.pdf', 'application/pdf', 180_000), [
                         'title'   => 'Sleep Hygiene Checklist',
                         'summary' => 'A bedtime checklist to build a consistent wind-down routine.',
                     ]),

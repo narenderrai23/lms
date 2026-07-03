@@ -10,7 +10,7 @@ use Modules\Course\Livewire\Concerns\ResolvesCourseAccess;
 use Modules\Course\Services\MindmapOutline;
 
 /**
- * The keyed media viewer (video / audio / pdf flipbook / mind-map / notes) for a
+ * The keyed media viewer (video / audio / pdf flipbook / mind-map / faq) for a
  * single lesson. Split out of CourseContentPage so the heavy per-lesson media
  * region is its own component.
  *
@@ -67,11 +67,11 @@ class CourseContentViewer extends Component
         $isImageMindmap = ! $isInteractiveMindmap && $content->type === 'mindmap'
             && (str_starts_with((string) $content->mime, 'image/') || in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true));
 
-        // Notes can be authored as typed text (stored in `body`) or uploaded as a PDF / image.
-        $isTextNotes = $content->isTextNotes();
-        $isImageNotes = $content->type === 'notes' && $content->source === 'upload'
+        // A FAQ answer can be authored as typed text (stored in `body`) or uploaded as a PDF / image.
+        $isTextFaq = $content->isTextFaq();
+        $isImageFaq = $content->type === 'faq' && $content->source === 'upload'
             && (str_starts_with((string) $content->mime, 'image/') || in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'gif'], true));
-        $textNotesHtml = $isTextNotes ? preg_replace(
+        $textFaqHtml = $isTextFaq ? preg_replace(
             '~(https?://[^\s<]+)~',
             '<a href="$1" target="_blank" rel="noopener nofollow">$1</a>',
             nl2br(e(trim((string) $content->body)))
@@ -90,9 +90,9 @@ class CourseContentViewer extends Component
             'pdfPages' => $pdfPages,
             'isInteractiveMindmap' => $isInteractiveMindmap,
             'isImageMindmap' => $isImageMindmap,
-            'isTextNotes' => $isTextNotes,
-            'isImageNotes' => $isImageNotes,
-            'textNotesHtml' => $textNotesHtml,
+            'isTextFaq' => $isTextFaq,
+            'isImageFaq' => $isImageFaq,
+            'textFaqHtml' => $textFaqHtml,
             'mindmapTree' => $mindmapTree,
         ]);
     }

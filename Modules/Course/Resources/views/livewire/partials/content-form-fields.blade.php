@@ -27,7 +27,7 @@
                 <option value="audio" @selected($cType === 'audio')>@lang('course::text.type_audio')</option>
                 <option value="pdf" @selected($cType === 'pdf')>@lang('course::text.type_pdf')</option>
                 <option value="mindmap" @selected($cType === 'mindmap')>@lang('course::text.type_mindmap')</option>
-                <option value="notes" @selected($cType === 'notes')>@lang('course::text.type_notes')</option>
+                <option value="faq" @selected($cType === 'faq')>@lang('course::text.type_faq')</option>
             </select>
             @error('cType')<div class="text-danger small">{{ $message }}</div>@enderror
         </div>
@@ -77,10 +77,10 @@
             </div>
         </div>
         <div class="col-12 content-text-wrap" style="display:none;">
-            <label class="form-label">@lang('course::text.notes_text')</label>
+            <label class="form-label">@lang('course::text.faq_answer')</label>
             {!! field_required('required') !!}
             <textarea wire:model="cBody" rows="8" class="form-control content-text-input" disabled></textarea>
-            <small class="text-muted">@lang('course::text.notes_text_hint')</small>
+            <small class="text-muted">@lang('course::text.faq_answer_hint')</small>
         </div>
         <div class="col-12 col-md-5 content-vimeo-wrap" style="display:none;">
             <label class="form-label">@lang('course::text.vimeo_url')</label>
