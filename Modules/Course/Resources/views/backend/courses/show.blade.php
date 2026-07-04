@@ -115,9 +115,6 @@
         </div>
         <div class="tab-pane fade" id="tab-assessments" role="tabpanel">
             <livewire:course.assessments-manager :course-id="$course->id" :key="'assessments-manager-'.$course->id" />
-            @if ($course->quizzes->isNotEmpty())
-                <livewire:course.retakes-manager :course-id="$course->id" :key="'retakes-manager-'.$course->id" />
-            @endif
         </div>
     </div>{{-- /tab-content --}}
 

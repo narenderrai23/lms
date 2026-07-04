@@ -206,8 +206,10 @@ return [
     'collapse_all' => 'Collapse all',
     'expand_all' => 'Expand all',
     'back_to_course' => 'Back to course',
+    // Full-course mind map
+    'course_mindmap' => 'Course Mind Map',
+    'fit_to_screen' => 'Fit to screen',
     // Retake grants
-    'retake_assignments' => 'Assessment Test Retakes',
     'note' => 'Note',
     'optional' => 'optional',
     'grant' => 'Grant',

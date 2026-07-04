@@ -14,13 +14,18 @@ use Modules\Course\Services\PdfPageRasterizer;
  *   php artisan course:rasterize-pdf 42      # one content row
  *   php artisan course:rasterize-pdf --all   # every PDF upload
  *   php artisan course:rasterize-pdf --all --failed   # only failed/unprocessed
+ *   php artisan course:rasterize-pdf --all --force    # redo even ready ones
+ *
+ * Content whose page images are already generated (flipbookReady) is skipped so
+ * the command is safe to re-run; pass --force to re-rasterize it anyway.
  */
 class RasterizePdfContent extends Command
 {
     protected $signature = 'course:rasterize-pdf
         {content? : CourseContent id to process}
         {--all : Process all PDF upload content}
-        {--failed : With --all, only those not yet ready}';
+        {--failed : With --all, only those not yet ready}
+        {--force : Re-rasterize even if page images already exist}';
 
     protected $description = 'Rasterize PDF course content into protected flipbook page images';
 
@@ -34,9 +39,20 @@ class RasterizePdfContent extends Command
             return self::SUCCESS;
         }
 
+        $force    = (bool) $this->option('force');
         $failures = 0;
+        $skipped  = 0;
 
         foreach ($contents as $content) {
+            // Already rasterized into page images — skip so re-runs don't redo
+            // work (and don't churn the images), unless --force is given.
+            if (! $force && $content->flipbookReady()) {
+                $skipped++;
+                $this->line("Skipping #{$content->id}: {$content->title} (already {$content->page_count} pages)");
+
+                continue;
+            }
+
             $this->line("Processing #{$content->id}: {$content->title}");
 
             try {
@@ -48,8 +64,10 @@ class RasterizePdfContent extends Command
             }
         }
 
+        $processed = $contents->count() - $skipped;
+
         $this->newLine();
-        $this->info("Done. {$contents->count()} processed, {$failures} failed.");
+        $this->info("Done. {$processed} processed, {$skipped} skipped, {$failures} failed.");
 
         return $failures > 0 ? self::FAILURE : self::SUCCESS;
     }

@@ -8,7 +8,7 @@
     @endif
 
     <div class="card mt-3">
-        <x-backend.section-header :title="__('course::text.retake_assignments')" icon="ti ti-refresh" />
+        <x-backend.section-header :title="__('course::text.assessment_retakes')" icon="ti ti-refresh" />
 
         <div class="card-body">
             @can('edit_courses')

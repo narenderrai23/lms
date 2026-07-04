@@ -97,6 +97,9 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     // resource wildcard.
     Route::get('course-modules', [CourseModulesController::class, 'index'])
         ->name('courses.modules.index');
+    // Full-course mind map (course → modules → contents) as an interactive markmap.
+    Route::get('courses/{course}/mindmap', [BackendCoursesController::class, 'mindmap'])
+        ->whereNumber('course')->name('courses.mindmap');
     Route::get('courses/{course}/modules/{module}/edit', [CourseModulesController::class, 'edit'])
         ->name('courses.modules.edit');
     Route::get('courses/{course}/modules/{module}', [CourseModulesController::class, 'show'])

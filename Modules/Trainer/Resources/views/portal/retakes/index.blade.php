@@ -1,17 +1,17 @@
 @extends('backend.layouts.app')
 
-@section('title', __('course::text.retake_assignments'))
+@section('title', __('course::text.assessment_retakes'))
 
 @section('breadcrumbs')
-    <x-backend.breadcrumbs :title="__('course::text.retake_assignments')">
+    <x-backend.breadcrumbs :title="__('course::text.assessment_retakes')">
         <x-backend.breadcrumb-item route="{{ route('trainer.dashboard') }}">{{ __('Dashboard') }}</x-backend.breadcrumb-item>
-        <x-backend.breadcrumb-item type="active" icon="ti ti-refresh">{{ __('course::text.retake_assignments') }}</x-backend.breadcrumb-item>
+        <x-backend.breadcrumb-item type="active" icon="ti ti-refresh">{{ __('course::text.assessment_retakes') }}</x-backend.breadcrumb-item>
     </x-backend.breadcrumbs>
 @endsection
 
 @section('content')
 <div class="card">
-    <x-backend.section-header :title="__('course::text.retake_assignments')" icon="ti ti-refresh">
+    <x-backend.section-header :title="__('course::text.assessment_retakes')" icon="ti ti-refresh">
         <div class="ms-auto" style="max-width: 260px;">
             <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="ti ti-search"></i></span>
@@ -91,7 +91,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="retakeModalLabel">
-                    <i class="ti ti-refresh"></i> {{ __('course::text.retake_assignments') }}
+                    <i class="ti ti-refresh"></i> {{ __('course::text.assessment_retakes') }}
                     <small class="text-muted">— <span class="retake-student-name"></span></small>
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@lang('Close')"></button>

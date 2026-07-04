@@ -16,6 +16,7 @@ class TranslateQuestionsCommand extends Command
     protected $signature = 'assessment:translate-questions
                             {--quiz= : Limit to a single quiz (module_assessment id)}
                             {--skip-translated : Do not queue questions already fully translated into every target locale (ignored with --force)}
+                            {--failed : Only re-queue questions that have a failed translation (retry failures)}
                             {--force : Re-translate even up-to-date / admin-edited translations}';
 
     protected $description = 'Queue automatic translation of Assessment Test questions into the configured languages.';
@@ -32,6 +33,10 @@ class TranslateQuestionsCommand extends Command
         // --force re-translates everything, so skipping "already translated" makes
         // no sense together — force wins.
         $skipTranslated = (bool) $this->option('skip-translated') && ! $force;
+        // --failed retries only questions with a failed translation. A non-forced
+        // job already re-attempts any locale that isn't "done", so it retries just
+        // the failures (and leaves the done ones alone).
+        $failedOnly = (bool) $this->option('failed');
 
         $targets = (array) config('assessment.translation.locales', []);
 
@@ -41,16 +46,22 @@ class TranslateQuestionsCommand extends Command
             $query->where('module_assessment_id', (int) $quizId);
         }
 
-        // When skipping, we must inspect each question's translations, so load the
-        // full row (sourceHash needs the source columns) + the translations relation.
-        // Otherwise the id alone is enough to dispatch.
-        $skipTranslated ? $query->with('translations') : $query->select('id');
+        // Both --skip-translated and --failed inspect each question's translations,
+        // so load the full row (sourceHash needs the source columns) + the
+        // translations relation. Otherwise the id alone is enough to dispatch.
+        ($skipTranslated || $failedOnly) ? $query->with('translations') : $query->select('id');
 
         $count = 0;
         $skipped = 0;
 
-        $query->chunkById(200, function ($questions) use ($force, $skipTranslated, $targets, &$count, &$skipped) {
+        $query->chunkById(200, function ($questions) use ($force, $skipTranslated, $failedOnly, $targets, &$count, &$skipped) {
             foreach ($questions as $question) {
+                if ($failedOnly && ! $this->hasFailedTranslation($question, $targets)) {
+                    $skipped++;
+
+                    continue;
+                }
+
                 if ($skipTranslated && $this->alreadyTranslated($question, $targets)) {
                     $skipped++;
 
@@ -63,10 +74,13 @@ class TranslateQuestionsCommand extends Command
         });
 
         $locales = implode(', ', $targets);
-        $this->info("Queued translation for {$count} question(s) → [{$locales}] using the '"
+        $mode = $failedOnly ? 'failed-only retry ' : '';
+        $this->info("Queued {$mode}translation for {$count} question(s) → [{$locales}] using the '"
             .config('assessment.translation.driver')."' driver.");
 
-        if ($skipTranslated) {
+        if ($failedOnly) {
+            $this->info("Skipped {$skipped} question(s) with no failed translation.");
+        } elseif ($skipTranslated) {
             $this->info("Skipped {$skipped} already-translated question(s).");
         }
 
@@ -81,6 +95,27 @@ class TranslateQuestionsCommand extends Command
      *
      * @param  array<int, string>  $targets
      */
+    /**
+     * True when at least one configured target locale's translation is in the
+     * "failed" state, so a retry has something to redo. A non-forced
+     * {@see TranslateAssessmentQuestion} re-attempts every non-"done" locale, so
+     * dispatching such a question retries exactly the failed locales.
+     *
+     * @param  array<int, string>  $targets
+     */
+    private function hasFailedTranslation(AssessmentQuestion $question, array $targets): bool
+    {
+        foreach ($targets as $locale) {
+            $t = $question->translationFor($locale);
+
+            if ($t && $t->status === 'failed') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function alreadyTranslated(AssessmentQuestion $question, array $targets): bool
     {
         if (empty($targets)) {

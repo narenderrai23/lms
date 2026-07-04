@@ -143,6 +143,22 @@ class CoursesController extends BackendBaseController
     }
 
     /**
+     * Full-course mind map: the whole course chain (course → modules → contents)
+     * rendered as an interactive markmap, using the same client viewer the
+     * per-content mind-map outlines use.
+     */
+    public function mindmap($id): View
+    {
+        $course = \Modules\Course\Models\Course::findOrFail($id);
+
+        $tree = \Modules\Course\Services\CourseMindmap::tree($course);
+
+        logUserAccess('Courses Mind Map | Id: '.$course->id);
+
+        return view('course::backend.courses.mindmap', compact('course', 'tree'));
+    }
+
+    /**
      * Store a new course, handling the optional cover-image upload.
      *
      * The cover image is stored through the Spatie media library (collection

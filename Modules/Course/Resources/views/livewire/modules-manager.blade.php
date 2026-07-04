@@ -38,6 +38,10 @@
                 class="btn btn-outline-secondary btn-sm">
                 <i class="ti ti-file-download"></i> @lang('course::text.export_faq')
             </a>
+            <a href="{{ route('backend.courses.mindmap', $course->id) }}" target="_blank" rel="noopener"
+                class="btn btn-outline-info btn-sm">
+                <i class="ti ti-sitemap"></i> @lang('course::text.course_mindmap')
+            </a>
             <button class="btn btn-success btn-sm" type="button" wire:click="$toggle('showAddModule')">
                 <i class="ti ti-plus"></i> @lang('course::text.add_module')
             </button>
