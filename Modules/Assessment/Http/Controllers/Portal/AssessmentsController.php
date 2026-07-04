@@ -29,7 +29,7 @@ class AssessmentsController extends Controller
 
         $courseIds = $student->enrollments()->active()->pluck('course_id');
 
-        $quizzes = ModuleAssessment::with(['course', 'module'])
+        $all = ModuleAssessment::with(['course', 'module'])
             ->withCount('questions')
             ->whereIn('course_id', $courseIds)
             ->where('is_published', true)
@@ -38,7 +38,30 @@ class AssessmentsController extends Controller
             ->orderBy('course_module_id')
             ->get();
 
-        $this->attachAttemptStats($quizzes, $student->id);
+        // Attempt stats are needed on the full set to know which tests the student
+        // has already attempted.
+        $this->attachAttemptStats($all, $student->id);
+
+        // Show one Assessment Test per course — the course-level Final Exam when
+        // one exists, otherwise the first module test (module tests share the
+        // generic "Assessment Test" title, so listing every one is redundant) —
+        // PLUS every test the student has already attempted, so their in-progress
+        // and retake-eligible tests always remain visible.
+        $representatives = $all
+            ->groupBy('course_id')
+            ->map(fn ($group) => $group->firstWhere('course_module_id', null) ?? $group->first());
+
+        $attempted = $all->filter(fn ($q) => $q->attempts_count > 0);
+
+        $quizzes = $representatives
+            ->concat($attempted)
+            ->unique('id')
+            ->sortBy([
+                ['course_id', 'asc'],
+                fn ($a, $b) => ($a->course_module_id === null ? 0 : 1) <=> ($b->course_module_id === null ? 0 : 1),
+                ['course_module_id', 'asc'],
+            ])
+            ->values();
 
         return view('assessment::portal.assessments.index', [
             'quizzes'       => $quizzes,
