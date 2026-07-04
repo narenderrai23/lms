@@ -14,6 +14,7 @@ use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
+use Modules\Course\Livewire\AdminRetakesManager;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\FaqManager;
@@ -131,7 +132,9 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::get('courses/{course}/quizzes/{quiz}/questions/export', [AssessmentQuestionsController::class, 'export'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])->name('courses.quizzes.questions.export');
 
-    // Assessment Test retake grants (admin).
+    // Assessment Test retake grants (admin). The standalone admin-wide listing
+    // page is a full-page Livewire component, registered in the non-namespaced
+    // group below (so its class isn't prefixed with the controller namespace).
     Route::post('courses/{course}/quiz-retakes', [AssessmentRetakesController::class, 'store'])
         ->middleware('can:edit_courses')->name('courses.quiz-retakes.store');
     Route::delete('quiz-retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])
@@ -254,4 +257,10 @@ Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_back
     Route::get('courses/{course}/modules/{module}/faq', FaqManager::class)
         ->middleware('can:edit_courses')->whereNumber(['course', 'module'])
         ->name('courses.modules.faq.index');
+
+    // Admin-wide Assessment Test retakes manager (all courses): list / grant /
+    // revoke. Viewing needs view_courses; the grant / revoke actions re-check
+    // edit_courses inside the component.
+    Route::get('quiz-retakes', AdminRetakesManager::class)
+        ->middleware('can:view_courses')->name('quiz-retakes.index');
 });

@@ -5,6 +5,7 @@ namespace Modules\Course\Providers;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Course\Livewire\AdminRetakesManager;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseContentViewer;
 use Modules\Course\Livewire\CourseFaqCard;
@@ -65,6 +66,8 @@ class CourseServiceProvider extends ServiceProvider
         Livewire::component('course.questions-manager', QuestionsManager::class);
         // Full-page Livewire FAQ manager (per module).
         Livewire::component('course.faq-manager', FaqManager::class);
+        // Full-page admin manager for Assessment Test retakes (all courses).
+        Livewire::component('course.admin-retakes-manager', AdminRetakesManager::class);
 
         // register commands
         $this->registerCommands('\Modules\Course\Console\Commands');
