@@ -16,6 +16,22 @@ class ReorderRequest extends FormRequest
     }
 
     /**
+     * Normalise the ids to integers before validation. The client builds the
+     * order array from each row's data-*-id attribute, so every id arrives as a
+     * string ("12"); the controllers compare them strictly (===) against the
+     * integer ids from pluck('id'), which would never match otherwise and make
+     * the reorder a silent no-op.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_array($this->input('order'))) {
+            $this->merge([
+                'order' => array_map(static fn ($id) => (int) $id, $this->input('order')),
+            ]);
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array

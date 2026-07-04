@@ -52,6 +52,50 @@ class FaqImporter
         );
         $firstModule = $course->modules->sortBy('position')->first();
 
+        // Resolve each row's target module by its (optional) title column: an
+        // explicit title must match a module; blank falls back to the first.
+        $resolveModule = static function (string $moduleTitle) use ($modulesByTitle, $firstModule): array {
+            if ($moduleTitle === '') {
+                return [$firstModule->id, null];
+            }
+
+            $module = $modulesByTitle[mb_strtolower($moduleTitle)] ?? null;
+            if (! $module) {
+                return [null, __('course::text.faq_import_module_unknown', ['module' => $moduleTitle])];
+            }
+
+            return [$module->id, null];
+        };
+
+        return $this->run($file, $course->language_default ?? 'en', $resolveModule);
+    }
+
+    /**
+     * Import FAQ rows straight into one module, ignoring any "module" column in
+     * the sheet — every row is added to $module. Backs the per-module FAQ
+     * manager, where the target module is already fixed by the page.
+     *
+     * @param  mixed  $file  an UploadedFile / path Excel::toArray() can read
+     * @return array{count: int, errors: array<int, string>} errors empty on success
+     */
+    public function importIntoModule(CourseModule $module, mixed $file): array
+    {
+        $language = $module->course?->language_default ?? 'en';
+
+        return $this->run($file, $language, static fn (string $moduleTitle) => [$module->id, null]);
+    }
+
+    /**
+     * Shared parse → validate → atomic write for both entry points. Every row is
+     * validated first and nothing is written unless ALL rows pass, so a partial
+     * upload can never leave a module's FAQ half-populated.
+     *
+     * @param  callable(string): array{0: int|null, 1: string|null}  $resolveModule
+     *         maps a row's raw module-title column to [moduleId, errorOrNull].
+     * @return array{count: int, errors: array<int, string>}
+     */
+    private function run(mixed $file, string $language, callable $resolveModule): array
+    {
         try {
             $sheets = Excel::toArray(new FaqSheetImport, $file);
         } catch (\Throwable $e) {
@@ -119,23 +163,15 @@ class FaqImporter
 
             $valid = $validator->validated();
 
-            // Resolve the target module: an explicit title must match; blank
-            // falls back to the course's first module.
-            $moduleTitle = trim((string) ($valid['module'] ?? ''));
-            if ($moduleTitle === '') {
-                $module = $firstModule;
-            } else {
-                $module = $modulesByTitle[mb_strtolower($moduleTitle)] ?? null;
-                if (! $module) {
-                    $errors[] = __('course::text.import_row', ['row' => $line]).' '
-                        .__('course::text.faq_import_module_unknown', ['module' => $moduleTitle]);
+            [$moduleId, $moduleError] = $resolveModule(trim((string) ($valid['module'] ?? '')));
+            if ($moduleError !== null) {
+                $errors[] = __('course::text.import_row', ['row' => $line]).' '.$moduleError;
 
-                    continue;
-                }
+                continue;
             }
 
             $rows[] = [
-                'module_id' => $module->id,
+                'module_id' => $moduleId,
                 'title' => $valid['question'],
                 'body' => $valid['answer'],
                 'release_day' => (int) (($valid['release_day'] ?? null) ?: 1),
@@ -151,11 +187,10 @@ class FaqImporter
             return ['count' => 0, 'errors' => $errors];
         }
 
-        DB::transaction(function () use ($rows, $course) {
+        DB::transaction(function () use ($rows, $language) {
             // Next position per module, seeded from the current max so imported
             // items append after existing content and keep a stable order.
             $positions = [];
-            $language = $course->language_default ?? 'en';
 
             foreach ($rows as $row) {
                 $moduleId = $row['module_id'];

@@ -151,6 +151,13 @@
                 @forelse($course->modules as $courseModule)
                     <div class="module-card mb-3 module-item" data-module-id="{{ $courseModule->id }}"
                         wire:key="module-{{ $courseModule->id }}">
+                        @php
+                            // FAQ items are surfaced in their own "Course FAQ" summary bar
+                            // (below) with a dedicated Manage Questions page, so they're
+                            // kept out of the regular content list and its count.
+                            $faqContents = $courseModule->contents->where('type', 'faq');
+                            $displayContents = $courseModule->contents->where('type', '!=', 'faq');
+                        @endphp
                         <div class="module-card__head">
                             <div class="d-flex align-items-center min-w-0">
                                 <i class="ti ti-grip-vertical module-drag-handle" role="button"
@@ -160,7 +167,7 @@
                                     <div class="d-flex align-items-center flex-wrap gap-2">
                                         <strong class="text-truncate">{{ $courseModule->title }}</strong>
                                         <span class="badge module-kind module-kind--{{ $courseModule->kind }}">{{ ucfirst($courseModule->kind) }}</span>
-                                        <span class="badge bg-light text-muted border">{{ $courseModule->contents->count() }}
+                                        <span class="badge bg-light text-muted border">{{ $displayContents->count() }}
                                             @lang('course::text.content_title')</span>
                                         @if ($courseModule->requires_trainer_approval)
                                             <span class="badge bg-warning-subtle text-warning"
@@ -263,7 +270,7 @@
                         <div class="collapse show" id="module-body-{{ $courseModule->id }}">
                             <div class="p-3 contents-sortable"
                                 data-reorder-url="{{ route('backend.courses.modules.contents.reorder', [$course->id, $courseModule->id]) }}">
-                                @forelse($courseModule->contents as $content)
+                                @forelse($displayContents as $content)
                                     @php $accent = ContentType::colorFor($content->type); @endphp
                                     <div class="content-item content-row" data-content-id="{{ $content->id }}"
                                         wire:key="content-{{ $content->id }}">
@@ -328,6 +335,44 @@
                                 @empty
                                     <p class="text-muted mb-0">@lang('course::text.no_content')</p>
                                 @endforelse
+                            </div>
+
+                            {{-- Module FAQ (aggregated; managed on a dedicated page) --}}
+                            <div class="px-3 pb-3">
+                                @if ($faqContents->isNotEmpty())
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 ps-3 rounded border bg-light-subtle">
+                                        <div class="d-flex align-items-center gap-2 min-w-0">
+                                            <span class="d-inline-flex align-items-center justify-content-center rounded flex-shrink-0"
+                                                style="width:34px;height:34px;background:#e0f2fe;color:#0ea5e9;">
+                                                <i class="ti ti-help"></i>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                                    <strong class="text-truncate">@lang('course::text.course_faq')</strong>
+                                                    <span class="badge bg-info">{{ $faqContents->count() }} @lang('course::text.questions')</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <a href="{{ route('backend.courses.modules.faq.index', [$course->id, $courseModule->id]) }}"
+                                                class="btn btn-outline-info btn-sm d-inline-flex align-items-center gap-1"
+                                                title="{{ __('course::text.manage_questions') }}">
+                                                <i class="ti ti-list-details"></i> @lang('course::text.manage_questions')
+                                            </a>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 ps-3 rounded border bg-light-subtle"
+                                        style="border-style:dashed !important;">
+                                        <span class="text-muted small">
+                                            <i class="ti ti-help-circle me-1"></i>@lang('course::text.no_module_faq')
+                                        </span>
+                                        <a href="{{ route('backend.courses.modules.faq.index', [$course->id, $courseModule->id]) }}"
+                                            class="btn btn-outline-info btn-sm d-inline-flex align-items-center gap-1">
+                                            <i class="ti ti-plus"></i> @lang('course::text.add_faq_question')
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
 
                             {{-- Module Assessment Test --}}

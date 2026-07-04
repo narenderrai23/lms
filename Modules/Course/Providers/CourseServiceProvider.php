@@ -13,6 +13,7 @@ use Modules\Course\Livewire\CourseReelsStrip;
 use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\EnrollmentForm;
 use Modules\Course\Livewire\EnrollmentsManager;
+use Modules\Course\Livewire\FaqManager;
 use Modules\Course\Livewire\ModulesManager;
 use Modules\Course\Livewire\QuestionsManager;
 use Modules\Course\Livewire\ReelsManager;
@@ -62,6 +63,8 @@ class CourseServiceProvider extends ServiceProvider
         Livewire::component('course.course-show', CourseShow::class);
         // Full-page Livewire question-bank manager (per Assessment Test).
         Livewire::component('course.questions-manager', QuestionsManager::class);
+        // Full-page Livewire FAQ manager (per module).
+        Livewire::component('course.faq-manager', FaqManager::class);
 
         // register commands
         $this->registerCommands('\Modules\Course\Console\Commands');

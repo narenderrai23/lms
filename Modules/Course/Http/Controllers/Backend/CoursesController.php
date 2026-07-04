@@ -52,7 +52,7 @@ class CoursesController extends BackendBaseController
         $page_heading = label_case($module_title);
         $title = $page_heading.' '.label_case($module_action);
 
-        $$module_name = $module_model::select('id', 'title as name', 'cover_image', 'updated_at')
+        $$module_name = $module_model::select('id', 'code', 'title as name', 'cover_image', 'updated_at')
             ->with('media') // eager-load the cover so the thumbnail column doesn't N+1
             ->withCount('modules');
 

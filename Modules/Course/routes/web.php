@@ -16,6 +16,7 @@ use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseShow;
+use Modules\Course\Livewire\FaqManager;
 use Modules\Course\Livewire\QuestionsManager;
 
 // ── Student-facing course portal ──────────────────────────────────────
@@ -246,4 +247,11 @@ Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_back
     Route::get('courses/{course}/quizzes/{quiz}/questions', QuestionsManager::class)
         ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])
         ->name('courses.quizzes.questions.index');
+
+    // Full-page Livewire FAQ manager (per module) — reached from each module's
+    // "Course FAQ" bar on the Modules & Content tab. Same class-route reasoning
+    // as the question-bank manager above.
+    Route::get('courses/{course}/modules/{module}/faq', FaqManager::class)
+        ->middleware('can:edit_courses')->whereNumber(['course', 'module'])
+        ->name('courses.modules.faq.index');
 });

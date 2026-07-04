@@ -60,6 +60,9 @@
                                 @lang("course::text.image")
                             </th>
                             <th>
+                                @lang("course::text.code")
+                            </th>
+                            <th>
                                 @lang("course::text.name")
                             </th>
                             <th class="text-center">
@@ -111,6 +114,10 @@
                 className: 'text-center',
                 orderable: false,
                 searchable: false
+            },
+            {
+                data: 'code',
+                name: 'code'
             },
             {
                 data: 'name',
