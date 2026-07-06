@@ -41,6 +41,34 @@ class MagicLinkController extends Controller
         'center'  => ['guard' => 'center',  'label' => 'Center'],
     ];
 
+    public function show(Request $request, string $type, int $id)
+    {
+        $panel = $this->panel($type);
+
+        $token = (string) $request->query('token');
+
+        $cached = Cache::get(self::tokenKey($token));
+
+        if (! $cached ||
+            ($cached['type'] ?? null) !== $type ||
+            (int)($cached['id'] ?? 0) !== $id) {
+            abort(403, 'This login link has already been used or has expired.');
+        }
+
+        $user = $this->resolveUser($panel['guard'], $id);
+
+        if (! $user || (int)($user->status ?? 1) !== 1) {
+            abort(403, 'This login link is no longer valid.');
+        }
+
+        return view('student::auth.magic-link', [
+            'user'  => $user,
+            'type'  => $type,
+            'id'    => $id,
+            'token' => $token,
+        ]);
+    }
+
     /**
      * Mint a signed magic-link URL for the given user and return it as JSON so
      * the admin UI can present a copyable link.
@@ -86,35 +114,68 @@ class MagicLinkController extends Controller
      * Reached only through the `signed` middleware, so the signature and expiry
      * are already validated by the time we get here.
      */
+    // public function login(Request $request, string $type, int $id): RedirectResponse
+    // {
+    //     $panel = $this->panel($type);
+
+    //     // Single-use check: the token must still exist in the cache and match
+    //     // this link's target. A second click (or an expired token) fails here.
+    //     $token   = (string) $request->query('token');
+    //     $cached  = $token !== '' ? Cache::get(self::tokenKey($token)) : null;
+
+    //     if (! $cached || ($cached['type'] ?? null) !== $type || (int) ($cached['id'] ?? 0) !== $id) {
+    //         abort(403, __('This login link has already been used or has expired.'));
+    //     }
+
+    //     $user = $this->resolveUser($panel['guard'], $id);
+
+    //     // Block links for users that were removed or deactivated after the link
+    //     // was issued (mirrors the OTP login's active-only rule).
+    //     if ($user === null || (int) ($user->status ?? 1) !== 1) {
+    //         abort(403, __('This login link is no longer valid.'));
+    //     }
+
+    //     // Consume the token so the link cannot be replayed.
+    //     Cache::forget(self::tokenKey($token));
+
+    //     Auth::guard($panel['guard'])->login($user);
+
+    //     $request->session()->regenerate();
+
+    //     return redirect(app(PanelRedirector::class)->dashboardUrlForGuard($panel['guard']));
+    // }
+
     public function login(Request $request, string $type, int $id): RedirectResponse
     {
         $panel = $this->panel($type);
 
-        // Single-use check: the token must still exist in the cache and match
-        // this link's target. A second click (or an expired token) fails here.
-        $token   = (string) $request->query('token');
-        $cached  = $token !== '' ? Cache::get(self::tokenKey($token)) : null;
+        $token = $request->input('token');
 
-        if (! $cached || ($cached['type'] ?? null) !== $type || (int) ($cached['id'] ?? 0) !== $id) {
-            abort(403, __('This login link has already been used or has expired.'));
+        $cached = Cache::get(self::tokenKey($token));
+
+        if (! $cached ||
+            ($cached['type'] ?? null) !== $type ||
+            (int)($cached['id'] ?? 0) !== $id) {
+            abort(403, 'This login link has already been used or has expired.');
         }
 
         $user = $this->resolveUser($panel['guard'], $id);
 
-        // Block links for users that were removed or deactivated after the link
-        // was issued (mirrors the OTP login's active-only rule).
-        if ($user === null || (int) ($user->status ?? 1) !== 1) {
-            abort(403, __('This login link is no longer valid.'));
+        if (! $user || (int)($user->status ?? 1) !== 1) {
+            abort(403, 'This login link is no longer valid.');
         }
 
-        // Consume the token so the link cannot be replayed.
+        // Consume token only now
         Cache::forget(self::tokenKey($token));
 
         Auth::guard($panel['guard'])->login($user);
 
         $request->session()->regenerate();
 
-        return redirect(app(PanelRedirector::class)->dashboardUrlForGuard($panel['guard']));
+        return redirect(
+            app(PanelRedirector::class)
+                ->dashboardUrlForGuard($panel['guard'])
+        );
     }
 
     /**

@@ -39,12 +39,17 @@ require __DIR__.'/auth.php';
 
 // Passwordless "magic link" login (issued from the admin panel). The signed
 // middleware validates the signature + expiry minted by MagicLinkController.
-Route::get('magic-link/{type}/{id}', [MagicLinkController::class, 'login'])
+Route::get('magic-link/{type}/{id}', [MagicLinkController::class, 'show'])
     ->whereIn('type', ['student', 'trainer', 'center'])
     ->whereNumber('id')
     ->middleware('signed')
     ->name('magic-link.login');
 
+Route::post('magic-link/{type}/{id}', [MagicLinkController::class, 'login'])
+    ->whereIn('type', ['student', 'trainer', 'center'])
+    ->whereNumber('id')
+    ->name('magic-link.complete');
+    
 /*
 |--------------------------------------------------------------------------
 | Backend Routes

@@ -1,44 +1,51 @@
-@extends('layouts.auth-head')
+@extends('student::auth.layouts.otp')
 
 @section('title', __('Student Login'))
 
-{{-- Student — blue gradient panel --}}
-@section('panel-bg', 'linear-gradient(135deg, #0f4c81 0%, #1a8fe3 100%)')
-@section('btn-color', '#1a8fe3')
-@section('link-color', '#1a8fe3')
+@section('head')
+    <style>
+        /* Backdrop for the left brand panel. The brand gradient lives on the
+           aside via @yield('panel-class'); this only sets the image. */
+        .authentication-bg {
+            background-image: url("{{ asset('assets/img/bg/attendance-bg-1.png') }}");
+            background-position: center;
+        }
+    </style>
+@endsection
 
-@section('panel-content')
-    <div class="text-center mb-3">
-        <span style="font-size:4rem;">🎓</span>
-    </div>
-    <h1 class="text-white fs-36 fw-bold text-center">
-        Learn. Grow.<br>Achieve.
-    </h1>
-    <div class="my-4 mx-auto authen-overlay-img">
-        <img src="{{ asset('assets/img/bg/authentication-bg-01.png') }}" alt="">
-    </div>
-    <p class="text-white fs-18 fw-semibold text-center">
-        Access your courses,<br>track your progress &amp;<br>connect with trainers.
+@section('panel-class', 'bg-brand-dark authentication-bg')
+
+@section('brand')
+    <p class="mx-auto mt-4 max-w-xs text-lg font-medium text-white/85">
+        {{ __('Please enter your details to sign in.') }}
     </p>
 @endsection
 
 @section('content')
-<form method="POST" action="{{ route('student.login') }}">
+<form method="POST" action="{{ route('student.login') }}" class="space-y-6">
     @csrf
 
-    <div class="text-center mb-4">
-        <span class="badge px-3 py-2 mb-2 fw-semibold fs-13"
-              style="background:#e8f4fd; color:#1a8fe3; border-radius:20px;">
-            <i class="ti ti-school me-1"></i>Student Portal
+    <div class="text-center">
+        <span class="inline-flex items-center rounded-full bg-sky-100 px-4 py-2 text-sm font-semibold text-sky-600">
+            <i class="ti ti-school mr-2"></i>Student Portal
         </span>
-        <h2 class="fs-28 fw-bold mb-1">{{ __('Welcome Back') }}</h2>
-        <p class="text-muted">{{ __('Sign in to your student account') }}</p>
-        <x-auth-session-status class="text-center mt-2" :status="session('status')" />
+
+        <h2 class="mt-4 text-3xl font-bold text-gray-900">
+            {{ __('Welcome Back') }}
+        </h2>
+
+        <p class="mt-2 text-sm text-gray-500">
+            {{ __('Sign in to your student account') }}
+        </p>
+
+        <div class="mt-4">
+            <x-auth-session-status :status="session('status')" />
+        </div>
     </div>
 
     @if ($errors->any())
-        <div class="alert alert-danger py-2 px-3 mb-4 fs-14" role="alert">
-            <ul class="mb-0 ps-3">
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <ul class="list-disc space-y-1 pl-5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -46,18 +53,30 @@
         </div>
     @endif
 
-    <div class="mb-3">
-        <label class="form-label" for="email">{{ __('Email Address') }}</label>
-        <div class="input-group">
-            <input type="email" name="email" id="email" value="{{ old('email') }}"
-                   class="form-control border-end-0 @error('email') is-invalid @enderror"
-                   placeholder="student@example.com" required autofocus>
-            <span class="input-group-text border-start-0">
-                <i class="ti ti-mail"></i>
-            </span>
+    <div>
+        <label for="email" class="mb-2 block text-sm font-medium text-gray-700">
+            {{ __('Email Address') }}
+        </label>
+
+        <div class="relative">
+            <input
+                type="email"
+                name="email"
+                id="email"
+                value="{{ old('method') === 'email' ? old('email') : '' }}"
+                placeholder="student@example.com"
+                required
+                autofocus
+                class="w-full rounded-lg border @error('email') border-red-500 @else border-gray-300 @enderror bg-white px-4 py-3 pr-11 text-sm text-gray-900 shadow-sm placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+
+            <i class="ti ti-mail pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-lg text-gray-400"></i>
         </div>
+
         @error('email')
-            <div class="invalid-feedback d-block mt-1">{{ $message }}</div>
+            <p class="mt-2 text-sm text-red-600">
+                {{ $message }}
+            </p>
         @enderror
     </div>
 
@@ -65,47 +84,81 @@
     @php($otpLogin = \App\Support\LoginMethods::otpEnabled('student'))
 
     @if ($passwordLogin)
-    <div class="mb-3">
-        <label class="form-label" for="password">{{ __('Password') }}</label>
-        <div class="pass-group">
-            <input type="password" name="password" id="password"
-                   class="pass-input form-control @error('password') is-invalid @enderror" required>
-            <span class="ti toggle-password ti-eye-off"></span>
+
+    <div>
+        <label for="password" class="mb-2 block text-sm font-medium text-gray-700">
+            {{ __('Password') }}
+        </label>
+
+        <div class="relative">
+            <input
+                type="password"
+                name="password"
+                id="password"
+                required
+                class="w-full rounded-lg border @error('password') border-red-500 @else border-gray-300 @enderror bg-white px-4 py-3 pr-11 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+
+            <span class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-xl text-gray-400">
+                <i class="ti ti-eye-off"></i>
+            </span>
         </div>
+
         @error('password')
-            <div class="invalid-feedback d-block mt-1">{{ $message }}</div>
+            <p class="mt-2 text-sm text-red-600">
+                {{ $message }}
+            </p>
         @enderror
     </div>
 
-    <div class="form-check form-check-md mb-4">
-        <input class="form-check-input" id="remember_me" name="remember" type="checkbox"
-               {{ old('remember') ? 'checked' : '' }}>
-        <label for="remember_me" class="form-check-label mt-0">{{ __('Remember Me') }}</label>
+    <div class="flex items-center">
+        <input
+            id="remember_me"
+            name="remember"
+            type="checkbox"
+            {{ old('remember') ? 'checked' : '' }}
+            class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        >
+
+        <label for="remember_me" class="ml-2 text-sm text-gray-700">
+            {{ __('Remember Me') }}
+        </label>
     </div>
 
-    <div class="mb-3">
-        <button type="submit"
-                class="portal-btn btn w-100 py-2 fs-16 fw-semibold text-white">
-            <i class="ti ti-login me-1"></i>{{ __('Sign In') }}
-        </button>
-    </div>
+    <button
+        type="submit"
+        class="flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/30"
+    >
+        <i class="ti ti-login mr-2"></i>
+        {{ __('Sign In') }}
+    </button>
+
     @endif
 
     @if ($otpLogin)
-    <div class="text-center mb-3">
-        <a href="{{ route('student.login.otp.request') }}" class="portal-link text-decoration-none fs-13">{{ __('Sign in with Email or SMS OTP') }}</a>
-    </div>
+        <div class="text-center">
+            <a
+                href="{{ route('student.login.otp.request') }}"
+                class="text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
+            >
+                {{ __('Sign in with Email or SMS OTP') }}
+            </a>
+        </div>
     @endif
 
     @unless ($passwordLogin || $otpLogin)
-    <div class="alert alert-warning text-center mb-3">
-        {{ __('Login is currently unavailable. Please contact an administrator.') }}
-    </div>
+        <div class="rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-center text-sm text-yellow-800">
+            {{ __('Login is currently unavailable. Please contact an administrator.') }}
+        </div>
     @endunless
 
     <div class="text-center">
-        <a href="{{ route('admin.login') }}" class="portal-link text-decoration-none fs-13">
-            <i class="ti ti-arrow-left me-1"></i>Back to Admin Login
+        <a
+            href="{{ route('admin.login') }}"
+            class="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
+        >
+            <i class="ti ti-arrow-left mr-1"></i>
+            Back to Admin Login
         </a>
     </div>
 </form>
