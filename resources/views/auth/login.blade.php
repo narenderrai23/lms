@@ -7,17 +7,11 @@
 @section('btn-color', '#4f46e5')
 @section('link-color', '#4f46e5')
 
-@section('panel-content')
-    <h1 class="text-white fs-40 fw-bold">
-        Manage your<br>organisation<br>with confidence.
-    </h1>
+{{-- @section('panel-content')
     <div class="my-4 mx-auto authen-overlay-img">
-        <img src="{{ asset('assets/img/bg/authentication-bg-01.png') }}" alt="">
+        <img src="{{ asset('assets/img/bg.jpg') }}" alt="">
     </div>
-    <p class="text-white fs-20 fw-semibold text-center">
-        Full control over users,<br>roles &amp; permissions.
-    </p>
-@endsection
+@endsection --}}
 
 @section('content')
 <form action="{{ route('admin.login') }}" method="POST">

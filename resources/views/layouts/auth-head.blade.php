@@ -25,19 +25,7 @@
                 <div class="row">
 
                     {{-- ── Left decorative panel ── --}}
-                    <div class="col-lg-5">
-                        <div class="portal-panel login-background position-relative d-lg-flex align-items-center justify-content-center d-none flex-wrap vh-100">
-                            <div class="bg-overlay-img">
-                                <img src="{{ asset('assets/img/bg/bg-01.png') }}" class="bg-1" alt="">
-                                <img src="{{ asset('assets/img/bg/bg-02.png') }}" class="bg-2" alt="">
-                                <img src="{{ asset('assets/img/bg/bg-03.png') }}" class="bg-3" alt="">
-                            </div>
-                            <div class="authentication-card w-100">
-                                <div class="authen-overlay-item border w-100">
-                                    @yield('panel-content')
-                                </div>
-                            </div>
-                        </div>
+                    <div class="col-lg-5 portal-panel position-relative d-lg-flex align-items-center justify-content-center d-none flex-wrap vh-100" style="background-image: url({{ asset('assets/img/bg.jpg') }}); background-size: cover; background-position: center;">
                     </div>
 
                     {{-- ── Right form panel ── --}}
@@ -47,7 +35,7 @@
                                 <div class="vh-100 d-flex flex-column justify-content-between p-4 pb-0">
 
                                     <div class="mx-auto mb-5 text-center">
-                                        <img src="{{ asset('img/logo-with-text-dark.png') }}" class="img-fluid" alt="{{ config('app.name') }}">
+                                        {{-- <img src="{{ asset('img/logo-with-text-dark.png') }}" class="img-fluid" alt="{{ config('app.name') }}" width="200"> --}}
                                     </div>
 
                                     @yield('content')

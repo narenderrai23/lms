@@ -32,7 +32,7 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Questions') }}</p>
         </div>
         <div class="rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-5 text-center animate-fade-up" style="animation-delay: 130ms">
-            <i class="ti ti-target text-2xl text-secondary"></i>
+            <i class="ti ti-target-arrow text-2xl text-secondary"></i>
             <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{{ $quiz->pass_percentage }}%</p>
             <p class="text-xs text-slate-500 dark:text-slate-400">{{ __('Pass mark') }}</p>
         </div>

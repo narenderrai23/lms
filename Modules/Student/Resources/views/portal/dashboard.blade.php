@@ -7,13 +7,19 @@
 
     $user = Auth::guard('student')->user();
 
-    $enrollments = \Modules\Course\Models\CourseEnrollment::with('course.modules')
+    $enrollments = \Modules\Course\Models\CourseEnrollment::with([
+            'course.modules.contents',   // needed for content-view progress
+            'moduleCompletions',         // avoid N+1 in progressPercent()
+            'contentViews',              // avoid N+1 in contentProgressPercent()
+        ])
         ->where('student_id', $user->id)
         ->active()
         ->get();
 
-    // Attach a real progress % to each enrollment (uses module completions).
-    $enrollments->each(fn ($e) => $e->progress = $e->progressPercent());
+    // Attach a real progress % to each enrollment.
+    // Uses content-view progress (lessons viewed / total lessons) so students
+    // see meaningful progress even before completing full modules.
+    $enrollments->each(fn ($e) => $e->progress = $e->contentProgressPercent());
 
     $activeCount  = $enrollments->count();
     $avgProgress  = $activeCount ? (int) round($enrollments->avg('progress')) : 0;

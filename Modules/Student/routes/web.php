@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Student\Http\Controllers\Backend\StudentsController;
 use Modules\Student\Http\Controllers\Portal\LoggedInDevicesController;
+use Modules\Student\Http\Controllers\Portal\ProfileController;
 use Modules\Assessment\Http\Controllers\Portal\AssessmentsController;
 
 /*
@@ -34,6 +35,10 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
     Route::post('devices/send-otp', [LoggedInDevicesController::class, 'sendOtp'])->name('devices.send-otp');
     Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
     Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
+
+    // ── Profile ───────────────────────────────────────────────────────
+    Route::get('profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile',      [ProfileController::class, 'update'])->name('profile.update');
 });
 
 // ── Admin backend — manage students (web guard + view_backend) ────────────────

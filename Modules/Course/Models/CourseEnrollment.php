@@ -106,6 +106,9 @@ class CourseEnrollment extends Model
      * A module counts as complete when it has a module_completions row with a
      * completed_at timestamp (and, for trainer-gated modules, trainer_approved).
      * Returns 0 when the course has no modules.
+     *
+     * Uses the already-loaded `moduleCompletions` relation when available to
+     * avoid an extra query per enrollment.
      */
     public function progressPercent(): int
     {
@@ -116,7 +119,9 @@ class CourseEnrollment extends Model
             return 0;
         }
 
-        $completions = $this->moduleCompletions()->get()->keyBy('course_module_id');
+        $completions = $this->relationLoaded('moduleCompletions')
+            ? $this->moduleCompletions->keyBy('course_module_id')
+            : $this->moduleCompletions()->get()->keyBy('course_module_id');
 
         $done = $modules->filter(function (CourseModule $module) use ($completions) {
             $completion = $completions->get($module->id);
@@ -131,6 +136,56 @@ class CourseEnrollment extends Model
         })->count();
 
         return (int) round(($done / $total) * 100);
+    }
+
+    /**
+     * Progress percentage based on lessons (contents) viewed, not module
+     * completions. A content counts as "viewed" when a content_views row exists
+     * for it (any watch_percent > 0, or first_viewed_at is set).
+     *
+     * This gives meaningful progress for students actively consuming content
+     * even if they have not yet completed a full module.
+     *
+     * Reels and FAQs are excluded (they are not tracked as sequential lessons).
+     *
+     * Falls back to progressPercent() (module-based) when no content rows
+     * exist on the course (e.g. empty/new courses).
+     *
+     * Uses already-loaded relations when available to avoid N+1 queries.
+     */
+    public function contentProgressPercent(): int
+    {
+        $modules = $this->course?->modules ?? collect();
+
+        // Collect all non-reel, non-faq content IDs across all modules.
+        $allContentIds = $modules->flatMap(function ($module) {
+            $contents = $module->relationLoaded('contents')
+                ? $module->contents
+                : $module->contents()->get();
+
+            return $contents
+                ->filter(fn ($c) => ! in_array($c->type, ['reel', 'faq'], true))
+                ->pluck('id');
+        });
+
+        $total = $allContentIds->count();
+
+        if ($total === 0) {
+            // No trackable content — fall back to module-completion progress.
+            return $this->progressPercent();
+        }
+
+        $viewedIds = $this->relationLoaded('contentViews')
+            ? $this->contentViews
+                ->whereNotNull('first_viewed_at')
+                ->pluck('course_content_id')
+            : $this->contentViews()
+                ->whereNotNull('first_viewed_at')
+                ->pluck('course_content_id');
+
+        $viewed = $allContentIds->intersect($viewedIds)->count();
+
+        return (int) round(($viewed / $total) * 100);
     }
 
     public function isModuleUnlocked(CourseModule $module): bool
