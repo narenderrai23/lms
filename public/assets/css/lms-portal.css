@@ -426,6 +426,7 @@ body.lms-portal {
 @media (max-width: 991px) {
     .lms-content-layout { flex-direction: column; }
     .lms-content-nav { display: none !important; } /* hidden on mobile — use offcanvas instead */
+    .lms-content-main { width: 100%; }
 }
 
 /* Mobile "Course Outline" trigger button */

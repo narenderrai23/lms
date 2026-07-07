@@ -57,11 +57,20 @@
     ══════════════════════════════════════════════════════════════ --}}
     <div x-data="{ open: false }">
 
-        {{-- Page title + mobile outline trigger on the right --}}
+        {{-- Page title + breadcrumb toggle + mobile outline trigger --}}
         <div class="lms-page-head animate-fade-up">
             <h1 wire:key="head-{{ $content->id }}">{{ $content->title }}</h1>
 
-            {{-- Mobile-only Course Outline trigger (hidden on ≥lg) --}}
+            {{-- Breadcrumb toggle — mobile only (hidden on ≥lg via CSS) --}}
+            <button type="button"
+                    @click="breadcrumbOpen = !breadcrumbOpen"
+                    :title="breadcrumbOpen ? '{{ __('Hide breadcrumb') }}' : '{{ __('Show breadcrumb') }}'"
+                    class="lms-breadcrumb-toggle">
+                <i class="ti leading-none"
+                   :class="breadcrumbOpen ? 'ti-chevrons-up' : 'ti-chevrons-down'"></i>
+            </button>
+
+            {{-- Course Outline trigger — mobile only (hidden on ≥lg) --}}
             <button @click="open = true"
                     type="button"
                     class="lg:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg

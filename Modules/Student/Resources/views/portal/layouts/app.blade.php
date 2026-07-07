@@ -288,7 +288,7 @@
         $avatar = $student && !empty($student->avatar) ? asset($student->avatar) : asset('img/default-avatar.jpg');
     @endphp
 
-    <div x-data="{ sidebarOpen: false }" class="min-h-screen lg:flex" x-cloak>
+    <div x-data="{ sidebarOpen: false, breadcrumbOpen: false }" class="min-h-screen lg:flex" x-cloak>
 
         {{-- ───────────────────────── Sidebar ───────────────────────── --}}
         <aside

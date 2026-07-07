@@ -20,9 +20,9 @@
     'items' => [],   // array of ['label' => string, 'url' => ?string]
 ])
 
-{{-- Alpine scope: breadcrumbOpen controls trail visibility on mobile.
-     Starts open. Desktop always shows via CSS (lg:flex overrides x-show). --}}
-<div x-data="{ breadcrumbOpen: true }" class="lms-breadcrumb">
+{{-- Alpine scope: breadcrumbOpen lives on the portal layout root x-data.
+     This component reads it directly — no local x-data needed. --}}
+<div class="lms-breadcrumb">
 
     {{-- Trail — hidden on mobile when collapsed, always shown on desktop --}}
     <div x-show="breadcrumbOpen"
@@ -46,14 +46,5 @@
             @endif
         @endforeach
     </div>
-
-    {{-- Toggle button — mobile only (hidden on lg+) --}}
-    <button type="button"
-            @click="breadcrumbOpen = !breadcrumbOpen"
-            :title="breadcrumbOpen ? '{{ __('Hide breadcrumb') }}' : '{{ __('Show breadcrumb') }}'"
-            class="lms-breadcrumb-toggle">
-        <i class="ti leading-none"
-           :class="breadcrumbOpen ? 'ti-chevrons-up' : 'ti-chevrons-down'"></i>
-    </button>
 
 </div>
