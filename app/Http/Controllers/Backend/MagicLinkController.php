@@ -149,6 +149,15 @@ class MagicLinkController extends Controller
     {
         $panel = $this->panel($type);
 
+        // If this guard already has an active session, skip token consumption
+        // entirely and send the user straight to their dashboard.
+        if (Auth::guard($panel['guard'])->check()) {
+            return redirect(
+                app(PanelRedirector::class)
+                    ->dashboardUrlForGuard($panel['guard'])
+            );
+        }
+
         $token = $request->input('token');
 
         $cached = Cache::get(self::tokenKey($token));

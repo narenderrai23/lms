@@ -50,9 +50,82 @@
         ['label' => $content->title],
     ]" />
 
-    <div class="lms-page-head animate-fade-up">
-        <h1 wire:key="head-{{ $content->id }}">{{ $content->title }}</h1>
-    </div>
+    {{-- ══════════════════════════════════════════════════════════════
+         Alpine scope wraps page-head trigger + offcanvas panel.
+         The trigger button lives inside lms-page-head (right side);
+         the offcanvas panel renders outside the head flow.
+    ══════════════════════════════════════════════════════════════ --}}
+    <div x-data="{ open: false }">
+
+        {{-- Page title + mobile outline trigger on the right --}}
+        <div class="lms-page-head animate-fade-up">
+            <h1 wire:key="head-{{ $content->id }}">{{ $content->title }}</h1>
+
+            {{-- Mobile-only Course Outline trigger (hidden on ≥lg) --}}
+            <button @click="open = true"
+                    type="button"
+                    class="lg:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg
+                           text-sm font-semibold
+                           bg-[#f4f3fb] text-[#362F75] border border-[#dcdaf0]
+                           hover:bg-[#362F75] hover:text-white hover:border-[#362F75]
+                           transition-colors duration-150 focus:outline-none">
+                <i class="ti ti-layout-sidebar-right text-base leading-none"></i>
+            </button>
+        </div>
+
+        {{-- Backdrop --}}
+        <div x-show="open"
+             x-transition:enter="transition-opacity ease-out duration-200"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition-opacity ease-in duration-150"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click="open = false"
+             class="fixed inset-0 z-40 bg-slate-900/50"
+             x-cloak></div>
+
+        {{-- Panel (slides in from the right) --}}
+        <div x-show="open"
+             x-transition:enter="transition ease-out duration-250"
+             x-transition:enter-start="translate-x-full"
+             x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="translate-x-0"
+             x-transition:leave-end="translate-x-full"
+             @keydown.escape.window="open = false"
+             class="fixed inset-y-0 right-0 z-50 w-80 max-w-[90vw] flex flex-col
+                    bg-white shadow-2xl"
+             x-cloak>
+
+            {{-- Panel header --}}
+            <div class="flex items-center justify-between gap-3 px-4 py-3
+                        border-b border-slate-100 shrink-0">
+                <div class="flex items-center gap-2 font-bold text-sm text-[#362F75]">
+                    <i class="ti ti-list-check text-lg leading-none"></i>
+                    {{ __('Course Outline') }}
+                </div>
+                <button @click="open = false"
+                        type="button"
+                        class="flex items-center justify-center w-8 h-8 rounded-full
+                               text-slate-400 hover:text-slate-700 hover:bg-slate-100
+                               transition-colors duration-150 focus:outline-none"
+                        aria-label="{{ __('Close') }}">
+                    <i class="ti ti-x text-base leading-none"></i>
+                </button>
+            </div>
+
+            {{-- Scrollable body — close panel when a lesson link is clicked --}}
+            <div class="flex-1 overflow-y-auto" @click="open = false">
+                <x-portal.course-outline-body
+                    :courseModule="$modules"
+                    :module="$module"
+                    :content="$content"
+                    :enrollment="$enrollment" />
+            </div>
+        </div>
+
+    </div>{{-- /x-data --}}
 
     <div class="lms-content-layout">
     <div class="lms-content-main animate-fade-in">
@@ -79,7 +152,8 @@
 
     </div>{{-- /lms-content-main --}}
 
-    {{-- Course outline (right sidebar) — links use wire:navigate for SPA nav. --}}
+    {{-- Course outline (right sidebar) — desktop only (≥992px).
+         On mobile this sidebar is hidden; use the offcanvas above. --}}
     <x-portal.course-outline :courseModule="$modules" :module="$module" :content="$content"
                              :enrollment="$enrollment" :reactive="true" />
     </div>{{-- /lms-content-layout --}}

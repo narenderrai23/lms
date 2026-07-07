@@ -147,18 +147,21 @@
          (sidebar, outline, reels strip, etc.) render correctly. --}}
     <style>
         i.ti::before, [class~="ti"]::before { font-family: "tabler-icons" !important; }
-        .ti.ti-arrow-right::before { content: "\ea1f" !important; }
-        .ti.ti-book::before        { content: "\ea39" !important; }
-        .ti.ti-calendar::before    { content: "\ea53" !important; }
-        .ti.ti-clipboard::before   { content: "\ea6f" !important; }
-        .ti.ti-file::before        { content: "\eaa4" !important; }
-        .ti.ti-files::before       { content: "\edef" !important; }
-        .ti.ti-help::before        { content: "\eabf" !important; }
-        .ti.ti-list::before        { content: "\eb6b" !important; }
-        .ti.ti-lock::before        { content: "\eae2" !important; }
-        .ti.ti-search::before      { content: "\eb1c" !important; }
-        .ti.ti-user::before        { content: "\eb4d" !important; }
-        .ti.ti-volume::before      { content: "\eb51" !important; }
+        .ti.ti-arrow-right::before          { content: "\ea1f" !important; }
+        .ti.ti-book::before                 { content: "\ea39" !important; }
+        .ti.ti-calendar::before             { content: "\ea53" !important; }
+        .ti.ti-chevrons-down::before        { content: "\ea63" !important; }
+        .ti.ti-chevrons-up::before          { content: "\ea66" !important; }
+        .ti.ti-clipboard::before            { content: "\ea6f" !important; }
+        .ti.ti-file::before                 { content: "\eaa4" !important; }
+        .ti.ti-files::before                { content: "\edef" !important; }
+        .ti.ti-help::before                 { content: "\eabf" !important; }
+        .ti.ti-layout-sidebar-right::before { content: "\ead9" !important; }
+        .ti.ti-list::before                 { content: "\eb6b" !important; }
+        .ti.ti-lock::before                 { content: "\eae2" !important; }
+        .ti.ti-search::before               { content: "\eb1c" !important; }
+        .ti.ti-user::before                 { content: "\eb4d" !important; }
+        .ti.ti-volume::before               { content: "\eb51" !important; }
     </style>
     <style>
         /* ── DFlip controls — dark portal theme ──────────────────────────── */
@@ -285,7 +288,7 @@
         $avatar = $student && !empty($student->avatar) ? asset($student->avatar) : asset('img/default-avatar.jpg');
     @endphp
 
-    <div x-data="{ sidebarOpen: false, headerCollapsed: false }" class="min-h-screen lg:flex" x-cloak>
+    <div x-data="{ sidebarOpen: false }" class="min-h-screen lg:flex" x-cloak>
 
         {{-- ───────────────────────── Sidebar ───────────────────────── --}}
         <aside
@@ -346,7 +349,7 @@
         {{-- ───────────────────────── Main ───────────────────────── --}}
         <div class="flex-1 min-w-0 lg:ml-[264px] flex flex-col">
 
-            {{-- Header / topbar --}}
+        {{-- Header / topbar --}}
             <header
                 class="sticky top-0 z-20 flex items-center gap-4 px-4 sm:px-6 py-3
                        bg-white/75 backdrop-blur-md border-b border-slate-100">
