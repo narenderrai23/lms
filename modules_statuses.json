@@ -9,5 +9,6 @@
     "Course": true,
     "MailManager": true,
     "Assessment": true,
-    "Language": true
+    "Language": true,
+    "SmsManager": true
 }

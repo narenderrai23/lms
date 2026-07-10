@@ -864,6 +864,17 @@
                 });
             }
 
+            // ── Course outline sidebar: keep the active lesson in view ─────
+            // The sidebar (.lms-content-nav) is its own scroll container
+            // (sticky + overflow-y:auto), so a wire:navigate swap re-renders
+            // it scrolled back to the top even though the newly active lesson
+            // may be further down the list.
+            function scrollOutlineToActive() {
+                var nav = document.querySelector('.lms-content-nav');
+                var active = nav && nav.querySelector('.lms-nav-lesson.is-active');
+                if (active) { active.scrollIntoView({ block: 'nearest' }); }
+            }
+
             // ── Lifecycle wiring ──────────────────────────────────────────
             // wire:navigate swaps the full <body> on every lesson click.
             // Teardown before the swap so no viewer keeps running in the background.
@@ -874,12 +885,13 @@
                     requestAnimationFrame(function () {
                         mountViewers();
                         initReelFeed();
+                        scrollOutlineToActive();
                     });
                 });
             });
 
             // First paint (hard load, not a wire:navigate swap).
-            function boot() { mountViewers(); initReelFeed(); }
+            function boot() { mountViewers(); initReelFeed(); scrollOutlineToActive(); }
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', boot);
             } else {

@@ -66,13 +66,26 @@ class ModuleUnlocksTest extends TestCase
             ->assertSee(route('backend.module-unlocks.show', $e->id));
     }
 
-    public function test_show_reflects_sequential_lock_state(): void
+    public function test_show_page_loads(): void
+    {
+        ['enrollment' => $e, 'student' => $s] = $this->scenario();
+
+        // The module list itself is fetched client-side from index_data(), so
+        // the initial page only needs the scaffold + enrollment header.
+        $this->actingAs($this->admin(), 'web')
+            ->get(route('backend.module-unlocks.show', $e->id))
+            ->assertOk()
+            ->assertSee($s->name)
+            ->assertSee(route('backend.module-unlocks.index_data', $e->id));
+    }
+
+    public function test_index_data_reflects_sequential_lock_state(): void
     {
         ['enrollment' => $e] = $this->scenario();
 
         // Module 1 (first) is unlocked; module 2 is locked until module 1 completes.
         $this->actingAs($this->admin(), 'web')
-            ->get(route('backend.module-unlocks.show', $e->id))
+            ->get(route('backend.module-unlocks.index_data', $e->id))
             ->assertOk()
             ->assertSee('Module 1')
             ->assertSee('Module 2')
@@ -91,7 +104,8 @@ class ModuleUnlocksTest extends TestCase
                 'course_module_id' => $m2->id,
                 'unlock' => '1',
             ])
-            ->assertRedirect();
+            ->assertOk()
+            ->assertJson(['manually_unlocked' => true, 'unlocked' => true]);
 
         $this->assertDatabaseHas('module_completions', [
             'course_enrollment_id' => $e->id,
@@ -124,7 +138,8 @@ class ModuleUnlocksTest extends TestCase
                 'course_module_id' => $m2->id,
                 'unlock' => '0',
             ])
-            ->assertRedirect();
+            ->assertOk()
+            ->assertJson(['manually_unlocked' => false, 'unlocked' => false]);
 
         $this->assertDatabaseHas('module_completions', [
             'course_enrollment_id' => $e->id,

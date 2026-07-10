@@ -32,9 +32,6 @@
             'explanation_tr' => ($bilingual && $loc->explanation !== $q->explanation) ? $loc->explanation : null,
         ];
     })->values();
-
-    dd($student?->preferred_language)
-    // dd(Auth::user('student')->preferred_language);
 @endphp
 
 @section('content')

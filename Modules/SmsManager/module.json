@@ -1,0 +1,13 @@
+{
+    "name": "SmsManager",
+    "alias": "smsmanager",
+    "description": "Admin SMS management: SMS gateway and WhatsApp (Interakt) OTP settings.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SmsManager\\Providers\\SmsManagerServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

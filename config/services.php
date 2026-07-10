@@ -53,4 +53,21 @@ return [
     'billing' => [
         'api_key' => env('BILLING_API_KEY'),
     ],
+
+    'sms' => [
+        'url' => env('SMS_API_URL'),
+        'username' => env('SMS_USERNAME'),
+        'password' => env('SMS_PASSWORD'),
+        'sender' => env('SMS_SENDER'),
+        'accusage' => env('SMS_ACCUSAGE'),
+    ],
+
+    // WhatsApp delivery for the "sms" login-OTP channel, via Interakt's
+    // template message API. login_otp_template must be an Interakt template
+    // approved to take [code] as its sole body value.
+    'interakt' => [
+        'api_key' => env('INTERAKT_API_KEY'),
+        'login_otp_template' => env('INTERAKT_LOGIN_OTP_TEMPLATE'),
+        'default_country_code' => env('INTERAKT_DEFAULT_COUNTRY_CODE', '91'),
+    ],
 ];

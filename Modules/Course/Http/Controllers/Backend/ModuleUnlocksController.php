@@ -3,12 +3,14 @@
 namespace Modules\Course\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\ModuleCompletion;
+use Yajra\DataTables\DataTables;
 
 /**
  * Admin backend: manually unlock course modules for an individual student.
@@ -53,14 +55,29 @@ class ModuleUnlocksController extends Controller
     }
 
     /**
-     * Show one enrollment's modules with their current unlock state.
+     * Show one enrollment's header; the module list itself loads via the ajax
+     * datatable at index_data().
      */
     public function show(int $enrollment): View
     {
         $enrollment = CourseEnrollment::with([
             'student:id,name,enrollment_number,center_id', 'student.center:id,name',
-            'course:id,title', 'course.modules',
+            'course:id,title',
         ])->findOrFail($enrollment);
+
+        logUserAccess('Module Unlocks Show | Enrollment: '.$enrollment->id);
+
+        return view('course::backend.module-unlocks.show', compact('enrollment'));
+    }
+
+    /**
+     * Ajax datatable feed for the module list of one enrollment: each row's
+     * unlock state (sequential rule + any manual override) plus, for admins
+     * with edit_courses, a toggle switch to set the manual override.
+     */
+    public function index_data(int $enrollment): JsonResponse
+    {
+        $enrollment = CourseEnrollment::with('course.modules')->findOrFail($enrollment);
 
         $completions = $enrollment->moduleCompletions()->get()->keyBy('course_module_id');
 
@@ -68,21 +85,54 @@ class ModuleUnlocksController extends Controller
             $completion = $completions->get($m->id);
             $m->manually_unlocked = (bool) ($completion?->manually_unlocked);
             $m->is_completed       = (bool) ($completion?->completed_at);
-            // Effective access state (sequential rule + any manual override).
             $m->unlocked = $enrollment->isModuleUnlocked($m);
 
             return $m;
-        });
+        })->values();
 
-        logUserAccess('Module Unlocks Show | Enrollment: '.$enrollment->id);
+        $canEdit = Auth::user()->can('edit_courses');
 
-        return view('course::backend.module-unlocks.show', compact('enrollment', 'modules'));
+        return DataTables::of($modules)
+            ->addColumn('title_label', function ($m) {
+                $badges = '';
+                if ($m->requires_trainer_approval) {
+                    $badges .= ' <span class="badge bg-info-subtle text-info ms-1"><i class="ti ti-thumb-up"></i> '.__('course::text.approve').'</span>';
+                }
+                if ($m->is_completed) {
+                    $badges .= ' <span class="badge bg-success-subtle text-success ms-1"><i class="ti ti-check"></i> '.__('course::text.completed').'</span>';
+                }
+
+                return '<span class="fw-semibold">'.e($m->title).'</span>'.$badges;
+            })
+            ->addColumn('unlocked_label', fn ($m) => $m->unlocked
+                ? '<span class="badge bg-success-subtle text-success"><i class="ti ti-lock-open"></i> '.__('course::text.unlocked').'</span>'
+                : '<span class="badge bg-secondary-subtle text-secondary"><i class="ti ti-lock"></i> '.__('course::text.locked').'</span>')
+            ->addColumn('manual_unlock', function ($m) use ($canEdit) {
+                if (! $canEdit) {
+                    return $m->manually_unlocked
+                        ? '<span class="badge bg-success-subtle text-success"><i class="ti ti-lock-open"></i> '.__('course::text.unlocked').'</span>'
+                        : '<span class="text-muted">—</span>';
+                }
+
+                $checked = $m->manually_unlocked ? 'checked' : '';
+
+                return '<div class="form-check form-switch d-inline-block m-0">'
+                    .'<input class="form-check-input module-unlock-switch" type="checkbox" role="switch"'
+                    .' data-module-id="'.$m->id.'" id="unlock_'.$m->id.'" '.$checked.'>'
+                    .'<label class="form-check-label visually-hidden" for="unlock_'.$m->id.'">'
+                    .__('course::text.manual_unlock').' — '.e($m->title).'</label>'
+                    .'</div>';
+            })
+            ->rawColumns(['title_label', 'unlocked_label', 'manual_unlock'])
+            ->make(true);
     }
 
     /**
-     * Toggle the manual unlock for a single module of an enrollment.
+     * Toggle the manual unlock for a single module of an enrollment. Called via
+     * ajax from the switch in index_data()'s manual_unlock column, so it
+     * responds with the row's fresh state rather than redirecting.
      */
-    public function toggle(Request $request, int $enrollment): RedirectResponse
+    public function toggle(Request $request, int $enrollment): JsonResponse
     {
         $enrollment = CourseEnrollment::with('course.modules')->findOrFail($enrollment);
 
@@ -115,10 +165,12 @@ class ModuleUnlocksController extends Controller
 
         $completion->save();
 
-        flash(__('course::text.module_unlock_saved'))->success();
-
         logUserAccess('Module Unlocks Toggle | Enrollment: '.$enrollment->id.' Module: '.$module->id);
 
-        return back();
+        return response()->json([
+            'message'           => __('course::text.module_unlock_saved'),
+            'manually_unlocked' => (bool) $completion->manually_unlocked,
+            'unlocked'          => $enrollment->isModuleUnlocked($module),
+        ]);
     }
 }

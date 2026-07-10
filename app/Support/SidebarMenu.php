@@ -337,6 +337,12 @@ class SidebarMenu
                     ],
                 ],
                 [
+                    'title'      => 'SMS API Manager',
+                    'icon'       => 'ti ti-message-2',
+                    'route'      => 'backend.sms-settings.index',
+                    'permission' => 'edit_settings',
+                ],
+                [
                     'title'      => 'Settings',
                     'icon'       => 'ti ti-settings',
                     'permission' => 'edit_settings',

@@ -213,6 +213,8 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->middleware('can:view_courses')->name('module-unlocks.index');
     Route::get('module-unlocks/{enrollment}', [ModuleUnlocksController::class, 'show'])
         ->whereNumber('enrollment')->middleware('can:view_courses')->name('module-unlocks.show');
+    Route::get('module-unlocks/{enrollment}/index_data', [ModuleUnlocksController::class, 'index_data'])
+        ->whereNumber('enrollment')->middleware('can:view_courses')->name('module-unlocks.index_data');
     Route::post('module-unlocks/{enrollment}/toggle', [ModuleUnlocksController::class, 'toggle'])
         ->whereNumber('enrollment')->middleware('can:edit_courses')->name('module-unlocks.toggle');
 

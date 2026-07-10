@@ -40,74 +40,80 @@
             </div>
         </div>
 
-        @if ($modules->isEmpty())
-            <div class="alert alert-light border mb-0">
-                <i class="ti ti-info-circle"></i> @lang('course::text.no_modules')
-            </div>
-        @else
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th style="width:3rem;">#</th>
-                            <th>@lang('course::text.module_progress')</th>
-                            <th class="text-center">@lang('course::text.unlocked')</th>
-                            <th class="text-center" style="width:10rem;">@lang('course::text.manual_unlock')</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($modules as $module)
-                            <tr>
-                                <td class="text-muted">{{ $module->position }}</td>
-                                <td>
-                                    <span class="fw-semibold">{{ $module->title }}</span>
-                                    @if ($module->requires_trainer_approval)
-                                        <span class="badge bg-info-subtle text-info ms-1"><i class="ti ti-thumb-up"></i> {{ __('course::text.approve') }}</span>
-                                    @endif
-                                    @if ($module->is_completed)
-                                        <span class="badge bg-success-subtle text-success ms-1"><i class="ti ti-check"></i> {{ __('course::text.completed') }}</span>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    @if ($module->unlocked)
-                                        <span class="badge bg-success-subtle text-success"><i class="ti ti-lock-open"></i> {{ __('course::text.unlocked') }}</span>
-                                    @else
-                                        <span class="badge bg-secondary-subtle text-secondary"><i class="ti ti-lock"></i> {{ __('course::text.locked') }}</span>
-                                    @endif
-                                </td>
-                                <td class="text-center">
-                                    @can('edit_courses')
-                                        {{-- Toggle the per-student manual override. A hidden 0 field
-                                             ensures un-checking posts unlock=0. --}}
-                                        <form action="{{ route('backend.module-unlocks.toggle', $enrollment->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            <input type="hidden" name="course_module_id" value="{{ $module->id }}">
-                                            <input type="hidden" name="unlock" value="0">
-                                            <div class="form-check form-switch d-inline-block m-0">
-                                                <input class="form-check-input" type="checkbox" role="switch"
-                                                       name="unlock" value="1"
-                                                       id="unlock_{{ $module->id }}"
-                                                       onchange="this.form.submit()"
-                                                       @checked($module->manually_unlocked)>
-                                                <label class="form-check-label visually-hidden" for="unlock_{{ $module->id }}">
-                                                    {{ __('course::text.manual_unlock') }} — {{ $module->title }}
-                                                </label>
-                                            </div>
-                                        </form>
-                                    @else
-                                        @if ($module->manually_unlocked)
-                                            <span class="badge bg-success-subtle text-success"><i class="ti ti-lock-open"></i> {{ __('course::text.unlocked') }}</span>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    @endcan
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+        <div class="alert alert-danger d-none mb-3" id="moduleUnlockError"></div>
+
+        <div class="table-responsive">
+            <table id="datatable" class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th style="width:3rem;">#</th>
+                        <th>@lang('course::text.module_progress')</th>
+                        <th class="text-center">@lang('course::text.unlocked')</th>
+                        <th class="text-center" style="width:10rem;">@lang('course::text.manual_unlock')</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
     </div>
 </div>
 @endsection
+
+@push('after-scripts')
+    @include('backend.includes.datatable')
+    <script type="module">
+        const table = initDataTable('#datatable', {
+            ajax: '{{ route('backend.module-unlocks.index_data', $enrollment->id) }}',
+            serverSide: false,
+            searching: false,
+            paging: false,
+            info: false,
+            order: [[0, 'asc']],
+            columns: [
+                { data: 'position', name: 'position' },
+                { data: 'title_label', name: 'title_label', orderable: false, searchable: false },
+                { data: 'unlocked_label', name: 'unlocked_label', orderable: false, searchable: false, className: 'text-center' },
+                { data: 'manual_unlock', name: 'manual_unlock', orderable: false, searchable: false, className: 'text-center' },
+            ],
+        });
+
+        const errorBox = document.getElementById('moduleUnlockError');
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+        // Delegated on the table body: DataTables redraws rows on every reload,
+        // so a switch bound at init time would go stale after the first toggle.
+        document.querySelector('#datatable').addEventListener('change', function (e) {
+            const input = e.target.closest('.module-unlock-switch');
+            if (!input) return;
+
+            errorBox.classList.add('d-none');
+            input.disabled = true;
+            const unlock = input.checked ? '1' : '0';
+
+            fetch('{{ route('backend.module-unlocks.toggle', $enrollment->id) }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrf,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({ course_module_id: input.dataset.moduleId, unlock }),
+            })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('{{ __('Could not save the manual unlock.') }}');
+                    return res.json();
+                })
+                .then(function () {
+                    table.ajax.reload(null, false);
+                })
+                .catch(function (err) {
+                    input.checked = !input.checked; // revert the optimistic flip
+                    errorBox.textContent = err.message;
+                    errorBox.classList.remove('d-none');
+                })
+                .finally(function () {
+                    input.disabled = false;
+                });
+        });
+    </script>
+@endpush

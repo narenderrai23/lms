@@ -14955,13 +14955,13 @@ table.table-bordered thead tr th p {
   border-bottom: 2px solid #F26522;
 }
 .sidebar .sidebar-menu > ul > li ul > li.active a.subdrop {
-  background: var(--primary-transparent);
+  /* background: var(--primary-transparent); */
   border-radius: 5px;
   color: #F26522;
 }
 .sidebar .sidebar-menu > ul > li ul > li.active a.subdrop i {
-  color: #FFF;
-  background: #FFF;
+  /* color: #FFF;
+  background: #FFF; */
 }
 .sidebar .sidebar-menu > ul > li ul > li.active a.subdrop span {
   color: #F26522;

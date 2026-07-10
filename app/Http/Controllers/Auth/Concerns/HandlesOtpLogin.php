@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth\Concerns;
 
 use App\Mail\LoginOtpMail;
+use App\Services\InteraktWhatsAppSender;
+use App\Services\SmsService;
 use App\Support\PanelRedirector;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 trait HandlesOtpLogin
 {
@@ -251,7 +254,53 @@ trait HandlesOtpLogin
 
     protected function sendOtpSms(object $user, string $code): void
     {
-        Log::info("[OTP] SMS login code for {$user->email} to {$user->mobile}: {$code}");
+        $this->sendOtpWhatsApp($user, $code);
+
+        $message = "OTP: {$code}, Please use this for login to VIBES Employee KYC System.\nDo not share this. Contact VIBES HR Dept.";
+
+        app(SmsService::class)->send($user->mobile, $message);
+    }
+
+    protected function sendOtpWhatsApp(object $user, string $code): void
+    {
+        $template = config('services.interakt.login_otp_template');
+
+        if (! $template) {
+            Log::warning('[OTP] INTERAKT_LOGIN_OTP_TEMPLATE is not configured; WhatsApp OTP not sent.');
+
+            return;
+        }
+
+        [$countryCode, $phoneNumber] = $this->splitMobile($user->mobile);
+
+        try {
+            app(InteraktWhatsAppSender::class)->sendTemplate(
+                countryCode: $countryCode,
+                phoneNumber: $phoneNumber,
+                templateName: $template,
+                bodyValues: [$code],
+                callbackData: 'Login OTP',
+            );
+        } catch (Throwable $e) {
+            Log::error("[OTP] WhatsApp OTP send failed for {$user->mobile}: {$e->getMessage()}");
+        }
+    }
+
+    /**
+     * Stored mobile numbers are plain local numbers with no country code
+     * (e.g. "9000000001"). Split off a leading "+<code>" only when present.
+     *
+     * @return array{0: string, 1: string}
+     */
+    protected function splitMobile(string $mobile): array
+    {
+        $digits = preg_replace('/\D/', '', $mobile) ?? $mobile;
+
+        if (str_starts_with($mobile, '+') && strlen($digits) > 10) {
+            return [substr($digits, 0, -10), substr($digits, -10)];
+        }
+
+        return [(string) config('services.interakt.default_country_code', '91'), $digits];
     }
 
     protected function authenticateOtpUser(object $user, Request $request): RedirectResponse
