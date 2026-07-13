@@ -5,6 +5,7 @@ namespace Modules\Course\Livewire;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use Modules\Course\Jobs\ConvertPdfToImages;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
@@ -227,6 +228,32 @@ class ModulesManager extends Component
 
         unset($this->course);
         $this->notice = 'Content removed.';
+    }
+
+    /**
+     * (Re)generate the flipbook page images for an uploaded PDF content.
+     *
+     * Queues the conversion off the request (large documents can take a while)
+     * and marks the row "pending" so the status badge reflects that work is in
+     * flight. Mirrors what CourseContentWriter does after a PDF upload, so the
+     * admin can backfill an old PDF or re-run a conversion that failed without
+     * touching the CLI.
+     */
+    public function regenerateFlipbook(int $contentId): void
+    {
+        $content = $this->resolveContent($contentId);
+
+        if (! $content->usesFlipbook()) {
+            $this->notice = __('course::text.flipbook_not_pdf');
+
+            return;
+        }
+
+        $content->update(['pages_status' => 'pending']);
+        ConvertPdfToImages::dispatch($content->id);
+
+        unset($this->course);
+        $this->notice = __('course::text.flipbook_queued');
     }
 
     // ---------------------------------------------------------------------

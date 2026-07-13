@@ -310,6 +310,33 @@
                                                 </div>
                                             </div>
                                             <div class="d-flex gap-1 flex-shrink-0">
+                                                @if ($content->usesFlipbook())
+                                                    @php
+                                                        $flipStatus = $content->pages_status ?: 'none';
+                                                        $flipMeta = [
+                                                            'ready'      => ['bg-success-subtle text-success', 'ti-photo-check'],
+                                                            'processing' => ['bg-info-subtle text-info', 'ti-loader'],
+                                                            'pending'    => ['bg-warning-subtle text-warning', 'ti-clock'],
+                                                            'failed'     => ['bg-danger-subtle text-danger', 'ti-alert-triangle'],
+                                                            'none'       => ['bg-secondary-subtle text-secondary', 'ti-photo-off'],
+                                                        ][$flipStatus] ?? ['bg-secondary-subtle text-secondary', 'ti-photo-off'];
+                                                    @endphp
+                                                    <span class="badge {{ $flipMeta[0] }} d-inline-flex align-items-center gap-1"
+                                                        title="{{ __('course::text.flipbook_status') }}">
+                                                        <i class="ti {{ $flipMeta[1] }}"></i>
+                                                        @lang('course::text.flipbook_status_' . $flipStatus)
+                                                        @if ($content->flipbookReady())
+                                                            · {{ $content->page_count }} @lang('course::text.flipbook_pages')
+                                                        @endif
+                                                    </span>
+                                                    <button class="btn btn-outline-info btn-sm" type="button"
+                                                        wire:click="regenerateFlipbook({{ $content->id }})"
+                                                        wire:loading.attr="disabled"
+                                                        wire:target="regenerateFlipbook"
+                                                        title="{{ __('course::text.regenerate_flipbook') }}">
+                                                        <i class="ti ti-refresh"></i>
+                                                    </button>
+                                                @endif
                                                 <button class="btn btn-outline-primary btn-sm" type="button"
                                                     wire:click="startEditContent({{ $content->id }})"
                                                     title="{{ __('course::text.edit_content') }}">

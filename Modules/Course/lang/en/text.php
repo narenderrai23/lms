@@ -296,4 +296,16 @@ return [
     'search' => 'Search',
     'search_enrollments' => 'Search by student, enrollment no. or course…',
 
+    // PDF flipbook page-image management (admin course content)
+    'flipbook_status' => 'Flipbook page images',
+    'flipbook_status_ready' => 'Ready',
+    'flipbook_status_processing' => 'Processing',
+    'flipbook_status_pending' => 'Queued',
+    'flipbook_status_failed' => 'Failed',
+    'flipbook_status_none' => 'Not generated',
+    'flipbook_pages' => 'pages',
+    'regenerate_flipbook' => 'Regenerate flipbook page images',
+    'flipbook_queued' => 'Flipbook page images are being (re)generated. This may take a moment for large PDFs.',
+    'flipbook_not_pdf' => 'This content is not an uploaded PDF, so it has no flipbook to regenerate.',
+
 ];
