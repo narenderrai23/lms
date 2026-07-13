@@ -166,8 +166,14 @@ onMounted(() => {
                         <template v-else>
                             <!-- video / reel -->
                             <template v-if="viewer.video">
-                                <div v-if="viewer.video.mode === 'vimeo'" class="main-vimeo" :data-vimeo-id="viewer.video.vimeoId"></div>
-                                <video v-else class="w-100 d-block" :src="viewer.video.src" controls controlslist="nodownload noremoteplayback" disablepictureinpicture playsinline style="max-height:70vh;background:#000;"></video>
+                                <div v-if="viewer.video.mode === 'vimeo'" class="main-vimeo" :data-vimeo-id="viewer.video.vimeoId"
+                                     :data-track-url="viewer.video.track?.url"
+                                     :data-track-pos="viewer.video.track?.position"
+                                     :data-track-duration="viewer.video.track?.duration"></div>
+                                <video v-else class="w-100 d-block main-file-video" :src="viewer.video.src" controls controlslist="nodownload noremoteplayback" disablepictureinpicture playsinline style="max-height:70vh;background:#000;"
+                                       :data-track-url="viewer.video.track?.url"
+                                       :data-track-pos="viewer.video.track?.position"
+                                       :data-track-duration="viewer.video.track?.duration"></video>
                             </template>
                             <!-- audio -->
                             <audio v-else-if="viewer.audio" class="w-100 d-block" :src="viewer.audio.src" controls controlslist="nodownload"></audio>

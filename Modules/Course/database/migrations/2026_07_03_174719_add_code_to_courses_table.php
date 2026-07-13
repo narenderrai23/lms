@@ -9,48 +9,40 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Add column only if it doesn't exist
-        if (!Schema::hasColumn('courses', 'code')) {
+        // Add column only if it doesn't exist.
+        if (! Schema::hasColumn('courses', 'code')) {
             Schema::table('courses', function (Blueprint $table) {
                 $table->string('code', 20)->nullable()->after('id');
             });
 
-            // Populate existing rows
-            DB::statement("
-                UPDATE courses
-                SET code = CONCAT('CRS', LPAD(id, 3, '0'))
-                WHERE code IS NULL
-            ");
+            // Populate existing rows portably (avoid MySQL-only CONCAT/LPAD so
+            // this also runs on sqlite for the test suite).
+            foreach (DB::table('courses')->whereNull('code')->orderBy('id')->pluck('id') as $id) {
+                DB::table('courses')->where('id', $id)->update([
+                    'code' => 'CRS'.str_pad((string) $id, 3, '0', STR_PAD_LEFT),
+                ]);
+            }
 
-            // Make column NOT NULL
-            DB::statement("
-                ALTER TABLE courses
-                MODIFY COLUMN code VARCHAR(20) NOT NULL
-            ");
+            // Enforce NOT NULL via the schema builder (native, driver-agnostic).
+            Schema::table('courses', function (Blueprint $table) {
+                $table->string('code', 20)->nullable(false)->change();
+            });
         }
 
-        // Add unique index only if it doesn't exist
-        $indexes = collect(DB::select("SHOW INDEX FROM courses"))
-            ->pluck('Key_name');
-
-        if (!$indexes->contains('uq_courses_code')) {
-            DB::statement("
-                ALTER TABLE courses
-                ADD CONSTRAINT uq_courses_code UNIQUE (code)
-            ");
+        // Add the unique index only if it isn't already present.
+        if (! $this->hasIndex('uq_courses_code')) {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->unique('code', 'uq_courses_code');
+            });
         }
     }
 
     public function down(): void
     {
-        $indexes = collect(DB::select("SHOW INDEX FROM courses"))
-            ->pluck('Key_name');
-
-        if ($indexes->contains('uq_courses_code')) {
-            DB::statement("
-                ALTER TABLE courses
-                DROP INDEX uq_courses_code
-            ");
+        if ($this->hasIndex('uq_courses_code')) {
+            Schema::table('courses', function (Blueprint $table) {
+                $table->dropUnique('uq_courses_code');
+            });
         }
 
         if (Schema::hasColumn('courses', 'code')) {
@@ -58,5 +50,11 @@ return new class extends Migration
                 $table->dropColumn('code');
             });
         }
+    }
+
+    private function hasIndex(string $name): bool
+    {
+        return collect(Schema::getIndexes('courses'))
+            ->contains(fn ($index) => ($index['name'] ?? null) === $name);
     }
 };

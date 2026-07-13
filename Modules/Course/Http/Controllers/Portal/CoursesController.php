@@ -4,6 +4,7 @@ namespace Modules\Course\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Modules\Course\Models\ContentView;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\CourseModule;
@@ -14,10 +15,15 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
+        // Progress comes from the cached per-enrollment summary, so on a cache hit
+        // the card list needs only the course + its cover image — no walking the
+        // content tree. On a miss progressSummary() lazily loads what it needs and
+        // memoizes the result (invalidated whenever the student watches more).
         $enrollments = CourseEnrollment::with('course.media')
             ->where('student_id', $student->id)
             ->active()
-            ->get();
+            ->get()
+            ->each(fn (CourseEnrollment $e) => $e->progress_percent = $e->progressSummary()['content_percent']);
 
         return view('course::portal.courses.index', compact('enrollments'));
     }
@@ -26,26 +32,47 @@ class CoursesController extends Controller
     {
         $student = Auth::guard('student')->user();
 
-        $enrollment = CourseEnrollment::with(['course.modules.contents', 'course.modules.quiz'])
+        $enrollment = CourseEnrollment::with(['course.modules.contents', 'course.modules.quiz', 'contentViews'])
             ->where('student_id', $student->id)
             ->where('course_id', $courseId)
             ->active()
             ->firstOrFail();
 
+        // Real learning progress: lessons this student has actually opened/watched
+        // (reflects the video-watch tracking), not merely how much is unlocked.
+        // Read from the cached summary (shared with the dashboard / course list).
+        $summary         = $enrollment->progressSummary();
+        $progressPercent = $summary['content_percent'];
+        $videoStats      = $summary['video'];
+
+        // This student's watch rows, keyed by content, to surface per-lesson
+        // watching details (% watched, completed, time spent) in the outline.
+        $views = $enrollment->contentViews->keyBy('course_content_id');
+
         // Render the full tree on this page: every module with all of its
         // content. Flag each module as unlocked and each content item as
         // released so the view can gate links without extra queries.
-        $modules = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment) {
+        $modules = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment, $views) {
             $m->unlocked = $enrollment->isModuleUnlocked($m);
 
-            $m->contents->each(function (CourseContent $c) use ($enrollment) {
+            $m->contents->each(function (CourseContent $c) use ($enrollment, $views) {
                 $c->released = $c->isReleasedFor($enrollment);
+
+                $v = $views->get($c->id);
+                $c->watch = [
+                    'tracked'   => $c->type === 'video',
+                    'percent'   => (int) ($v->watch_percent ?? 0),
+                    'completed' => $v?->completed_at !== null,
+                    'started'   => (int) ($v->watched_seconds ?? 0) > 0,
+                    'viewed'    => $v?->first_viewed_at !== null,
+                    'watchTime' => ContentView::secondsForHumans((int) ($v->total_watch_seconds ?? 0)),
+                ];
             });
 
             return $m;
         });
 
-        return view('course::portal.courses.show', compact('enrollment', 'modules'));
+        return view('course::portal.courses.show', compact('enrollment', 'modules', 'progressPercent', 'videoStats'));
     }
 
     public function module(int $courseId, int $moduleId)

@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Modules\Course\Enums\ContentType;
+use Modules\Course\Models\ContentView;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\CourseModule;
 use Modules\Course\Services\ContentViewerData;
+use Modules\Course\Services\VimeoMetadata;
+use Modules\Course\Services\WatchRedisStore;
 
 /**
  * Vue-island version of the student content viewer (course::livewire.course-content-page).
@@ -118,6 +121,46 @@ class CourseContentVueController extends Controller
             ];
         })->values();
 
+        // Media descriptor + (for videos) the watch-tracking hook: the endpoint
+        // the player heartbeats to, plus the resume position / current progress
+        // read back from any existing content_views row.
+        $viewer = ContentViewerData::for($content, true);
+        if (isset($viewer['video'])) {
+            $view = ContentView::where('course_enrollment_id', $enrollment->id)
+                ->where('course_content_id', $content->id)
+                ->first();
+
+            // Authoritative duration: the value already recorded for this student,
+            // else the content's cached runtime (fetched once from Vimeo oEmbed for
+            // Vimeo lessons). Seeding it lets the client compute % from the very
+            // first heartbeat and resume before the player reports its own duration.
+            $duration = (int) ($view->duration_seconds ?? 0);
+            if ($duration <= 0 && ($viewer['video']['mode'] ?? null) === 'vimeo') {
+                $duration = VimeoMetadata::durationFor($content) ?? 0;
+            }
+            if ($duration <= 0) {
+                $duration = (int) ($content->duration_seconds ?? 0);
+            }
+
+            // Overlay the live Redis hot state (if any) so the current lesson
+            // reflects the freshest position/percent, not a value up to a sync
+            // interval old. Falls back to the durable row if Redis is unavailable.
+            $hot = null;
+            try {
+                $hot = WatchRedisStore::peek((int) $enrollment->student_id, (int) $content->id);
+            } catch (\Throwable $e) {
+                // Redis down — the DB row is authoritative enough.
+            }
+
+            $viewer['video']['track'] = [
+                'url'       => route('student.portal.content.video-progress', $content->id),
+                'position'  => (int) ($hot['position_seconds'] ?? $view->position_seconds ?? 0),
+                'duration'  => max($duration, (int) ($hot['duration_seconds'] ?? 0)),
+                'percent'   => (int) ($hot['watch_percent'] ?? $view->watch_percent ?? 0),
+                'completed' => ! empty($hot['completed_at']) || $view?->completed_at !== null,
+            ];
+        }
+
         return [
             'course' => [
                 'id' => $courseId,
@@ -136,7 +179,7 @@ class CourseContentVueController extends Controller
             // Media descriptor for the current lesson — the Vue app renders the
             // .protected-viewer DOM from this and the shared orchestrator mounts
             // the right library (DFlip / markmap / Panzoom / Vimeo).
-            'viewer' => ContentViewerData::for($content, true),
+            'viewer' => $viewer,
             'breadcrumb' => [
                 ['label' => __('My Courses'), 'url' => route('student.portal.courses.index')],
                 ['label' => $enrollment->course->title, 'url' => route('student.portal.courses.show', $courseId)],

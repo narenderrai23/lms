@@ -56,11 +56,22 @@
                                 </span>
                             @endif
                         </div>
+                        {{-- Progress: lessons this student has watched / opened --}}
+                        <div class="mt-auto pt-4">
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="text-slate-500">{{ __('Progress') }}</span>
+                                <span class="font-semibold text-ink">{{ $enrollment->progress_percent }}%</span>
+                            </div>
+                            <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div class="h-full rounded-full bg-brand-grad transition-all duration-500"
+                                     style="width: {{ $enrollment->progress_percent }}%"></div>
+                            </div>
+                        </div>
                         <a href="{{ route('student.portal.courses.show', $enrollment->course_id) }}"
-                            class="mt-auto inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl
+                            class="mt-4 inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl
                                   bg-brand-grad text-white text-sm font-semibold
                                   shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 transition">
-                            {{ __('Open Course') }} <i class="ti ti-arrow-right"></i>
+                            {{ $enrollment->progress_percent > 0 ? __('Continue') : __('Open Course') }} <i class="ti ti-arrow-right"></i>
                         </a>
                     </div>
                 </div>

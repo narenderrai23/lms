@@ -28,7 +28,7 @@
     window.__lmsViewerOrchestrator = true;
 
     // Instances that must be torn down before the next lesson mounts.
-    var live = { flip: null, vimeo: [], markmap: null, markmapRO: null, markmapViewer: null, panzoom: null };
+    var live = { flip: null, vimeo: [], markmap: null, markmapRO: null, markmapViewer: null, panzoom: null, trackers: [] };
 
     function viewerRoot() { return document.querySelector('.protected-viewer'); }
 
@@ -57,6 +57,11 @@
 
     // ── Teardown ──────────────────────────────────────────────────
     function teardown() {
+        // Video watch trackers: final flush + stop heartbeats before the DOM is
+        // swapped for the next lesson.
+        live.trackers.forEach(function (t) { try { t.destroy(); } catch (e) {} });
+        live.trackers = [];
+
         // DFlip flipbook
         if (live.flip && typeof live.flip.dispose === 'function') {
             try { live.flip.dispose(); } catch (e) {}
@@ -87,18 +92,309 @@
         }
     }
 
+    // ── Video watch tracker ───────────────────────────────────────
+    // Turns player telemetry into a compact watch report and heartbeats it to the
+    // server (VideoProgressController). Player-agnostic: the Vimeo Player SDK and
+    // native <video> feed it the same signals.
+    //
+    // Coverage of the timeline comes from the player's OWN record of what was
+    // played — Vimeo's player.getPlayed() and the native HTMLMediaElement.played
+    // TimeRanges — which is authoritative and can't be faked by scrubbing to the
+    // end. A sample()-based reconstruction runs alongside it as a synchronous
+    // fallback (for browsers/SDKs without getPlayed, and for the unload beacon,
+    // which can't await a promise). Wall-clock play time (`spent`) accrues per
+    // real playing-delta so replays still add up, and `rate` records the fastest
+    // playback speed used (playbackratechange). The server merges everything into
+    // a unique-coverage set, so sending overlapping/duplicate ranges is harmless.
+    //
+    // Normalize a played-ranges value (Vimeo array-of-pairs / array-of-objects, or
+    // a native TimeRanges object) to a plain [[start,end], …] list.
+    function playedToSegments(ranges) {
+        var out = [];
+        if (!ranges) { return out; }
+        // Native TimeRanges (or anything with length + start(i)/end(i)).
+        if (typeof ranges.length === 'number' && typeof ranges.start === 'function' && typeof ranges.end === 'function') {
+            for (var i = 0; i < ranges.length; i++) {
+                try { out.push([ranges.start(i), ranges.end(i)]); } catch (e) {}
+            }
+            return out;
+        }
+        // Vimeo resolves getPlayed() to an array of [start,end] pairs or {start,end}.
+        if (Array.isArray(ranges)) {
+            ranges.forEach(function (r) {
+                if (Array.isArray(r) && r.length >= 2) { out.push([r[0], r[1]]); }
+                else if (r && typeof r.start === 'number' && typeof r.end === 'number') { out.push([r.start, r.end]); }
+            });
+        }
+        return out;
+    }
+
+    function createWatchTracker(opts) {
+        var url = opts.url;
+        if (!url) { return null; }
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var csrf = meta ? meta.getAttribute('content') : '';
+
+        var CONT_GAP = 2.5;  // seconds; dt in (0, CONT_GAP) counts as continuous
+        var FLUSH_MS = 3000; // periodic heartbeat cadence (Netflix-style 3s beat → Redis)
+
+        var duration = opts.duration || 0; // may be seeded from the server (Vimeo oEmbed)
+        var pending = [];     // sample-reconstructed ranges awaiting a successful send
+        var open = null;      // { start, end } current contiguous run being extended
+        var prev = null;      // previous playhead while playing (null = run broken)
+        var spent = 0;        // wall-clock seconds played since the last successful send
+        var maxRate = 0;      // fastest playback speed observed
+        var lastPos = opts.resumePos || 0;
+        var lastPlayed = [];  // most recent authoritative snapshot from getPlayed()/.played
+        var playedProvider = null; // () => Promise<segments>
+        var inFlight = false;
+        var destroyed = false;
+
+        // ── Per-view session (one play→pause span) ────────────────
+        var sessSeq = 0;
+        var sessToken = null;   // stable id for the current session (dedupes heartbeats)
+        var sessActive = false; // between play and pause/ended
+        var sessStart = 0;      // playhead where this play began
+        var sessEnd = 0;        // playhead where it currently is / stopped
+        var sessSpent = 0;      // wall-clock seconds played within this session
+        var sessSent = true;    // has the current session reached the server yet?
+
+        function startSession(cur) {
+            if (sessActive) { return; }
+            sessActive = true;
+            sessToken = 's' + Date.now().toString(36) + (sessSeq++);
+            sessStart = cur; sessEnd = cur; sessSpent = 0;
+            sessSent = false; // force the next heartbeat to register this play
+        }
+        function endSession() { sessActive = false; } // keep values so the final beat sends them
+
+        function commitOpen() {
+            if (open && open.end - open.start >= 1) { pending.push([open.start, open.end]); }
+            open = null;
+        }
+        function breakRun() { commitOpen(); prev = null; } // buffering / seeking splits a run
+
+        function sample(cur, playing) {
+            if (destroyed || typeof cur !== 'number' || !isFinite(cur) || cur < 0) { return; }
+            lastPos = cur;
+            if (!playing) { breakRun(); return; }
+            if (!sessActive) { startSession(cur); } // play event may not have fired yet
+            if (prev !== null) {
+                var dt = cur - prev;
+                if (dt > 0 && dt < CONT_GAP) {
+                    if (!open) { open = { start: prev, end: cur }; } else { open.end = cur; }
+                    spent += dt;
+                    sessSpent += dt;
+                } else {
+                    commitOpen();            // seek / jump / stall breaks the run
+                    open = { start: cur, end: cur };
+                }
+            } else {
+                open = { start: cur, end: cur };
+            }
+            sessEnd = cur;
+            prev = cur;
+        }
+
+        function setDuration(d) { if (typeof d === 'number' && isFinite(d) && d > duration) { duration = d; } }
+        function setRate(r) { if (typeof r === 'number' && isFinite(r) && r > maxRate) { maxRate = r; } }
+        function setPlayedProvider(fn) { playedProvider = fn; }
+
+        // Build the full range list to send: reconstructed pending + open run +
+        // the last authoritative getPlayed()/.played snapshot.
+        function buildSegments() {
+            var segs = pending.slice();
+            if (open && open.end - open.start >= 1) { segs.push([open.start, open.end]); }
+            segs = segs.concat(lastPlayed);
+            return segs.map(function (s) { return [Math.round(s[0]), Math.round(s[1])]; })
+                       .filter(function (s) { return s[1] - s[0] >= 1; });
+        }
+
+        function flush(useBeacon) {
+            var segs = buildSegments();
+            // Nothing to report only when there's no coverage, no play time AND the
+            // current session has already been registered (so a fresh play still
+            // sends, to record the play count).
+            if (!useBeacon && !segs.length && spent < 1 && sessSent) { return; }
+
+            var payload = {
+                _token: csrf,
+                duration: Math.round(duration) || 0,
+                position: Math.round(lastPos) || 0,
+                spent: Math.round(spent) || 0,
+                rate: maxRate || 0,
+                segments: segs,
+            };
+            if (sessToken) {
+                payload.session = {
+                    token: sessToken,
+                    start: Math.round(sessStart),
+                    end: Math.round(sessEnd),
+                    spent: Math.round(sessSpent),
+                };
+            }
+            var body = JSON.stringify(payload);
+
+            if (useBeacon && navigator.sendBeacon) {
+                try {
+                    navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+                    pending = []; spent = 0; sessSent = true; // page is leaving — assume delivered
+                } catch (e) {}
+                return;
+            }
+
+            if (inFlight) { return; }
+            inFlight = true;
+            fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: body,
+            }).then(function (r) {
+                if (r.ok) { pending = []; spent = 0; sessSent = true; } // committed server-side → drop
+            }).catch(function () {}).finally(function () { inFlight = false; });
+        }
+
+        // Refresh the authoritative coverage snapshot from the player, THEN flush.
+        function refreshThenFlush() {
+            if (destroyed) { return; }
+            if (!playedProvider) { flush(false); return; }
+            Promise.resolve()
+                .then(playedProvider)
+                .then(function (segs) { if (Array.isArray(segs) && segs.length) { lastPlayed = segs; } })
+                .catch(function () {})
+                .then(function () { flush(false); });
+        }
+
+        var timer = setInterval(refreshThenFlush, FLUSH_MS);
+
+        // A new play span. Starts a session (if not already in one) and reports
+        // promptly so the play is counted server-side.
+        function play(cur) {
+            if (destroyed) { return; }
+            if (typeof cur !== 'number' || !isFinite(cur) || cur < 0) { cur = lastPos; }
+            if (!sessActive) { startSession(cur); refreshThenFlush(); }
+        }
+
+        return {
+            sample: sample,
+            play: play,
+            endSession: endSession,
+            breakRun: breakRun,
+            setDuration: setDuration,
+            setRate: setRate,
+            setPlayedProvider: setPlayedProvider,
+            flush: flush,               // beacon path (synchronous, cache only)
+            report: refreshThenFlush,   // event path (refresh coverage, then send)
+            resumePos: opts.resumePos || 0,
+            destroy: function () {
+                if (destroyed) { return; }
+                endSession();
+                commitOpen();
+                flush(false); // synchronous send from caches; player may be torn down next
+                destroyed = true;
+                clearInterval(timer);
+            },
+        };
+    }
+
+    // Bind a tracker to a Vimeo player and its DOM host (which carries the
+    // data-track-* attributes emitted by the Vue viewer). Wires the full Player
+    // SDK tracking surface: getDuration/getPlayed, timeupdate, play/playing,
+    // pause, ended, seeked, bufferstart/bufferend, playbackratechange,
+    // durationchange, loaded and error.
+    function attachVimeoTracking(el, player) {
+        var url = el.getAttribute('data-track-url');
+        if (!url) { return; }
+        var resumePos = parseInt(el.getAttribute('data-track-pos'), 10) || 0;
+        var seedDuration = parseInt(el.getAttribute('data-track-duration'), 10) || 0;
+        var tracker = createWatchTracker({ url: url, resumePos: resumePos, duration: seedDuration });
+        if (!tracker) { return; }
+        live.trackers.push(tracker);
+
+        // Authoritative coverage: the player's own record of what has been played.
+        if (typeof player.getPlayed === 'function') {
+            tracker.setPlayedProvider(function () {
+                return player.getPlayed().then(playedToSegments);
+            });
+        }
+
+        player.getDuration().then(function (d) {
+            tracker.setDuration(d);
+            if (resumePos > 10 && d && resumePos < d - 15) {
+                player.setCurrentTime(resumePos).catch(function () {});
+            }
+        }).catch(function () {});
+        if (typeof player.getPlaybackRate === 'function') {
+            player.getPlaybackRate().then(function (r) { tracker.setRate(r); }).catch(function () {});
+        }
+
+        player.on('play', function (data) { tracker.play(data ? data.seconds : 0); });
+        player.on('timeupdate', function (data) {
+            if (data && typeof data.duration === 'number') { tracker.setDuration(data.duration); }
+            tracker.sample(data ? data.seconds : 0, true);
+        });
+        player.on('pause', function (data) { tracker.sample(data ? data.seconds : 0, false); tracker.endSession(); tracker.report(); });
+        player.on('ended', function (data) { tracker.sample(data ? data.seconds : 0, false); tracker.endSession(); tracker.report(); });
+        player.on('seeked', function (data) { tracker.sample(data ? data.seconds : 0, false); });
+        player.on('bufferstart', function () { tracker.breakRun(); }); // don't count stalls as watched
+        player.on('playbackratechange', function (data) { if (data) { tracker.setRate(data.playbackRate); } });
+        player.on('durationchange', function (data) { if (data) { tracker.setDuration(data.duration); } });
+        player.on('loaded', function () { player.getDuration().then(function (d) { tracker.setDuration(d); }).catch(function () {}); });
+        player.on('error', function () { tracker.report(); });
+    }
+
+    // Native uploaded <video> — same tracking contract, using the HTMLMediaElement
+    // equivalents: .played TimeRanges, .playbackRate, and the media events.
+    function initNativeVideoTracking(root) {
+        root.querySelectorAll('video.main-file-video[data-track-url]').forEach(function (v) {
+            if (v._watchInited) { return; }
+            v._watchInited = true;
+            var url = v.getAttribute('data-track-url');
+            if (!url) { return; }
+            var resumePos = parseInt(v.getAttribute('data-track-pos'), 10) || 0;
+            var seedDuration = parseInt(v.getAttribute('data-track-duration'), 10) || 0;
+            var tracker = createWatchTracker({ url: url, resumePos: resumePos, duration: seedDuration });
+            if (!tracker) { return; }
+            live.trackers.push(tracker);
+
+            tracker.setPlayedProvider(function () { return playedToSegments(v.played); });
+
+            function syncDuration() { if (isFinite(v.duration)) { tracker.setDuration(v.duration); } }
+            v.addEventListener('loadedmetadata', function () {
+                syncDuration();
+                if (resumePos > 10 && isFinite(v.duration) && resumePos < v.duration - 15) {
+                    try { v.currentTime = resumePos; } catch (e) {}
+                }
+            });
+            if (v.readyState >= 1) { syncDuration(); }
+            tracker.setRate(v.playbackRate);
+
+            v.addEventListener('play', function () { tracker.play(v.currentTime); });
+            v.addEventListener('timeupdate', function () { syncDuration(); tracker.sample(v.currentTime, !v.paused && !v.ended); });
+            v.addEventListener('pause', function () { tracker.sample(v.currentTime, false); tracker.endSession(); tracker.report(); });
+            v.addEventListener('ended', function () { tracker.sample(v.currentTime, false); tracker.endSession(); tracker.report(); });
+            v.addEventListener('seeked', function () { tracker.sample(v.currentTime, false); });
+            v.addEventListener('waiting', function () { tracker.breakRun(); }); // buffering stall
+            v.addEventListener('ratechange', function () { tracker.setRate(v.playbackRate); });
+            v.addEventListener('error', function () { tracker.report(); });
+        });
+    }
+
     // ── Main Vimeo player ─────────────────────────────────────────
     function initVimeo(root) {
         if (!window.Vimeo || !Vimeo.Player) { return; }
         root.querySelectorAll('.main-vimeo[data-vimeo-id]').forEach(function (el) {
             if (el._vimeoInited) { return; }
             el._vimeoInited = true;
-            live.vimeo.push(new Vimeo.Player(el, {
+            var player = new Vimeo.Player(el, {
                 id: parseInt(el.dataset.vimeoId, 10),
                 dnt: false, byline: false, portrait: false, title: false,
                 like: false, watch_later: false, share: false,
                 vimeo_logo: false, chromecast: false,
-            }));
+            });
+            live.vimeo.push(player);
+            attachVimeoTracking(el, player);
         });
     }
 
@@ -272,6 +568,7 @@
         var root = viewerRoot();
         if (!root) { return; }
         initVimeo(root);
+        initNativeVideoTracking(root);
         initFlip(root);
         initMarkmap(root);
         initPanzoom(root);
@@ -306,6 +603,19 @@
     document.addEventListener('fullscreenchange', function () {
         if (live.flip && typeof live.flip.resize === 'function') { setTimeout(function () { live.flip.resize(); }, 60); }
         setTimeout(markmapFit, 60);
+    });
+    // Video watch: flush the tail reliably as the page goes away or is hidden.
+    // sendBeacon survives unload where a normal fetch would be cancelled; the
+    // server merges ranges idempotently so an extra beat never double-counts
+    // coverage. The pagehide beacon runs before teardown() (below), so its
+    // subsequent flush finds nothing left to send.
+    window.addEventListener('pagehide', function () {
+        live.trackers.forEach(function (t) { try { t.flush(true); } catch (e) {} });
+    });
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') {
+            live.trackers.forEach(function (t) { try { t.flush(true); } catch (e) {} });
+        }
     });
     window.addEventListener('pagehide', teardown);
 

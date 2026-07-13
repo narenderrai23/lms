@@ -16,10 +16,11 @@
         ->active()
         ->get();
 
-    // Attach a real progress % to each enrollment.
-    // Uses content-view progress (lessons viewed / total lessons) so students
-    // see meaningful progress even before completing full modules.
-    $enrollments->each(fn ($e) => $e->progress = $e->contentProgressPercent());
+    // Attach a real progress % to each enrollment from the cached summary
+    // (content-view progress: lessons viewed / total lessons). The cache is
+    // shared with the My Courses list + course page and refreshed automatically
+    // whenever the student watches more.
+    $enrollments->each(fn ($e) => $e->progress = $e->progressSummary()['content_percent']);
 
     $activeCount  = $enrollments->count();
     $avgProgress  = $activeCount ? (int) round($enrollments->avg('progress')) : 0;

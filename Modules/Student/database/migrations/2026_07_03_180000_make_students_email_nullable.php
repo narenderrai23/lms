@@ -17,9 +17,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $col = collect(DB::select("SHOW COLUMNS FROM students LIKE 'email'"))->first();
+        // Portable nullability probe (works on MySQL + sqlite for the test suite).
+        $col = collect(Schema::getColumns('students'))->firstWhere('name', 'email');
 
-        if ($col && strtoupper((string) $col->Null) === 'YES') {
+        if ($col && ($col['nullable'] ?? false)) {
             return; // already nullable
         }
 

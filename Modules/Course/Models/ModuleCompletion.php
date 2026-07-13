@@ -4,6 +4,7 @@ namespace Modules\Course\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Cache;
 
 class ModuleCompletion extends Model
 {
@@ -13,6 +14,17 @@ class ModuleCompletion extends Model
         'course_enrollment_id', 'course_module_id', 'completed_at', 'trainer_approved',
         'manually_unlocked', 'unlocked_by', 'unlocked_at',
     ];
+
+    /**
+     * Bust the owning enrollment's cached progress summary when a module
+     * completion / unlock changes, so module-based progress stays fresh.
+     */
+    protected static function booted(): void
+    {
+        $forget = fn (self $c) => Cache::forget("enrollment_progress:{$c->course_enrollment_id}");
+        static::saved($forget);
+        static::deleted($forget);
+    }
 
     protected function casts(): array
     {

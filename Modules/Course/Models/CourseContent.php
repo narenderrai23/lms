@@ -17,6 +17,7 @@ class CourseContent extends Model
         'course_module_id', 'title', 'summary', 'type',
         'source', 'external_id', 'external_url', 'body',
         'storage_disk', 'storage_path', 'mime', 'size_bytes',
+        'duration_seconds',
         'page_count', 'pages_status', 'pages_dir',
         'position', 'release_day', 'release_at', 'language',
     ];
@@ -28,6 +29,7 @@ class CourseContent extends Model
             'release_day' => 'integer',
             'position' => 'integer',
             'page_count' => 'integer',
+            'duration_seconds' => 'integer',
         ];
     }
 

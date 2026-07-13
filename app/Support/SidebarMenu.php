@@ -302,6 +302,7 @@ class SidebarMenu
                         ['title' => 'All Courses',     'icon' => 'ti ti-book', 'route' => 'backend.courses.index',  'permission' => 'view_courses'],
                         ['title' => 'Course Modules',  'icon' => 'ti ti-list-check', 'route' => 'backend.courses.modules.index', 'permission' => 'view_courses'],
                         ['title' => 'Monitor Students', 'icon' => 'ti ti-route', 'route' => 'backend.journey.index', 'permission' => 'view_courses'],
+                        ['title' => 'Course Completion Report', 'icon' => 'ti ti-report-analytics', 'route' => 'backend.reports.course-completion', 'permission' => 'view_courses'],
                         ['title' => 'Assessment Results', 'icon' => 'ti ti-checkup-list', 'route' => 'backend.quiz-results.index', 'permission' => 'view_courses'],
                         ['title' => 'Assessment Retakes', 'icon' => 'ti ti-refresh', 'route' => 'backend.quiz-retakes.index', 'permission' => 'view_courses'],
                         ['title' => 'Module Unlocks',  'icon' => 'ti ti-lock-open', 'route' => 'backend.module-unlocks.index', 'permission' => 'view_courses'],

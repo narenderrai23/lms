@@ -38,13 +38,24 @@
         </div>
     </div>
 
-    {{-- Progress --}}
+    {{-- Progress: how much of the course this student has actually completed
+         (lessons watched/opened), with content availability as a sub-note. --}}
     <div class="lms-card lms-card-pad mb-4 animate-fade-up" style="animation-delay: 80ms">
         <div class="lms-progress-row">
             <strong>{{ __('Your progress') }}</strong>
-            <span>{{ $releasedContents }} / {{ $totalContents }} {{ __('available') }} · {{ $pct }}%</span>
+            <span>{{ $progressPercent }}% {{ __('complete') }}</span>
         </div>
-        <div class="lms-progress"><span style="width: {{ $pct }}%"></span></div>
+        <div class="lms-progress"><span style="width: {{ $progressPercent }}%"></span></div>
+        <div class="text-muted mt-2 d-flex flex-wrap gap-3" style="font-size:.8rem;">
+            <span><i class="ti ti-lock-open"></i>
+                {{ $releasedContents }} / {{ $totalContents }} {{ __('lessons available') }}</span>
+            @if ($videoStats['total'] > 0)
+                <span><i class="ti ti-player-play"></i>
+                    {{ $videoStats['completed'] }} / {{ $videoStats['total'] }} {{ __('videos watched') }}</span>
+                <span><i class="ti ti-clock"></i>
+                    {{ \Modules\Course\Models\ContentView::secondsForHumans($videoStats['watchTime']) }} {{ __('watch time') }}</span>
+            @endif
+        </div>
     </div>
 
     <div class="lms-section-title">
@@ -81,14 +92,34 @@
                         <div class="lmeta">
                             {{ ucfirst($content->type) }} · {{ __('Day') }} {{ $content->release_day }}
                             @if ($content->summary) · {{ \Illuminate\Support\Str::limit($content->summary, 50) }} @endif
+                            @if ($content->watch['tracked'] && $content->watch['watchTime'] !== '0s')
+                                · <i class="ti ti-clock"></i> {{ $content->watch['watchTime'] }} {{ __('watched') }}
+                            @endif
                         </div>
+                        {{-- Watch progress bar for a started video lesson --}}
+                        @if ($module->unlocked && $content->released && $content->watch['tracked'] && $content->watch['started'] && ! $content->watch['completed'])
+                            <div class="lms-progress mt-2" style="max-width:220px;"><span style="width: {{ $content->watch['percent'] }}%"></span></div>
+                        @endif
                     </div>
-                    <div class="lright">
+                    <div class="lright" style="display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
                         @if (! $module->unlocked)
                             <span class="lms-badge lms-badge-locked"><i class="ti ti-lock"></i>{{ __('Locked') }}</span>
                         @elseif ($content->released)
+                            @if ($content->watch['tracked'] && $content->watch['completed'])
+                                <span class="lms-badge" style="background:#dcfce7;color:#166534;"><i class="ti ti-circle-check"></i>{{ __('Watched') }}</span>
+                            @elseif ($content->watch['tracked'] && $content->watch['started'])
+                                <span class="lms-badge" style="background:#fef3c7;color:#92400e;"><i class="ti ti-player-play"></i>{{ $content->watch['percent'] }}%</span>
+                            @endif
                             <a href="{{ route('student.portal.courses.content', [$enrollment->course_id, $module->id, $content->id]) }}"
-                               class="lms-btn lms-btn-ghost lms-btn-sm">{{ __('View') }}</a>
+                               class="lms-btn lms-btn-ghost lms-btn-sm">
+                                @if ($content->watch['tracked'] && $content->watch['completed'])
+                                    {{ __('Rewatch') }}
+                                @elseif ($content->watch['tracked'] && $content->watch['started'])
+                                    {{ __('Continue') }}
+                                @else
+                                    {{ __('View') }}
+                                @endif
+                            </a>
                         @else
                             <span class="lms-badge lms-badge-soon"><i class="ti ti-clock"></i>{{ __('Day') }} {{ $content->release_day }}</span>
                         @endif

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
+use Modules\Course\Jobs\SyncWatchHistoryJob;
 
 /*
 |--------------------------------------------------------------------------
@@ -63,4 +64,17 @@ Schedule::command('backup:run')
 Schedule::command('backup:monitor')
     ->daily()->at('02:00')
     ->withoutOverlapping()
+    ->onOneServer();
+
+// Flush buffered video-watch heartbeats from Redis into MySQL. Queued onto
+// Horizon each minute; the job itself is ShouldBeUnique so ticks never overlap.
+// (For lower latency, switch to ->everyThirtySeconds() with a `schedule:work`
+// daemon instead of the per-minute cron.)
+Schedule::job(new SyncWatchHistoryJob)
+    ->everyMinute()
+    ->onOneServer();
+
+// Watchdog: log a warning if the watch-sync backlog piles up (worker down).
+Schedule::command('watch:health')
+    ->everyFiveMinutes()
     ->onOneServer();

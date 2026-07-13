@@ -12,9 +12,11 @@ use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
 use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
+use Modules\Course\Http\Controllers\Backend\CourseCompletionReportController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CourseContentVueController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
+use Modules\Course\Http\Controllers\Portal\VideoProgressController;
 use Modules\Course\Livewire\AdminRetakesManager;
 use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseShow;
@@ -39,6 +41,14 @@ Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'au
     // Legacy Livewire content page — kept reachable for comparison / fallback.
     Route::get('courses/{course}/modules/{module}/contents/{content}/livewire', CourseContentPage::class)
         ->whereNumber(['course', 'module', 'content'])->name('courses.content-livewire');
+
+    // Video-watch heartbeat: the portal player POSTs played ranges + time spent
+    // here; the server folds them into the content_views row (unique-coverage %,
+    // watch time, resume position, completion). See VideoProgressController.
+    // ~20 beats/min per viewer (every 3s) + the odd unload beacon; 120/min gives
+    // generous headroom while capping a runaway/abusive client.
+    Route::post('content/{content}/video-progress', [VideoProgressController::class, 'store'])
+        ->whereNumber('content')->middleware('throttle:120,1')->name('content.video-progress');
 
     Route::get('content/{content}/stream', [ContentStreamController::class, 'stream'])->name('content.stream');
     Route::get('content/{content}/page/{page}', [ContentStreamController::class, 'page'])
@@ -238,6 +248,18 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->middleware('can:view_courses')->name('journey.index');
     Route::get('journey/{enrollment}', [StudentJourneyController::class, 'show'])
         ->whereNumber('enrollment')->middleware('can:view_courses')->name('journey.show');
+
+    /*
+     *  Course Completion Report — per student × course video-watch & completion
+     *  figures, driven by the content_views watch tracking.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('reports/course-completion', [CourseCompletionReportController::class, 'index'])
+        ->middleware('can:view_courses')->name('reports.course-completion');
+    Route::get('reports/course-completion/export', [CourseCompletionReportController::class, 'export'])
+        ->middleware('can:view_courses')->name('reports.course-completion.export');
+    Route::get('reports/course-completion/{enrollment}', [CourseCompletionReportController::class, 'show'])
+        ->whereNumber('enrollment')->middleware('can:view_courses')->name('reports.course-completion.show');
 });
 
 /*
