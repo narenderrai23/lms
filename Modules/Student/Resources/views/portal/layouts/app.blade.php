@@ -162,6 +162,10 @@
         .ti.ti-search::before               { content: "\eb1c" !important; }
         .ti.ti-user::before                 { content: "\eb4d" !important; }
         .ti.ti-volume::before               { content: "\eb51" !important; }
+        .ti.ti-zoom-in::before              { content: "\eb56" !important; }
+        .ti.ti-zoom-out::before             { content: "\eb57" !important; }
+        .ti.ti-plus::before                 { content: "\eb0b" !important; }
+        .ti.ti-minus::before                { content: "\eaf2" !important; }
     </style>
     <style>
         /* ── DFlip controls — dark portal theme ──────────────────────────── */

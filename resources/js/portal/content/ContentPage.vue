@@ -185,9 +185,9 @@ onMounted(() => {
                             <template v-else-if="viewer.mindmap">
                                 <div v-if="viewer.mindmap.variant === 'interactive'" class="mindmap-viewer" id="markmapViewer">
                                     <div class="mindmap-controls">
-                                        <button type="button" class="mindmap-btn" data-mk="out" title="Zoom out"><i class="ti ti-minus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mk="out" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
                                         <button type="button" class="mindmap-btn" data-mk="fit" title="Fit"><i class="ti ti-maximize"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mk="in" title="Zoom in"><i class="ti ti-plus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mk="in" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
                                         <button type="button" class="mindmap-btn" data-mk="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
                                     </div>
                                     <svg id="markmapSvg" class="markmap-svg"></svg>
@@ -195,9 +195,9 @@ onMounted(() => {
                                 </div>
                                 <div v-else-if="viewer.mindmap.variant === 'image'" class="mindmap-viewer" id="mindmapViewer">
                                     <div class="mindmap-controls">
-                                        <button type="button" class="mindmap-btn" data-mm="out" title="Zoom out"><i class="ti ti-minus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mm="out" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
                                         <button type="button" class="mindmap-btn" data-mm="reset" title="Reset"><i class="ti ti-maximize"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mm="in" title="Zoom in"><i class="ti ti-plus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mm="in" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
                                         <button type="button" class="mindmap-btn" data-mm="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
                                     </div>
                                     <div class="mindmap-stage"><img class="mindmap-img" id="mindmapImg" :src="viewer.mindmap.src" :alt="current.title" draggable="false"></div>

@@ -512,7 +512,7 @@ a.lms-nav-lesson:hover { background: #f4f5fb; color: #362F75; }
     background: linear-gradient(135deg, #362F75 0%, #4a3f9e 100%);
     color: #fff; font-weight: 600;
 }
-.lms-nav-lesson.is-active i { color: #fff; }
+/* .lms-nav-lesson.is-active i { color: #fff; } */
 .lms-nav-lesson.is-locked { color: #aaadbe; cursor: default; }
 .lms-nav-lesson.is-locked small { font-size: 11px; }
 
