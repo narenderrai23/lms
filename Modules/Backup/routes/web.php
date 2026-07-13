@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Backup\Controllers\BackupController;
+use Modules\Backup\Livewire\BackupManager;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,8 +21,9 @@ Route::middleware(['web', 'auth'])->prefix('admin')->name('backend.')->group(fun
      * ---------------------------------------------------------------------
      */
     $module_name = 'backups';
-    Route::get("{$module_name}", [BackupController::class, 'index'])->name("{$module_name}.index");
-    Route::get("{$module_name}/create", [BackupController::class, 'create'])->name("{$module_name}.create");
+    // Full-page Livewire manager: lists backups and queues new ones via RunBackupJob
+    // (replaces the synchronous BackupController@index / @create).
+    Route::get("{$module_name}", BackupManager::class)->name("{$module_name}.index");
     Route::get("{$module_name}/download/{file_name}", [BackupController::class, 'download'])->name("{$module_name}.download");
     Route::get("{$module_name}/delete/{file_name}", [BackupController::class, 'delete'])->name("{$module_name}.delete");
 });

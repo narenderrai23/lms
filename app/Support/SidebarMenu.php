@@ -359,7 +359,7 @@ class SidebarMenu
                     'permission' => 'view_backend',
                     'submenu'    => [
                         ['title' => 'Backups',       'icon' => 'ti ti-database',  'route' => 'backend.backups.index', 'permission' => 'view_backups'],
-                        ['title' => 'Log Viewer',    'icon' => 'ti ti-file-text', 'route' => 'log-viewer.index',      'permission' => 'view_logs'],
+                        ['title' => 'Log Viewer',    'icon' => 'ti ti-file-text', 'route' => 'backend.log-viewer',    'permission' => 'view_logs'],
                         ['title' => 'Redis',         'icon' => 'ti ti-database', 'route' => 'backend.redis.index', 'permission' => 'view_backend'],
                         // Laravel Horizon queue dashboard, embedded in the admin layout.
                         // Super-admin only, matching the viewHorizon gate + route middleware.

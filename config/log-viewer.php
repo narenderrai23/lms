@@ -40,7 +40,11 @@ return [
     |
     */
 
-    'route_path' => 'admin/log-viewer',
+    // The log-viewer SPA is served here and loaded inside an iframe by the
+    // admin-chromed wrapper page at `admin/log-viewer` (backend.log-viewer).
+    // Keeping the SPA on its own path isolates its Tailwind preflight/CSS from
+    // the admin theme. See Modules\LogViewer.
+    'route_path' => 'admin/log-viewer/embed',
 
     /*
     |--------------------------------------------------------------------------

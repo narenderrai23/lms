@@ -22,6 +22,8 @@ class LogViewerServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerConfig();
+        $this->loadViewsFrom(__DIR__.'/../views', $this->moduleNameLower);
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
     }
 
     /**

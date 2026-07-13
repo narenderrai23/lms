@@ -1,0 +1,149 @@
+<?php
+
+namespace Modules\Course\Http\Controllers\Portal;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Modules\Course\Enums\ContentType;
+use Modules\Course\Models\CourseContent;
+use Modules\Course\Models\CourseEnrollment;
+use Modules\Course\Models\CourseModule;
+use Modules\Course\Services\ContentViewerData;
+
+/**
+ * Vue-island version of the student content viewer (course::livewire.course-content-page).
+ *
+ * A parallel, opt-in implementation living at .../contents/{content}/vue, built
+ * as a Vue 3 single-page island instead of the Livewire page. The existing
+ * Livewire route (student.portal.courses.content) is untouched and remains the
+ * default; this one is for evaluating the Vue rewrite side by side.
+ *
+ *   show() — renders the Blade host that boots the Vue app with an initial JSON
+ *            payload (outline tree + current selection + breadcrumb).
+ *   data() — the same payload as JSON, fetched by the Vue app when the student
+ *            picks another lesson (client-side navigation via the History API).
+ *
+ * Both re-apply the same student-scoped gates as CourseContentPage::mount so the
+ * Vue page can never surface — or deep-link to — a lesson the student can't reach.
+ */
+class CourseContentVueController extends Controller
+{
+    /** Render the Vue host page for the opening lesson. */
+    public function show(int $course, int $module, int $content)
+    {
+        [$enrollment, $mod, $lesson] = $this->resolve($course, $module, $content);
+
+        return view('course::portal.courses.content-vue', [
+            'payload' => $this->payload($enrollment, $mod, $lesson),
+        ]);
+    }
+
+    /** JSON payload for a client-side lesson switch. */
+    public function data(int $course, int $module, int $content): JsonResponse
+    {
+        [$enrollment, $mod, $lesson] = $this->resolve($course, $module, $content);
+
+        return response()->json($this->payload($enrollment, $mod, $lesson));
+    }
+
+    /**
+     * Resolve + gate the requested lesson for the authenticated student.
+     * Mirrors CourseContentPage::mount: enrolled (active) → module unlocked →
+     * content released. Returns [enrollment, module, content].
+     *
+     * @return array{0: CourseEnrollment, 1: CourseModule, 2: CourseContent}
+     */
+    private function resolve(int $course, int $module, int $content): array
+    {
+        $student = Auth::guard('student')->user();
+
+        $enrollment = CourseEnrollment::with(['course.modules.contents', 'course.modules.quiz'])
+            ->where('student_id', $student->id)
+            ->where('course_id', $course)
+            ->active()
+            ->firstOrFail();
+
+        $mod = $enrollment->course->modules->firstWhere('id', $module) ?? abort(404);
+        abort_unless($enrollment->isModuleUnlocked($mod), 423, 'Module is locked.');
+
+        $lesson = $mod->contents->firstWhere('id', $content) ?? abort(404);
+        abort_unless($lesson->isReleasedFor($enrollment), 425, 'Content not yet released.');
+
+        return [$enrollment, $mod, $lesson];
+    }
+
+    /**
+     * Build the full page state the Vue app renders from: course meta, the
+     * current selection, the breadcrumb trail and the outline tree (every module
+     * flagged unlocked, every lesson flagged released) — the same data the Blade
+     * outline component derives, shaped as plain arrays for the client.
+     */
+    private function payload(CourseEnrollment $enrollment, CourseModule $module, CourseContent $content): array
+    {
+        $courseId = $enrollment->course_id;
+
+        $outline = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment, $courseId, $module, $content) {
+            $unlocked = $enrollment->isModuleUnlocked($m);
+
+            // Lessons only — reels and FAQs live in their own cards, not the outline.
+            $lessons = $unlocked
+                ? $m->contents
+                    ->reject(fn (CourseContent $c) => in_array($c->type, ['reel', 'faq'], true))
+                    ->map(fn (CourseContent $c) => [
+                        'id' => $c->id,
+                        'title' => $c->title,
+                        'type' => $c->type,
+                        'icon' => ContentType::iconFor($c->type),
+                        'color' => ContentType::colorFor($c->type),
+                        'released' => $c->isReleasedFor($enrollment),
+                        'releaseDay' => $c->release_day,
+                        'isCurrent' => $c->id === $content->id,
+                        'pageUrl' => route('student.portal.courses.content', [$courseId, $m->id, $c->id]),
+                        'dataUrl' => route('student.portal.courses.content.data', [$courseId, $m->id, $c->id]),
+                    ])
+                    ->values()
+                : collect();
+
+            return [
+                'id' => $m->id,
+                'position' => $m->position,
+                'title' => $m->title,
+                'unlocked' => $unlocked,
+                'isOpen' => $m->id === $module->id,
+                'lessons' => $lessons,
+                'quiz' => ($unlocked && $m->quiz && $m->quiz->is_published)
+                    ? ['id' => $m->quiz->id, 'url' => route('student.quizzes.show', $m->quiz->id)]
+                    : null,
+            ];
+        })->values();
+
+        return [
+            'course' => [
+                'id' => $courseId,
+                'title' => $enrollment->course->title,
+            ],
+            'current' => [
+                'moduleId' => $module->id,
+                'contentId' => $content->id,
+                'moduleTitle' => $module->title,
+                'title' => $content->title,
+                'type' => $content->type,
+                'icon' => ContentType::iconFor($content->type),
+                'color' => ContentType::colorFor($content->type),
+                'pageUrl' => route('student.portal.courses.content', [$courseId, $module->id, $content->id]),
+            ],
+            // Media descriptor for the current lesson — the Vue app renders the
+            // .protected-viewer DOM from this and the shared orchestrator mounts
+            // the right library (DFlip / markmap / Panzoom / Vimeo).
+            'viewer' => ContentViewerData::for($content, true),
+            'breadcrumb' => [
+                ['label' => __('My Courses'), 'url' => route('student.portal.courses.index')],
+                ['label' => $enrollment->course->title, 'url' => route('student.portal.courses.show', $courseId)],
+                ['label' => $module->title, 'url' => route('student.portal.courses.module', [$courseId, $module->id])],
+                ['label' => $content->title, 'url' => null],
+            ],
+            'outline' => $outline,
+        ];
+    }
+}

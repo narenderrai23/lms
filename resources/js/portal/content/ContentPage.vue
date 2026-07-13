@@ -1,0 +1,247 @@
+<script setup>
+import { ref, computed, onMounted, nextTick } from 'vue';
+import OutlineList from './OutlineList.vue';
+
+const props = defineProps({
+    initial: { type: Object, required: true },
+});
+
+// Preserve the "| Site Name" suffix so client-side title updates match the
+// server-rendered <title>.
+const titleSuffix = (() => {
+    const parts = document.title.split('|');
+    return parts.length > 1 ? ' |' + parts.slice(1).join('|') : '';
+})();
+
+const state = ref(props.initial);
+const breadcrumbOpen = ref(false); // mobile breadcrumb collapse
+const outlineOpen = ref(false);    // mobile outline offcanvas
+const loading = ref(false);
+
+const current = computed(() => state.value.current);
+const modules = computed(() => state.value.outline);
+const breadcrumb = computed(() => state.value.breadcrumb);
+const viewer = computed(() => state.value.viewer || {});
+
+const isDesktop = computed(() => window.matchMedia('(min-width: 1024px)').matches);
+// Serialize the flipbook page list / mind-map tree as text the orchestrator
+// reads back via .textContent + JSON.parse (same channel the Blade viewer used,
+// but as hidden elements instead of <script>).
+const pdfPagesJson = computed(() =>
+    viewer.value.pdf && viewer.value.pdf.pages ? JSON.stringify(viewer.value.pdf.pages) : '[]');
+const mindmapTreeJson = computed(() =>
+    viewer.value.mindmap && viewer.value.mindmap.tree ? JSON.stringify(viewer.value.mindmap.tree) : '{}');
+
+let pdfTimer = null;
+
+// (Re)mount the media viewer for the current lesson through the shared
+// orchestrator (window.lmsContentViewer, exposed by lms-content-viewer.js).
+// The @vite bundle is a deferred module, so it runs after the orchestrator +
+// viewer libraries are already loaded — safe to drive it directly, including on
+// first paint (onMounted below).
+function remountViewers() {
+    nextTick(() => {
+        if (window.lmsContentViewer) {
+            window.lmsContentViewer.teardown();
+            window.lmsContentViewer.mount();
+        }
+    });
+}
+
+// While a PDF's page images are still being generated server-side, poll the
+// lesson data endpoint until it flips to ready (mirrors the old wire:poll).
+function schedulePdfPoll() {
+    if (pdfTimer) { clearTimeout(pdfTimer); pdfTimer = null; }
+    const v = state.value.viewer;
+    if (v && v.pdf && v.pdf.state === 'preparing') {
+        pdfTimer = setTimeout(() => load(state.value.current.pageUrl + '/data', false), 6000);
+    }
+}
+
+function applyPayload(payload) {
+    state.value = payload;
+    document.title = payload.current.title + titleSuffix;
+    remountViewers();
+    schedulePdfPoll();
+}
+
+// Seed history so Back returns to this lesson with its state attached.
+if (window.history && window.history.replaceState) {
+    window.history.replaceState({ dataUrl: current.value.pageUrl + '/data' }, '', current.value.pageUrl);
+}
+
+function load(dataUrl, push, pageUrl) {
+    loading.value = true;
+    return fetch(dataUrl, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+        .then((r) => {
+            if (!r.ok) { throw new Error('HTTP ' + r.status); }
+            return r.json();
+        })
+        .then((payload) => {
+            applyPayload(payload);
+            if (push && window.history && window.history.pushState) {
+                window.history.pushState({ dataUrl }, '', payload.current.pageUrl);
+            }
+            outlineOpen.value = false;
+            // Keep the active lesson visible in the (re-rendered) outline.
+            nextTick(() => {
+                const active = document.querySelector('.lms-content-nav .lms-nav-lesson.is-active');
+                if (active) { active.scrollIntoView({ block: 'nearest' }); }
+            });
+        })
+        .catch((e) => {
+            // A gate change (locked/unreleased) or network error: fall back to a
+            // full navigation so the server renders the authoritative result.
+            console.warn('[content-vue] lesson load failed, falling back to full navigation', e);
+            window.location.href = pageUrl || current.value.pageUrl;
+        })
+        .finally(() => { loading.value = false; });
+}
+
+function select(lesson) {
+    if (lesson.isCurrent) { outlineOpen.value = false; return; }
+    load(lesson.dataUrl, true, lesson.pageUrl);
+}
+
+function onPopState(e) {
+    const dataUrl = e.state && e.state.dataUrl;
+    if (dataUrl) { load(dataUrl, false); }
+    else { window.location.reload(); }
+}
+window.addEventListener('popstate', onPopState);
+
+onMounted(() => {
+    remountViewers();  // mount the opening lesson's viewer
+    schedulePdfPoll(); // and poll if it is a still-processing PDF
+});
+</script>
+
+<template>
+    <div>
+        <!-- Breadcrumb -->
+        <div class="lms-breadcrumb">
+            <div v-show="breadcrumbOpen || isDesktop" class="lms-breadcrumb-trail">
+                <template v-for="(item, i) in breadcrumb" :key="i">
+                    <a v-if="item.url && i < breadcrumb.length - 1" :href="item.url">{{ item.label }}</a>
+                    <span v-else>{{ item.label }}</span>
+                    <span v-if="i < breadcrumb.length - 1" class="sep">/</span>
+                </template>
+            </div>
+        </div>
+
+        <!-- Page head -->
+        <div class="lms-page-head animate-fade-up">
+            <h1>{{ current.title }}</h1>
+            <button type="button" class="lms-breadcrumb-toggle"
+                    :title="breadcrumbOpen ? 'Hide breadcrumb' : 'Show breadcrumb'"
+                    @click="breadcrumbOpen = !breadcrumbOpen">
+                <i class="ti leading-none" :class="breadcrumbOpen ? 'ti-chevrons-up' : 'ti-chevrons-down'"></i>
+            </button>
+            <button type="button" @click="outlineOpen = true"
+                    class="lg:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#f4f3fb] text-[#362F75] border border-[#dcdaf0] hover:bg-[#362F75] hover:text-white hover:border-[#362F75] transition-colors duration-150 focus:outline-none">
+                <i class="ti ti-layout-sidebar-right text-base leading-none"></i>
+            </button>
+        </div>
+
+        <!-- Layout: main viewer + outline aside -->
+        <div class="lms-content-layout" :style="{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }">
+            <div class="lms-content-main animate-fade-in">
+                <div class="lms-card" style="overflow:hidden;">
+                    <!-- .protected-viewer — same DOM the shared orchestrator expects; it
+                         mounts the right library (DFlip / markmap / Panzoom / Vimeo). -->
+                    <div class="protected-viewer position-relative bg-dark"
+                         :data-content-id="current.contentId" :data-content-type="viewer.type"
+                         @contextmenu.prevent @selectstart.prevent @dragstart.prevent
+                         style="overflow:hidden;">
+                        <div class="watermark" aria-hidden="true">{{ viewer.watermark }}</div>
+                        <div v-if="!viewer.released" class="p-4 text-light">This lesson is not available.</div>
+                        <template v-else>
+                            <!-- video / reel -->
+                            <template v-if="viewer.video">
+                                <div v-if="viewer.video.mode === 'vimeo'" class="main-vimeo" :data-vimeo-id="viewer.video.vimeoId"></div>
+                                <video v-else class="w-100 d-block" :src="viewer.video.src" controls controlslist="nodownload noremoteplayback" disablepictureinpicture playsinline style="max-height:70vh;background:#000;"></video>
+                            </template>
+                            <!-- audio -->
+                            <audio v-else-if="viewer.audio" class="w-100 d-block" :src="viewer.audio.src" controls controlslist="nodownload"></audio>
+                            <!-- pdf flipbook -->
+                            <template v-else-if="viewer.pdf">
+                                <div v-if="viewer.pdf.state === 'ready'" class="dflip-wrap">
+                                    <div class="dflip-loader" id="df-loader"><div class="df-loader-ring"></div><span id="df-loader-text">Loading document…</span></div>
+                                    <div id="df_book" class="df-book"></div>
+                                    <div class="js-pdf-pages" hidden>{{ pdfPagesJson }}</div>
+                                </div>
+                                <iframe v-else-if="viewer.pdf.state === 'failed'" :src="viewer.pdf.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+                                <div v-else class="flipbook-preparing text-light"><div class="spinner-border mb-3" role="status" aria-hidden="true"></div><div>Preparing document…</div><small class="text-muted">This page will refresh automatically.</small></div>
+                            </template>
+                            <!-- mindmap (interactive markmap / image panzoom / pdf iframe) -->
+                            <template v-else-if="viewer.mindmap">
+                                <div v-if="viewer.mindmap.variant === 'interactive'" class="mindmap-viewer" id="markmapViewer">
+                                    <div class="mindmap-controls">
+                                        <button type="button" class="mindmap-btn" data-mk="out" title="Zoom out"><i class="ti ti-minus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mk="fit" title="Fit"><i class="ti ti-maximize"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mk="in" title="Zoom in"><i class="ti ti-plus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mk="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
+                                    </div>
+                                    <svg id="markmapSvg" class="markmap-svg"></svg>
+                                    <div id="markmapData" hidden>{{ mindmapTreeJson }}</div>
+                                </div>
+                                <div v-else-if="viewer.mindmap.variant === 'image'" class="mindmap-viewer" id="mindmapViewer">
+                                    <div class="mindmap-controls">
+                                        <button type="button" class="mindmap-btn" data-mm="out" title="Zoom out"><i class="ti ti-minus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mm="reset" title="Reset"><i class="ti ti-maximize"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mm="in" title="Zoom in"><i class="ti ti-plus"></i></button>
+                                        <button type="button" class="mindmap-btn" data-mm="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
+                                    </div>
+                                    <div class="mindmap-stage"><img class="mindmap-img" id="mindmapImg" :src="viewer.mindmap.src" :alt="current.title" draggable="false"></div>
+                                </div>
+                                <iframe v-else :src="viewer.mindmap.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+                            </template>
+                            <!-- faq (typed text / image / pdf iframe) -->
+                            <template v-else-if="viewer.faq">
+                                <div v-if="viewer.faq.variant === 'text'" class="faq-doc" v-html="viewer.faq.html"></div>
+                                <div v-else-if="viewer.faq.variant === 'image'" class="faq-image"><img :src="viewer.faq.src" :alt="current.title" draggable="false"></div>
+                                <iframe v-else :src="viewer.faq.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+                            </template>
+                            <div v-else class="p-4 text-light">Unsupported content type.</div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="lms-content-nav animate-fade-up" style="animation-delay:120ms">
+                <OutlineList :modules="modules" @select="select" />
+            </aside>
+        </div>
+
+        <!-- Mobile offcanvas outline -->
+        <transition name="cc-fade">
+            <div v-show="outlineOpen" class="fixed inset-0 z-40 bg-slate-900/50" @click="outlineOpen = false"></div>
+        </transition>
+        <transition name="cc-slide">
+            <div v-show="outlineOpen"
+                 class="fixed inset-y-0 right-0 z-50 w-80 max-w-[90vw] flex flex-col bg-white shadow-2xl"
+                 @keydown.escape="outlineOpen = false">
+                <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 shrink-0">
+                    <div class="flex items-center gap-2 font-bold text-sm text-[#362F75]"><i class="ti ti-list-check text-lg leading-none"></i> Course Outline</div>
+                    <button @click="outlineOpen = false" type="button" class="flex items-center justify-center w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Close"><i class="ti ti-x text-base leading-none"></i></button>
+                </div>
+                <div class="flex-1 overflow-y-auto lms-content-nav" style="position:static;">
+                    <OutlineList :modules="modules" @select="select" />
+                </div>
+            </div>
+        </transition>
+    </div>
+</template>
+
+<style scoped>
+/* Offcanvas transitions (the CDN version left these undefined). */
+.cc-fade-enter-active,
+.cc-fade-leave-active { transition: opacity .2s ease; }
+.cc-fade-enter-from,
+.cc-fade-leave-to { opacity: 0; }
+
+.cc-slide-enter-active,
+.cc-slide-leave-active { transition: transform .25s ease; }
+.cc-slide-enter-from,
+.cc-slide-leave-to { transform: translateX(100%); }
+</style>

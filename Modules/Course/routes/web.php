@@ -13,6 +13,7 @@ use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesC
 use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
+use Modules\Course\Http\Controllers\Portal\CourseContentVueController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Livewire\AdminRetakesManager;
 use Modules\Course\Livewire\CourseContentPage;
@@ -27,7 +28,17 @@ Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'au
     Route::get('courses/{course}/modules/{module}', [CoursesController::class, 'module'])->name('courses.module');
     // Full-page Livewire component: the student content viewer, with in-place
     // lesson navigation (see Modules\Course\Livewire\CourseContentPage).
-    Route::get('courses/{course}/modules/{module}/contents/{content}', CourseContentPage::class)->name('courses.content');
+    // ── Student content viewer — Vue-island version is now the DEFAULT.
+    //    `.../contents/{content}` renders the Vue host page; `.../data` feeds it
+    //    JSON on client-side lesson navigation. See CourseContentVueController.
+    Route::get('courses/{course}/modules/{module}/contents/{content}', [CourseContentVueController::class, 'show'])
+        ->whereNumber(['course', 'module', 'content'])->name('courses.content');
+    Route::get('courses/{course}/modules/{module}/contents/{content}/data', [CourseContentVueController::class, 'data'])
+        ->whereNumber(['course', 'module', 'content'])->name('courses.content.data');
+
+    // Legacy Livewire content page — kept reachable for comparison / fallback.
+    Route::get('courses/{course}/modules/{module}/contents/{content}/livewire', CourseContentPage::class)
+        ->whereNumber(['course', 'module', 'content'])->name('courses.content-livewire');
 
     Route::get('content/{content}/stream', [ContentStreamController::class, 'stream'])->name('content.stream');
     Route::get('content/{content}/page/{page}', [ContentStreamController::class, 'page'])
