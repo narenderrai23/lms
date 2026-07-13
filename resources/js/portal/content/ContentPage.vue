@@ -148,8 +148,16 @@ onMounted(() => {
             <div class="lms-content-main animate-fade-in">
                 <div class="lms-card" style="overflow:hidden;">
                     <!-- .protected-viewer — same DOM the shared orchestrator expects; it
-                         mounts the right library (DFlip / markmap / Panzoom / Vimeo). -->
+                         mounts the right library (DFlip / markmap / Panzoom / Vimeo).
+                         :key by contentId forces Vue to REPLACE this subtree on every
+                         lesson change instead of patching it in place. The viewers are
+                         driven imperatively by lms-content-viewer.js (which injects its
+                         own iframes and stamps _vimeoInited on the node), so a reused
+                         node would keep that stale state and the next video would never
+                         (re)initialise — a black player. A fresh node per lesson gives
+                         each library a clean slate. -->
                     <div class="protected-viewer position-relative bg-dark"
+                         :key="current.contentId"
                          :data-content-id="current.contentId" :data-content-type="viewer.type"
                          @contextmenu.prevent @selectstart.prevent @dragstart.prevent
                          style="overflow:hidden;">

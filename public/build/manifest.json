@@ -21,12 +21,12 @@
     "isEntry": true
   },
   "resources/js/portal/content/main.js": {
-    "file": "assets/main-ChAYHaXL.js",
+    "file": "assets/main-CO9wltoM.js",
     "name": "main",
     "src": "resources/js/portal/content/main.js",
     "isEntry": true,
     "css": [
-      "assets/main-Cy18q0WK.css"
+      "assets/main-CCaxwhDP.css"
     ]
   },
   "resources/sass/app-backend.scss": {
