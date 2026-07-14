@@ -4,9 +4,9 @@
  Host page for the Vue 3 rewrite of the student content viewer.
 ================================================================================
 
- This is the default content viewer. Route: student.portal.courses.content →
- CourseContentVueController@show. The legacy Livewire page (course::livewire.course-content-page)
- stays reachable at student.portal.courses.content-livewire for comparison / fallback.
+ The content viewer. Route: student.portal.courses.content →
+ CourseContentVueController@show. (The former Livewire implementation was removed
+ — the student portal is Vue/Blade only, no Livewire.)
 
  DELIVERY (Vite SFC build):
    The whole page below #course-content-app is rendered by Vue 3 single-file
@@ -22,9 +22,8 @@
    Vue subtree — the two never fight over the same DOM. The left sidebar + header
    hamburger keep working through Alpine, outside the Vue root.
 
- NOTE: this view intentionally does NOT set app()->instance('portal.livewire.active'),
-   so the layout loads the standalone CDN Alpine (for the shell) and skips
-   @livewireScripts — this page has no Livewire components.
+ The layout loads standalone CDN Alpine for the shell (sidebar/dropdowns); this
+ page has no Livewire.
 --}}
 @extends('student::portal.layouts.app')
 

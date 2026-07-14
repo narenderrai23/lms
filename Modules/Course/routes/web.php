@@ -21,7 +21,6 @@ use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Http\Controllers\Portal\SearchController;
 use Modules\Course\Http\Controllers\Portal\VideoProgressController;
 use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\CourseContentPage;
 use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\FaqManager;
 use Modules\Course\Livewire\QuestionsManager;
@@ -56,10 +55,6 @@ Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'au
         ->whereNumber(['course', 'module', 'content'])->name('courses.content');
     Route::get('courses/{course}/modules/{module}/contents/{content}/data', [CourseContentVueController::class, 'data'])
         ->whereNumber(['course', 'module', 'content'])->name('courses.content.data');
-
-    // Legacy Livewire content page — kept reachable for comparison / fallback.
-    Route::get('courses/{course}/modules/{module}/contents/{content}/livewire', CourseContentPage::class)
-        ->whereNumber(['course', 'module', 'content'])->name('courses.content-livewire');
 
     // Video-watch heartbeat: the portal player POSTs played ranges + time spent
     // here; the server folds them into the content_views row (unique-coverage %,

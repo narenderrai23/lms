@@ -223,6 +223,68 @@ class CourseContentVueController extends Controller
             ],
             'outline' => $outline,
             'faqs' => $faqs,
+            'reels' => $this->reels($enrollment),
         ];
+    }
+
+    /**
+     * Course-wide reels for the strip + full-screen feed (the Vue counterpart of
+     * the old course.reels-strip Livewire component). Reels are kept out of the
+     * lesson outline and surfaced here instead — a strip of every reel (locked
+     * ones shown but not playable) plus the released subset as feed slides.
+     *
+     * @return array{strip: array, feed: array, watermark: string}
+     */
+    private function reels(CourseEnrollment $enrollment): array
+    {
+        $student = Auth::guard('student')->user();
+        $watermark = ($student->name ?? 'Student').' · '.($student->enrollment_number ?? $student->email);
+
+        $strip = [];
+        $feed = [];
+        $feedIndex = 0;
+
+        foreach ($enrollment->course->modules as $module) {
+            $unlocked = $enrollment->isModuleUnlocked($module);
+
+            foreach ($module->contents->where('type', 'reel') as $reel) {
+                $released = $unlocked && $reel->isReleasedFor($enrollment);
+                $isVimeo = $reel->source === 'vimeo' && $reel->external_id;
+
+                $feedPos = null;
+                if ($released) {
+                    // Signed, TTL'd URL for uploaded reels. Seeded once into the
+                    // embedded payload (the strip/feed render with v-once), so use a
+                    // generous 1h TTL — long enough that a reel opened later still plays.
+                    $src = $isVimeo ? null : ContentStreamController::signedUrl($reel, 3600);
+
+                    $feedPos = $feedIndex;
+                    $feed[] = [
+                        'index'   => $feedIndex,
+                        'title'   => $reel->title,
+                        'mode'    => $isVimeo ? 'vimeo' : 'file',
+                        'vimeoId' => $isVimeo ? (string) $reel->external_id : null,
+                        'src'     => $src,
+                    ];
+                    $feedIndex++;
+                }
+
+                $strip[] = [
+                    'id'         => $reel->id,
+                    'title'      => $reel->title,
+                    'released'   => $released,
+                    'releaseDay' => $reel->release_day,
+                    'feedIndex'  => $feedPos,
+                    'isVimeo'    => (bool) $isVimeo,
+                    'thumb'      => $released
+                        ? ($isVimeo
+                            ? route('student.portal.reel-thumb', $reel->external_id)
+                            : ContentStreamController::signedUrl($reel, 3600))
+                        : null,
+                ];
+            }
+        }
+
+        return ['strip' => $strip, 'feed' => $feed, 'watermark' => $watermark];
     }
 }

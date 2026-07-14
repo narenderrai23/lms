@@ -132,8 +132,6 @@
 
     @stack('after-styles')
 
-    @livewireStyles
-
     {{-- ── Content viewer assets (DFlip, mindmap, notes, viewer chrome) ────────
          Loaded unconditionally in the layout so wire:navigate page swaps always
          find the CSS already present. Putting these in @push('after-styles') inside
@@ -465,13 +463,10 @@
         </div>
     </div>
 
-    {{-- Alpine.js drives the sidebar toggle + profile dropdown.
-         Livewire bundles its own Alpine, so on Livewire pages we load
-         @livewireScripts (below) instead and skip this standalone copy — two
-         Alpine instances collide and stop Livewire initialising its components. --}}
-    @unless(app()->bound('portal.livewire.active'))
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    @endunless
+    {{-- Alpine.js drives the sidebar toggle, profile dropdown + notifications
+         bell. The student portal is Vue/Blade only (no Livewire), so the
+         standalone Alpine build always loads. --}}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <style>
         [x-cloak] {
             display: none !important;
@@ -552,16 +547,9 @@
 
     @stack('after-scripts')
 
-    {{-- Livewire (with its bundled Alpine) is loaded only on Livewire pages;
-         non-Livewire portal pages use the standalone Alpine loaded above. --}}
-    @if(app()->bound('portal.livewire.active'))
-        @livewireScripts
-    @endif
-
     {{-- ── Content viewer JS libraries ────────────────────────────────────────
-         Loaded unconditionally so wire:navigate page swaps always find the
-         libraries present (same reason the CSS lives in the layout head).
-         These are no-ops on non-content pages — they just sit dormant. --}}
+         Loaded unconditionally so every page finds the libraries present (same
+         reason the CSS lives in the layout head). No-ops on non-content pages. --}}
     <script src="{{ asset('assets/plugins/vimeo/player.min.js') }}"></script>
     <script src="{{ asset('dflip/js/libs/jquery.min.js') }}"></script>
     <script src="{{ asset('dflip/js/dflip.min.js') }}"></script>
@@ -576,14 +564,6 @@
          cacheable static file; dormant on non-content pages. Versioned so JS
          changes bust the browser cache instead of serving a stale file. --}}
     <script src="{{ asset('assets/js/lms-content-viewer.js') }}?v={{ @filemtime(public_path('assets/js/lms-content-viewer.js')) ?: '1' }}"></script>
-
-    {{-- wire:navigate progress bar driver ───────────────────────────────────
-         Listens to Livewire's navigate lifecycle events. Runs after
-         @livewireScripts so the Livewire object is available. --}}
-    <script src="{{ asset('assets/js/lms-nav-progress.js') }}?v={{ @filemtime(public_path('assets/js/lms-nav-progress.js')) ?: '1' }}"></script>
-
-    {{-- Global loading bar for any Livewire request (actions, wire:model, navigate). --}}
-    @include('partials.livewire-loader')
 
 </body>
 </html>

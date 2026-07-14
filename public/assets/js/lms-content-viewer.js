@@ -585,7 +585,12 @@
     // lifecycle below. The Vue content page (course::portal.courses.content-vue)
     // has no Livewire events, so it calls this API directly: teardown() the old
     // lesson's viewers, then mount() after Vue has patched in the new DOM.
-    window.lmsContentViewer = { mount: mountViewers, teardown: teardown, refresh: refresh };
+    // mountReels() is called ONCE by the Vue content page after it paints the
+    // course-wide reels DOM (the strip + feed live outside the per-lesson subtree
+    // and are rendered with v-once, so they persist across lesson navigation and
+    // initReelFeed must not run more than once — it attaches a document click
+    // listener for the .reel-play tiles).
+    window.lmsContentViewer = { mount: mountViewers, teardown: teardown, refresh: refresh, mountReels: initReelFeed };
 
     // ── Document-level handlers bound ONCE ────────────────────────
     // Casual screenshot / save guards.

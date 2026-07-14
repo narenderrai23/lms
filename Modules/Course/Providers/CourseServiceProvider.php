@@ -6,11 +6,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\CourseContentPage;
-use Modules\Course\Livewire\CourseContentViewer;
-use Modules\Course\Livewire\CourseFaqCard;
 use Modules\Course\Livewire\AssessmentsManager;
-use Modules\Course\Livewire\CourseReelsStrip;
 use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\EnrollmentForm;
 use Modules\Course\Livewire\EnrollmentsManager;
@@ -48,11 +44,10 @@ class CourseServiceProvider extends ServiceProvider
         // aren't auto-discovered (discovery only scans App\Livewire), so register
         // them explicitly.
         Livewire::component('course.enrollment-form', EnrollmentForm::class);
-        Livewire::component('course.content-page', CourseContentPage::class);
-        // Child components composed inside the content page.
-        Livewire::component('course.content-viewer', CourseContentViewer::class);
-        Livewire::component('course.faq-card', CourseFaqCard::class);
-        Livewire::component('course.reels-strip', CourseReelsStrip::class);
+        // NOTE: the student content viewer is now a Vue island
+        // (CourseContentVueController + resources/js/portal/content). Its former
+        // Livewire components (content-page/-viewer, faq-card, reels-strip) were
+        // removed — the student portal no longer uses Livewire.
 
         // Admin course-show tab managers (no-reload create/save).
         Livewire::component('course.modules-manager', ModulesManager::class);

@@ -24,6 +24,11 @@ const breadcrumb = computed(() => state.value.breadcrumb);
 const viewer = computed(() => state.value.viewer || {});
 const faqs = computed(() => state.value.faqs || []);
 
+// Course-wide reels — derived ONCE from the initial payload (they are identical
+// across lessons). Rendered with v-once so Vue never re-patches the nodes the
+// orchestrator injects players into (initReelFeed is driven imperatively).
+const reels = props.initial.reels || { strip: [], feed: [], watermark: '' };
+
 // Reactive viewport flag. A plain computed on matchMedia().matches has no
 // reactive dependency, so Vue caches it forever and it never re-evaluates on
 // resize/rotate — the breadcrumb would stay stuck in its first-paint state.
@@ -123,6 +128,13 @@ window.addEventListener('popstate', onPopState);
 onMounted(() => {
     remountViewers();  // mount the opening lesson's viewer
     schedulePdfPoll(); // and poll if it is a still-processing PDF
+    // Wire the course-wide reels strip/feed once (the DOM is v-once, so this
+    // must run exactly once — initReelFeed attaches a document click listener).
+    nextTick(() => {
+        if (reels.strip.length && window.lmsContentViewer && window.lmsContentViewer.mountReels) {
+            window.lmsContentViewer.mountReels();
+        }
+    });
 });
 
 onBeforeUnmount(() => {
@@ -237,6 +249,37 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
+                <!-- Course reels strip — every reel in the course (locked ones
+                     shown but not playable). Course-wide + static, so v-once keeps
+                     Vue away from the tiles/feed the orchestrator drives. Tiles
+                     carry .reel-play + data-reel-index; lms-content-viewer.js opens
+                     the full-screen feed below. -->
+                <div v-if="reels.strip.length" v-once class="lms-card lms-reels-card">
+                    <div class="lms-reels-head">
+                        <i class="ti ti-movie"></i>
+                        <span>Reels</span>
+                    </div>
+                    <div class="lms-reels-strip">
+                        <template v-for="r in reels.strip" :key="r.id">
+                            <button v-if="r.released" type="button" class="lms-reel reel-play"
+                                    :data-reel-index="r.feedIndex" :title="r.title">
+                                <span class="lms-reel__thumb">
+                                    <img v-if="r.isVimeo" class="lms-reel__media" loading="lazy" alt=""
+                                         :src="r.thumb" onerror="this.remove()">
+                                    <video v-else class="lms-reel__media" muted preload="metadata" playsinline tabindex="-1"
+                                           :src="r.thumb + '#t=0.1'"></video>
+                                    <span class="lms-reel__play"><i class="ti ti-player-play-filled"></i></span>
+                                </span>
+                                <span class="lms-reel__title">{{ r.title }}</span>
+                            </button>
+                            <span v-else class="lms-reel is-locked" :title="'Day ' + r.releaseDay">
+                                <span class="lms-reel__thumb"><span class="lms-reel__play"><i class="ti ti-lock"></i></span></span>
+                                <span class="lms-reel__title">{{ r.title }}</span>
+                            </span>
+                        </template>
+                    </div>
+                </div>
+
                 <!-- Course FAQ — every released FAQ lesson in the course, surfaced
                      on every page (same as the Livewire course.faq-card). Typed
                      answers expand inline; uploaded answers link out to their
@@ -292,6 +335,32 @@ onBeforeUnmount(() => {
                 </div>
             </div>
         </transition>
+
+        <!-- Instagram-style full-screen reel feed (released reels only). Driven
+             imperatively by lms-content-viewer.js (initReelFeed); v-once so Vue
+             never disturbs the injected players. Opened by the .reel-play tiles. -->
+        <div v-if="reels.feed.length" v-once class="reel-feed" id="reelFeed" aria-hidden="true">
+            <button class="reel-feed__close" type="button" data-reel-close aria-label="Close">
+                <i class="ti ti-x"></i>
+            </button>
+            <div class="reel-feed__nav">
+                <button type="button" class="reel-feed__navbtn" data-reel-prev aria-label="Previous"><i class="ti ti-chevron-up"></i></button>
+                <button type="button" class="reel-feed__navbtn" data-reel-next aria-label="Next"><i class="ti ti-chevron-down"></i></button>
+            </div>
+            <div class="reel-feed__scroller" id="reelScroller">
+                <div v-for="s in reels.feed" :key="s.index" class="reel-slide"
+                     :data-reel-mode="s.mode"
+                     :data-reel-id="s.mode === 'vimeo' ? s.vimeoId : null"
+                     :data-reel-src="s.mode === 'file' ? s.src : null">
+                    <div class="reel-slide__frame" oncontextmenu="return false">
+                        <div class="reel-slide__stage"></div>
+                        <div class="reel-slide__poster"><i class="ti ti-player-play-filled"></i></div>
+                        <div class="reel-slide__overlay" aria-hidden="true">{{ reels.watermark }}</div>
+                        <div class="reel-slide__title">{{ s.title }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
