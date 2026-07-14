@@ -13,9 +13,12 @@ use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesC
 use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
 use Modules\Course\Http\Controllers\Backend\CourseCompletionReportController;
+use Modules\Course\Http\Controllers\Portal\CourseCompletionReportController as StudentCompletionReportController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
+use Modules\Course\Http\Controllers\Portal\CalendarController;
 use Modules\Course\Http\Controllers\Portal\CourseContentVueController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
+use Modules\Course\Http\Controllers\Portal\SearchController;
 use Modules\Course\Http\Controllers\Portal\VideoProgressController;
 use Modules\Course\Livewire\AdminRetakesManager;
 use Modules\Course\Livewire\CourseContentPage;
@@ -25,9 +28,25 @@ use Modules\Course\Livewire\QuestionsManager;
 
 // ── Student-facing course portal ──────────────────────────────────────
 Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'auth.guard:student'])->group(function () {
+    // Portal search — powers the topbar search box (courses + reachable lessons).
+    Route::get('search', [SearchController::class, 'index'])->name('search');
+
+    // Calendar — lesson release days + course access-expiry deadlines by month.
+    Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
+
     Route::get('courses', [CoursesController::class, 'index'])->name('courses.index');
     Route::get('courses/{course}', [CoursesController::class, 'show'])->name('courses.show');
     Route::get('courses/{course}/modules/{module}', [CoursesController::class, 'module'])->name('courses.module');
+    // Full-course mind map (course → modules → contents) — student-facing markmap.
+    Route::get('courses/{course}/mindmap', [CoursesController::class, 'mindmap'])
+        ->whereNumber('course')->name('courses.mindmap');
+
+    // The student's own Course Completion Report — video-watch progress across
+    // their enrolled courses, with a per-course lesson breakdown.
+    Route::get('reports/course-completion', [StudentCompletionReportController::class, 'index'])
+        ->name('reports.course-completion');
+    Route::get('reports/course-completion/{enrollment}', [StudentCompletionReportController::class, 'show'])
+        ->whereNumber('enrollment')->name('reports.course-completion.show');
     // Full-page Livewire component: the student content viewer, with in-place
     // lesson navigation (see Modules\Course\Livewire\CourseContentPage).
     // ── Student content viewer — Vue-island version is now the DEFAULT.

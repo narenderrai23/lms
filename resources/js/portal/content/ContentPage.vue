@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import OutlineList from './OutlineList.vue';
 
 const props = defineProps({
@@ -22,8 +22,18 @@ const current = computed(() => state.value.current);
 const modules = computed(() => state.value.outline);
 const breadcrumb = computed(() => state.value.breadcrumb);
 const viewer = computed(() => state.value.viewer || {});
+const faqs = computed(() => state.value.faqs || []);
 
-const isDesktop = computed(() => window.matchMedia('(min-width: 1024px)').matches);
+// Reactive viewport flag. A plain computed on matchMedia().matches has no
+// reactive dependency, so Vue caches it forever and it never re-evaluates on
+// resize/rotate — the breadcrumb would stay stuck in its first-paint state.
+// Track the media query and update the ref whenever it flips. Breakpoint kept
+// at 1024px to match the outline toggle / offcanvas (lg:) and the CSS layout
+// switch below.
+const desktopMq = window.matchMedia('(min-width: 1024px)');
+const isDesktop = ref(desktopMq.matches);
+function onViewportChange(e) { isDesktop.value = e.matches; }
+desktopMq.addEventListener('change', onViewportChange);
 // Serialize the flipbook page list / mind-map tree as text the orchestrator
 // reads back via .textContent + JSON.parse (same channel the Blade viewer used,
 // but as hidden elements instead of <script>).
@@ -113,6 +123,12 @@ window.addEventListener('popstate', onPopState);
 onMounted(() => {
     remountViewers();  // mount the opening lesson's viewer
     schedulePdfPoll(); // and poll if it is a still-processing PDF
+});
+
+onBeforeUnmount(() => {
+    desktopMq.removeEventListener('change', onViewportChange);
+    window.removeEventListener('popstate', onPopState);
+    if (pdfTimer) { clearTimeout(pdfTimer); }
 });
 </script>
 
@@ -220,6 +236,34 @@ onMounted(() => {
                         </template>
                     </div>
                 </div>
+
+                <!-- Course FAQ — every released FAQ lesson in the course, surfaced
+                     on every page (same as the Livewire course.faq-card). Typed
+                     answers expand inline; uploaded answers link out to their
+                     lesson. Reuses the .lms-faqs-card / .lms-faq styles. -->
+                <div v-if="faqs.length" class="lms-card lms-faqs-card">
+                    <div class="lms-faqs-head">
+                        <i class="ti ti-help-circle"></i>
+                        <span>Course FAQ</span>
+                    </div>
+                    <div class="lms-faqs-list">
+                        <details v-for="f in faqs" :key="f.id" class="lms-faq" :class="{ 'is-current': f.isCurrent }" :open="f.isCurrent">
+                            <summary class="lms-faq__q">
+                                <i class="ti ti-help faq-ic"></i>
+                                <span class="lms-faq__qtext">{{ f.title }}</span>
+                                <span v-if="f.isCurrent" class="lms-faq__badge">Viewing</span>
+                                <i class="ti ti-chevron-down chev"></i>
+                            </summary>
+                            <div class="lms-faq__a">
+                                <div v-if="f.isText && f.html" v-html="f.html"></div>
+                                <div v-else-if="f.summary">{{ f.summary }}</div>
+                                <a v-if="!f.isText" class="lms-faq__open" :href="f.pageUrl" @click.prevent="select(f)">
+                                    <i class="ti ti-arrow-right"></i> Open FAQ
+                                </a>
+                            </div>
+                        </details>
+                    </div>
+                </div>
             </div>
 
             <aside class="lms-content-nav animate-fade-up" style="animation-delay:120ms">
@@ -239,7 +283,11 @@ onMounted(() => {
                     <div class="flex items-center gap-2 font-bold text-sm text-[#362F75]"><i class="ti ti-list-check text-lg leading-none"></i> Course Outline</div>
                     <button @click="outlineOpen = false" type="button" class="flex items-center justify-center w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Close"><i class="ti ti-x text-base leading-none"></i></button>
                 </div>
-                <div class="flex-1 overflow-y-auto lms-content-nav" style="position:static;">
+                <!-- Do NOT reuse the .lms-content-nav class here: the mobile
+                     media query hides it (display:none !important), which would
+                     blank out the drawer's outline. The .lms-nav-* item styles
+                     are standalone and don't need that ancestor. -->
+                <div class="flex-1 overflow-y-auto">
                     <OutlineList :modules="modules" @select="select" />
                 </div>
             </div>

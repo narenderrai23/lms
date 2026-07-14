@@ -100,6 +100,27 @@ class CoursesController extends Controller
         return view('course::portal.courses.module', compact('enrollment', 'module', 'contents'));
     }
 
+    /**
+     * Full-course mind map (course → modules → contents) as an interactive
+     * markmap — the student-facing counterpart to backend.courses.mindmap.
+     * Gated to an active enrollment; reuses the shared CourseMindmap tree.
+     */
+    public function mindmap(int $courseId)
+    {
+        $student = Auth::guard('student')->user();
+
+        $enrollment = CourseEnrollment::with('course')
+            ->where('student_id', $student->id)
+            ->where('course_id', $courseId)
+            ->active()
+            ->firstOrFail();
+
+        $course = $enrollment->course;
+        $tree = \Modules\Course\Services\CourseMindmap::tree($course);
+
+        return view('course::portal.courses.mindmap', compact('course', 'tree'));
+    }
+
     // The content viewer (courses.content) is now a full-page Livewire component:
     // Modules\Course\Livewire\CourseContentPage.
 }

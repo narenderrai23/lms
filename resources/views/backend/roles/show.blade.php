@@ -65,13 +65,25 @@
                         <tr>
                             <th>{{ __("labels.backend.$module_name.fields.permissions") }}</th>
                             <td>
-                                @if ($$module_name_singular->permissions()->count() > 0)
-                                    <ul>
-                                        @foreach ($$module_name_singular->permissions as $permission)
-                                            <li>{{ $permission->name }}</li>
+                                @php
+                                    use Illuminate\Support\Str;
+                                    $permGroups = $$module_name_singular->permissions
+                                        ->groupBy(function ($p) {
+                                            $parts = explode('_', $p->name, 2);
+                                            return count($parts) === 2 ? $parts[1] : $parts[0];
+                                        })
+                                        ->sortKeys();
+                                @endphp
+                                @forelse ($permGroups as $group => $perms)
+                                    <div class="mb-2">
+                                        <span class="fw-semibold me-2">{{ Str::headline($group) }}:</span>
+                                        @foreach ($perms as $permission)
+                                            <span class="badge bg-light text-dark border me-1">{{ Str::headline(explode('_', $permission->name, 2)[0]) }}</span>
                                         @endforeach
-                                    </ul>
-                                @endif
+                                    </div>
+                                @empty
+                                    <span class="text-muted">{{ __('No permissions assigned.') }}</span>
+                                @endforelse
                             </td>
                         </tr>
 

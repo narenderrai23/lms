@@ -93,18 +93,24 @@ class CourseContentVueController extends Controller
             $lessons = $unlocked
                 ? $m->contents
                     ->reject(fn (CourseContent $c) => in_array($c->type, ['reel', 'faq'], true))
-                    ->map(fn (CourseContent $c) => [
-                        'id' => $c->id,
-                        'title' => $c->title,
-                        'type' => $c->type,
-                        'icon' => ContentType::iconFor($c->type),
-                        'color' => ContentType::colorFor($c->type),
-                        'released' => $c->isReleasedFor($enrollment),
-                        'releaseDay' => $c->release_day,
-                        'isCurrent' => $c->id === $content->id,
-                        'pageUrl' => route('student.portal.courses.content', [$courseId, $m->id, $c->id]),
-                        'dataUrl' => route('student.portal.courses.content.data', [$courseId, $m->id, $c->id]),
-                    ])
+                    ->map(function (CourseContent $c) use ($enrollment, $courseId, $m, $content) {
+                        // Provide the module so the module_title accessor resolves
+                        // without a lazy load.
+                        $c->setRelation('module', $m);
+
+                        return [
+                            'id' => $c->id,
+                            'title' => $c->module_title,
+                            'type' => $c->type,
+                            'icon' => ContentType::iconFor($c->type),
+                            'color' => ContentType::colorFor($c->type),
+                            'released' => $c->isReleasedFor($enrollment),
+                            'releaseDay' => $c->release_day,
+                            'isCurrent' => $c->id === $content->id,
+                            'pageUrl' => route('student.portal.courses.content', [$courseId, $m->id, $c->id]),
+                            'dataUrl' => route('student.portal.courses.content.data', [$courseId, $m->id, $c->id]),
+                        ];
+                    })
                     ->values()
                 : collect();
 
@@ -120,6 +126,35 @@ class CourseContentVueController extends Controller
                     : null,
             ];
         })->values();
+
+        // Course FAQ accordion — every released FAQ lesson across the course,
+        // surfaced on every page (same as the Livewire course.faq-card). Typed
+        // answers expand inline (pre-rendered HTML with auto-linked URLs);
+        // uploaded answers (PDF/image) link out to their own lesson page.
+        $faqs = $enrollment->course->modules
+            ->filter(fn (CourseModule $m) => $enrollment->isModuleUnlocked($m))
+            ->flatMap(fn (CourseModule $m) => $m->contents
+                ->where('type', 'faq')
+                ->filter(fn (CourseContent $c) => $c->isReleasedFor($enrollment))
+                ->map(function (CourseContent $c) use ($courseId, $m, $content) {
+                    $isText = $c->source === 'text';
+
+                    return [
+                        'id' => $c->id,
+                        'title' => $c->title,
+                        'isText' => $isText,
+                        'html' => $isText ? preg_replace(
+                            '~(https?://[^\s<]+)~',
+                            '<a href="$1" target="_blank" rel="noopener nofollow">$1</a>',
+                            nl2br(e(trim((string) $c->body)))
+                        ) : '',
+                        'summary' => $c->summary,
+                        'isCurrent' => $c->id === $content->id,
+                        'pageUrl' => route('student.portal.courses.content', [$courseId, $m->id, $c->id]),
+                        'dataUrl' => route('student.portal.courses.content.data', [$courseId, $m->id, $c->id]),
+                    ];
+                }))
+            ->values();
 
         // Media descriptor + (for videos) the watch-tracking hook: the endpoint
         // the player heartbeats to, plus the resume position / current progress
@@ -187,6 +222,7 @@ class CourseContentVueController extends Controller
                 ['label' => $content->title, 'url' => null],
             ],
             'outline' => $outline,
+            'faqs' => $faqs,
         ];
     }
 }

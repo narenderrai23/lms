@@ -389,6 +389,10 @@
             el._vimeoInited = true;
             var player = new Vimeo.Player(el, {
                 id: parseInt(el.dataset.vimeoId, 10),
+                // Sizing is handled by the .main-vimeo CSS aspect box
+                // (padding-top:56.25% + iframe width/height:100% !important),
+                // so the SDK's own `responsive` mode is intentionally omitted
+                // to avoid a nested aspect wrapper.
                 dnt: false, byline: false, portrait: false, title: false,
                 like: false, watch_later: false, share: false,
                 vimeo_logo: false, chromecast: false,

@@ -97,4 +97,22 @@
     >
         <i class="ti ti-eye" aria-hidden="true"></i>
     </a>
+
+    {{-- Soft-delete → moves the record to Trash (restorable). Opt-in per list via
+         ->with('showDelete', true); driven by resources/js/laravel.js which turns
+         a data-method="DELETE" link into a confirmed form submit. --}}
+    @if (($showDelete ?? false) && auth()->user()?->can("delete_{$module_name}"))
+        <a
+            class="btn btn-outline-danger btn-sm m-1"
+            href="{{ route("backend.{$module_name}.destroy", $data) }}"
+            data-method="DELETE"
+            data-token="{{ csrf_token() }}"
+            data-confirm="{{ __('Move this :name to trash?', ['name' => strtolower(Str::singular(str_replace('_', ' ', $module_name)))]) }}"
+            data-toggle="tooltip"
+            title="{{ __('Delete') }} {{ ucwords(Str::singular($module_name)) }}"
+            aria-label="{{ __('Delete') }} {{ ucwords(Str::singular($module_name)) }}"
+        >
+            <i class="ti ti-trash" aria-hidden="true"></i>
+        </a>
+    @endif
 </div>

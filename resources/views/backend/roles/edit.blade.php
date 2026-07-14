@@ -121,44 +121,12 @@
                             <div class="col-12 col-sm-10">
                                 <div class="form-group">
 
-                                    {{ __("Select permissions from the list:") }}
+                                    <p class="text-muted mb-3">{{ __("Select permissions, grouped by area:") }}</p>
 
-                                    @if ($permissions->count())
-
-                                        @foreach ($permissions as $permission)
-
-                                            <div class="form-check">
-
-                                                <input type="checkbox"
-                                                       name="permissions[]"
-                                                       id="permission-{{ $permission->id }}"
-                                                       class="form-check-input"
-                                                       value="{{ $permission->name }}"
-                                                       aria-label="{{ $permission->name }}"
-                                                       {{
-                                                            in_array(
-                                                                $permission->name,
-                                                                old(
-                                                                    'permissions',
-                                                                    $$module_name_singular->permissions->pluck('name')->all()
-                                                                )
-                                                            )
-                                                            ? 'checked'
-                                                            : ''
-                                                       }}>
-
-                                                <label for="permission-{{ $permission->id }}"
-                                                       class="form-check-label">
-
-                                                    {{ $permission->name }}
-
-                                                </label>
-
-                                            </div>
-
-                                        @endforeach
-
-                                    @endif
+                                    @include('backend.roles.partials.permissions', [
+                                        'permissions' => $permissions,
+                                        'checked'     => old('permissions', $$module_name_singular->permissions->pluck('name')->all()),
+                                    ])
 
                                 </div>
                             </div>

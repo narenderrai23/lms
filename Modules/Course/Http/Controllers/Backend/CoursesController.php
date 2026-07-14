@@ -60,7 +60,10 @@ class CoursesController extends BackendBaseController
             ->addColumn('action', function ($data) {
                 $module_name = $this->module_name;
 
-                return view(view: 'backend.includes.action_column', data: compact('module_name', 'data'));
+                // showDelete adds a soft-delete button so courses can be sent to the
+                // Trash (restorable via backend.courses.trashed).
+                return view(view: 'backend.includes.action_column', data: compact('module_name', 'data'))
+                    ->with('showDelete', true);
             })
             // Small cover thumbnail (falls back to a placeholder when a course has no cover).
             ->addColumn('thumbnail', function ($data) {

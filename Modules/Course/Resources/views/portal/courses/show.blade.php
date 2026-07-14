@@ -34,6 +34,11 @@
                 <span class="lms-badge" style="background:rgba(255,255,255,.18);color:#fff;">
                     <i class="ti ti-files"></i>{{ $totalContents }} {{ __('lessons') }}
                 </span>
+                {{-- Full-course mind map (student.portal.courses.mindmap). --}}
+                <a href="{{ route('student.portal.courses.mindmap', $enrollment->course_id) }}"
+                   class="lms-badge" style="background:#fff;color:#362F75;font-weight:600;">
+                    <i class="ti ti-sitemap"></i>{{ __('course::text.course_mindmap') }}
+                </a>
             </div>
         </div>
     </div>

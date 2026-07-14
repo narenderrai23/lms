@@ -58,6 +58,26 @@ class CourseEnrollment extends Model
         return $this->hasMany(ContentView::class);
     }
 
+    /**
+     * The course's modules (each with contents), resolved safely for the
+     * progress calculators below. Uses the already-eager-loaded relation when
+     * present; otherwise runs an EXPLICIT query — so these methods work even
+     * when lazy loading is disabled (preventLazyLoading) and the caller never
+     * eager-loaded the content tree, e.g. the lightweight My Courses list that
+     * only loads course.media. Only runs on a progressSummary() cache miss.
+     */
+    private function courseModules(): \Illuminate\Support\Collection
+    {
+        $course = $this->relationLoaded('course') ? $this->course : $this->course()->first();
+        if (! $course) {
+            return collect();
+        }
+
+        return $course->relationLoaded('modules')
+            ? $course->modules
+            : $course->modules()->with('contents')->get();
+    }
+
     public function scopeActive(Builder $q): Builder
     {
         return $q->where('status', 1)
@@ -113,7 +133,7 @@ class CourseEnrollment extends Model
      */
     public function progressPercent(): int
     {
-        $modules = $this->course?->modules ?? collect();
+        $modules = $this->courseModules();
         $total = $modules->count();
 
         if ($total === 0) {
@@ -156,7 +176,7 @@ class CourseEnrollment extends Model
      */
     public function contentProgressPercent(): int
     {
-        $modules = $this->course?->modules ?? collect();
+        $modules = $this->courseModules();
 
         // Collect all non-reel, non-faq content IDs across all modules.
         $allContentIds = $modules->flatMap(function ($module) {
@@ -207,7 +227,7 @@ class CourseEnrollment extends Model
      */
     public function videoWatchStats(): array
     {
-        $modules = $this->course?->modules ?? collect();
+        $modules = $this->courseModules();
 
         $videoIds = $modules->flatMap(function ($module) {
             $contents = $module->relationLoaded('contents')

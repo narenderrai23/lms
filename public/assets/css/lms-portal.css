@@ -423,7 +423,10 @@ body.lms-portal {
     display: flex;
     flex-direction: column;
 }
-@media (max-width: 991px) {
+/* Below 1024px matches the Tailwind lg: breakpoint used by the outline toggle
+   button + mobile offcanvas, so the desktop aside and the mobile trigger are
+   never both visible at once. */
+@media (max-width: 1023px) {
     .lms-content-layout { flex-direction: column; }
     .lms-content-nav { display: none !important; } /* hidden on mobile — use offcanvas instead */
     .lms-content-main { width: 100%; }

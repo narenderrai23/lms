@@ -2,6 +2,7 @@
 
 namespace Modules\Course\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -96,6 +97,21 @@ class CourseContent extends Model
     public function module(): BelongsTo
     {
         return $this->belongsTo(CourseModule::class, 'course_module_id');
+    }
+
+    /**
+     * The lesson title prefixed with its module number — e.g.
+     * "Module 1: Trainer Video" — for the student content outline. Requires the
+     * `module` relation to be loaded (callers set it); falls back to the plain
+     * title when it isn't, so this never triggers a lazy load.
+     */
+    protected function moduleTitle(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->relationLoaded('module') && $this->module
+                ? 'Module '.$this->module->position.': '.$this->title
+                : $this->title,
+        );
     }
 
     /**

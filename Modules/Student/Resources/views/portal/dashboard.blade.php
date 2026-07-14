@@ -16,20 +16,107 @@
         ->active()
         ->get();
 
-    // Attach a real progress % to each enrollment from the cached summary
-    // (content-view progress: lessons viewed / total lessons). The cache is
-    // shared with the My Courses list + course page and refreshed automatically
-    // whenever the student watches more.
-    $enrollments->each(fn ($e) => $e->progress = $e->progressSummary()['content_percent']);
+    // Attach progress figures to each enrollment from the cached summary. The
+    // cache is shared with the My Courses list + course page and refreshed
+    // automatically whenever the student watches more.
+    //   progress  = content-view progress (lessons viewed / total lessons)
+    //   watch     = video-watch stats {total, started, completed, percent, watchTime}
+    $enrollments->each(function ($e) {
+        $summary     = $e->progressSummary();
+        $e->progress = $summary['content_percent'];
+        $e->watch    = $summary['video'];
+    });
 
     $activeCount  = $enrollments->count();
     $avgProgress  = $activeCount ? (int) round($enrollments->avg('progress')) : 0;
     $completed    = $enrollments->where('progress', 100)->count();
 
+    // Aggregate video-watch figures across all enrolled courses.
+    $totalWatchTime = (int) $enrollments->sum(fn ($e) => $e->watch['watchTime']);
+    $videosWatched  = (int) $enrollments->sum(fn ($e) => $e->watch['completed']);
+    $totalVideos    = (int) $enrollments->sum(fn ($e) => $e->watch['total']);
+
     // "Continue learning" = the in-progress course with the most momentum
     // (highest progress that isn't finished), else the first enrollment.
     $continue = $enrollments->where('progress', '<', 100)->sortByDesc('progress')->first()
                 ?? $enrollments->first();
+
+    // Direct deep-link into the Vue content viewer (course::portal.courses.content-vue):
+    // the first released lesson (skipping reels/FAQs, which aren't standalone
+    // viewer pages) in the first unlocked module. Null when nothing is reachable.
+    $firstLessonUrl = function ($enrollment) {
+        foreach ($enrollment->course->modules as $m) {
+            if (! $enrollment->isModuleUnlocked($m)) {
+                continue;
+            }
+            $lesson = $m->contents
+                ->reject(fn ($c) => in_array($c->type, ['reel', 'faq'], true))
+                ->first(fn ($c) => $c->isReleasedFor($enrollment));
+            if ($lesson) {
+                return route('student.portal.courses.content', [$enrollment->course_id, $m->id, $lesson->id]);
+            }
+        }
+        return null;
+    };
+
+    $continueLesson = $continue ? $firstLessonUrl($continue) : null;
+
+    // Compact Course Mind Map preview for the right rail — the "continue" course's
+    // full chain (course → modules → contents), rendered small with a link to the
+    // full-screen map. Reuses the already-eager-loaded modules/contents.
+    $mindmapEnrollment = $continue ?? $enrollments->first();
+    $mindmapCourse = $mindmapEnrollment?->course;
+    $mindmapTree = $mindmapCourse ? \Modules\Course\Services\CourseMindmap::tree($mindmapCourse) : null;
+
+    // "Jump back in" — the student's most recently watched lesson, for one-tap
+    // resume straight into the content viewer at their last position.
+    $lastView = \Modules\Course\Models\ContentView::query()
+        ->whereIn('course_enrollment_id', $enrollments->pluck('id'))
+        ->whereNotNull('last_viewed_at')
+        ->with(['content:id,course_module_id,title,type', 'content.module:id,course_id,title'])
+        ->orderByDesc('last_viewed_at')
+        ->first();
+
+    $resume = null;
+    if ($lastView && ($rc = $lastView->content) && ($rm = $rc->module)) {
+        $resume = [
+            'title'     => $rc->title,
+            'module'    => $rm->title,
+            'course'    => optional($enrollments->firstWhere('course_id', $rm->course_id)?->course)->title,
+            'percent'   => (int) $lastView->watch_percent,
+            'completed' => $lastView->completed_at !== null,
+            'url'       => route('student.portal.courses.content', [$rm->course_id, $rm->id, $rc->id]),
+        ];
+    }
+
+    // Learning streak + weekly watch goal, derived from per-play watch sessions.
+    $viewIds = $enrollments->flatMap->contentViews->pluck('id');
+    $streak = 0;
+    $weekMinutes = 0;
+    $weeklyGoalMinutes = 60;
+    if ($viewIds->isNotEmpty()) {
+        $sessions = \Modules\Course\Models\ContentWatchSession::query()
+            ->whereIn('content_view_id', $viewIds)
+            ->where('started_at', '>=', now()->subDays(60))
+            ->get(['started_at', 'spent_seconds']);
+
+        $activeDays = $sessions->map(fn ($s) => optional($s->started_at)->toDateString())->filter()->unique();
+
+        // Consecutive days ending today; grace period keeps a streak "alive"
+        // through the day before today's first lesson is watched.
+        $cursor = now();
+        if (! $activeDays->contains($cursor->toDateString())) {
+            $cursor = $cursor->copy()->subDay();
+        }
+        while ($activeDays->contains($cursor->toDateString())) {
+            $streak++;
+            $cursor = $cursor->copy()->subDay();
+        }
+
+        $weekStart = now()->startOfWeek();
+        $weekMinutes = intdiv((int) $sessions->filter(fn ($s) => $s->started_at && $s->started_at->gte($weekStart))->sum('spent_seconds'), 60);
+    }
+    $weeklyPct = $weeklyGoalMinutes > 0 ? min(100, (int) round($weekMinutes / $weeklyGoalMinutes * 100)) : 0;
 
     // Upcoming deadlines from enrollment expiry dates.
     $deadlines = $enrollments
@@ -69,6 +156,33 @@
     {{-- ═══════════════════ MAIN COLUMN ═══════════════════ --}}
     <div class="xl:col-span-2 space-y-6">
 
+        {{-- Jump back in — one-tap resume of the last watched lesson. --}}
+        @if ($resume)
+            <a href="{{ $resume['url'] }}"
+               data-anim-hover="pulse"
+               class="group flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 shadow-sm hover:border-brand-100 hover:shadow-md transition animate-fade-up">
+                <span class="grid place-items-center w-12 h-12 rounded-xl bg-brand-grad text-white text-xl shrink-0">
+                    <i class="ti ti-player-play"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                    <span class="block text-[11px] uppercase tracking-widest text-slate-400 font-semibold">{{ __('Jump back in') }}</span>
+                    <span class="block font-bold truncate group-hover:text-brand-600 transition">{{ $resume['title'] }}</span>
+                    <span class="block text-xs text-slate-400 truncate">{{ $resume['course'] }}@if ($resume['module']) · {{ $resume['module'] }}@endif</span>
+                    @if (! $resume['completed'] && $resume['percent'] > 0)
+                        <span class="mt-2 flex items-center gap-2">
+                            <span class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden max-w-[220px]">
+                                <span class="block h-full rounded-full bg-brand-grad" style="width: {{ $resume['percent'] }}%"></span>
+                            </span>
+                            <span class="text-xs font-semibold text-slate-500 tabular-nums">{{ $resume['percent'] }}%</span>
+                        </span>
+                    @endif
+                </span>
+                <span class="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-brand-grad text-white text-sm font-semibold shrink-0">
+                    <span class="hidden sm:inline">{{ $resume['completed'] ? __('Rewatch') : __('Resume') }}</span> <i class="ti ti-arrow-right"></i>
+                </span>
+            </a>
+        @endif
+
         {{-- Continue learning banner --}}
         @if ($continue)
             @php $cc = $continue->course; @endphp
@@ -87,11 +201,21 @@
                         <span class="text-sm font-bold tabular-nums">{{ $continue->progress }}%</span>
                     </div>
 
-                    <a href="{{ route('student.portal.courses.show', $continue->course_id) }}"
-                       data-anim-hover="pulse"
-                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-brand-600 font-semibold shadow-sm hover:bg-white/90 transition">
-                        <i class="ti ti-player-play"></i>{{ $continue->progress > 0 ? __('Resume course') : __('Start course') }}
-                    </a>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <a href="{{ route('student.portal.courses.show', $continue->course_id) }}"
+                           data-anim-hover="pulse"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-brand-600 font-semibold shadow-sm hover:bg-white/90 transition">
+                            <i class="ti ti-player-play"></i>{{ $continue->progress > 0 ? __('Resume course') : __('Start course') }}
+                        </a>
+                        @if ($continueLesson)
+                            {{-- Direct deep-link into the content viewer (content-vue). --}}
+                            <a href="{{ $continueLesson }}"
+                               data-anim-hover="pulse"
+                               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/15 text-white font-semibold ring-1 ring-white/40 hover:bg-white/25 transition">
+                                <i class="ti ti-player-track-next"></i>{{ __('Open content viewer') }}
+                            </a>
+                        @endif
+                    </div>
                 </div>
             </div>
         @else
@@ -179,6 +303,24 @@
                                 <div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden max-w-xs">
                                     <div class="h-full rounded-full bg-brand-grad origin-left animate-grow-x" style="width: {{ $p }}%"></div>
                                 </div>
+                                {{-- Video watch progress: how much of the video content has
+                                     actually been watched (Σ watched / Σ duration), plus wall-clock
+                                     watch time. Only shown when the course has video lessons. --}}
+                                @if ($enrollment->watch['total'] > 0)
+                                    <p class="text-xs text-slate-400 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <span class="inline-flex items-center gap-1">
+                                            <i class="ti ti-player-play"></i>{{ $enrollment->watch['percent'] }}% {{ __('watched') }}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1">
+                                            <i class="ti ti-circle-check"></i>{{ $enrollment->watch['completed'] }} / {{ $enrollment->watch['total'] }} {{ __('videos') }}
+                                        </span>
+                                        @if ($enrollment->watch['watchTime'] > 0)
+                                            <span class="inline-flex items-center gap-1">
+                                                <i class="ti ti-clock"></i>{{ \Modules\Course\Models\ContentView::secondsForHumans($enrollment->watch['watchTime']) }}
+                                            </span>
+                                        @endif
+                                    </p>
+                                @endif
                             </div>
                             {{-- Progress ring --}}
                             <div class="relative w-14 h-14 shrink-0">
@@ -229,7 +371,7 @@
                                 <tr class="text-left text-xs uppercase tracking-wide text-slate-400 border-b border-slate-100">
                                     <th class="px-5 py-3 font-semibold text-center w-10">#</th>
                                     <th class="px-5 py-3 font-semibold">{{ __('Module') }}</th>
-                                    <th class="px-5 py-3 font-semibold">{{ __('Kind') }}</th>
+                                    <th class="px-5 py-3 font-semibold hidden sm:table-cell">{{ __('Kind') }}</th>
                                     <th class="px-5 py-3 font-semibold">{{ __('Summary') }}</th>
                                 </tr>
                             </thead>
@@ -239,7 +381,7 @@
                                     <tr class="border-b border-slate-50 last:border-0 hover:bg-slate-50/60 transition">
                                         <td class="px-5 py-3 align-top text-center text-slate-400 tabular-nums">{{ $module->position }}</td>
                                         <td class="px-5 py-3 align-top font-semibold">{{ $module->title }}</td>
-                                        <td class="px-5 py-3 align-top">
+                                        <td class="px-5 py-3 align-top hidden sm:table-cell">
                                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $kindTone }}">{{ $kindLabel }}</span>
                                         </td>
                                         <td class="px-5 py-3 align-top text-slate-500 max-w-xs">{{ Str::limit($module->summary, 90) ?: '—' }}</td>
@@ -291,6 +433,31 @@
             </div>
         </div>
 
+        {{-- Learning streak + weekly watch goal (from per-play watch sessions). --}}
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 160ms">
+            <div class="flex items-center gap-4">
+                <div class="grid place-items-center w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 text-3xl shrink-0 {{ $streak > 0 ? 'animate__animated animate__pulse animate__infinite animate__slow' : 'grayscale opacity-70' }}">
+                    🔥
+                </div>
+                <div class="min-w-0">
+                    <p class="text-2xl font-extrabold leading-none">{{ $streak }} {{ trans_choice('day|days', $streak) }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ $streak > 0 ? __('Learning streak — keep it going!') : __('Watch a lesson to start a streak') }}</p>
+                </div>
+            </div>
+            <div class="mt-5">
+                <div class="flex items-center justify-between text-sm mb-1.5">
+                    <span class="text-slate-500">{{ __('This week') }}</span>
+                    <span class="font-semibold tabular-nums">{{ $weekMinutes }} / {{ $weeklyGoalMinutes }} {{ __('min') }}</span>
+                </div>
+                <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full bg-brand-grad origin-left animate-grow-x" style="width: {{ $weeklyPct }}%"></div>
+                </div>
+                @if ($weeklyPct >= 100)
+                    <p class="text-xs text-emerald-600 font-semibold mt-2 flex items-center gap-1"><i class="ti ti-circle-check"></i>{{ __('Weekly goal reached!') }}</p>
+                @endif
+            </div>
+        </div>
+
         {{-- Overall progress donut --}}
         <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 200ms">
             <h4 class="font-bold mb-4">{{ __('Overall Progress') }}</h4>
@@ -316,7 +483,50 @@
                     <div class="flex justify-between"><span class="text-slate-500">{{ __('In progress') }}</span><span class="font-semibold">{{ $activeCount - $completed }}</span></div>
                 </div>
             </div>
+
+            {{-- Video watch summary: total wall-clock watch time + videos watched
+                 across all courses. Only shown when there are video lessons. --}}
+            @if ($totalVideos > 0)
+                <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <p class="text-[11px] text-slate-400 uppercase tracking-wide flex items-center gap-1">
+                            <i class="ti ti-clock"></i>{{ __('Watch time') }}
+                        </p>
+                        <p class="font-bold text-sm mt-0.5">{{ \Modules\Course\Models\ContentView::secondsForHumans($totalWatchTime) }}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-3">
+                        <p class="text-[11px] text-slate-400 uppercase tracking-wide flex items-center gap-1">
+                            <i class="ti ti-player-play"></i>{{ __('Videos watched') }}
+                        </p>
+                        <p class="font-bold text-sm mt-0.5">{{ $videosWatched }} / {{ $totalVideos }}</p>
+                    </div>
+                </div>
+            @endif
         </div>
+
+        {{-- Course Mind Map preview — compact markmap of the "continue" course,
+             links to the full-screen map (student.portal.courses.mindmap). --}}
+        @if ($mindmapTree && $mindmapCourse)
+            <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 240ms">
+                <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-bold flex items-center gap-2">
+                        <i class="ti ti-sitemap text-brand-600"></i>{{ __('course::text.course_mindmap') }}
+                    </h4>
+                    <a href="{{ route('student.portal.courses.mindmap', $mindmapCourse->id) }}"
+                       class="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700">
+                        {{ __('View all') }} <i class="ti ti-arrow-right"></i>
+                    </a>
+                </div>
+                <p class="text-xs text-slate-400 mb-3 truncate">{{ $mindmapCourse->title }}</p>
+                <a href="{{ route('student.portal.courses.mindmap', $mindmapCourse->id) }}"
+                   title="{{ __('course::text.course_mindmap') }}"
+                   class="block rounded-2xl overflow-hidden border border-slate-100 bg-slate-50/40 hover:border-brand-100 transition">
+                    <div id="dash-mindmap-wrap" style="height: 220px;">
+                        <svg id="dash-mindmap-svg" style="width:100%; height:100%; display:block;"></svg>
+                    </div>
+                </a>
+            </div>
+        @endif
 
         {{-- Upcoming deadlines --}}
         <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up" style="animation-delay: 280ms">
@@ -350,3 +560,42 @@
 </div>
 
 @endsection
+
+@if ($mindmapTree ?? null)
+@push('after-styles')
+<style>
+    /* Dark node text for the mind-map preview on the light dashboard card. */
+    #dash-mindmap-svg text { fill: #2c2b3f; }
+    #dash-mindmap-svg a { color: #E75524; }
+    #dash-mindmap-wrap { cursor: pointer; }
+</style>
+@endpush
+
+@push('after-scripts')
+<script>
+    // markmap-view (window.markmap) + d3 are loaded by the portal layout AFTER
+    // this stack, so defer init until the window has fully loaded.
+    window.addEventListener('load', function () {
+        var svg = document.getElementById('dash-mindmap-svg');
+        if (!svg || !window.markmap || !window.markmap.Markmap) { return; }
+
+        var tree = @json($mindmapTree);
+        var mm = window.markmap.Markmap.create(svg, {
+            autoFit: true,
+            duration: 0,
+            zoom: false,             // static preview — the whole card is the link
+            pan: false,
+            spacingVertical: 6,
+            spacingHorizontal: 68,
+            paddingX: 12,
+            fitRatio: 0.92,
+            initialExpandLevel: 1,   // course → modules (compact + legible)
+        }, tree);
+
+        var refit = function () { setTimeout(function () { mm.fit(); }, 70); };
+        refit();
+        window.addEventListener('resize', refit);
+    });
+</script>
+@endpush
+@endif

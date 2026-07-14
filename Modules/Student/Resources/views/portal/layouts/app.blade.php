@@ -290,6 +290,7 @@
         $student = Auth::guard('student')->user();
         $menu = \Modules\Student\Support\SidebarMenu::for();
         $avatar = $student && !empty($student->avatar) ? asset($student->avatar) : asset('img/default-avatar.jpg');
+        $notifications = $student ? \Modules\Student\Support\StudentNotifications::for($student) : [];
     @endphp
 
     <div x-data="{ sidebarOpen: false, breadcrumbOpen: false }" class="min-h-screen lg:flex" x-cloak>
@@ -314,12 +315,13 @@
                 @foreach ($menu as $item)
                     @php
                         $route = $item['route'] ?? null;
-                        $parent = $route ? \Illuminate\Support\Str::beforeLast($route, '.') : null;
-                        $patterns = array_filter([
-                            $route,
-                            $parent && \Illuminate\Support\Str::substrCount($parent, '.') >= 1 ? $parent . '.*' : null,
-                        ]);
-                        $active = $route && \Modules\Student\Support\SidebarMenu::isActive(...$patterns);
+                        // Precise active-state via the base SidebarMenu::activePatterns
+                        // (item's own route + optional index→show/edit, or an explicit
+                        // 'active' pattern). Replaces a broad "student.portal.*" wildcard
+                        // that lit up every portal page's item at once.
+                        $active = \Modules\Student\Support\SidebarMenu::isActive(
+                            ...\Modules\Student\Support\SidebarMenu::activePatterns($item)
+                        );
                     @endphp
                     @if ($route)
                         <a href="{{ route($route) }}" @class([
@@ -362,13 +364,15 @@
                     <i class="ti ti-menu-2"></i>
                 </button>
 
-                <label
-                    class="hidden sm:flex items-center gap-2 flex-1 max-w-md px-4 py-2 rounded-full
-                          bg-slate-50 border border-slate-100 text-slate-400 focus-within:border-brand-100">
-                    <i class="ti ti-search"></i>
-                    <input type="text" placeholder="{{ __('Search your courses...') }}"
-                        class="flex-1 bg-transparent outline-none text-sm text-ink placeholder:text-slate-400">
-                </label>
+                @if (Route::has('student.portal.search'))
+                    <form action="{{ route('student.portal.search') }}" method="GET"
+                        class="hidden sm:flex items-center gap-2 flex-1 max-w-md px-4 py-2 rounded-full
+                              bg-slate-50 border border-slate-100 text-slate-400 focus-within:border-brand-100">
+                        <i class="ti ti-search"></i>
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="{{ __('Search your courses...') }}"
+                            class="flex-1 bg-transparent outline-none text-sm text-ink placeholder:text-slate-400">
+                    </form>
+                @endif
 
                 <div class="flex items-center gap-2 ml-auto">
                     @if (Route::has('student.portal.courses.index'))
@@ -378,6 +382,43 @@
                             <i class="ti ti-book"></i>
                         </a>
                     @endif
+
+                    {{-- Notifications bell (derived: expiries + certificates) --}}
+                    <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                        <button @click="open = !open" type="button"
+                            class="relative grid place-items-center w-10 h-10 rounded-xl border border-slate-100 bg-white text-slate-500 text-xl hover:text-brand-500 hover:border-brand-100 transition"
+                            title="{{ __('Notifications') }}">
+                            <i class="ti ti-bell"></i>
+                            @if (count($notifications))
+                                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-secondary text-white text-[10px] font-bold leading-none">{{ count($notifications) }}</span>
+                            @endif
+                        </button>
+                        <div x-show="open" x-transition x-cloak
+                            class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white shadow-xl border border-slate-100 overflow-hidden z-30">
+                            <div class="px-4 py-3 border-b border-slate-100 font-semibold text-sm">{{ __('Notifications') }}</div>
+                            @forelse ($notifications as $n)
+                                @php
+                                    $tone = [
+                                        'rose'    => 'bg-rose-50 text-rose-600',
+                                        'amber'   => 'bg-amber-50 text-amber-600',
+                                        'emerald' => 'bg-emerald-50 text-emerald-600',
+                                    ][$n['tone']] ?? 'bg-brand-50 text-brand-600';
+                                @endphp
+                                <a href="{{ $n['url'] }}" class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 border-b border-slate-50 last:border-0">
+                                    <span class="grid place-items-center w-9 h-9 rounded-xl shrink-0 {{ $tone }}"><i class="{{ $n['icon'] }}"></i></span>
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-semibold text-ink truncate">{{ $n['title'] }}</span>
+                                        <span class="block text-xs text-slate-500">{{ $n['text'] }}</span>
+                                    </span>
+                                </a>
+                            @empty
+                                <div class="px-4 py-8 text-center text-slate-400">
+                                    <i class="ti ti-bell-off text-2xl"></i>
+                                    <p class="text-sm mt-1">{{ __('You are all caught up') }}</p>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
 
                     {{-- Profile dropdown (Alpine) --}}
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false">
