@@ -13,6 +13,7 @@ use Modules\Course\Http\Requests\StoreCourseModuleRequest;
 use Modules\Course\Http\Requests\UpdateCourseModuleRequest;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseModule;
+use Modules\Course\Services\CourseModulesPayload;
 use Modules\Course\Services\CourseModuleWriter;
 
 class CourseModulesController extends Controller
@@ -110,7 +111,7 @@ class CourseModulesController extends Controller
     /**
      * Store a new module under the given course.
      */
-    public function store(StoreCourseModuleRequest $request, int $course): RedirectResponse
+    public function store(StoreCourseModuleRequest $request, int $course): RedirectResponse|JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -121,9 +122,16 @@ class CourseModulesController extends Controller
             'requires_trainer_approval' => $request->boolean('requires_trainer_approval'),
         ]);
 
-        flash('Module added to course.')->success()->important();
-
         logUserAccess("Course Module Store | Course: {$courseModel->id} | Module: {$module->id}");
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'notice'  => 'Module added to course.',
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        flash('Module added to course.')->success()->important();
 
         return redirect()->route('backend.courses.show', $courseModel->id);
     }
@@ -131,7 +139,7 @@ class CourseModulesController extends Controller
     /**
      * Update an existing module's editable fields.
      */
-    public function update(UpdateCourseModuleRequest $request, int $course, int $module): RedirectResponse
+    public function update(UpdateCourseModuleRequest $request, int $course, int $module): RedirectResponse|JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -147,9 +155,16 @@ class CourseModulesController extends Controller
             'requires_trainer_approval' => $request->boolean('requires_trainer_approval'),
         ]);
 
-        flash('Module updated.')->success()->important();
-
         logUserAccess("Course Module Update | Course: {$courseModel->id} | Module: {$courseModule->id}");
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'notice'  => 'Module updated.',
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        flash('Module updated.')->success()->important();
 
         return redirect()->route('backend.courses.show', $courseModel->id);
     }
@@ -188,7 +203,7 @@ class CourseModulesController extends Controller
     /**
      * Soft-delete a module (and its contents cascade via soft deletes).
      */
-    public function destroy(int $course, int $module): RedirectResponse
+    public function destroy(Request $request, int $course, int $module): RedirectResponse|JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -197,9 +212,16 @@ class CourseModulesController extends Controller
 
         $this->moduleWriter->delete($courseModule);
 
-        flash('Module removed.')->success()->important();
-
         logUserAccess("Course Module Destroy | Course: {$courseModel->id} | Module: {$courseModule->id}");
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'notice'  => 'Module removed.',
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        flash('Module removed.')->success()->important();
 
         return redirect()->route('backend.courses.show', $courseModel->id);
     }

@@ -9,6 +9,7 @@ use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
 use Modules\Course\Http\Controllers\Backend\CourseFaqController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
+use Modules\Course\Http\Controllers\Backend\CourseReelsController;
 use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
 use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
@@ -21,7 +22,6 @@ use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Http\Controllers\Portal\SearchController;
 use Modules\Course\Http\Controllers\Portal\VideoProgressController;
 use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\FaqManager;
 use Modules\Course\Livewire\QuestionsManager;
 
@@ -178,8 +178,10 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     Route::delete('quiz-retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber('grant')->name('courses.quiz-retakes.destroy');
 
-    // Course FAQ list — the Excel import runs through the Livewire ModulesManager;
-    // these two stream file downloads (fillable template + export of existing FAQ).
+    // Course FAQ list — the Vue modules island posts the uploaded sheet to import;
+    // the other two stream file downloads (fillable template + export of existing FAQ).
+    Route::post('courses/{course}/faq/import', [CourseFaqController::class, 'import'])
+        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.faq.import');
     Route::get('courses/{course}/faq/import/template', [CourseFaqController::class, 'importTemplate'])
         ->middleware('can:edit_courses')->whereNumber('course')->name('courses.faq.import-template');
     Route::get('courses/{course}/faq/export', [CourseFaqController::class, 'export'])
@@ -196,6 +198,11 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->name('courses.modules.contents.reorder');
     Route::post('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'update'])
         ->name('courses.modules.contents.update');
+    // (Re)queue the flipbook page-image conversion for an uploaded PDF content
+    // (JSON; called from the Vue modules island).
+    Route::post('courses/{course}/modules/{module}/contents/{content}/regenerate-flipbook', [CourseContentsController::class, 'regenerateFlipbook'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'module', 'content'])
+        ->name('courses.modules.contents.regenerate-flipbook');
     Route::get('courses/{course}/modules/{module}/contents/{content}/preview', [CourseContentsController::class, 'preview'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'module', 'content'])
         ->name('courses.modules.contents.preview');
@@ -204,6 +211,18 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->name('courses.modules.contents.preview-file');
     Route::delete('courses/{course}/modules/{module}/contents/{content}', [CourseContentsController::class, 'destroy'])
         ->name('courses.modules.contents.destroy');
+
+    /*
+     *  Course Reels (content type=reel) — managed by the "Reels" Vue island.
+     *  JSON-only create/update/delete, delegating to CourseContentWriter.
+     * ---------------------------------------------------------------------
+     */
+    Route::post('courses/{course}/reels', [CourseReelsController::class, 'store'])
+        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.reels.store');
+    Route::post('courses/{course}/reels/{reel}', [CourseReelsController::class, 'update'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'reel'])->name('courses.reels.update');
+    Route::delete('courses/{course}/reels/{reel}', [CourseReelsController::class, 'destroy'])
+        ->middleware('can:edit_courses')->whereNumber(['course', 'reel'])->name('courses.reels.destroy');
 
     /*
      *  Chunked (Uppy S3-multipart) upload receiver for large content files.
@@ -277,24 +296,21 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
 });
 
 /*
-* Course editor — the full-page Livewire component is now the DEFAULT course
-* page (no-reload create/save). The classic controller-rendered page (also
-* Livewire-powered) stays reachable at courses/{course}/classic.
+* Course editor — a controller-rendered page whose "Modules & Content" tab is a
+* Vue 3 island (see CourseModulesPayload + resources/js/backend/course-modules).
+* The remaining tabs are still Livewire managers pending their own migration.
 *
-* Registered outside the namespaced backend group above so the component class
-* isn't prefixed with the backend controller namespace (Livewire full-page
-* components are invoked as a class route action, like the portal content page).
+* The full-page-Livewire course editors (CourseShow / -live / -classic) were
+* removed as part of the migration off Livewire — this single page replaces them.
+*
+* The full-page managers below are still Livewire and are registered outside the
+* namespaced backend group so their component class route action isn't prefixed
+* with the backend controller namespace.
 */
 Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_backend'], 'prefix' => 'admin'], function () {
-    // Default: the Livewire page (same edit_courses gate the classic edit flow uses).
-    Route::get('courses/{course}', CourseShow::class)
+    // Default course editor (same edit_courses gate the previous Livewire page used).
+    Route::get('courses/{course}', [BackendCoursesController::class, 'show'])
         ->middleware('can:edit_courses')->whereNumber('course')->name('courses.show');
-    // Livewire page alias (kept so existing /live links keep working).
-    Route::get('courses/{course}/live', CourseShow::class)
-        ->middleware('can:edit_courses')->whereNumber('course')->name('courses.show-live');
-    // Classic controller-rendered page (view_backend), kept for reference/comparison.
-    Route::get('courses/{course}/classic', [BackendCoursesController::class, 'show'])
-        ->whereNumber('course')->name('courses.show-classic');
 
     // Full-page Livewire question-bank manager (replaces the controller page).
     // Registered here (not the namespaced backend group) so the component class

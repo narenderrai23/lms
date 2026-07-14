@@ -13,6 +13,12 @@ export default defineConfig({
 
                 // Student portal — Vue content viewer (SFC build).
                 'resources/js/portal/content/main.js',
+
+                // Admin course editor — "Modules & Content" Vue island (SFC build).
+                'resources/js/backend/course-modules/main.js',
+
+                // Admin course editor — "Reels" Vue island (SFC build).
+                'resources/js/backend/course-reels/main.js',
             ],
             refresh: [
                 'app/View/Components/**',

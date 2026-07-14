@@ -1,4 +1,15 @@
 {
+  "_runtime-dom.esm-bundler-DpHWaZFa.js": {
+    "file": "assets/runtime-dom.esm-bundler-DpHWaZFa.js",
+    "name": "runtime-dom.esm-bundler"
+  },
+  "_useChunkedUpload-DU-qS6lA.js": {
+    "file": "assets/useChunkedUpload-DU-qS6lA.js",
+    "name": "useChunkedUpload",
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js"
+    ]
+  },
   "resources/css/app-frontend.css": {
     "file": "assets/app-frontend-x1XGuNl0.css",
     "name": "app-frontend",
@@ -20,11 +31,34 @@
     "src": "resources/js/app-frontend.js",
     "isEntry": true
   },
+  "resources/js/backend/course-modules/main.js": {
+    "file": "assets/main-bUBHHWlB.js",
+    "name": "main",
+    "src": "resources/js/backend/course-modules/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js",
+      "_useChunkedUpload-DU-qS6lA.js"
+    ]
+  },
+  "resources/js/backend/course-reels/main.js": {
+    "file": "assets/main-DXj03gSG.js",
+    "name": "main",
+    "src": "resources/js/backend/course-reels/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js",
+      "_useChunkedUpload-DU-qS6lA.js"
+    ]
+  },
   "resources/js/portal/content/main.js": {
-    "file": "assets/main-BHTOPRQV.js",
+    "file": "assets/main-CaMsMPUV.js",
     "name": "main",
     "src": "resources/js/portal/content/main.js",
     "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js"
+    ],
     "css": [
       "assets/main-CUo-xNdP.css"
     ]

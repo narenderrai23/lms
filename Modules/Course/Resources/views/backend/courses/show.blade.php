@@ -63,15 +63,6 @@
     {{-- ── Course hero ────────────────────────────────────────────────── --}}
     @include('course::backend.courses.partials.course-hero')
 
-    @can('edit_courses')
-        <div class="mt-3 d-flex align-items-center gap-2">
-            <span class="badge bg-secondary-subtle text-secondary">{{ __('Classic page') }}</span>
-            <a href="{{ route('backend.courses.show', $course->id) }}" class="btn btn-outline-primary btn-sm">
-                <i class="ti ti-bolt"></i> {{ __('Open Livewire page (default · no page reload)') }}
-            </a>
-        </div>
-    @endcan
-
     {{-- ── Tabbed sections ─────────────────────────────────────────────── --}}
     <ul class="nav nav-tabs mt-3" role="tablist">
         <li class="nav-item" role="presentation">
@@ -102,13 +93,38 @@
     </ul>
 
     <div class="tab-content">
-        {{-- Version 2: each tab body is a Livewire component (no page reload).
-             The classic markup + its JS were replaced by these embeds. --}}
+        {{-- The "Modules & Content" tab is a Vue island (migrated off Livewire);
+             the remaining tabs are still Livewire managers pending their own step. --}}
         <div class="tab-pane fade show active" id="tab-modules" role="tabpanel">
-            <livewire:course.modules-manager :course-id="$course->id" :key="'modules-manager-'.$course->id" />
+            {{-- Vue mount point. The initial state is embedded as JSON (HEX flags
+                 prevent a </script> breakout) and read by the app on boot; see
+                 resources/js/backend/course-modules/main.js + CourseModulesPayload. --}}
+            <div id="course-modules-app">
+                <script type="application/json" id="course-modules-data">
+                    @json($modulesPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+                </script>
+                <div class="card mt-3">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="ti ti-loader-2"></i>
+                        <div class="mt-2">{{ __('Loading…') }}</div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="tab-pane fade" id="tab-reels" role="tabpanel">
-            <livewire:course.reels-manager :course-id="$course->id" :key="'reels-manager-'.$course->id" />
+            {{-- Reels — Vue island (migrated off Livewire). See
+                 resources/js/backend/course-reels + CourseReelsPayload. --}}
+            <div id="course-reels-app">
+                <script type="application/json" id="course-reels-data">
+                    @json($reelsPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+                </script>
+                <div class="card mt-3">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="ti ti-loader-2"></i>
+                        <div class="mt-2">{{ __('Loading…') }}</div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="tab-pane fade" id="tab-students" role="tabpanel">
             <livewire:course.enrollments-manager :course-id="$course->id" :key="'enrollments-manager-'.$course->id" />
@@ -195,6 +211,76 @@
         })();
     </script>
 
-    {{-- Uppy / Sortable / type-source / chevron / markmap JS now live in the
-       per-tab Livewire components (course.*-manager). --}}
+    {{-- ── "Modules & Content" Vue island ─────────────────────────────────
+         Vendored libraries the island reads off window.*: chunked upload (Uppy),
+         drag-reorder (SortableJS) and the mind-map outline preview (d3 +
+         markmap-view). Loaded synchronously so they're present before the
+         deferred @vite module executes. --}}
+    <script src="{{ asset('assets/plugins/uppy/uppy.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/sortablejs/Sortable.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/markmap/d3.min.js') }}"></script>
+    <script src="{{ asset('assets/plugins/markmap/markmap-view.min.js') }}"></script>
+
+    <script>
+        // Mind-map outline live preview — the Vue content form calls
+        // window.LmsMarkmapPreview.show(body, title); it renders the markmap into
+        // the shared #markmap-preview-modal already present on this page.
+        (function () {
+            var PREVIEW_URL = @json(route('backend.courses.mindmap-preview'));
+            var meta = document.querySelector('meta[name="csrf-token"]');
+            var token = meta ? meta.getAttribute('content') : '';
+            var modalEl = document.getElementById('markmap-preview-modal');
+            if (!modalEl) { return; }
+            var svg = modalEl.querySelector('.content-markmap-preview-svg');
+            var mm = null, pendingBody = '', pendingTitle = '';
+
+            function fetchTree(body, title) {
+                return fetch(PREVIEW_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    body: JSON.stringify({ body: body, title: title }),
+                }).then(function (r) { if (!r.ok) { throw new Error('Preview failed'); } return r.json(); }).then(function (j) { return j.tree; });
+            }
+
+            function render() {
+                if (!window.markmap || !window.markmap.Markmap) { return; }
+                fetchTree(pendingBody, pendingTitle).then(function (tree) {
+                    if (!mm) {
+                        mm = window.markmap.Markmap.create(svg, { autoFit: true, duration: 250, spacingVertical: 8, spacingHorizontal: 80, paddingX: 16 }, tree);
+                    } else {
+                        mm.setData(tree);
+                    }
+                    setTimeout(function () { if (mm) { mm.fit(); } }, 80);
+                }).catch(function () {/* transient — keep the last good render */});
+            }
+
+            modalEl.addEventListener('shown.bs.modal', render);
+
+            var dialog = modalEl.querySelector('.modal-dialog');
+            var fsBtn = modalEl.querySelector('.markmap-fullscreen-btn');
+            if (dialog && fsBtn) {
+                fsBtn.addEventListener('click', function () {
+                    var full = dialog.classList.toggle('modal-fullscreen');
+                    fsBtn.querySelector('i').className = full ? 'ti ti-arrows-minimize' : 'ti ti-arrows-maximize';
+                    setTimeout(function () { if (mm) { mm.fit(); } }, 80);
+                });
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    dialog.classList.remove('modal-fullscreen');
+                    fsBtn.querySelector('i').className = 'ti ti-arrows-maximize';
+                });
+            }
+
+            window.LmsMarkmapPreview = {
+                show: function (body, title) {
+                    pendingBody = body || '';
+                    pendingTitle = title || '';
+                    if (window.bootstrap && window.bootstrap.Modal) {
+                        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    }
+                },
+            };
+        })();
+    </script>
+
+    @vite(['resources/js/backend/course-modules/main.js', 'resources/js/backend/course-reels/main.js'])
 @endpush

@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Course\Http\Requests\ReorderRequest;
 use Modules\Course\Http\Requests\StoreCourseContentRequest;
 use Modules\Course\Http\Requests\UpdateCourseContentRequest;
+use Modules\Course\Jobs\ConvertPdfToImages;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseModule;
 use Modules\Course\Services\CourseContentWriter;
+use Modules\Course\Services\CourseModulesPayload;
 use Modules\Course\Services\MindmapOutline;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -30,7 +32,7 @@ class CourseContentsController extends Controller
      * body / vimeo_url / file rules and persistence live in CourseContentWriter
      * (shared with the Livewire managers).
      */
-    public function store(StoreCourseContentRequest $request, int $course, int $module): RedirectResponse
+    public function store(StoreCourseContentRequest $request, int $course, int $module): RedirectResponse|JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -39,9 +41,16 @@ class CourseContentsController extends Controller
 
         $content = $this->contentWriter->create($courseModel, $courseModule, $request->all());
 
-        flash('Content uploaded.')->success()->important();
-
         logUserAccess("Course Content Store | Course: {$courseModel->id} | Module: {$courseModule->id} | Content: {$content->id}");
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'notice'  => 'Content uploaded.',
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        flash('Content uploaded.')->success()->important();
 
         return redirect()->route('backend.courses.show', $courseModel->id);
     }
@@ -51,7 +60,7 @@ class CourseContentsController extends Controller
      * source (upload ⇄ Vimeo/markmap/text), replacing the uploaded file, and
      * changing the Vimeo link. Delegates to CourseContentWriter.
      */
-    public function update(UpdateCourseContentRequest $request, int $course, int $module, int $content): RedirectResponse
+    public function update(UpdateCourseContentRequest $request, int $course, int $module, int $content): RedirectResponse|JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -63,9 +72,16 @@ class CourseContentsController extends Controller
 
         $courseContent = $this->contentWriter->update($courseModel, $courseContent, $request->all());
 
-        flash('Content updated.')->success()->important();
-
         logUserAccess("Course Content Update | Course: {$courseModel->id} | Module: {$courseModule->id} | Content: {$courseContent->id}");
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'notice'  => 'Content updated.',
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        flash('Content updated.')->success()->important();
 
         return redirect()->route('backend.courses.show', $courseModel->id);
     }
@@ -232,7 +248,7 @@ class CourseContentsController extends Controller
      * Soft-delete a content row. The stored file is intentionally kept so the
      * record can be restored; file cleanup happens only on force-delete (not here).
      */
-    public function destroy(int $course, int $module, int $content): RedirectResponse
+    public function destroy(Request $request, int $course, int $module, int $content): RedirectResponse|JsonResponse
     {
         $courseModel = Course::findOrFail($course);
 
@@ -244,10 +260,54 @@ class CourseContentsController extends Controller
 
         $this->contentWriter->delete($courseContent);
 
-        flash('Content removed.')->success()->important();
-
         logUserAccess("Course Content Destroy | Course: {$courseModel->id} | Content: {$courseContent->id}");
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'notice'  => 'Content removed.',
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        flash('Content removed.')->success()->important();
+
         return redirect()->route('backend.courses.show', $courseModel->id);
+    }
+
+    /**
+     * (Re)generate the flipbook page images for an uploaded PDF content.
+     *
+     * Queues the conversion off the request (large documents can take a while)
+     * and marks the row "pending" so the status badge reflects that work is in
+     * flight. Mirrors the old Livewire ModulesManager::regenerateFlipbook, so the
+     * admin can backfill an old PDF or re-run a conversion that failed. JSON-only
+     * (called from the Vue modules island).
+     */
+    public function regenerateFlipbook(Request $request, int $course, int $module, int $content): JsonResponse
+    {
+        $courseModel = Course::findOrFail($course);
+
+        $courseModule = CourseModule::where('course_id', $courseModel->id)
+            ->findOrFail($module);
+
+        $courseContent = CourseContent::where('course_module_id', $courseModule->id)
+            ->findOrFail($content);
+
+        if (! $courseContent->usesFlipbook()) {
+            return response()->json([
+                'notice'  => __('course::text.flipbook_not_pdf'),
+                'modules' => CourseModulesPayload::modules($courseModel),
+            ]);
+        }
+
+        $courseContent->update(['pages_status' => 'pending']);
+        ConvertPdfToImages::dispatch($courseContent->id);
+
+        logUserAccess("Course Content Flipbook Regenerate | Course: {$courseModel->id} | Content: {$courseContent->id}");
+
+        return response()->json([
+            'notice'  => __('course::text.flipbook_queued'),
+            'modules' => CourseModulesPayload::modules($courseModel),
+        ]);
     }
 }

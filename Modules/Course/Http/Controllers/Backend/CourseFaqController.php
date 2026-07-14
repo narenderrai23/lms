@@ -3,10 +3,14 @@
 namespace Modules\Course\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Course\Exports\SheetExport;
 use Modules\Course\Models\Course;
+use Modules\Course\Services\CourseModulesPayload;
+use Modules\Course\Services\FaqImporter;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -19,6 +23,34 @@ class CourseFaqController extends Controller
 {
     /** Column order shared by the template and the export (round-trippable). */
     private const COLUMNS = ['module', 'question', 'answer', 'release_day'];
+
+    /**
+     * Import an uploaded Excel/CSV FAQ list into the course. Backs the "Import
+     * FAQ" panel of the Vue modules island (formerly the Livewire
+     * ModulesManager::importFaq). Returns the refreshed modules tree + a notice
+     * on success, or a 422 with the per-row errors so the panel can list them.
+     */
+    public function import(Request $request, Course $course, FaqImporter $importer): JsonResponse
+    {
+        $request->validate(
+            ['file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:4096']],
+            [],
+            ['file' => __('course::text.import_file')]
+        );
+
+        $result = $importer->import($course, $request->file('file'));
+
+        if (! empty($result['errors'])) {
+            return response()->json(['errors' => $result['errors']], 422);
+        }
+
+        logUserAccess("Course FAQ Import | Course: {$course->id} | Rows: {$result['count']}");
+
+        return response()->json([
+            'notice'  => __('course::text.faq_import_success', ['count' => $result['count']]),
+            'modules' => CourseModulesPayload::modules($course),
+        ]);
+    }
 
     /**
      * Download a ready-to-fill Excel template (header + one example row).

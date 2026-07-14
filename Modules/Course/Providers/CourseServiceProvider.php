@@ -7,13 +7,10 @@ use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Course\Livewire\AdminRetakesManager;
 use Modules\Course\Livewire\AssessmentsManager;
-use Modules\Course\Livewire\CourseShow;
 use Modules\Course\Livewire\EnrollmentForm;
 use Modules\Course\Livewire\EnrollmentsManager;
 use Modules\Course\Livewire\FaqManager;
-use Modules\Course\Livewire\ModulesManager;
 use Modules\Course\Livewire\QuestionsManager;
-use Modules\Course\Livewire\ReelsManager;
 use Modules\Course\Livewire\RetakesManager;
 use Symfony\Component\Finder\Finder;
 
@@ -49,14 +46,12 @@ class CourseServiceProvider extends ServiceProvider
         // Livewire components (content-page/-viewer, faq-card, reels-strip) were
         // removed — the student portal no longer uses Livewire.
 
-        // Admin course-show tab managers (no-reload create/save).
-        Livewire::component('course.modules-manager', ModulesManager::class);
-        Livewire::component('course.reels-manager', ReelsManager::class);
+        // Admin course-editor tab managers (no-reload create/save). The "Modules &
+        // Content" and "Reels" tabs were migrated to Vue islands (CourseModulesPayload
+        // / CourseReelsPayload + resources/js/backend/course-*); the rest are Livewire.
         Livewire::component('course.assessments-manager', AssessmentsManager::class);
         Livewire::component('course.retakes-manager', RetakesManager::class);
         Livewire::component('course.enrollments-manager', EnrollmentsManager::class);
-        // Version 1: full-page Livewire course editor.
-        Livewire::component('course.course-show', CourseShow::class);
         // Full-page Livewire question-bank manager (per Assessment Test).
         Livewire::component('course.questions-manager', QuestionsManager::class);
         // Full-page Livewire FAQ manager (per module).
