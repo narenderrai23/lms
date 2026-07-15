@@ -7,6 +7,7 @@ use Modules\Assessment\Http\Controllers\Backend\AssessmentRetakesController;
 use Modules\Assessment\Http\Controllers\Backend\CourseAssessmentsController;
 use Modules\Course\Http\Controllers\Backend\ChunkedUploadController;
 use Modules\Course\Http\Controllers\Backend\CourseContentsController;
+use Modules\Course\Http\Controllers\Backend\CourseEnrollmentsController;
 use Modules\Course\Http\Controllers\Backend\CourseFaqController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\CourseReelsController;
@@ -223,6 +224,17 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->middleware('can:edit_courses')->whereNumber(['course', 'reel'])->name('courses.reels.update');
     Route::delete('courses/{course}/reels/{reel}', [CourseReelsController::class, 'destroy'])
         ->middleware('can:edit_courses')->whereNumber(['course', 'reel'])->name('courses.reels.destroy');
+
+    /*
+     *  Course "Enrolled Students" tab — enroll / unenroll from the course editor
+     *  (JSON, backing the Vue island). Standalone enrollment CRUD stays on
+     *  EnrollmentsController.
+     * ---------------------------------------------------------------------
+     */
+    Route::post('courses/{course}/enrollments', [CourseEnrollmentsController::class, 'store'])
+        ->middleware('can:add_enrollments')->whereNumber('course')->name('courses.enrollments.store');
+    Route::delete('courses/{course}/enrollments/{enrollment}', [CourseEnrollmentsController::class, 'destroy'])
+        ->middleware('can:delete_enrollments')->whereNumber(['course', 'enrollment'])->name('courses.enrollments.destroy');
 
     /*
      *  Chunked (Uppy S3-multipart) upload receiver for large content files.

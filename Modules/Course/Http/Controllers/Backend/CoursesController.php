@@ -12,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Modules\Course\Http\Requests\StoreCourseRequest;
 use Modules\Course\Http\Requests\UpdateCourseRequest;
+use Modules\Course\Services\CourseAssessmentsPayload;
+use Modules\Course\Services\CourseEnrollmentsPayload;
 use Modules\Course\Services\CourseModulesPayload;
 use Modules\Course\Services\CourseReelsPayload;
 use Modules\Student\Models\Student;
@@ -143,12 +145,14 @@ class CoursesController extends BackendBaseController
         // tree / reel list + the action URLs they drive mutations over as JSON).
         $modulesPayload = CourseModulesPayload::for($course);
         $reelsPayload = CourseReelsPayload::for($course);
+        $enrollmentsPayload = CourseEnrollmentsPayload::for($course);
+        $assessmentsPayload = CourseAssessmentsPayload::for($course);
 
         logUserAccess($module_title.' '.$module_action.' | Id: '.$$module_name_singular->id);
 
         return view(
             view: "{$module_path}.{$module_name}.show",
-            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular', 'module_action', "{$module_name_singular}", 'availableStudents', 'retakeGrants', 'modulesPayload', 'reelsPayload')
+            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular', 'module_action', "{$module_name_singular}", 'availableStudents', 'retakeGrants', 'modulesPayload', 'reelsPayload', 'enrollmentsPayload', 'assessmentsPayload')
         );
     }
 

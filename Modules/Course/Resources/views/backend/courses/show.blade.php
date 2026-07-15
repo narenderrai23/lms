@@ -127,10 +127,34 @@
             </div>
         </div>
         <div class="tab-pane fade" id="tab-students" role="tabpanel">
-            <livewire:course.enrollments-manager :course-id="$course->id" :key="'enrollments-manager-'.$course->id" />
+            {{-- Enrolled Students — Vue island (migrated off Livewire). See
+                 resources/js/backend/course-enrollments + CourseEnrollmentsPayload. --}}
+            <div id="course-enrollments-app">
+                <script type="application/json" id="course-enrollments-data">
+                    @json($enrollmentsPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+                </script>
+                <div class="card mt-3">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="ti ti-loader-2"></i>
+                        <div class="mt-2">{{ __('Loading…') }}</div>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="tab-pane fade" id="tab-assessments" role="tabpanel">
-            <livewire:course.assessments-manager :course-id="$course->id" :key="'assessments-manager-'.$course->id" />
+            {{-- Assessment Tests — Vue island (migrated off Livewire). See
+                 resources/js/backend/course-assessments + CourseAssessmentsPayload. --}}
+            <div id="course-assessments-app">
+                <script type="application/json" id="course-assessments-data">
+                    @json($assessmentsPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+                </script>
+                <div class="card mt-3">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="ti ti-loader-2"></i>
+                        <div class="mt-2">{{ __('Loading…') }}</div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>{{-- /tab-content --}}
 
@@ -191,9 +215,9 @@
                     });
                 });
 
-                // The per-module "Add Assessment Test" buttons are handled by the
-                // Livewire modules-manager script (switch tab + dispatch the
-                // 'open-add-assessment' event to the Assessments manager).
+                // The per-module "Add Assessment Test" buttons live in the Modules
+                // Vue island; they switch to this tab + dispatch the window
+                // 'lms:add-assessment' event that the Assessments island listens for.
 
                 // Re-open the tab named in the URL hash (e.g. #tab-students) on load.
                 if (location.hash) {
@@ -282,5 +306,10 @@
         })();
     </script>
 
-    @vite(['resources/js/backend/course-modules/main.js', 'resources/js/backend/course-reels/main.js'])
+    @vite([
+        'resources/js/backend/course-modules/main.js',
+        'resources/js/backend/course-reels/main.js',
+        'resources/js/backend/course-enrollments/main.js',
+        'resources/js/backend/course-assessments/main.js',
+    ])
 @endpush

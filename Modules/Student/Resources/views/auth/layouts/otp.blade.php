@@ -42,7 +42,15 @@
         </aside>
 
         {{-- ── Right form panel ── --}}
-        <main class="flex w-full flex-col px-6 py-8 sm:px-10 lg:w-1/2">
+        <main class="flex w-full flex-col px-5 py-8 sm:px-10 lg:w-1/2">
+
+            {{-- Compact brand header for mobile / tablet — the left brand panel
+                 (with the logo) is lg+ only, so small screens would otherwise show
+                 an unbranded form. --}}
+            <div class="mb-8 flex justify-center lg:hidden">
+                <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ config('app.name') }}"
+                    class="h-10 w-auto max-w-[280px] object-contain sm:h-12">
+            </div>
 
             <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
                 @yield('content')

@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\AssessmentsManager;
 use Modules\Course\Livewire\EnrollmentForm;
-use Modules\Course\Livewire\EnrollmentsManager;
 use Modules\Course\Livewire\FaqManager;
 use Modules\Course\Livewire\QuestionsManager;
 use Modules\Course\Livewire\RetakesManager;
@@ -46,12 +44,10 @@ class CourseServiceProvider extends ServiceProvider
         // Livewire components (content-page/-viewer, faq-card, reels-strip) were
         // removed — the student portal no longer uses Livewire.
 
-        // Admin course-editor tab managers (no-reload create/save). The "Modules &
-        // Content" and "Reels" tabs were migrated to Vue islands (CourseModulesPayload
-        // / CourseReelsPayload + resources/js/backend/course-*); the rest are Livewire.
-        Livewire::component('course.assessments-manager', AssessmentsManager::class);
+        // The course-editor tabs (Modules & Content, Reels, Enrolled Students,
+        // Assessment Tests) are now Vue islands (Course*Payload +
+        // resources/js/backend/course-*). Only these remain on Livewire:
         Livewire::component('course.retakes-manager', RetakesManager::class);
-        Livewire::component('course.enrollments-manager', EnrollmentsManager::class);
         // Full-page Livewire question-bank manager (per Assessment Test).
         Livewire::component('course.questions-manager', QuestionsManager::class);
         // Full-page Livewire FAQ manager (per module).

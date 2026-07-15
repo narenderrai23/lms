@@ -3,11 +3,13 @@
 namespace Modules\Assessment\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Modules\Course\Models\Course;
 use Modules\Assessment\Models\ModuleAssessment;
+use Modules\Course\Models\Course;
+use Modules\Course\Services\CourseAssessmentsPayload;
 
 /**
  * Admin: create / update / delete Assessment Tests (quizzes) attached to a
@@ -15,37 +17,59 @@ use Modules\Assessment\Models\ModuleAssessment;
  */
 class CourseAssessmentsController extends Controller
 {
-    public function store(Request $request, Course $course): RedirectResponse
+    public function store(Request $request, Course $course): RedirectResponse|JsonResponse
     {
         $data = $this->validated($request, $course);
 
         $course->quizzes()->create($data);
+
+        if ($request->expectsJson()) {
+            return $this->json($course, __('course::text.quiz_created'));
+        }
 
         flash(__('course::text.quiz_created'))->success()->important();
 
         return redirect()->route('backend.courses.show', $course->id);
     }
 
-    public function update(Request $request, Course $course, ModuleAssessment $quiz): RedirectResponse
+    public function update(Request $request, Course $course, ModuleAssessment $quiz): RedirectResponse|JsonResponse
     {
         abort_if($quiz->course_id !== $course->id, 404);
 
         $quiz->update($this->validated($request, $course, $quiz));
+
+        if ($request->expectsJson()) {
+            return $this->json($course, __('course::text.quiz_updated'));
+        }
 
         flash(__('course::text.quiz_updated'))->success()->important();
 
         return redirect()->route('backend.courses.show', $course->id);
     }
 
-    public function destroy(Course $course, ModuleAssessment $quiz): RedirectResponse
+    public function destroy(Request $request, Course $course, ModuleAssessment $quiz): RedirectResponse|JsonResponse
     {
         abort_if($quiz->course_id !== $course->id, 404);
 
         $quiz->delete();
 
+        if ($request->expectsJson()) {
+            return $this->json($course, __('course::text.quiz_deleted'));
+        }
+
         flash(__('course::text.quiz_deleted'))->success()->important();
 
         return redirect()->route('backend.courses.show', $course->id);
+    }
+
+    /** Refreshed assessments payload for the Vue island after a mutation. */
+    private function json(Course $course, string $notice): JsonResponse
+    {
+        return response()->json([
+            'notice' => $notice,
+            'assessments' => CourseAssessmentsPayload::assessments($course),
+            'summary' => CourseAssessmentsPayload::summaryFor($course),
+        ]);
     }
 
     /**

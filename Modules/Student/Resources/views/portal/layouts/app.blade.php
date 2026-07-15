@@ -21,6 +21,14 @@
     @include('partials.no-zoom')
     <title>@yield('title', 'Learning') | {{ config('app.name') }}</title>
 
+    {{-- Hide Alpine x-cloak elements (notification/profile dropdowns, mobile
+         sidebar) from the very first paint — must be in <head> so it applies
+         before the markup renders, otherwise the dropdowns flash open on reload
+         until deferred Alpine boots. --}}
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+
     <link rel="shortcut icon" type="image/x-icon" href="{{ asset('img/favicon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -198,8 +206,8 @@
         .dflip-wrap .df-share-button:hover { color:#E75524; }
 
         /* ── Mind-map viewers ─────────────────────────────────────────────── */
-        .mindmap-viewer { position:relative; width:100%; height:78vh; background:#14121d; }
-        .mindmap-viewer:fullscreen { height:100vh; background:#14121d; }
+        .mindmap-viewer { position:relative; width:100%; height:78vh; background:#ffffff; border:1px solid #eceef5; border-radius:12px; overflow:hidden; }
+        .mindmap-viewer:fullscreen { height:100vh; background:#ffffff; border:0; border-radius:0; }
         .mindmap-stage { width:100%; height:100%; overflow:hidden; cursor:grab; touch-action:none; display:flex; align-items:flex-start; justify-content:center; }
         .mindmap-stage:active { cursor:grabbing; }
         .mindmap-img { max-width:100%; height:auto; display:block; transform-origin:0 0; user-select:none; -webkit-user-drag:none; }
@@ -213,8 +221,8 @@
         }
         .mindmap-btn:hover { background:rgba(231,85,36,.9); color:#fff; }
         .markmap-svg { width:100%; height:100%; display:block; }
-        .markmap-svg text { fill:#f1f0f6; }
-        .markmap-svg foreignObject, .markmap-svg .markmap-foreign { color:#f1f0f6; }
+        .markmap-svg text { fill:#2c2b3f; }
+        .markmap-svg foreignObject, .markmap-svg .markmap-foreign { color:#2c2b3f; }
         .markmap-svg a { color:#E75524; }
 
         /* ── Course FAQ card (light theme, brand #362F75 / #E75524) ───────── */
@@ -467,11 +475,7 @@
          bell. The student portal is Vue/Blade only (no Livewire), so the
          standalone Alpine build always loads. --}}
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <style>
-        [x-cloak] {
-            display: none !important;
-        }
-    </style>
+    {{-- The [x-cloak] rule lives in <head> so it applies before first paint. --}}
 
     {{-- AOS — convert the page's animate-* reveal classes into scroll-triggered
          reveals (on-load for above-the-fold, on-scroll below). Hover effects are

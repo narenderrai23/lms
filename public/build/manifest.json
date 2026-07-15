@@ -1,10 +1,14 @@
 {
+  "_api-BEfTwosZ.js": {
+    "file": "assets/api-BEfTwosZ.js",
+    "name": "api"
+  },
   "_runtime-dom.esm-bundler-DpHWaZFa.js": {
     "file": "assets/runtime-dom.esm-bundler-DpHWaZFa.js",
     "name": "runtime-dom.esm-bundler"
   },
-  "_useChunkedUpload-DU-qS6lA.js": {
-    "file": "assets/useChunkedUpload-DU-qS6lA.js",
+  "_useChunkedUpload-BdNq4yIU.js": {
+    "file": "assets/useChunkedUpload-BdNq4yIU.js",
     "name": "useChunkedUpload",
     "imports": [
       "_runtime-dom.esm-bundler-DpHWaZFa.js"
@@ -31,24 +35,46 @@
     "src": "resources/js/app-frontend.js",
     "isEntry": true
   },
+  "resources/js/backend/course-assessments/main.js": {
+    "file": "assets/main-CpLSwxRn.js",
+    "name": "main",
+    "src": "resources/js/backend/course-assessments/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js",
+      "_api-BEfTwosZ.js"
+    ]
+  },
+  "resources/js/backend/course-enrollments/main.js": {
+    "file": "assets/main-DePlocH5.js",
+    "name": "main",
+    "src": "resources/js/backend/course-enrollments/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js",
+      "_api-BEfTwosZ.js"
+    ]
+  },
   "resources/js/backend/course-modules/main.js": {
-    "file": "assets/main-bUBHHWlB.js",
+    "file": "assets/main-C_2b3zAb.js",
     "name": "main",
     "src": "resources/js/backend/course-modules/main.js",
     "isEntry": true,
     "imports": [
       "_runtime-dom.esm-bundler-DpHWaZFa.js",
-      "_useChunkedUpload-DU-qS6lA.js"
+      "_api-BEfTwosZ.js",
+      "_useChunkedUpload-BdNq4yIU.js"
     ]
   },
   "resources/js/backend/course-reels/main.js": {
-    "file": "assets/main-DXj03gSG.js",
+    "file": "assets/main-DKnKT5vF.js",
     "name": "main",
     "src": "resources/js/backend/course-reels/main.js",
     "isEntry": true,
     "imports": [
       "_runtime-dom.esm-bundler-DpHWaZFa.js",
-      "_useChunkedUpload-DU-qS6lA.js"
+      "_api-BEfTwosZ.js",
+      "_useChunkedUpload-BdNq4yIU.js"
     ]
   },
   "resources/js/portal/content/main.js": {

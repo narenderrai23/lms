@@ -28,7 +28,7 @@
     @foreach ($courseModule as $m)
         <div class="lms-nav-module {{ $m->id === $module->id ? 'is-open' : '' }}">
             <div class="lms-nav-module-head">
-                <span class="num">{{ $m->position }}</span>
+                <span class="num">{{ $loop->iteration }}</span>
                 <span class="ttl">{{ $m->title }}</span>
                 @unless ($m->unlocked)
                     <i class="ti ti-lock ms-auto text-muted"></i>

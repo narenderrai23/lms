@@ -91,15 +91,14 @@ useSortable(contentsList, {
     },
 });
 
-/* ── Cross-tab: open the (still-Livewire) Assessments tab + create form ─── */
+/* ── Cross-tab: switch to the Assessments tab + open its create form ────── */
 function openAddAssessment() {
     const navBtn = document.querySelector('.nav-tabs [data-bs-target="#tab-assessments"]');
     if (navBtn && window.bootstrap && window.bootstrap.Tab) {
         window.bootstrap.Tab.getOrCreateInstance(navBtn).show();
     }
-    if (window.Livewire) {
-        window.Livewire.dispatch('open-add-assessment', { moduleId: props.module.id });
-    }
+    // The assessments island listens for this on window (see AssessmentsManager.vue).
+    window.dispatchEvent(new CustomEvent('lms:add-assessment', { detail: { moduleId: props.module.id } }));
 }
 </script>
 

@@ -19,6 +19,12 @@ export default defineConfig({
 
                 // Admin course editor — "Reels" Vue island (SFC build).
                 'resources/js/backend/course-reels/main.js',
+
+                // Admin course editor — "Enrolled Students" Vue island (SFC build).
+                'resources/js/backend/course-enrollments/main.js',
+
+                // Admin course editor — "Assessment Tests" Vue island (SFC build).
+                'resources/js/backend/course-assessments/main.js',
             ],
             refresh: [
                 'app/View/Components/**',
