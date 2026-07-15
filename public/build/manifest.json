@@ -56,6 +56,15 @@
       "_useChunkedUpload-BdNq4yIU.js"
     ]
   },
+  "resources/js/backend/enrollment-form/main.js": {
+    "file": "assets/main-2h18giqU.js",
+    "name": "main",
+    "src": "resources/js/backend/enrollment-form/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-DpHWaZFa.js"
+    ]
+  },
   "resources/js/portal/content/main.js": {
     "file": "assets/main-D163FPHX.js",
     "name": "main",

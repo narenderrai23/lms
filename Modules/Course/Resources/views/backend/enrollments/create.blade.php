@@ -45,11 +45,21 @@
     <x-backend.section-header :title="__('course::text.enroll_student')" :icon="$module_icon" />
 
     <div class="card-body">
-        @livewire('course.enrollment-form', [
-            'student_id' => $selectedStudent,
-            'course_id'  => $selectedCourse,
-            'redirect'   => request('redirect'),
-        ])
+        {{-- Enroll form — Vue island (migrated off Livewire). See
+             resources/js/backend/enrollment-form + EnrollmentsController::createFormPayload. --}}
+        <div id="enrollment-form-app">
+            <script type="application/json" id="enrollment-form-data">
+                @json($formPayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+            </script>
+            <div class="text-center text-muted py-4">
+                <i class="ti ti-loader-2"></i>
+                <div class="mt-2">{{ __('Loading…') }}</div>
+            </div>
+        </div>
     </div>
     </div>
 @endsection
+
+@push('after-scripts')
+    @vite('resources/js/backend/enrollment-form/main.js')
+@endpush

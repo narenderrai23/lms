@@ -267,6 +267,11 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
     // dashboard reference it) but just redirects to the Student section.
     Route::get($enroll, fn () => redirect()->route('backend.students.index'))->name("$enroll.index");
     Route::post("$enroll/{id}/module", ['as' => "$enroll.module", 'uses' => "$enrollController@toggleModule"]);
+    // Field-level validation for the enroll form's Vue island, so the duplicate
+    // (student, course) check still surfaces before submit. Declared ahead of the
+    // resource routes: "enrollments/validate" would otherwise be swallowed by
+    // enrollments/{enrollment}.
+    Route::post("$enroll/validate", ['as' => "$enroll.validate-new", 'uses' => "$enrollController@validateNew"]);
     Route::resource($enroll, $enrollController)->except(['index']);
 
     /*

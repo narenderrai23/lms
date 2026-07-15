@@ -6,10 +6,8 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\EnrollmentForm;
 use Modules\Course\Livewire\FaqManager;
 use Modules\Course\Livewire\QuestionsManager;
-use Modules\Course\Livewire\RetakesManager;
 use Symfony\Component\Finder\Finder;
 
 class CourseServiceProvider extends ServiceProvider
@@ -38,16 +36,6 @@ class CourseServiceProvider extends ServiceProvider
         // Module-scoped Livewire components live under Modules\Course\Livewire and
         // aren't auto-discovered (discovery only scans App\Livewire), so register
         // them explicitly.
-        Livewire::component('course.enrollment-form', EnrollmentForm::class);
-        // NOTE: the student content viewer is now a Vue island
-        // (CourseContentVueController + resources/js/portal/content). Its former
-        // Livewire components (content-page/-viewer, faq-card, reels-strip) were
-        // removed — the student portal no longer uses Livewire.
-
-        // The course-editor tabs (Modules & Content, Reels, Enrolled Students,
-        // Assessment Tests) are now Vue islands (Course*Payload +
-        // resources/js/backend/course-*). Only these remain on Livewire:
-        Livewire::component('course.retakes-manager', RetakesManager::class);
         // Full-page Livewire question-bank manager (per Assessment Test).
         Livewire::component('course.questions-manager', QuestionsManager::class);
         // Full-page Livewire FAQ manager (per module).

@@ -6,15 +6,19 @@ use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Modules\Course\Http\Requests\StoreEnrollmentRequest;
 use Modules\Course\Http\Requests\ToggleModuleRequest;
 use Modules\Course\Http\Requests\UpdateEnrollmentRequest;
+use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\ModuleCompletion;
+use Modules\Student\Models\Student;
 
 /**
  * Admin management of course enrollments — the link between students and
@@ -46,18 +50,102 @@ class EnrollmentsController extends BackendBaseController
 
         $module_action = 'Create';
 
-        // The form itself is a Livewire component (course.enrollment-form), which
-        // loads the student/course/status options. We only pass through the
-        // optional pre-selection coming from the inline "enroll" panels.
-        $selectedStudent = request()->integer('student_id') ?: null;
-        $selectedCourse = request()->integer('course_id') ?: null;
-
         logUserAccess($module_title.' '.$module_action);
 
         return view("{$module_path}.{$module_name}.create", compact(
             'module_title', 'module_name', 'module_path', 'module_icon', 'module_name_singular',
-            'module_action', 'selectedStudent', 'selectedCourse'
-        ));
+            'module_action'
+        ) + ['formPayload' => $this->createFormPayload()]);
+    }
+
+    /**
+     * Seed for the "enroll a student" Vue island (resources/js/backend/enrollment-form).
+     *
+     * Carries the select options plus `old`/`errors`, so a failed POST — which
+     * Laravel bounces back here with the session flash — re-renders the student's
+     * input and messages instead of resetting the form.
+     *
+     * @return array<string, mixed>
+     */
+    private function createFormPayload(): array
+    {
+        // The inline "enroll" panels deep-link with ?student_id=/?course_id= to
+        // pre-select, and ?redirect= to choose where a successful save lands.
+        $selectedStudent = request()->integer('student_id') ?: null;
+        $selectedCourse = request()->integer('course_id') ?: null;
+
+        return [
+            'storeUrl' => route("backend.{$this->module_name}.store"),
+            'validateUrl' => route("backend.{$this->module_name}.validate-new"),
+            'redirect' => request('redirect'),
+            // Translated server-side: the island has no i18n runtime, and these
+            // strings must keep resolving through course::text like the Blade did.
+            'labels' => [
+                'student' => __('course::text.student'),
+                'course' => __('course::text.course'),
+                'started_at' => __('course::text.started_at'),
+                'expires_at' => __('course::text.expires_at'),
+                'status' => __('course::text.status'),
+                'select_student' => __('course::text.select_student'),
+                'select_course' => __('course::text.select_course'),
+                'submit' => __('course::text.enroll_student'),
+            ],
+            'students' => Student::orderBy('name')
+                ->get(['id', 'name', 'enrollment_number'])
+                ->map(fn (Student $s) => [
+                    'id' => $s->id,
+                    'label' => $s->enrollment_number
+                        ? $s->name.' ('.$s->enrollment_number.')'
+                        : $s->name,
+                ])->values()->all(),
+            'courses' => Course::orderBy('title')->get(['id', 'title'])
+                ->map(fn (Course $c) => ['id' => $c->id, 'label' => $c->title])
+                ->values()->all(),
+            'statuses' => collect(CourseEnrollment::statuses())
+                ->map(fn ($label, $value) => [
+                    'value' => (int) $value,
+                    'label' => __('course::text.status_'.strtolower($label)),
+                ])->values()->all(),
+            'values' => [
+                'student_id' => old('student_id', $selectedStudent),
+                'course_id' => old('course_id', $selectedCourse),
+                'started_at' => old('started_at', now()->toDateString()),
+                'expires_at' => old('expires_at'),
+                'status' => (int) old('status', 1),
+            ],
+            'errors' => session('errors')
+                ? session('errors')->getBag('default')->getMessages()
+                : (object) [],
+        ];
+    }
+
+    /**
+     * Field-level validation for the enroll form, called as the student fills it in.
+     *
+     * The Livewire form validated on every change; this is that behaviour as a
+     * plain endpoint. It reuses StoreEnrollmentRequest's rules verbatim so the
+     * live check can never drift from what store() will actually enforce — most
+     * importantly the composite (student, course) uniqueness, which is what
+     * surfaces "already enrolled" before the student hits save.
+     */
+    public function validateNew(Request $request): JsonResponse
+    {
+        // createFrom(), NOT app(): resolving a FormRequest through the container
+        // runs its validation immediately (that is precisely how store() uses it),
+        // which would throw here before we could read the rules back out.
+        $form = StoreEnrollmentRequest::createFrom($request);
+
+        $rules = $form->rules();
+
+        // Validate only the fields the client actually sent, so a half-filled form
+        // does not light up every field red while the admin is still filling it in.
+        $present = array_intersect_key($rules, $request->all());
+
+        $validator = Validator::make($request->all(), $present, $form->messages());
+
+        return response()->json([
+            'errors' => $validator->fails() ? $validator->errors()->getMessages() : (object) [],
+        ]);
     }
 
     /**

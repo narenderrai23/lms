@@ -23,6 +23,9 @@ export default defineConfig({
 
                 // Admin course editor — "Assessment Tests" Vue island (SFC build).
                 'resources/js/backend/course-assessments/main.js',
+
+                // Admin — "Enroll a student" form Vue island (SFC build).
+                'resources/js/backend/enrollment-form/main.js',
             ],
             refresh: [
                 'app/View/Components/**',
