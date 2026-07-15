@@ -5,8 +5,7 @@
 ================================================================================
 
  The content viewer. Route: student.portal.courses.content →
- CourseContentVueController@show. (The former Livewire implementation was removed
- — the student portal is Vue/Blade only, no Livewire.)
+ CourseContentVueController@show.
 
  DELIVERY (Vite SFC build):
    The whole page below #course-content-app is rendered by Vue 3 single-file
@@ -22,8 +21,7 @@
    Vue subtree — the two never fight over the same DOM. The left sidebar + header
    hamburger keep working through Alpine, outside the Vue root.
 
- The layout loads standalone CDN Alpine for the shell (sidebar/dropdowns); this
- page has no Livewire.
+ The layout loads standalone CDN Alpine for the shell (sidebar/dropdowns).
 --}}
 @extends('student::portal.layouts.app')
 
@@ -38,13 +36,15 @@
             @json($payload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
         </script>
 
-        {{-- Lightweight first-paint placeholder, replaced once Vue mounts. --}}
+        {{-- Lightweight first-paint placeholder, replaced once Vue mounts. Plain
+             CSS, not Tailwind: the Tailwind browser build is itself a script, so
+             on a cold load its utilities may not exist yet when this paints. --}}
         <div class="lms-page-head">
             <h1>{{ $payload['current']['title'] }}</h1>
         </div>
-        <div class="lms-card" style="padding:28px;text-align:center;color:#6b7280;">
-            <i class="ti ti-loader-2" style="font-size:26px;"></i>
-            <div style="margin-top:8px;">{{ __('Loading…') }}</div>
+        <div class="lms-card lms-boot">
+            <div class="lms-boot__ring" aria-hidden="true"></div>
+            <div class="lms-boot__text">{{ __('Loading…') }}</div>
         </div>
     </div>
 @endsection

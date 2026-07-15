@@ -1,0 +1,127 @@
+/*
+ * Tabler-over-Themify icon overrides — GENERATED, do not hand-edit.
+ *
+ * DFlip ships themify-icons.min.css, which claims the same `.ti-*` class
+ * names as Tabler and loads after it, so for every colliding name Themify
+ * wins the cascade and the glyph renders blank or wrong.
+ *
+ * Both selectors below are compound (`.ti.ti-x`), matching only elements that
+ * carry the `ti` base class — i.e. our icons. DFlip emits bare `ti-*` with no
+ * `ti`, so its own controls keep Themify and are unaffected.
+ *
+ * Must load AFTER dflip/css/themify-icons.min.css.
+ *
+ * Regenerate when either icon font is upgraded:
+ *   node bin/gen-icon-overrides.cjs
+ *
+ * 105 colliding names; source of truth is assets/css/tabler-icons.min.css.
+ */
+
+i.ti::before,
+[class~="ti"]::before { font-family: "tabler-icons" !important; }
+
+.ti.ti-align-center::before         { content: "\ea07" !important; }
+.ti.ti-align-left::before           { content: "\ea09" !important; }
+.ti.ti-align-right::before          { content: "\ea0a" !important; }
+.ti.ti-anchor::before               { content: "\eb76" !important; }
+.ti.ti-apple::before                { content: "\ef21" !important; }
+.ti.ti-archive::before              { content: "\ea0b" !important; }
+.ti.ti-arrow-down::before           { content: "\ea16" !important; }
+.ti.ti-arrow-left::before           { content: "\ea19" !important; }
+.ti.ti-arrow-right::before          { content: "\ea1f" !important; }
+.ti.ti-arrow-up::before             { content: "\ea25" !important; }
+.ti.ti-arrows-horizontal::before    { content: "\eb59" !important; }
+.ti.ti-arrows-vertical::before      { content: "\eb5b" !important; }
+.ti.ti-bell::before                 { content: "\ea35" !important; }
+.ti.ti-bolt::before                 { content: "\ea38" !important; }
+.ti.ti-book::before                 { content: "\ea39" !important; }
+.ti.ti-bookmark::before             { content: "\ea3a" !important; }
+.ti.ti-briefcase::before            { content: "\ea46" !important; }
+.ti.ti-brush::before                { content: "\ebb8" !important; }
+.ti.ti-calendar::before             { content: "\ea53" !important; }
+.ti.ti-camera::before               { content: "\ea54" !important; }
+.ti.ti-car::before                  { content: "\ebbb" !important; }
+.ti.ti-check::before                { content: "\ea5e" !important; }
+.ti.ti-clipboard::before            { content: "\ea6f" !important; }
+.ti.ti-cloud::before                { content: "\ea76" !important; }
+.ti.ti-cloud-down::before           { content: "\f851" !important; }
+.ti.ti-cloud-up::before             { content: "\f85c" !important; }
+.ti.ti-credit-card::before          { content: "\ea84" !important; }
+.ti.ti-crown::before                { content: "\ed12" !important; }
+.ti.ti-cup::before                  { content: "\ef28" !important; }
+.ti.ti-cut::before                  { content: "\ea86" !important; }
+.ti.ti-dashboard::before            { content: "\ea87" !important; }
+.ti.ti-direction::before            { content: "\ebfb" !important; }
+.ti.ti-download::before             { content: "\ea96" !important; }
+.ti.ti-eraser::before               { content: "\eb8b" !important; }
+.ti.ti-eye::before                  { content: "\ea9a" !important; }
+.ti.ti-file::before                 { content: "\eaa4" !important; }
+.ti.ti-files::before                { content: "\edef" !important; }
+.ti.ti-filter::before               { content: "\eaa5" !important; }
+.ti.ti-flag::before                 { content: "\eaa6" !important; }
+.ti.ti-folder::before               { content: "\eaad" !important; }
+.ti.ti-gift::before                 { content: "\eb68" !important; }
+.ti.ti-hand-stop::before            { content: "\ec2e" !important; }
+.ti.ti-heart::before                { content: "\eabe" !important; }
+.ti.ti-heart-broken::before         { content: "\ecba" !important; }
+.ti.ti-help::before                 { content: "\eabf" !important; }
+.ti.ti-home::before                 { content: "\eac1" !important; }
+.ti.ti-id-badge::before             { content: "\eff7" !important; }
+.ti.ti-key::before                  { content: "\eac7" !important; }
+.ti.ti-layout::before               { content: "\eadb" !important; }
+.ti.ti-layout-sidebar-right::before { content: "\ead9" !important; }
+.ti.ti-line-dashed::before          { content: "\eea7" !important; }
+.ti.ti-line-dotted::before          { content: "\eea8" !important; }
+.ti.ti-link::before                 { content: "\eade" !important; }
+.ti.ti-list::before                 { content: "\eb6b" !important; }
+.ti.ti-location-pin::before         { content: "\fbbb" !important; }
+.ti.ti-lock::before                 { content: "\eae2" !important; }
+.ti.ti-magnet::before               { content: "\eae3" !important; }
+.ti.ti-map::before                  { content: "\eae9" !important; }
+.ti.ti-menu::before                 { content: "\eaeb" !important; }
+.ti.ti-microphone::before           { content: "\eaf0" !important; }
+.ti.ti-minus::before                { content: "\eaf2" !important; }
+.ti.ti-mouse::before                { content: "\eaf9" !important; }
+.ti.ti-music::before                { content: "\eafc" !important; }
+.ti.ti-package::before              { content: "\eaff" !important; }
+.ti.ti-palette::before              { content: "\eb01" !important; }
+.ti.ti-pencil::before               { content: "\eb04" !important; }
+.ti.ti-pin::before                  { content: "\ec9c" !important; }
+.ti.ti-plug::before                 { content: "\ebd9" !important; }
+.ti.ti-plus::before                 { content: "\eb0b" !important; }
+.ti.ti-printer::before              { content: "\eb0e" !important; }
+.ti.ti-receipt::before              { content: "\edfd" !important; }
+.ti.ti-reload::before               { content: "\f3ae" !important; }
+.ti.ti-rocket::before               { content: "\ec45" !important; }
+.ti.ti-rss::before                  { content: "\eb19" !important; }
+.ti.ti-ruler::before                { content: "\eb1a" !important; }
+.ti.ti-search::before               { content: "\eb1c" !important; }
+.ti.ti-server::before               { content: "\eb1f" !important; }
+.ti.ti-settings::before             { content: "\eb20" !important; }
+.ti.ti-share::before                { content: "\eb21" !important; }
+.ti.ti-shield::before               { content: "\eb24" !important; }
+.ti.ti-shopping-cart::before        { content: "\eb25" !important; }
+.ti.ti-slice::before                { content: "\ebdb" !important; }
+.ti.ti-spray::before                { content: "\f50b" !important; }
+.ti.ti-star::before                 { content: "\eb2e" !important; }
+.ti.ti-tag::before                  { content: "\10096" !important; }
+.ti.ti-target::before               { content: "\eb35" !important; }
+.ti.ti-thumb-down::before           { content: "\eb3b" !important; }
+.ti.ti-thumb-up::before             { content: "\eb3c" !important; }
+.ti.ti-ticket::before               { content: "\eb3d" !important; }
+.ti.ti-trash::before                { content: "\eb41" !important; }
+.ti.ti-truck::before                { content: "\ebc4" !important; }
+.ti.ti-underline::before            { content: "\eba2" !important; }
+.ti.ti-unlink::before               { content: "\eb46" !important; }
+.ti.ti-upload::before               { content: "\eb47" !important; }
+.ti.ti-user::before                 { content: "\eb4d" !important; }
+.ti.ti-vector::before               { content: "\eca9" !important; }
+.ti.ti-volume::before               { content: "\eb51" !important; }
+.ti.ti-wallet::before               { content: "\eb75" !important; }
+.ti.ti-wand::before                 { content: "\ebcb" !important; }
+.ti.ti-wheelchair::before           { content: "\f1db" !important; }
+.ti.ti-window::before               { content: "\ef06" !important; }
+.ti.ti-world::before                { content: "\eb54" !important; }
+.ti.ti-zip::before                  { content: "\f3b4" !important; }
+.ti.ti-zoom-in::before              { content: "\eb56" !important; }
+.ti.ti-zoom-out::before             { content: "\eb57" !important; }

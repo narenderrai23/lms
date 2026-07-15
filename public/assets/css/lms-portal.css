@@ -1,169 +1,32 @@
 /* ==========================================================================
-   LMS Student Portal — modern theme
-   Scoped to the student portal layout (body.lms-portal). Layered on top of
-   Bootstrap + Tabler Icons; does not affect the admin backend.
+   LMS Student Portal — page content styles.
+
+   Loaded only by the student portal layout, which builds its own shell from
+   Tailwind. What remains here styles the portal pages that have not been
+   converted to Tailwind yet (course show/module, assessments, reports) plus
+   the content viewer's third-party widgets (DFlip, markmap, reels).
    ========================================================================== */
 
-   
 :root {
-    --lms-bg:            #f4f5fb;
     --lms-surface:       #ffffff;
     --lms-surface-2:     #f8f9ff;
     --lms-border:        #eceef5;
-    --lms-text:          #1f2433;
     --lms-text-soft:     #6b7280;
     --lms-text-faint:    #9aa1b1;
     --lms-primary:       #6d5efc;
     --lms-primary-600:   #5b4cf0;
     --lms-primary-soft:  #eeebff;
-    --lms-accent:        #ff6b9d;
-    --lms-success:       #1bc5a3;
-    --lms-warning:       #ffb547;
-    --lms-danger:        #f6566b;
-    --lms-info:          #4dabf7;
     --lms-grad:          linear-gradient(135deg, #6d5efc 0%, #9d6bff 55%, #ff6b9d 120%);
-    --lms-grad-soft:     linear-gradient(135deg, #f3f0ff 0%, #fdf0f6 100%);
     --lms-radius:        18px;
-    --lms-radius-sm:     12px;
     --lms-shadow:        0 12px 32px -16px rgba(60, 50, 130, .28);
     --lms-shadow-soft:   0 6px 18px -10px rgba(60, 50, 130, .22);
-    --lms-sidebar-w:     264px;
 }
 
-body.lms-portal {
-    background: var(--lms-bg);
-    color: var(--lms-text);
-    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    margin: 0;
-}
+/* The portal shell — body, sidebar, brand, nav, topbar and content wrapper —
+   is built from Tailwind utilities in the layout (Modules/Student/Resources/
+   views/portal/layouts/app.blade.php). This file only styles the page content
+   that has not been converted yet. */
 
-/* ----- Layout shell ------------------------------------------------------ */
-.lms-shell { display: flex; min-height: 100vh; }
-
-.lms-sidebar {
-    width: var(--lms-sidebar-w);
-    flex: 0 0 var(--lms-sidebar-w);
-    background: var(--lms-surface);
-    border-right: 1px solid var(--lms-border);
-    position: fixed;
-    inset: 0 auto 0 0;
-    display: flex;
-    flex-direction: column;
-    z-index: 1040;
-    transition: transform .28s cubic-bezier(.4, 0, .2, 1);
-}
-
-.lms-main {
-    margin-left: var(--lms-sidebar-w);
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
-/* ----- Brand ------------------------------------------------------------- */
-.lms-brand {
-    display: flex;
-    align-items: center;
-    gap: .65rem;
-    padding: 1.35rem 1.5rem;
-    font-weight: 700;
-    font-size: 1.15rem;
-    color: var(--lms-text);
-    text-decoration: none;
-}
-.lms-brand .lms-brand-mark {
-    width: 38px; height: 38px;
-    border-radius: 11px;
-    background: var(--lms-grad);
-    display: grid; place-items: center;
-    color: #fff; font-size: 1.25rem;
-    box-shadow: var(--lms-shadow-soft);
-}
-.lms-brand span small { display: block; font-size: .68rem; color: var(--lms-text-faint); font-weight: 500; letter-spacing: .04em; }
-
-/* ----- Sidebar nav ------------------------------------------------------- */
-.lms-nav { padding: .25rem .85rem 1rem; overflow-y: auto; flex: 1 1 auto; }
-.lms-nav-label {
-    font-size: .68rem; font-weight: 600; letter-spacing: .12em;
-    text-transform: uppercase; color: var(--lms-text-faint);
-    padding: 1.1rem .9rem .4rem;
-}
-.lms-nav a {
-    display: flex; align-items: center; gap: .8rem;
-    padding: .7rem .9rem;
-    border-radius: var(--lms-radius-sm);
-    color: var(--lms-text-soft);
-    text-decoration: none;
-    font-weight: 500; font-size: .92rem;
-    margin-bottom: .15rem;
-    transition: background .18s, color .18s;
-}
-.lms-nav a i { font-size: 1.2rem; width: 1.4rem; text-align: center; }
-.lms-nav a:hover { background: var(--lms-surface-2); color: var(--lms-text); }
-.lms-nav a.active {
-    background: var(--lms-grad);
-    color: #fff;
-    box-shadow: var(--lms-shadow-soft);
-}
-.lms-nav a.active i { color: #fff; }
-.lms-nav .lms-nav-badge {
-    margin-left: auto; font-size: .68rem; font-weight: 600;
-    background: var(--lms-danger); color: #fff;
-    border-radius: 999px; padding: .1rem .45rem;
-}
-
-/* ----- Sidebar footer (user) -------------------------------------------- */
-.lms-side-user {
-    margin: auto .85rem 1rem;
-    padding: .85rem;
-    border-radius: var(--lms-radius-sm);
-    background: var(--lms-grad-soft);
-    display: flex; align-items: center; gap: .65rem;
-}
-.lms-side-user img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-.lms-side-user .nm { font-weight: 600; font-size: .85rem; line-height: 1.1; }
-.lms-side-user .rl { font-size: .72rem; color: var(--lms-text-soft); }
-
-/* ----- Topbar ------------------------------------------------------------ */
-.lms-topbar {
-    position: sticky; top: 0; z-index: 1030;
-    display: flex; align-items: center; gap: 1rem;
-    padding: .9rem 1.6rem;
-    background: rgba(255, 255, 255, .78);
-    backdrop-filter: saturate(180%) blur(14px);
-    border-bottom: 1px solid var(--lms-border);
-}
-.lms-topbar .lms-burger {
-    display: none; border: 0; background: var(--lms-surface-2);
-    width: 40px; height: 40px; border-radius: 11px; font-size: 1.3rem; color: var(--lms-text);
-}
-.lms-search {
-    flex: 1 1 320px; max-width: 420px;
-    display: flex; align-items: center; gap: .5rem;
-    background: var(--lms-surface-2);
-    border: 1px solid var(--lms-border);
-    border-radius: 999px; padding: .5rem 1rem;
-    color: var(--lms-text-faint);
-}
-.lms-search input { border: 0; background: transparent; outline: 0; flex: 1; color: var(--lms-text); font-size: .9rem; }
-.lms-top-actions { margin-left: auto; display: flex; align-items: center; gap: .55rem; }
-.lms-icon-btn {
-    width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--lms-border);
-    background: var(--lms-surface); color: var(--lms-text-soft);
-    display: grid; place-items: center; font-size: 1.25rem; position: relative;
-    text-decoration: none; transition: .18s;
-}
-.lms-icon-btn:hover { color: var(--lms-primary); border-color: var(--lms-primary-soft); }
-.lms-icon-btn .dot {
-    position: absolute; top: 9px; right: 10px; width: 8px; height: 8px;
-    background: var(--lms-danger); border-radius: 50%; border: 2px solid var(--lms-surface);
-}
-.lms-avatar-btn img { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; }
-
-/* ----- Content area ------------------------------------------------------ */
-.lms-content { padding: 1.8rem 1.6rem 2.5rem; flex: 1 1 auto; }
 .lms-page-head { margin-bottom: 1.5rem; }
 .lms-page-head h1 { font-size: 1.55rem; font-weight: 700; margin: 0; }
 .lms-page-head p { color: var(--lms-text-soft); margin: .25rem 0 0; }
@@ -245,58 +108,13 @@ body.lms-portal {
     width: 220px; height: 220px; border-radius: 50%;
     background: rgba(255, 255, 255, .14);
 }
-.lms-hero .lms-hero-blob.b2 { right: 90px; top: 80px; width: 120px; height: 120px; background: rgba(255,255,255,.10); }
-.lms-hero .btn-light { font-weight: 600; border-radius: 999px; padding: .55rem 1.3rem; }
-
-/* Stat tiles */
-.lms-stat {
-    display: flex; align-items: center; gap: 1rem;
-    padding: 1.25rem 1.35rem;
-}
-.lms-stat .ic {
-    width: 52px; height: 52px; border-radius: 14px;
-    display: grid; place-items: center; font-size: 1.6rem; flex: 0 0 auto;
-}
-.lms-stat .ic.p { background: var(--lms-primary-soft); color: var(--lms-primary); }
-.lms-stat .ic.s { background: #e3faf4; color: var(--lms-success); }
-.lms-stat .ic.w { background: #fff4e0; color: var(--lms-warning); }
-.lms-stat .ic.a { background: #ffeaf2; color: var(--lms-accent); }
-.lms-stat .v { font-size: 1.55rem; font-weight: 700; line-height: 1; }
-.lms-stat .l { font-size: .82rem; color: var(--lms-text-soft); margin-top: .25rem; }
 
 .lms-section-title { display: flex; align-items: center; justify-content: space-between; margin: 1.8rem 0 1rem; }
 .lms-section-title h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
 .lms-section-title a { font-size: .85rem; font-weight: 600; color: var(--lms-primary); text-decoration: none; }
 
-/* ----- Course cards ------------------------------------------------------ */
-.lms-course-card {
-    background: var(--lms-surface);
-    border: 1px solid var(--lms-border);
-    border-radius: var(--lms-radius);
-    overflow: hidden;
-    box-shadow: var(--lms-shadow-soft);
-    transition: transform .2s, box-shadow .2s;
-    height: 100%;
-    display: flex; flex-direction: column;
-}
-.lms-course-card:hover { transform: translateY(-4px); box-shadow: var(--lms-shadow); }
-.lms-course-thumb {
-    height: 150px; position: relative;
-    background: var(--lms-grad); color: #fff;
-    display: grid; place-items: center; font-size: 2.6rem;
-}
-.lms-course-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.lms-course-thumb .lms-chip {
-    position: absolute; top: .8rem; left: .8rem;
-    background: rgba(0,0,0,.35); backdrop-filter: blur(4px);
-    color: #fff; font-size: .72rem; font-weight: 600;
-    padding: .25rem .6rem; border-radius: 999px;
-}
-.lms-course-body { padding: 1.15rem 1.25rem 1.3rem; display: flex; flex-direction: column; flex: 1; }
-.lms-course-body h4 { font-size: 1.02rem; font-weight: 700; margin: 0 0 .35rem; }
-.lms-course-body .desc { font-size: .85rem; color: var(--lms-text-soft); margin: 0 0 .9rem; flex: 1; }
-.lms-meta { display: flex; gap: 1rem; font-size: .78rem; color: var(--lms-text-faint); margin-bottom: .9rem; }
-.lms-meta span { display: inline-flex; align-items: center; gap: .3rem; }
+/* The course cards on "My Courses" are Tailwind now — see
+   Modules/Course/Resources/views/portal/courses/index.blade.php. */
 
 /* Progress bar */
 .lms-progress { height: 7px; border-radius: 999px; background: var(--lms-border); overflow: hidden; margin-bottom: .85rem; }
@@ -316,7 +134,6 @@ body.lms-portal {
 .lms-btn-ghost { background: var(--lms-primary-soft); color: var(--lms-primary); }
 .lms-btn-ghost:hover { background: #e4dfff; color: var(--lms-primary-600); }
 .lms-btn-sm { padding: .42rem .9rem; font-size: .82rem; }
-.lms-btn-block { width: 100%; }
 
 /* ----- Module / lesson list --------------------------------------------- */
 .lms-module {
@@ -363,52 +180,21 @@ body.lms-portal {
 }
 .lms-badge-locked  { background: #fff4e0; color: #c77800; }
 .lms-badge-soon    { background: var(--lms-surface-2); color: var(--lms-text-soft); }
-.lms-badge-active  { background: #e3faf4; color: var(--lms-success); }
-.lms-badge-info    { background: #e7f3ff; color: var(--lms-info); }
 
 /* Empty states */
 .lms-empty { text-align: center; padding: 3rem 1rem; color: var(--lms-text-soft); }
 .lms-empty .ic { font-size: 3rem; color: var(--lms-text-faint); margin-bottom: .6rem; }
 
-/* Backdrop for mobile sidebar */
-.lms-backdrop {
-    position: fixed; inset: 0; background: rgba(20, 20, 40, .4);
-    z-index: 1035; opacity: 0; pointer-events: none; transition: opacity .25s;
-}
-
-/* ----- Responsive -------------------------------------------------------- */
-@media (max-width: 991.98px) {
-    .lms-sidebar { transform: translateX(-100%); }
-    .lms-main { margin-left: 0; }
-    .lms-topbar .lms-burger { display: grid; place-items: center; }
-    body.lms-sidebar-open .lms-sidebar { transform: translateX(0); }
-    body.lms-sidebar-open .lms-backdrop { opacity: 1; pointer-events: auto; }
-}
-
-@media (max-width: 575.98px) {
-    .lms-search { display: none; }
-    .lms-content { padding: 1.2rem 1rem 2rem; }
-}
-
-
-
-/* Breadcrumb / page-head viewer toggle */
+/* Breadcrumb / page-head */
 .lms-page-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .lms-page-head h1 { flex: 1 1 auto; min-width: 0; }
-.lms-viewer-switch {
-    display: inline-flex; align-items: center; gap: 6px;
-    margin-left: auto;
-    padding: 7px 14px;
-    font-size: 13px; font-weight: 600;
-    color: #362F75; text-decoration: none;
-    background: #f1f0f9; border: 1px solid #e2e0f0;
-    border-radius: 8px; transition: background .15s, color .15s;
-}
-.lms-viewer-switch:hover { background: #362F75; color: #fff; }
-.lms-viewer-switch i { font-size: 16px; }
 
 /* Two-column viewer + outline layout */
-.lms-content-layout { display: flex; align-items: flex-start; gap: 20px; }
+.lms-content-layout { display: flex; align-items: flex-start; gap: 20px; transition: opacity .15s ease; }
+/* Dim the outgoing lesson while the next one is fetched. The outline keeps full
+   opacity and pointer-events: it carries the loading indicator (the pending row
+   fills), and a student can re-pick a lesson mid-load. */
+.lms-content-layout.is-loading .lms-content-main { opacity: .6; }
 .lms-content-main { flex: 1 1 auto; min-width: 0; }
 .lms-content-nav {
     flex: 0 0 320px;
@@ -432,92 +218,22 @@ body.lms-portal {
     .lms-content-main { width: 100%; }
 }
 
-/* Mobile "Course Outline" trigger button */
-.lms-outline-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #362F75;
-    background: #f4f3fb;
-    border: 1px solid #dcdaf0;
-    border-radius: 8px;
-    transition: background .15s, color .15s, border-color .15s;
-}
-.lms-outline-toggle:hover,
-.lms-outline-toggle:focus {
-    background: #362F75;
-    color: #fff;
-    border-color: #362F75;
-}
-.lms-outline-toggle i { font-size: 16px; }
-
-/* Offcanvas width & inner panel */
-#courseOutlineOffcanvas {
-    width: 320px;
-    max-width: 90vw;
-}
-#courseOutlineOffcanvas .offcanvas-body {
-    overflow-y: auto;
-    padding: 0;
-}
-#courseOutlineOffcanvas .lms-nav-head {
-    padding: 14px 16px;
-    font-weight: 700;
-    font-size: 14px;
-    color: #362F75;
-    border-bottom: 1px solid #eef0f7;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-#courseOutlineOffcanvas .lms-nav-head i { font-size: 18px; }
-.lms-nav-head {
-    display: flex; align-items: center; gap: 8px;
-    padding: 14px 16px;
-    font-weight: 700; font-size: 14px;
-    color: #362F75;
-    border-bottom: 1px solid #eef0f7;
-}
-.lms-nav-head i { font-size: 18px; }
-
+/* The outline's own rows (head / module / lesson) are styled with Tailwind
+   inside resources/js/portal/content/OutlineList.vue, which renders them —
+   including the compact 1024–1279px sizing, via its `lg:max-xl:` variants.
+   Only the aside shell that hosts it lives here. */
 .lms-content-nav { overflow-y: auto; }
-.lms-nav-module + .lms-nav-module { border-top: 1px solid #f0f1f8; }
-.lms-nav-module-head {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 16px;
-    font-size: 13px; font-weight: 600;
-    color: #2e2864;
-}
-.lms-nav-module-head .num {
-    flex: 0 0 22px; height: 22px;
-    display: grid; place-items: center;
-    background: #ecebf3; color: #362F75;
-    border-radius: 6px; font-size: 12px; font-weight: 700;
-}
-.lms-nav-module-head .ttl { line-height: 1.3; }
 
-.lms-nav-lessons { padding: 0 8px 8px; }
-.lms-nav-lesson {
-    display: flex; align-items: center; gap: 9px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    font-size: 13px; color: #5b5e72;
-    text-decoration: none;
-    transition: background .15s, color .15s;
+/* Tablet landscape (1024–1279px) — compact outline.
+   The aside appears at 1024px, but the 264px left sidebar and the main padding
+   leave only ~712px: a 320px outline plus the gap squeezes the viewer down to
+   ~372px, so the video is narrower than the lesson list beside it. Trimming the
+   outline to 240px hands ~86px back to the player without dropping to the
+   offcanvas. From 1280px up there is room for the full width again. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .lms-content-layout { gap: 14px; }
+    .lms-content-nav { flex-basis: 240px; max-width: 240px; }
 }
-.lms-nav-lesson .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lms-nav-lesson i { font-size: 16px; flex: 0 0 auto; }
-a.lms-nav-lesson:hover { background: #f4f5fb; color: #362F75; }
-.lms-nav-lesson.is-active {
-    background: linear-gradient(135deg, #362F75 0%, #4a3f9e 100%);
-    color: #fff; font-weight: 600;
-}
-/* .lms-nav-lesson.is-active i { color: #fff; } */
-.lms-nav-lesson.is-locked { color: #aaadbe; cursor: default; }
-.lms-nav-lesson.is-locked small { font-size: 11px; }
 
 /* Protected viewer + watermark */
 .protected-viewer { user-select: none; -webkit-user-select: none; }
@@ -552,6 +268,26 @@ a.lms-nav-lesson:hover { background: #f4f5fb; color: #362F75; }
 .df-book .df-page img,
 .df-book canvas { pointer-events: auto; }
 
+/* ── Vue island boot placeholder ──────────────────────────────────
+   Shown by the server-rendered host page until the Vue content app mounts over
+   it. Deliberately plain CSS so it animates before any bundle has run. */
+.lms-boot {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 48px 24px; text-align: center;
+    color: var(--lms-text-soft);
+}
+.lms-boot__ring {
+    width: 40px; height: 40px;
+    border: 3px solid #e6e7f2;
+    border-top-color: #362F75;
+    border-radius: 50%;
+    animation: df-spin .7s linear infinite;
+}
+.lms-boot__text { font-size: 14px; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+    .lms-boot__ring { animation: none; }
+}
+
 /* DFlip preloader overlay */
 .dflip-loader {
     position: absolute; inset: 0; z-index: 5;
@@ -566,12 +302,42 @@ a.lms-nav-lesson:hover { background: #f4f5fb; color: #362F75; }
     border-top-color: #fff; border-radius: 50%;
     animation: df-spin .7s linear infinite;
 }
-.dflip-loader span { font-size: 13px; letter-spacing: .3px; }
+.dflip-loader span { font-size: 13px; letter-spacing: .3px; font-variant-numeric: tabular-nums; }
 @keyframes df-spin { to { transform: rotate(360deg); } }
 
+/* Determinate bar — the page images give a real count, so show real progress
+   rather than leaving the spinner to imply an unknown wait. */
+.dflip-loader .df-loader-track {
+    width: 180px; max-width: 60%;
+    height: 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    overflow: hidden;
+}
+.dflip-loader .df-loader-fill {
+    height: 100%; width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #362F75 0%, #E75524 100%);
+    transition: width .2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dflip-loader .df-loader-ring { animation: none; }
+    .dflip-loader .df-loader-fill { transition: none; }
+}
+
+/* Shown while the server is still rasterising the PDF's pages. */
 .flipbook-preparing {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 4px; padding: 80px 20px; text-align: center;
+    gap: 10px; padding: 80px 20px; text-align: center;
+}
+.flipbook-preparing .df-loader-ring {
+    width: 44px; height: 44px;
+    border: 4px solid rgba(255, 255, 255, .15);
+    border-top-color: #fff; border-radius: 50%;
+    animation: df-spin .7s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .flipbook-preparing .df-loader-ring { animation: none; }
 }
 
 /* ── Reels card ──────────────────────────────────────────────── */

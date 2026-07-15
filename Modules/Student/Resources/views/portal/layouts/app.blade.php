@@ -87,6 +87,13 @@
             --animate-float: float 7s ease-in-out infinite;
             --animate-grow-x: grow-x 1.1s cubic-bezier(.25,.8,.3,1) both;
             --animate-ring: ring-fill 1.2s cubic-bezier(.25,.8,.3,1) both;
+            /* Outline row fill while its lesson loads: the water level rises to
+               90% and holds — a fetch reports no progress, so it must never imply
+               "finished"; the row flipping to active is what ends it — while the
+               surface keeps flowing so the wait still reads as alive.
+               Width, not scaleX: scaling would squash the flowing gradient with it. */
+            --animate-nav-fill: nav-fill 1.4s cubic-bezier(.1,.6,.3,1) forwards,
+                                water-flow 1.1s linear infinite;
 
             @keyframes fade-up {
                 from { opacity: 0; transform: translateY(18px); }
@@ -108,6 +115,15 @@
                 from { transform: scaleX(0); }
                 to   { transform: scaleX(1); }
             }
+            @keyframes nav-fill {
+                from { width: 0%; }
+                to   { width: 90%; }
+            }
+            /* Shift the tile by exactly its own width so the loop is seamless. */
+            @keyframes water-flow {
+                from { background-position-x: 0; }
+                to   { background-position-x: 180px; }
+            }
             @keyframes ring-fill {
                 from { stroke-dashoffset: var(--ring-c, 125.66); }
             }
@@ -124,6 +140,21 @@
                 background-clip: text;
                 color: transparent;
             }
+
+            /* Flowing-water surface for the outline's loading row.
+               The stops are symmetric (faint → crest → faint) and the angle is a
+               flat 90deg, so each 180px tile ends where the next begins — that is
+               what lets `water-flow` shift it one whole tile and loop without a seam. */
+            .bg-water-flow {
+                background-image: linear-gradient(90deg,
+                    rgba(54, 47, 117, .06) 0%,
+                    rgba(54, 47, 117, .20) 28%,
+                    rgba(231, 85, 36, .30) 50%,
+                    rgba(54, 47, 117, .20) 72%,
+                    rgba(54, 47, 117, .06) 100%);
+                background-size: 180px 100%;
+                background-repeat: repeat-x;
+            }
         }
 
         /* Respect users who prefer reduced motion — show the final state, no motion. */
@@ -135,44 +166,33 @@
                 transform: none !important;
                 stroke-dashoffset: revert !important;
             }
+
+            /* The loading fill can't just be switched off: `animation: none` would
+               leave it at width 0 and the row would show no loading state at all.
+               Hold it at its resting level instead — still legible, no motion. */
+            .animate-nav-fill {
+                animation: none !important;
+                width: 90% !important;
+            }
         }
     </style>
 
     @stack('after-styles')
 
     {{-- ── Content viewer assets (DFlip, mindmap, notes, viewer chrome) ────────
-         Loaded unconditionally in the layout so wire:navigate page swaps always
-         find the CSS already present. Putting these in @push('after-styles') inside
-         the component view means they only arrive on the first hard load and are
-         missing after every wire:navigate swap.  --}}
+         Loaded unconditionally in the layout so the CSS is already present when
+         the Vue content page mounts a viewer. Pushing these from the component
+         view instead would leave them missing for any lesson opened after the
+         first, since Vue swaps lessons without a page load. --}}
     <link rel="stylesheet" href="{{ asset('dflip/css/dflip.min.css') }}">
     <link rel="stylesheet" href="{{ asset('dflip/css/themify-icons.min.css') }}">
-    {{-- Themify's `[class^="ti-"]:before` rule overwrites Tabler icons globally.
-         Restore the Tabler font for any element that also carries the `.ti` base
-         class, so DFlip's bare `ti-*` controls stay on Themify while Tabler icons
-         (sidebar, outline, reels strip, etc.) render correctly. --}}
-    <style>
-        i.ti::before, [class~="ti"]::before { font-family: "tabler-icons" !important; }
-        .ti.ti-arrow-right::before          { content: "\ea1f" !important; }
-        .ti.ti-book::before                 { content: "\ea39" !important; }
-        .ti.ti-calendar::before             { content: "\ea53" !important; }
-        .ti.ti-chevrons-down::before        { content: "\ea63" !important; }
-        .ti.ti-chevrons-up::before          { content: "\ea66" !important; }
-        .ti.ti-clipboard::before            { content: "\ea6f" !important; }
-        .ti.ti-file::before                 { content: "\eaa4" !important; }
-        .ti.ti-files::before                { content: "\edef" !important; }
-        .ti.ti-help::before                 { content: "\eabf" !important; }
-        .ti.ti-layout-sidebar-right::before { content: "\ead9" !important; }
-        .ti.ti-list::before                 { content: "\eb6b" !important; }
-        .ti.ti-lock::before                 { content: "\eae2" !important; }
-        .ti.ti-search::before               { content: "\eb1c" !important; }
-        .ti.ti-user::before                 { content: "\eb4d" !important; }
-        .ti.ti-volume::before               { content: "\eb51" !important; }
-        .ti.ti-zoom-in::before              { content: "\eb56" !important; }
-        .ti.ti-zoom-out::before             { content: "\eb57" !important; }
-        .ti.ti-plus::before                 { content: "\eb0b" !important; }
-        .ti.ti-minus::before                { content: "\eaf2" !important; }
-    </style>
+    {{-- Themify claims the same `.ti-*` class names as Tabler and loads above, so
+         it wins the cascade and Tabler glyphs render blank. This restores Tabler's
+         codepoint for every colliding name via compound `.ti.ti-x` selectors, which
+         match only elements carrying the `ti` base class — DFlip's bare `ti-*`
+         controls have no `ti`, so they keep Themify. Generated; regenerate with
+         `node bin/gen-icon-overrides.cjs` after upgrading either icon font. --}}
+    <link rel="stylesheet" href="{{ asset('assets/css/tabler-over-themify.css') }}?v={{ @filemtime(public_path('assets/css/tabler-over-themify.css')) ?: '1' }}">
     <style>
         /* ── DFlip controls — dark portal theme ──────────────────────────── */
         .dflip-wrap .df-ui-controls {
@@ -255,10 +275,13 @@
         .faq-image img { max-width:100%; height:auto; display:block; user-select:none; -webkit-user-drag:none; }
     </style>
 
-    {{-- wire:navigate progress bar ─────────────────────────────────────────
-         A slim top bar that advances from 0 → 85 % while the next page loads
-         and snaps to 100 % + fades out once livewire:navigated fires.
-         Pure CSS + vanilla JS — no extra library required.
+    {{-- Navigation progress bar ─────────────────────────────────────────────
+         A slim top bar that advances from 0 → 85 % while the next lesson loads
+         and snaps to 100 % + fades out when it arrives. Driven by the Vue
+         content page (resources/js/portal/content/ContentPage.vue), which
+         toggles .is-loading / .is-done from its `loading` state — so the bar
+         only animates on the content page, the one place the portal navigates
+         client-side. Pure CSS, no library.
          Brand colours: primary #362F75 → secondary #E75524 gradient. --}}
     <style>
         #lms-nav-bar {
@@ -290,7 +313,7 @@
 
 <body class="font-sans bg-[#f4f5fb] text-ink antialiased">
 
-    {{-- wire:navigate progress bar element --}}
+    {{-- Navigation progress bar element (driven by ContentPage.vue) --}}
     <div id="lms-nav-bar" role="progressbar" aria-hidden="true"></div>
     @php
         $student = Auth::guard('student')->user();
@@ -472,8 +495,8 @@
     </div>
 
     {{-- Alpine.js drives the sidebar toggle, profile dropdown + notifications
-         bell. The student portal is Vue/Blade only (no Livewire), so the
-         standalone Alpine build always loads. --}}
+         bell. The portal is Vue/Blade, so the standalone Alpine build always
+         loads (there is no Livewire bundle shipping Alpine for us). --}}
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     {{-- The [x-cloak] rule lives in <head> so it applies before first paint. --}}
 
@@ -564,9 +587,10 @@
     {{-- ── Content-viewer orchestrator ──────────────────────────────────────
          (Re)initialises the per-lesson media viewers (DFlip, markmap, Panzoom,
          Vimeo) and the reels feed. Lives in the layout, not the content
-         component, so it survives wire:navigate body swaps. Extracted to a
-         cacheable static file; dormant on non-content pages. Versioned so JS
-         changes bust the browser cache instead of serving a stale file. --}}
+         component, so the Vue island can call into it (window.lmsContentViewer)
+         on every lesson change. Extracted to a cacheable static file; dormant on
+         non-content pages. Versioned so JS changes bust the browser cache
+         instead of serving a stale file. --}}
     <script src="{{ asset('assets/js/lms-content-viewer.js') }}?v={{ @filemtime(public_path('assets/js/lms-content-viewer.js')) ?: '1' }}"></script>
 
 </body>

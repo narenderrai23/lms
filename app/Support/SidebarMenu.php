@@ -350,6 +350,10 @@ class SidebarMenu
                     'submenu'    => [
                         ['title' => 'General Settings', 'icon' => 'ti ti-settings',    'route' => 'backend.settings.index',       'permission' => 'edit_settings'],
                         ['title' => 'Login Methods',    'icon' => 'ti ti-shield-lock', 'route' => 'backend.login-methods.index',  'permission' => 'edit_settings'],
+                        // Debug-mode toggle. Super-admin only, matching the
+                        // manageEnvSettings gate + route middleware.
+                        ['title' => 'Environment',      'icon' => 'ti ti-bug',         'route' => 'backend.settings.env.index',
+                            'can' => fn () => (bool) Auth::guard('web')->user()?->hasRole('super admin')],
                         ['title' => 'Languages',        'icon' => 'ti ti-language',    'route' => 'backend.languages.index',      'permission' => 'view_languages'],
                         ['title' => 'Translation',      'icon' => 'ti ti-language',    'route' => 'backend.translation-settings.index', 'permission' => 'edit_settings'],
                     ],

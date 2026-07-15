@@ -99,8 +99,9 @@
     </a>
 
     {{-- Soft-delete → moves the record to Trash (restorable). Opt-in per list via
-         ->with('showDelete', true); driven by resources/js/laravel.js which turns
-         a data-method="DELETE" link into a confirmed form submit. --}}
+         ->with('showDelete', true). The data-method="DELETE" link is turned into
+         a method-spoofed form submit by the delegated handler in
+         backend/layouts/app.blade.php. --}}
     @if (($showDelete ?? false) && auth()->user()?->can("delete_{$module_name}"))
         <a
             class="btn btn-outline-danger btn-sm m-1"

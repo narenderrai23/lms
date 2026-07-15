@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Settings\Http\Controllers\EnvSettingController;
 use Modules\Settings\Http\Controllers\LoginMethodController;
 use Modules\Settings\Http\Controllers\SettingController;
 
@@ -31,5 +32,17 @@ Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['web', '
         // Per-role login method controls (password / email OTP / phone OTP).
         Route::get('login-methods', [LoginMethodController::class, 'index'])->name('login-methods.index');
         Route::put('login-methods', [LoginMethodController::class, 'update'])->name('login-methods.update');
+    });
+
+    /*
+     * Environment Settings — debug mode toggle.
+     *
+     * Super-admin only via the `manageEnvSettings` gate, NOT `edit_settings`:
+     * debug mode surfaces stack traces, env vars and DB credentials on error
+     * pages, so it deliberately sits above the rest of the Settings screen.
+     */
+    Route::group(['middleware' => ['can:manageEnvSettings']], function () {
+        Route::get('settings/env', [EnvSettingController::class, 'index'])->name('settings.env.index');
+        Route::put('settings/env', [EnvSettingController::class, 'update'])->name('settings.env.update');
     });
 });

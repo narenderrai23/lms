@@ -84,7 +84,14 @@ class Setting extends Model
     public static function remove($key)
     {
         if (self::has($key)) {
-            return self::whereName($key)->delete();
+            $deleted = self::whereName($key)->delete();
+
+            // A query-builder delete bypasses model events, so the `deleted`
+            // hook in boot() never fires and the settings cache would keep
+            // serving the removed row. Flush it here instead.
+            self::flushCache();
+
+            return $deleted;
         }
 
         return false;

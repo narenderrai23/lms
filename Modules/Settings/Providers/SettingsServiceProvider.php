@@ -2,6 +2,7 @@
 
 namespace Modules\Settings\Providers;
 
+use App\Support\DebugMode;
 use Illuminate\Support\ServiceProvider;
 
 class SettingsServiceProvider extends ServiceProvider
@@ -35,6 +36,12 @@ class SettingsServiceProvider extends ServiceProvider
                 __DIR__.'/../database/migrations' => database_path('migrations'),
             ], ['migrations', 'settings-migrations']);
         }
+
+        // Layer the admin's debug-mode choice over config('app.debug'). Runs on
+        // every request, before any exception is rendered, and no-ops when the
+        // override has never been set (or the settings table isn't there yet),
+        // leaving APP_DEBUG from .env in charge.
+        DebugMode::apply();
     }
 
     /**

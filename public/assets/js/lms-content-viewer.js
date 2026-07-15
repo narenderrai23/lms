@@ -8,27 +8,26 @@
  * (Re)initialises the per-lesson media viewers (DFlip, markmap, Panzoom, Vimeo)
  * and the Instagram-style reels feed.
  *
- * Navigation uses wire:navigate — Livewire fetches the next page and swaps the
- * entire <body>, so this script lives in the layout (the persistent shell)
- * rather than the component view: it binds its listeners once and re-mounts
- * viewers on every swap.
+ * The portal is Vue/Blade — no Livewire. Lesson navigation happens inside the
+ * Vue content page (course::portal.courses.content-vue), which drives this file
+ * through the window.lmsContentViewer API below rather than any page swap:
  *
- *   livewire:navigate-start  → teardown() cleans up the current viewers
- *   livewire:navigated       → mountViewers() + initReelFeed() on fresh DOM
- *   First paint              → same as navigated, triggered by DOMContentLoaded
+ *   First paint  → mountViewers() + initReelFeed(), on DOMContentLoaded
+ *   Lesson change → ContentPage.vue calls teardown() then mount()
  *
  * Dormant on non-content pages — the viewer roots simply aren't found.
  */
 (function () {
-    // Bind once: under wire:navigate the <body> is re-evaluated on every page
-    // swap. This file is loaded once in the persistent shell, but guard anyway
-    // so the document-level listeners + first-paint boot run a single time;
-    // the livewire:navigated listener bound here drives every later swap.
+    // This file is loaded once in the layout, but guard anyway so the
+    // document-level listeners + first-paint boot only ever run once.
     if (window.__lmsViewerOrchestrator) { return; }
     window.__lmsViewerOrchestrator = true;
 
     // Instances that must be torn down before the next lesson mounts.
-    var live = { flip: null, vimeo: [], markmap: null, markmapRO: null, markmapViewer: null, panzoom: null, trackers: [] };
+    // flipToken invalidates an in-flight flipbook page preload: teardown bumps it,
+    // so a preload that finishes after the student has moved on never builds a
+    // book onto the detached node.
+    var live = { flip: null, flipToken: 0, vimeo: [], markmap: null, markmapRO: null, markmapViewer: null, panzoom: null, trackers: [] };
 
     function viewerRoot() { return document.querySelector('.protected-viewer'); }
 
@@ -57,6 +56,9 @@
 
     // ── Teardown ──────────────────────────────────────────────────
     function teardown() {
+        // Invalidate any flipbook preload still in flight (see live.flipToken).
+        live.flipToken++;
+
         // Video watch trackers: final flush + stop heartbeats before the DOM is
         // swapped for the next lesson.
         live.trackers.forEach(function (t) { try { t.destroy(); } catch (e) {} });
@@ -405,10 +407,59 @@
     // ── DFlip flipbook ────────────────────────────────────────────
     function bookHeight() { return Math.round(Math.min(Math.max(window.innerHeight * 0.78, 420), 900)); }
 
+    // How long to wait for the page images before opening the book anyway. A
+    // hung request must never leave the student staring at a stalled percentage.
+    var FLIP_PRELOAD_TIMEOUT_MS = 20000;
+
+    /**
+     * Warm the browser cache with every page image, reporting real progress.
+     *
+     * DFlip's own onProgress only fires in its PDF-source mode (it reports
+     * PDF.js byte counts); we hand it a ready-made array of page-image URLs, so
+     * the only honest progress signal is how many of those images have arrived.
+     * Decks here run 4–21 pages, so fetching them all up front is cheap and lets
+     * DFlip render straight from cache.
+     *
+     * onProgress(percent) fires per image; onDone() fires exactly once.
+     */
+    function preloadFlipPages(urls, onProgress, onDone) {
+        var total = urls.length;
+        var settled = 0;
+        var finished = false;
+        var timer = null;
+
+        function finish() {
+            if (finished) { return; }
+            finished = true;
+            clearTimeout(timer);
+            onDone();
+        }
+
+        function tick() {
+            settled++;
+            onProgress(Math.round((settled / total) * 100));
+            if (settled >= total) { finish(); }
+        }
+
+        onProgress(0);
+
+        urls.forEach(function (url) {
+            var img = new Image();
+            // A page that 404s (expired signed URL) still counts: DFlip will show
+            // its own placeholder for that page rather than the book never opening.
+            img.onload = img.onerror = tick;
+            img.src = url;
+        });
+
+        timer = setTimeout(finish, FLIP_PRELOAD_TIMEOUT_MS);
+    }
+
     function initFlip(root) {
         var mount  = root.querySelector('#df_book');
         var dataEl = root.querySelector('.js-pdf-pages');
         var loader = root.querySelector('#df-loader');
+        var label  = root.querySelector('#df-loader-text');
+        var bar    = root.querySelector('#df-loader-bar');
         if (!mount || !dataEl) { return; }
 
         var pages;
@@ -423,6 +474,26 @@
             return;
         }
 
+        // Claim this generation; teardown() bumps flipToken, so if the student
+        // switches lessons mid-preload the callback below bails out.
+        var token = ++live.flipToken;
+
+        preloadFlipPages(
+            pages,
+            function (percent) {
+                if (token !== live.flipToken) { return; }
+                if (label) { label.textContent = 'Loading document… ' + percent + '%'; }
+                if (bar) { bar.style.width = percent + '%'; }
+                if (loader) { loader.setAttribute('aria-valuenow', String(percent)); }
+            },
+            function () {
+                if (token !== live.flipToken) { return; }
+                buildFlipBook(mount, pages, hideLoader);
+            }
+        );
+    }
+
+    function buildFlipBook(mount, pages, hideLoader) {
         live.flip = jQuery(mount).flipBook(pages, {
             height: bookHeight(),
             webgl: true,
@@ -581,10 +652,9 @@
     function refresh() { teardown(); mountViewers(); }
 
     // ── Public API ────────────────────────────────────────────────
-    // The Livewire page drives (re)mounting through the livewire:navigated
-    // lifecycle below. The Vue content page (course::portal.courses.content-vue)
-    // has no Livewire events, so it calls this API directly: teardown() the old
-    // lesson's viewers, then mount() after Vue has patched in the new DOM.
+    // The Vue content page (course::portal.courses.content-vue) drives this
+    // directly: teardown() the old lesson's viewers, then mount() once Vue has
+    // patched in the new DOM.
     // mountReels() is called ONCE by the Vue content page after it paints the
     // course-wide reels DOM (the strip + feed live outside the per-lesson subtree
     // and are rendered with v-once, so they persist across lesson navigation and
@@ -629,8 +699,8 @@
     window.addEventListener('pagehide', teardown);
 
     // ── Instagram-style reel feed ─────────────────────────────────
-    // Called on first paint AND after every wire:navigate swap, because
-    // the full <body> is replaced and the feed DOM is brand-new each time.
+    // Called once per page load. The Vue content page renders the feed with
+    // v-once and keeps it across lesson navigation, so it must not re-run.
     function initReelFeed() {
         var feed = document.getElementById('reelFeed');
         if (!feed) { return; }
@@ -727,34 +797,14 @@
         });
     }
 
-    // ── Course outline sidebar: keep the active lesson in view ─────
-    // The sidebar (.lms-content-nav) is its own scroll container
-    // (sticky + overflow-y:auto), so a wire:navigate swap re-renders
-    // it scrolled back to the top even though the newly active lesson
-    // may be further down the list.
-    function scrollOutlineToActive() {
-        var nav = document.querySelector('.lms-content-nav');
-        var active = nav && nav.querySelector('.lms-nav-lesson.is-active');
-        if (active) { active.scrollIntoView({ block: 'nearest' }); }
-    }
+    // Keeping the active lesson in view now lives in OutlineList.vue, which owns
+    // that markup and can react to lesson changes directly — this file no longer
+    // reaches into the outline's DOM.
 
     // ── Lifecycle wiring ──────────────────────────────────────────
-    // wire:navigate swaps the full <body> on every lesson click.
-    // Teardown before the swap so no viewer keeps running in the background.
-    // After the swap: remount viewers and rebind the reel feed to fresh DOM.
-    document.addEventListener('livewire:navigate-start', teardown);
-    document.addEventListener('livewire:navigated', function () {
-        requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-                mountViewers();
-                initReelFeed();
-                scrollOutlineToActive();
-            });
-        });
-    });
-
-    // First paint (hard load, not a wire:navigate swap).
-    function boot() { mountViewers(); initReelFeed(); scrollOutlineToActive(); }
+    // First paint only. Lesson changes never reload the page: ContentPage.vue
+    // drives teardown()/mount() through window.lmsContentViewer instead.
+    function boot() { mountViewers(); initReelFeed(); }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);
     } else {

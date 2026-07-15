@@ -32,7 +32,7 @@
                 {{-- Course card --}}
                 <div
                     style="animation-delay: {{ $loop->index * 70 }}ms"
-                    class="group flex flex-col bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-fade-up
+                    class="@container group flex flex-col bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden animate-fade-up
                            transition duration-300 hover:shadow-xl hover:shadow-brand-500/10 hover:-translate-y-1">
 
                     {{-- Card image / cover --}}
@@ -60,9 +60,14 @@
                                 {{ $course->title }}
                             </h5>
                         </a>
-                        <p class="mt-1.5 text-sm text-slate-500 line-clamp-2">
-                            {{ \Illuminate\Support\Str::limit($course->summary, 90) }}
-                        </p>
+                        @if (filled($course->summary))
+                            {{-- Dropped once the card narrows below 230px — i.e. on the 3/4-column
+                                 grid, where there is no room for it. Single/two-column cards are
+                                 wider than this and keep the summary. --}}
+                            <p class="hidden @min-[230px]:block mt-1.5 text-sm text-slate-500 line-clamp-2">
+                                {{ \Illuminate\Support\Str::limit($course->summary, 90) }}
+                            </p>
+                        @endif
 
                         {{-- Meta badges --}}
                         <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">

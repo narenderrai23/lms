@@ -4,12 +4,10 @@ import vue from '@vitejs/plugin-vue';
 export default defineConfig({
     plugins: [
         laravel({
+            // Every entry here must be @vite()'d by a Blade view — Vite has no
+            // other way to reach the browser. Anything else just bloats the build.
             input: [
-                'resources/css/app-frontend.css',
-                'resources/js/app-frontend.js',
-
                 'resources/sass/app-backend.scss',
-                'resources/js/app-backend.js',
 
                 // Student portal — Vue content viewer (SFC build).
                 'resources/js/portal/content/main.js',

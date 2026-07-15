@@ -90,6 +90,11 @@ class AppServiceProvider extends ServiceProvider
             return null;
         });
 
+        // Environment settings (the debug-mode switch) are super-admin only, a step
+        // above the `edit_settings` permission the rest of Settings uses: debug mode
+        // puts stack traces, env vars and DB credentials on the error page.
+        Gate::define('manageEnvSettings', fn ($user = null) => (bool) $user?->hasRole('super admin'));
+
         // Named rate limiter backing the "api" middleware group (routes/api.php).
         // Individual routes layer their own tighter throttle on top of this.
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by(

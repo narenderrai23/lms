@@ -131,9 +131,8 @@
         });
 
         // Turn <a data-method="DELETE|PUT|PATCH"> links into real (method-spoofed)
-        // POST form submissions. The app-backend.js bundle that used to do this
-        // (resources/js/laravel.js) is not loaded on backend pages, so without
-        // this the Delete/Restore links just GET the URL and silently do nothing.
+        // POST form submissions. Without this the Delete/Restore links would just
+        // GET the URL and silently do nothing.
         // Delegated on document so links rendered later (datatables) also work.
         document.addEventListener('click', function (e) {
             var link = e.target.closest('a[data-method]');

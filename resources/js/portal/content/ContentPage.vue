@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
 import OutlineList from './OutlineList.vue';
 
 const props = defineProps({
@@ -17,6 +17,44 @@ const state = ref(props.initial);
 const breadcrumbOpen = ref(false); // mobile breadcrumb collapse
 const outlineOpen = ref(false);    // mobile outline offcanvas
 const loading = ref(false);
+// Lesson id being fetched — the outline fills that row while we wait.
+const pendingId = ref(null);
+
+// ── Top navigation progress bar ───────────────────────────────────────────
+// Ramp #lms-nav-bar to 85% while a lesson fetch is in flight, then snap it to
+// 100% and fade out. The element lives in the layout, outside this island —
+// hence the direct DOM access — and its CSS contract is .is-loading/.is-done.
+const navBarTimer = ref(null);
+
+watch(loading, (busy) => {
+    const bar = document.getElementById('lms-nav-bar');
+    if (!bar) return;
+
+    clearTimeout(navBarTimer.value);
+
+    if (busy) {
+        bar.classList.remove('is-done');
+        bar.style.width = '0%';
+        // Let the browser paint width:0 before animating, or the transition has
+        // nothing to move from and the bar jumps straight to 85%. Re-check
+        // `loading` inside: a cached lesson can arrive before this fires, and
+        // starting the ramp after the finish handler would strand the bar.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (!loading.value) return;
+            bar.classList.add('is-loading');
+            bar.style.width = '85%';
+        }));
+        return;
+    }
+
+    bar.classList.remove('is-loading');
+    bar.classList.add('is-done');
+    // Reset once the fade-out finishes so the next lesson starts clean.
+    navBarTimer.value = setTimeout(() => {
+        bar.classList.remove('is-done');
+        bar.style.width = '0%';
+    }, 600);
+});
 
 const current = computed(() => state.value.current);
 const modules = computed(() => state.value.outline);
@@ -64,7 +102,7 @@ function remountViewers() {
 }
 
 // While a PDF's page images are still being generated server-side, poll the
-// lesson data endpoint until it flips to ready (mirrors the old wire:poll).
+// lesson data endpoint until it flips to ready.
 function schedulePdfPoll() {
     if (pdfTimer) { clearTimeout(pdfTimer); pdfTimer = null; }
     const v = state.value.viewer;
@@ -98,11 +136,7 @@ function load(dataUrl, push, pageUrl) {
                 window.history.pushState({ dataUrl }, '', payload.current.pageUrl);
             }
             outlineOpen.value = false;
-            // Keep the active lesson visible in the (re-rendered) outline.
-            nextTick(() => {
-                const active = document.querySelector('.lms-content-nav .lms-nav-lesson.is-active');
-                if (active) { active.scrollIntoView({ block: 'nearest' }); }
-            });
+            // OutlineList watches `modules` and re-centres its own active row.
         })
         .catch((e) => {
             // A gate change (locked/unreleased) or network error: fall back to a
@@ -110,17 +144,31 @@ function load(dataUrl, push, pageUrl) {
             console.warn('[content-vue] lesson load failed, falling back to full navigation', e);
             window.location.href = pageUrl || current.value.pageUrl;
         })
-        .finally(() => { loading.value = false; });
+        .finally(() => { loading.value = false; pendingId.value = null; });
 }
 
 function select(lesson) {
     if (lesson.isCurrent) { outlineOpen.value = false; return; }
+    pendingId.value = lesson.id;
     load(lesson.dataUrl, true, lesson.pageUrl);
+}
+
+/** Match a history entry back to its outline row, so Back/Forward fills too. */
+function lessonIdForDataUrl(dataUrl) {
+    for (const m of modules.value || []) {
+        for (const c of m.lessons || []) {
+            if (c.dataUrl === dataUrl) { return c.id; }
+        }
+    }
+    return null;
 }
 
 function onPopState(e) {
     const dataUrl = e.state && e.state.dataUrl;
-    if (dataUrl) { load(dataUrl, false); }
+    if (dataUrl) {
+        pendingId.value = lessonIdForDataUrl(dataUrl);
+        load(dataUrl, false);
+    }
     else { window.location.reload(); }
 }
 window.addEventListener('popstate', onPopState);
@@ -141,6 +189,15 @@ onBeforeUnmount(() => {
     desktopMq.removeEventListener('change', onViewportChange);
     window.removeEventListener('popstate', onPopState);
     if (pdfTimer) { clearTimeout(pdfTimer); }
+
+    // Never leave the nav bar mid-animation: it lives in the layout and would
+    // otherwise stay frozen at 85% after this island goes away.
+    clearTimeout(navBarTimer.value);
+    const bar = document.getElementById('lms-nav-bar');
+    if (bar) {
+        bar.classList.remove('is-loading', 'is-done');
+        bar.style.width = '0%';
+    }
 });
 </script>
 
@@ -172,7 +229,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Layout: main viewer + outline aside -->
-        <div class="lms-content-layout" :style="{ opacity: loading ? 0.6 : 1, transition: 'opacity .15s' }">
+        <div class="lms-content-layout" :class="{ 'is-loading': loading }">
             <div class="lms-content-main animate-fade-in">
                 <div class="lms-card" style="overflow:hidden;">
                     <!-- .protected-viewer — same DOM the shared orchestrator expects; it
@@ -208,12 +265,22 @@ onBeforeUnmount(() => {
                             <!-- pdf flipbook -->
                             <template v-else-if="viewer.pdf">
                                 <div v-if="viewer.pdf.state === 'ready'" class="dflip-wrap">
-                                    <div class="dflip-loader" id="df-loader"><div class="df-loader-ring"></div><span id="df-loader-text">Loading document…</span></div>
+                                    <!-- Progress is driven imperatively by lms-content-viewer.js as the
+                                         page images arrive (see preloadFlipPages) — hence the ids. -->
+                                    <div class="dflip-loader" id="df-loader" role="progressbar" aria-live="polite">
+                                        <div class="df-loader-ring"></div>
+                                        <span id="df-loader-text">Loading document…</span>
+                                        <div class="df-loader-track"><div class="df-loader-fill" id="df-loader-bar"></div></div>
+                                    </div>
                                     <div id="df_book" class="df-book"></div>
                                     <div class="js-pdf-pages" hidden>{{ pdfPagesJson }}</div>
                                 </div>
                                 <iframe v-else-if="viewer.pdf.state === 'failed'" :src="viewer.pdf.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
-                                <div v-else class="flipbook-preparing text-light"><div class="spinner-border mb-3" role="status" aria-hidden="true"></div><div>Preparing document…</div><small class="text-muted">This page will refresh automatically.</small></div>
+                                <div v-else class="flipbook-preparing text-light">
+                                    <div class="df-loader-ring" role="status" aria-hidden="true"></div>
+                                    <div>Preparing document…</div>
+                                    <small class="text-slate-400">This page will refresh automatically.</small>
+                                </div>
                             </template>
                             <!-- mindmap (interactive markmap / image panzoom / pdf iframe) -->
                             <template v-else-if="viewer.mindmap">
@@ -281,9 +348,9 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Course FAQ — every released FAQ lesson in the course, surfaced
-                     on every page (same as the Livewire course.faq-card). Typed
-                     answers expand inline; uploaded answers link out to their
-                     lesson. Reuses the .lms-faqs-card / .lms-faq styles. -->
+                     on every page. Typed answers expand inline; uploaded answers
+                     link out to their lesson. Styled by the .lms-faqs-card /
+                     .lms-faq rules in the portal layout. -->
                 <div v-if="faqs.length" class="lms-card lms-faqs-card">
                     <div class="lms-faqs-head">
                         <i class="ti ti-help-circle"></i>
@@ -310,7 +377,7 @@ onBeforeUnmount(() => {
             </div>
 
             <aside class="lms-content-nav animate-fade-up" style="animation-delay:120ms">
-                <OutlineList :modules="modules" @select="select" />
+                <OutlineList :modules="modules" :pending-id="pendingId" @select="select" />
             </aside>
         </div>
 
@@ -328,10 +395,12 @@ onBeforeUnmount(() => {
                 </div>
                 <!-- Do NOT reuse the .lms-content-nav class here: the mobile
                      media query hides it (display:none !important), which would
-                     blank out the drawer's outline. The .lms-nav-* item styles
-                     are standalone and don't need that ancestor. -->
+                     blank out the drawer's outline. OutlineList styles itself
+                     and needs no ancestor class. This wrapper does need to stay
+                     scrollable, though — it is what OutlineList scrolls to keep
+                     the active lesson in view. -->
                 <div class="flex-1 overflow-y-auto">
-                    <OutlineList :modules="modules" @select="select" />
+                    <OutlineList :modules="modules" :pending-id="pendingId" @select="select" />
                 </div>
             </div>
         </transition>
