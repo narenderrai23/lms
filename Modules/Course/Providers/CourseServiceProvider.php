@@ -4,10 +4,6 @@ namespace Modules\Course\Providers;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
-use Livewire\Livewire;
-use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\FaqManager;
-use Modules\Course\Livewire\QuestionsManager;
 use Symfony\Component\Finder\Finder;
 
 class CourseServiceProvider extends ServiceProvider
@@ -32,16 +28,6 @@ class CourseServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->loadRoutesFrom(base_path('Modules/Course/routes/web.php'));
         $this->loadMigrationsFrom(base_path('Modules/Course/database/migrations'));
-
-        // Module-scoped Livewire components live under Modules\Course\Livewire and
-        // aren't auto-discovered (discovery only scans App\Livewire), so register
-        // them explicitly.
-        // Full-page Livewire question-bank manager (per Assessment Test).
-        Livewire::component('course.questions-manager', QuestionsManager::class);
-        // Full-page Livewire FAQ manager (per module).
-        Livewire::component('course.faq-manager', FaqManager::class);
-        // Full-page admin manager for Assessment Test retakes (all courses).
-        Livewire::component('course.admin-retakes-manager', AdminRetakesManager::class);
 
         // register commands
         $this->registerCommands('\Modules\Course\Console\Commands');

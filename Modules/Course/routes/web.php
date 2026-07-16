@@ -12,7 +12,10 @@ use Modules\Course\Http\Controllers\Backend\CourseFaqController;
 use Modules\Course\Http\Controllers\Backend\CourseModulesController;
 use Modules\Course\Http\Controllers\Backend\CourseReelsController;
 use Modules\Course\Http\Controllers\Backend\CoursesController as BackendCoursesController;
+use Modules\Course\Http\Controllers\Backend\ModuleFaqManagerController;
 use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
+use Modules\Course\Http\Controllers\Backend\QuizQuestionsController;
+use Modules\Course\Http\Controllers\Backend\QuizRetakesController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
 use Modules\Course\Http\Controllers\Backend\CourseCompletionReportController;
 use Modules\Course\Http\Controllers\Portal\CourseCompletionReportController as StudentCompletionReportController;
@@ -22,9 +25,6 @@ use Modules\Course\Http\Controllers\Portal\CourseContentVueController;
 use Modules\Course\Http\Controllers\Portal\CoursesController;
 use Modules\Course\Http\Controllers\Portal\SearchController;
 use Modules\Course\Http\Controllers\Portal\VideoProgressController;
-use Modules\Course\Livewire\AdminRetakesManager;
-use Modules\Course\Livewire\FaqManager;
-use Modules\Course\Livewire\QuestionsManager;
 
 // ── Student-facing course portal ──────────────────────────────────────
 Route::prefix('student/portal')->name('student.portal.')->middleware(['web', 'auth.guard:student'])->group(function () {
@@ -329,23 +329,49 @@ Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_back
     Route::get('courses/{course}', [BackendCoursesController::class, 'show'])
         ->middleware('can:edit_courses')->whereNumber('course')->name('courses.show');
 
-    // Full-page Livewire question-bank manager (replaces the controller page).
-    // Registered here (not the namespaced backend group) so the component class
-    // route action isn't prefixed with the controller namespace.
-    Route::get('courses/{course}/quizzes/{quiz}/questions', QuestionsManager::class)
-        ->middleware('can:edit_courses')->whereNumber(['course', 'quiz'])
-        ->name('courses.quizzes.questions.index');
+    // Question-bank manager (Vue island + REST). Every lookup is scoped to the
+    // course/quiz in the URL, so a tampered id 404s instead of reaching another
+    // course's bank.
+    Route::middleware('can:edit_courses')->whereNumber(['course', 'quiz', 'question'])->group(function () {
+        $q = 'courses/{course}/quizzes/{quiz}/questions';
 
-    // Full-page Livewire FAQ manager (per module) — reached from each module's
-    // "Course FAQ" bar on the Modules & Content tab. Same class-route reasoning
-    // as the question-bank manager above.
-    Route::get('courses/{course}/modules/{module}/faq', FaqManager::class)
-        ->middleware('can:edit_courses')->whereNumber(['course', 'module'])
-        ->name('courses.modules.faq.index');
+        Route::get($q, [QuizQuestionsController::class, 'index'])->name('courses.quizzes.questions.index');
+        Route::get("{$q}/data", [QuizQuestionsController::class, 'data'])->name('courses.quizzes.questions.data');
+        Route::post($q, [QuizQuestionsController::class, 'store'])->name('courses.quizzes.questions.store');
+        // Declared before {question} so neither is swallowed by the wildcard.
+        Route::post("{$q}/import", [QuizQuestionsController::class, 'import'])->name('courses.quizzes.questions.import');
+        Route::post("{$q}/retranslate-all", [QuizQuestionsController::class, 'retranslateAll'])->name('courses.quizzes.questions.retranslate-all');
+        Route::put("{$q}/{question}", [QuizQuestionsController::class, 'update'])->name('courses.quizzes.questions.update');
+        Route::delete("{$q}/{question}", [QuizQuestionsController::class, 'destroy'])->name('courses.quizzes.questions.destroy');
+        Route::post("{$q}/{question}/retranslate", [QuizQuestionsController::class, 'retranslate'])->name('courses.quizzes.questions.retranslate');
+        Route::put("{$q}/{question}/translations/{locale}", [QuizQuestionsController::class, 'saveTranslation'])->name('courses.quizzes.questions.translation');
+    });
+
+    // Per-module Course FAQ manager (Vue island + REST) — reached from each
+    // module's "Course FAQ" bar on the Modules & Content tab. Every lookup is
+    // scoped to the course/module in the URL, so a tampered id 404s.
+    Route::middleware('can:edit_courses')->whereNumber(['course', 'module', 'faq'])->group(function () {
+        $f = 'courses/{course}/modules/{module}/faq';
+
+        Route::get($f, [ModuleFaqManagerController::class, 'index'])->name('courses.modules.faq.index');
+        Route::get("{$f}/data", [ModuleFaqManagerController::class, 'data'])->name('courses.modules.faq.data');
+        Route::post($f, [ModuleFaqManagerController::class, 'store'])->name('courses.modules.faq.store');
+        // Declared before {faq} so it is not swallowed by the wildcard.
+        Route::post("{$f}/import", [ModuleFaqManagerController::class, 'import'])->name('courses.modules.faq.import');
+        Route::put("{$f}/{faq}", [ModuleFaqManagerController::class, 'update'])->name('courses.modules.faq.update');
+        Route::delete("{$f}/{faq}", [ModuleFaqManagerController::class, 'destroy'])->name('courses.modules.faq.destroy');
+    });
 
     // Admin-wide Assessment Test retakes manager (all courses): list / grant /
     // revoke. Viewing needs view_courses; the grant / revoke actions re-check
-    // edit_courses inside the component.
-    Route::get('quiz-retakes', AdminRetakesManager::class)
-        ->middleware('can:view_courses')->name('quiz-retakes.index');
+    // edit_courses in the controller, so a read-only admin can look but not touch.
+    Route::middleware('can:view_courses')->group(function () {
+        Route::get('quiz-retakes', [QuizRetakesController::class, 'index'])->name('quiz-retakes.index');
+        Route::get('quiz-retakes/rows', [QuizRetakesController::class, 'rows'])->name('quiz-retakes.rows');
+        Route::get('quiz-retakes/students/{student}', [QuizRetakesController::class, 'managed'])
+            ->whereNumber('student')->name('quiz-retakes.managed');
+        Route::post('quiz-retakes/grant', [QuizRetakesController::class, 'grant'])->name('quiz-retakes.grant');
+        Route::delete('quiz-retakes/grants/{grant}', [QuizRetakesController::class, 'revoke'])
+            ->whereNumber('grant')->name('quiz-retakes.revoke');
+    });
 });

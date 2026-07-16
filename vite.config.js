@@ -26,6 +26,18 @@ export default defineConfig({
 
                 // Admin — "Enroll a student" form Vue island (SFC build).
                 'resources/js/backend/enrollment-form/main.js',
+
+                // Admin — "Assessment Test retakes" Vue island (SFC build).
+                'resources/js/backend/quiz-retakes/main.js',
+
+                // Admin — quiz "question bank" Vue island (SFC build).
+                'resources/js/backend/quiz-questions/main.js',
+
+                // Admin — per-module "Course FAQ" Vue island (SFC build).
+                'resources/js/backend/module-faq/main.js',
+
+                // Admin — Backup manager Vue island (migrated from Livewire).
+                'resources/js/backend/backup/main.js',
             ],
             refresh: [
                 'app/View/Components/**',

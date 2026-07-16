@@ -18,9 +18,9 @@ use Throwable;
  *
  * The admin backup page used to call Artisan::call('backup:run') synchronously,
  * which blocks the HTTP request and times out once the database + media grow.
- * This job moves it onto the (Redis) queue; the BackupManager Livewire component
- * dispatches it and polls the RUNNING_KEY / RESULT_KEY cache flags below to show
- * progress and the outcome.
+ * This job moves it onto the (Redis) queue; BackupController dispatches it and the
+ * BackupManager Vue island polls the RUNNING_KEY / RESULT_KEY cache flags below
+ * (via BackupController@status) to show progress and the outcome.
  *
  * ShouldBeUnique keeps two concurrent runs from stacking if the button is
  * double-clicked or a second admin triggers one while the first is mid-flight.

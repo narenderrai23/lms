@@ -66,8 +66,6 @@
     </style>
 
     @stack('after-styles')
-
-    @livewireStyles
 </head>
 
 <body>
@@ -162,10 +160,6 @@
         });
     </script>
 
-    @livewireScripts
-
-    {{-- Global loading bar for any Livewire request (actions, wire:model, navigate). --}}
-    @include('partials.livewire-loader')
 
 </body>
 </html>

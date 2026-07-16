@@ -1,77 +1,117 @@
 {
-  "_api-BEfTwosZ.js": {
-    "file": "assets/api-BEfTwosZ.js",
+  "_api-DObzkyIb.js": {
+    "file": "assets/api-DObzkyIb.js",
     "name": "api"
   },
-  "_runtime-dom.esm-bundler-DpHWaZFa.js": {
-    "file": "assets/runtime-dom.esm-bundler-DpHWaZFa.js",
+  "_runtime-dom.esm-bundler-CAYoDOb8.js": {
+    "file": "assets/runtime-dom.esm-bundler-CAYoDOb8.js",
     "name": "runtime-dom.esm-bundler"
   },
-  "_useChunkedUpload-BdNq4yIU.js": {
-    "file": "assets/useChunkedUpload-BdNq4yIU.js",
+  "_useChunkedUpload-XkDjnNA4.js": {
+    "file": "assets/useChunkedUpload-XkDjnNA4.js",
     "name": "useChunkedUpload",
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js"
+    ]
+  },
+  "resources/js/backend/backup/main.js": {
+    "file": "assets/main-CAJqbzN2.js",
+    "name": "main",
+    "src": "resources/js/backend/backup/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js"
     ]
   },
   "resources/js/backend/course-assessments/main.js": {
-    "file": "assets/main-CpLSwxRn.js",
+    "file": "assets/main-ByAy8uIj.js",
     "name": "main",
     "src": "resources/js/backend/course-assessments/main.js",
     "isEntry": true,
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js",
-      "_api-BEfTwosZ.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js"
     ]
   },
   "resources/js/backend/course-enrollments/main.js": {
-    "file": "assets/main-DePlocH5.js",
+    "file": "assets/main-DIp91Irf.js",
     "name": "main",
     "src": "resources/js/backend/course-enrollments/main.js",
     "isEntry": true,
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js",
-      "_api-BEfTwosZ.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js"
     ]
   },
   "resources/js/backend/course-modules/main.js": {
-    "file": "assets/main-C_2b3zAb.js",
+    "file": "assets/main-OPX0Lckl.js",
     "name": "main",
     "src": "resources/js/backend/course-modules/main.js",
     "isEntry": true,
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js",
-      "_api-BEfTwosZ.js",
-      "_useChunkedUpload-BdNq4yIU.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js",
+      "_useChunkedUpload-XkDjnNA4.js"
     ]
   },
   "resources/js/backend/course-reels/main.js": {
-    "file": "assets/main-DKnKT5vF.js",
+    "file": "assets/main-oBmeBIYr.js",
     "name": "main",
     "src": "resources/js/backend/course-reels/main.js",
     "isEntry": true,
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js",
-      "_api-BEfTwosZ.js",
-      "_useChunkedUpload-BdNq4yIU.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js",
+      "_useChunkedUpload-XkDjnNA4.js"
     ]
   },
   "resources/js/backend/enrollment-form/main.js": {
-    "file": "assets/main-2h18giqU.js",
+    "file": "assets/main-D1zGhzFo.js",
     "name": "main",
     "src": "resources/js/backend/enrollment-form/main.js",
     "isEntry": true,
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js"
+    ]
+  },
+  "resources/js/backend/module-faq/main.js": {
+    "file": "assets/main-B3qLHHEP.js",
+    "name": "main",
+    "src": "resources/js/backend/module-faq/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js"
+    ]
+  },
+  "resources/js/backend/quiz-questions/main.js": {
+    "file": "assets/main-B0geyC7p.js",
+    "name": "main",
+    "src": "resources/js/backend/quiz-questions/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js"
+    ]
+  },
+  "resources/js/backend/quiz-retakes/main.js": {
+    "file": "assets/main-BUR7FvRu.js",
+    "name": "main",
+    "src": "resources/js/backend/quiz-retakes/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-CAYoDOb8.js",
+      "_api-DObzkyIb.js"
     ]
   },
   "resources/js/portal/content/main.js": {
-    "file": "assets/main-D163FPHX.js",
+    "file": "assets/main-BcIrhFY4.js",
     "name": "main",
     "src": "resources/js/portal/content/main.js",
     "isEntry": true,
     "imports": [
-      "_runtime-dom.esm-bundler-DpHWaZFa.js"
+      "_runtime-dom.esm-bundler-CAYoDOb8.js"
     ],
     "css": [
       "assets/main-CDGVJU9F.css"

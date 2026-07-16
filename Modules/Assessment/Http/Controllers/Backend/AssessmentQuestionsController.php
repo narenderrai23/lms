@@ -9,16 +9,15 @@ use Modules\Assessment\Exports\QuestionsSheetExport;
 use Modules\Assessment\Models\AssessmentQuestion;
 use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Assessment\Services\AssessmentQuestionImporter;
-use Modules\Course\Livewire\QuestionsManager;
 use Modules\Course\Models\Course;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Admin: file-download endpoints for a quiz's question bank (Excel template +
  * export). Adding/editing/deleting/importing questions and reviewing the
- * per-language translations are handled by the full-page Livewire component
- * {@see QuestionsManager}; the import parsing itself
- * lives in {@see AssessmentQuestionImporter}.
+ * per-language translations are handled by the question-bank Vue island
+ * {@see \Modules\Course\Http\Controllers\Backend\QuizQuestionsController}; the
+ * import parsing itself lives in {@see AssessmentQuestionImporter}.
  */
 class AssessmentQuestionsController extends Controller
 {

@@ -2,185 +2,188 @@
 
 namespace Modules\Backup\Controllers;
 
-use App\Authorizable;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
-use Exception;
-use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Laracasts\Flash\Flash;
+use Modules\Backup\Jobs\RunBackupJob;
 
 class BackupController extends Controller
 {
-    use Authorizable;
-
-    public $module_title;
-
-    public $module_name;
-
-    public $module_path;
-
-    public $module_icon;
-
-    public $module_model;
-
-    public function __construct()
-    {
-        // Page Title
-        $this->module_title = 'Backup';
-
-        // module name
-        $this->module_name = 'backups';
-
-        // directory path of the module
-        $this->module_path = 'backups';
-
-        // module icon
-        $this->module_icon = 'ti ti-archive';
-    }
+    // ── Page ─────────────────────────────────────────────────────────────────
 
     /**
-     * Display a listing of the resource.
+     * Render the backup manager page (Vue island host).
      *
-     * @return View
+     * Passes the initial payload as a JSON blob embedded in the Blade view;
+     * the Vue component reads it on mount and polls /api endpoints for updates.
      */
     public function index()
     {
-        $module_title = $this->module_title;
-        $module_name = $this->module_name;
-        $module_path = $this->module_path;
-        $module_icon = $this->module_icon;
-        $module_name_singular = Str::singular($module_name);
+        Gate::authorize('view_backups');
 
-        $module_action = 'List';
+        $initial = [
+            'backups'    => $this->backupList(),
+            'running'    => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
+            'lastResult' => Cache::get(RunBackupJob::RESULT_KEY),
+            'canCreate'  => auth()->user()?->can('add_backups') ?? false,
+            'canDelete'  => auth()->user()?->can('delete_backups') ?? false,
+            'demoMode'   => demo_mode(),
+            'urls'       => [
+                'status'   => route('backend.backups.status'),
+                'store'    => route('backend.backups.store'),
+                'destroy'  => route('backend.backups.destroy', '__FILE__'),
+                'download' => route('backend.backups.download', '__FILE__'),
+            ],
+            'labels' => [
+                'title'           => __('Backup'),
+                'create'          => __('Create Backup'),
+                'queuing'         => __('Queuing…'),
+                'file'            => __('File'),
+                'size'            => __('Size'),
+                'date'            => __('Date'),
+                'age'             => __('Age'),
+                'action'          => __('Action'),
+                'download'        => __('Download'),
+                'delete'          => __('Delete'),
+                'no_backups'      => __('No backup has been created yet!'),
+                'confirm_delete'  => __('Delete this backup file?'),
+                'in_progress'     => __('Backup in progress… this page updates automatically when it finishes.'),
+                'demo_disabled'   => __('Backup creation is disabled in demo mode.'),
+            ],
+        ];
 
-        $disk = Storage::disk('local');
+        logUserAccess('Backup List');
 
-        $files = $disk->files(config('backup.backup.name'));
+        return view('backup::backup-manager', compact('initial'));
+    }
 
-        $$module_name = [];
+    // ── JSON API (consumed by the Vue island) ────────────────────────────────
 
-        // make an array of backup files, with their filesize and creation date
-        foreach ($files as $k => $f) {
-            // only take the zip files into account
-            if (substr($f, -4) === '.zip' && $disk->exists($f)) {
-                $$module_name[] = [
-                    'file_path' => $f,
-                    'file_name' => str_replace(config('backup.backup.name').'/', '', $f),
-                    'file_size_byte' => $disk->size($f),
-                    'file_size' => humanFilesize($disk->size($f)),
-                    'last_modified_timestamp' => $disk->lastModified($f),
-                    'date_created' => Carbon::createFromTimestamp($disk->lastModified($f))->isoFormat('llll'),
-                    'date_ago' => Carbon::createFromTimestamp($disk->lastModified($f))->diffForHumans(Carbon::now()),
-                ];
-            }
-        }
+    /**
+     * GET /admin/backups/status
+     * Returns current running flag, last result, and fresh backup list.
+     * Polled every 5 s while a backup is in flight.
+     */
+    public function status(): JsonResponse
+    {
+        Gate::authorize('view_backups');
 
-        // reverse the backups, so the newest one would be on top
-        $$module_name = array_reverse($$module_name);
-
-        logUserAccess($module_title.' '.$module_action);
-
-        return view(
-            'backup::backups',
-            compact('module_title', 'module_name', "{$module_name}", 'module_path', 'module_icon', 'module_action', 'module_name_singular')
-        );
+        return response()->json([
+            'running'    => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
+            'lastResult' => Cache::get(RunBackupJob::RESULT_KEY),
+            'backups'    => $this->backupList(),
+        ]);
     }
 
     /**
-     * Creates a new backup for the module.
-     *
-     * @param  Request  $request
-     * @return Response
+     * POST /admin/backups
+     * Queue a new backup job.
      */
-    public function create()
+    public function store(Request $request): JsonResponse
     {
-        $module_title = $this->module_title;
-        $module_name = $this->module_name;
-        $module_path = $this->module_path;
-        $module_icon = $this->module_icon;
-        $module_model = $this->module_model;
-        $module_name_singular = Str::singular($module_name);
-
-        $module_action = 'Create';
+        Gate::authorize('add_backups');
 
         if (demo_mode()) {
-            flash('Backup Creation Skipped on Demo Mode!')->warning()->important();
-
-            logUserAccess($module_title.' '.$module_action);
-
-            return redirect()->route("backend.{$module_path}.index");
+            return response()->json([
+                'error' => __('Backup creation is disabled in demo mode.'),
+            ], 403);
         }
 
-        try {
-            // start the backup process
-            Artisan::call('backup:run');
-            $output = Artisan::output();
-
-            // Log the results
-            Log::info("Backpack\BackupManager -- new backup started from admin interface \r\n".$output);
-
-            logUserAccess($module_title.' '.$module_action);
-
-            // return the results as a response to the ajax call
-            flash('New backup created')->success()->important();
-
-            return redirect()->back();
-        } catch (Exception $e) {
-            Flash::error($e->getMessage());
-
-            return redirect()->back();
+        if (Cache::get(RunBackupJob::RUNNING_KEY)) {
+            return response()->json([
+                'notice' => __('A backup is already in progress.'),
+            ]);
         }
+
+        // Flag as running immediately — the worker may not pick up the job for a
+        // few seconds, but the UI should start spinning right away.
+        Cache::put(RunBackupJob::RUNNING_KEY, true, now()->addMinutes(35));
+        Cache::forget(RunBackupJob::RESULT_KEY);
+
+        RunBackupJob::dispatch();
+
+        logUserAccess('Backup Create (queued)');
+
+        return response()->json([
+            'notice' => __('Backup queued. It will appear in the list once it finishes.'),
+        ]);
     }
 
     /**
-     * Downloads a backup zip file.
-     *
-     * TODO: make it work no matter the flysystem driver (S3 Bucket, etc).
+     * DELETE /admin/backups/{file_name}
+     * Delete a backup zip.
      */
-    public function download($file_name)
+    public function destroy(string $file_name): JsonResponse
     {
+        Gate::authorize('delete_backups');
+
+        // Guard against path traversal.
+        if ($file_name !== basename($file_name)) {
+            return response()->json(['error' => __('Invalid file name.')], 422);
+        }
+
+        $disk = Storage::disk('local');
+        $file = config('backup.backup.name').'/'.$file_name;
+
+        if (! $disk->exists($file)) {
+            return response()->json(['error' => __("The backup file doesn't exist.")], 404);
+        }
+
+        $disk->delete($file);
+        logUserAccess('Backup Delete | '.$file_name);
+
+        return response()->json([
+            'notice'  => __(':file deleted successfully.', ['file' => $file_name]),
+            'backups' => $this->backupList(),
+        ]);
+    }
+
+    /**
+     * GET /admin/backups/download/{file_name}
+     * Stream the zip to the browser (unchanged from before).
+     */
+    public function download(string $file_name)
+    {
+        Gate::authorize('view_backups');
+
         $disk = Storage::disk('local');
         $file = config('backup.backup.name').'/'.$file_name;
 
         if ($disk->exists($file)) {
-            logUserAccess(__METHOD__.' | Downloaded backup file: '.$file_name);
+            logUserAccess('Backup Download | '.$file_name);
 
-            return Storage::download($file);
+            return Storage::disk('local')->download($file);
         }
 
-        logUserAccess(__METHOD__.' | Failed to download backup file: '.$file_name);
-
+        logUserAccess('Backup Download (not found) | '.$file_name);
         abort(404, "The backup file doesn't exist.");
     }
 
-    /**
-     * Deletes a backup file.
-     */
-    public function delete($file_name)
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /** Build the backup-file list array (newest first). */
+    private function backupList(): array
     {
-        $disk = Storage::disk('local');
-        $file = config('backup.backup.name').'/'.$file_name;
+        $disk  = Storage::disk('local');
+        $items = [];
 
-        if ($disk->exists($file)) {
-            logUserAccess(__METHOD__.' | Deleting backup file: '.$file_name);
+        foreach ($disk->files(config('backup.backup.name')) as $f) {
+            if (substr($f, -4) !== '.zip' || ! $disk->exists($f)) {
+                continue;
+            }
 
-            $disk->delete($file);
-
-            flash("`{$file_name}` deleted successfully.")->success()->important();
-
-            logUserAccess(__METHOD__.' | Deleted backup file: '.$file_name);
-
-            return redirect()->back();
+            $items[] = [
+                'file_name'    => str_replace(config('backup.backup.name').'/', '', $f),
+                'file_size'    => humanFilesize($disk->size($f)),
+                'date_created' => Carbon::createFromTimestamp($disk->lastModified($f))->isoFormat('llll'),
+                'date_ago'     => Carbon::createFromTimestamp($disk->lastModified($f))->diffForHumans(Carbon::now()),
+            ];
         }
 
-        logUserAccess(__METHOD__.' | Failed to delete backup file: '.$file_name);
-
-        abort(404, "The backup file doesn't exist.");
+        return array_reverse($items);
     }
 }

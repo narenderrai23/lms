@@ -61,8 +61,20 @@
     </style>
     <noscript><style>.animate-fade-up,.animate-scale-in,.animate-fade-in{opacity:1!important;}</style></noscript>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    {{-- Tailwind CSS CDN.
+
+         The <script> MUST stay AFTER the stylesheet below. The browser build
+         attaches a MutationObserver (characterData + childList) to every
+         style[type="text/tailwindcss"] and rebuilds on each mutation. The HTML
+         parser appends this block's text in network-sized chunks, so a script
+         placed ABOVE it starts observing while the CSS is still arriving,
+         compiles a half-delivered stylesheet, and throws:
+
+             CssSyntaxError: Missing closing } at <last rule in this block>
+
+         A classic (non-defer) script only executes once everything before it is
+         fully parsed, so putting it here guarantees the block is complete on the
+         first read. Do not add defer/async and do not move it up. --}}
     <style type="text/tailwindcss">
         @theme {
             /* Brand palette derived from primary #362F75 / secondary #E75524 */
@@ -176,6 +188,8 @@
             }
         }
     </style>
+    {{-- Loaded here, after the block above — see the note on that <style>. --}}
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
     @stack('after-styles')
 

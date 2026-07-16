@@ -2,28 +2,25 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Backup\Controllers\BackupController;
-use Modules\Backup\Livewire\BackupManager;
 
 /*
 |--------------------------------------------------------------------------
 | Backup Module Routes
 |--------------------------------------------------------------------------
-|
-| These routes handle the backup management functionality.
-| All routes are prefixed with 'admin/backups' and require authentication.
-|
 */
 
 Route::middleware(['web', 'auth'])->prefix('admin')->name('backend.')->group(function () {
-    /*
-     *  Backup Routes
-     *
-     * ---------------------------------------------------------------------
-     */
+
     $module_name = 'backups';
-    // Full-page Livewire manager: lists backups and queues new ones via RunBackupJob
-    // (replaces the synchronous BackupController@index / @create).
-    Route::get("{$module_name}", BackupManager::class)->name("{$module_name}.index");
+
+    // Vue island host page
+    Route::get($module_name, [BackupController::class, 'index'])->name("{$module_name}.index");
+
+    // JSON API endpoints consumed by the Vue island
+    Route::get("{$module_name}/status",              [BackupController::class, 'status'])->name("{$module_name}.status");
+    Route::post($module_name,                        [BackupController::class, 'store'])->name("{$module_name}.store");
+    Route::delete("{$module_name}/{file_name}",      [BackupController::class, 'destroy'])->name("{$module_name}.destroy");
+
+    // Binary download (unchanged — plain GET, returns a streamed file)
     Route::get("{$module_name}/download/{file_name}", [BackupController::class, 'download'])->name("{$module_name}.download");
-    Route::get("{$module_name}/delete/{file_name}", [BackupController::class, 'delete'])->name("{$module_name}.delete");
 });

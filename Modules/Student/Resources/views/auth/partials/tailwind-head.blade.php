@@ -11,9 +11,6 @@
 <link rel="shortcut icon" type="image/x-icon" href="{{ asset('img/favicon.png') }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('img/favicon.png') }}">
 
-{{-- Tailwind v4 browser build (same approach as the student portal layout) --}}
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
 {{-- Tabler icons + Inter font --}}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.35.0/tabler-icons.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,6 +24,14 @@
         --color-brand-dark: #0f4c81;
     }
 </style>
+
+{{-- Tailwind v4 browser build. MUST load AFTER the @theme block above: the
+     browser build observes style[type="text/tailwindcss"] and recompiles on
+     every mutation, so a script placed above the block can read it while the
+     HTML parser is still streaming it in and throw
+     "CssSyntaxError: Missing closing }". A classic script here only runs once
+     everything above is parsed. Same rule as the portal layout. --}}
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
     body { font-family: "Inter", ui-sans-serif, system-ui, sans-serif; }
 </style>

@@ -24,8 +24,13 @@
             <div class="w-100 overflow-hidden position-relative flex-wrap d-block vh-100">
                 <div class="row">
 
-                    {{-- ── Left decorative panel ── --}}
+                    {{-- ── Left brand panel ── --}}
                     <div class="col-lg-5 portal-panel position-relative d-lg-flex align-items-center justify-content-center d-none flex-wrap vh-100" style="background-image: url({{ asset('assets/img/bg.jpg') }}); background-size: cover; background-position: center;">
+                        {{-- Views that define a `panel-content` section render their
+                             brand copy here; the rest leave the panel decorative. --}}
+                        <div class="px-5 text-center">
+                            @yield('panel-content')
+                        </div>
                     </div>
 
                     {{-- ── Right form panel ── --}}

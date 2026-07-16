@@ -139,7 +139,6 @@ class RouteHealthCheckTest extends TestCase
                 str_starts_with($uri, 'api/') ||
                 str_starts_with($uri, '_') ||
                 str_starts_with($uri, 'sanctum/') ||
-                str_starts_with($uri, 'livewire/') ||
                 str_starts_with($uri, 'debugbar/') ||
                 str_starts_with($uri, 'filemanager/') || // POST-only routes
                 str_starts_with($uri, 'laravel-filemanager/') || // POST-only routes
