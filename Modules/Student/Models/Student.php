@@ -43,6 +43,26 @@ class Student extends Authenticatable
         'as' => 'Assamese',
     ];
 
+    /**
+     * Personal / education / contact details a student is expected to complete
+     * after signing up. The dashboard shows a "complete your profile" prompt
+     * while any of these is still blank. Keys are grouped by where the value
+     * lives: 'self' = a column on the students table, 'profile' = the 1:1
+     * student_profiles row (see {@see profile()}).
+     *
+     * @var array<string, array<int, string>>
+     */
+    public const REQUIRED_DETAIL_FIELDS = [
+        'self' => [
+            'mobile', 'gender', 'date_of_birth', 'address', 'preferred_language',
+            'school_qualification', 'school_board', 'school_year_of_passing',
+            'qualification', 'institution',
+        ],
+        'profile' => [
+            'alternate_mobile', 'personal_email', 'blood_group', 'permanent_address',
+        ],
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -195,6 +215,45 @@ class Student extends Authenticatable
     public function profile(): HasOne
     {
         return $this->hasOne(StudentProfile::class);
+    }
+
+    /**
+     * Required-detail field keys that are still blank for this student.
+     *
+     * An empty array means every expected detail is filled in. The dashboard
+     * uses this both to decide whether to show the completion prompt and to
+     * render only the fields that actually need filling. Profile-side keys are
+     * read through the 1:1 profile relation (missing row → all blank).
+     *
+     * @return array<int, string>
+     */
+    public function missingRequiredDetails(): array
+    {
+        $this->loadMissing('profile');
+
+        $missing = [];
+
+        foreach (self::REQUIRED_DETAIL_FIELDS['self'] as $field) {
+            if (blank($this->{$field})) {
+                $missing[] = $field;
+            }
+        }
+
+        foreach (self::REQUIRED_DETAIL_FIELDS['profile'] as $field) {
+            if (blank($this->profile?->{$field})) {
+                $missing[] = $field;
+            }
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Whether the student has filled in every required profile detail.
+     */
+    public function hasCompletedRequiredDetails(): bool
+    {
+        return $this->missingRequiredDetails() === [];
     }
 
     /**

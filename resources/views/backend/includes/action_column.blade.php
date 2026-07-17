@@ -49,13 +49,16 @@
     {{-- Passwordless "magic link" login. Opt-in per list by passing the target
          panel type, e.g. ->with('magicLinkType', 'student'). --}}
     @if (($magicLinkType ?? false) && auth()->user()?->can('generate_magic_link'))
-        {{-- One-click login: mints the signed link and opens it directly in a new
-             tab (admin stays logged in here). Opt-in with ->with('magicLinkDirect', true). --}}
+        {{-- One-click login: mints the one-time link and logs straight in — the
+             new tab lands on the user's dashboard, skipping the "Continue Sign
+             In" confirmation page (admin stays logged in here). Opt-in with
+             ->with('magicLinkDirect', true). --}}
         @if ($magicLinkDirect ?? false)
             <button
                 type="button"
                 class="btn btn-outline-success btn-sm m-1 magic-link-login-btn"
                 data-generate-url="{{ route('backend.magic-link.generate', ['type' => $magicLinkType, 'id' => $data->id]) }}"
+                data-login-url="{{ route('magic-link.complete', ['type' => $magicLinkType, 'id' => $data->id]) }}"
                 data-name="{{ $data->name ?? $data->email ?? $data->id }}"
                 title="{{ __('Login as this user') }}"
                 aria-label="{{ __('Login as this user') }}"

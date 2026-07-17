@@ -73,11 +73,18 @@ trait HandlesOtpLogin
             $this->sendOtpSms($user, $code);
         }
 
+        // Persist the OTP context for the whole verify step (not flash) so the
+        // verify page keeps rendering after a wrong-code submit redirects back
+        // to it; otherwise the missing session bounces the user to the request
+        // page and the "invalid code" error is lost with it.
+        $request->session()->put([
+            'otp_identifier' => $identifier,
+            'otp_method'     => $method,
+        ]);
+
         return redirect()->route($this->getOtpVerifyRouteName())
             ->with([
-                'otp_identifier' => $identifier,
-                'otp_method'     => $method,
-                'status'         => $method === 'sms'
+                'status' => $method === 'sms'
                     ? __('A one-time code has been sent to your mobile.')
                     : __('A one-time code has been sent to your email.'),
             ]);
@@ -170,6 +177,8 @@ trait HandlesOtpLogin
         }
 
         Cache::forget($this->getOtpCacheKey($identifier, $method));
+
+        $request->session()->forget(['otp_identifier', 'otp_method']);
 
         $user = $method === 'sms'
             ? $this->findUserByMobile($identifier)

@@ -109,54 +109,16 @@ class MagicLinkController extends Controller
     }
 
     /**
-     * Consume a signed magic link and log the visitor into the target guard.
+     * Consume a one-time magic link (POST) and sign the visitor into the target
+     * guard, overriding any account already signed in on that guard.
      *
-     * Reached only through the `signed` middleware, so the signature and expiry
-     * are already validated by the time we get here.
+     * Validated by the single-use token generate() stashed in the cache (plus
+     * the route's web CSRF check) — not the `signed` middleware, which only
+     * guards the GET confirmation page.
      */
-    // public function login(Request $request, string $type, int $id): RedirectResponse
-    // {
-    //     $panel = $this->panel($type);
-
-    //     // Single-use check: the token must still exist in the cache and match
-    //     // this link's target. A second click (or an expired token) fails here.
-    //     $token   = (string) $request->query('token');
-    //     $cached  = $token !== '' ? Cache::get(self::tokenKey($token)) : null;
-
-    //     if (! $cached || ($cached['type'] ?? null) !== $type || (int) ($cached['id'] ?? 0) !== $id) {
-    //         abort(403, __('This login link has already been used or has expired.'));
-    //     }
-
-    //     $user = $this->resolveUser($panel['guard'], $id);
-
-    //     // Block links for users that were removed or deactivated after the link
-    //     // was issued (mirrors the OTP login's active-only rule).
-    //     if ($user === null || (int) ($user->status ?? 1) !== 1) {
-    //         abort(403, __('This login link is no longer valid.'));
-    //     }
-
-    //     // Consume the token so the link cannot be replayed.
-    //     Cache::forget(self::tokenKey($token));
-
-    //     Auth::guard($panel['guard'])->login($user);
-
-    //     $request->session()->regenerate();
-
-    //     return redirect(app(PanelRedirector::class)->dashboardUrlForGuard($panel['guard']));
-    // }
-
     public function login(Request $request, string $type, int $id): RedirectResponse
     {
         $panel = $this->panel($type);
-
-        // If this guard already has an active session, skip token consumption
-        // entirely and send the user straight to their dashboard.
-        if (Auth::guard($panel['guard'])->check()) {
-            return redirect(
-                app(PanelRedirector::class)
-                    ->dashboardUrlForGuard($panel['guard'])
-            );
-        }
 
         $token = $request->input('token');
 
@@ -177,6 +139,10 @@ class MagicLinkController extends Controller
         // Consume token only now
         Cache::forget(self::tokenKey($token));
 
+        // Override any account already signed in on this guard: log the previous
+        // user out, then log the new one in — so an admin can switch straight
+        // from one "Login as this user" to another without logging out first.
+        Auth::guard($panel['guard'])->logout();
         Auth::guard($panel['guard'])->login($user);
 
         $request->session()->regenerate();

@@ -12,6 +12,9 @@ export default defineConfig({
                 // Student portal — Vue content viewer (SFC build).
                 'resources/js/portal/content/main.js',
 
+                // Student portal — "Complete your profile" prompt Vue island (SFC build).
+                'resources/js/portal/complete-profile/main.js',
+
                 // Admin course editor — "Modules & Content" Vue island (SFC build).
                 'resources/js/backend/course-modules/main.js',
 

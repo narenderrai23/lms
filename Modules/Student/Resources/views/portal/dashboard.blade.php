@@ -7,6 +7,11 @@
 
     $user = Auth::guard('student')->user();
 
+    // Required personal / education / contact details still blank — drives the
+    // "complete your profile" prompt included at the end of this page.
+    $user->loadMissing('profile');
+    $missingDetails = $user->missingRequiredDetails();
+
     $enrollments = \Modules\Course\Models\CourseEnrollment::with([
             'course.modules.contents',   // needed for content-view progress
             'moduleCompletions',         // avoid N+1 in progressPercent()
@@ -151,10 +156,14 @@
          style="background: radial-gradient(circle, rgba(124,58,237,.50), rgba(6,182,212,.45) 58%, transparent 72%);"></div>
 </div>
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+{{-- Mobile/tablet (< xl): a single flex column whose children are reordered
+     with order-* utilities. Desktop (xl): a 3-col grid with explicit line-based
+     placement, so the layout is byte-for-byte the same as before. --}}
+<div class="flex flex-col xl:grid xl:grid-cols-3 gap-6">
 
     {{-- ═══════════════════ MAIN COLUMN ═══════════════════ --}}
-    <div class="xl:col-span-2 space-y-6">
+    {{-- Desktop: cols 1-2 / row 1.  Mobile/tablet: order-1 (first). --}}
+    <div class="order-1 xl:order-none xl:col-start-1 xl:row-start-1 xl:col-span-2 space-y-6">
 
         {{-- Jump back in — one-tap resume of the last watched lesson. --}}
         @if ($resume)
@@ -337,9 +346,14 @@
                 </div>
             @endif
         </div>
+    </div>
 
-        {{-- ═══════════════ COURSE MODULES — one card per course ═══════════════ --}}
-        <div>
+    {{-- ═══════════════ COURSE MODULES — one card per course ═══════════════
+         Pulled out of the main column into its own grid child so it can be
+         reordered independently: on mobile/tablet it drops to the very end
+         (order-last, below the right rail); on desktop it stays in cols 1-2 /
+         row 2 — directly under the main column, exactly as before. --}}
+    <div class="order-last xl:order-none xl:col-start-1 xl:col-span-2 xl:row-start-2">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold">{{ __('Course Modules') }}</h3>
                 <span class="text-xs text-slate-400">{{ __(':n modules', ['n' => $totalModules]) }}</span>
@@ -405,10 +419,11 @@
                 </div>
             @endforelse
         </div>
-    </div>
 
-    {{-- ═══════════════════ RIGHT RAIL ═══════════════════ --}}
-    <div class="space-y-6">
+    {{-- ═══════════════════ RIGHT RAIL ═══════════════════
+         Desktop: col 3, spanning both rows.  Mobile/tablet: order-2, so it
+         sits between the main column and the moved Course Modules section. --}}
+    <div class="order-2 xl:order-none xl:col-start-3 xl:row-start-1 xl:row-span-2 space-y-6">
 
         {{-- Profile card --}}
         <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 text-center animate-fade-up" style="animation-delay: 120ms">
@@ -431,6 +446,18 @@
                     </p>
                 </div>
             </div>
+
+            {{-- Opens the "Complete your profile" Vue modal on demand (it also
+                 auto-shows once per session). Both are gated on $missingDetails,
+                 so this button and the modal appear/disappear together. --}}
+            @if (! empty($missingDetails))
+                <button type="button"
+                        onclick="window.dispatchEvent(new CustomEvent('lms:open-profile-modal'))"
+                        class="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand-grad text-white font-semibold text-sm shadow-lg shadow-brand-500/25 hover:opacity-90 transition">
+                    <i class="ti ti-user-edit"></i>{{ __('Complete your profile') }}
+                    <span class="grid place-items-center min-w-5 h-5 px-1.5 rounded-full bg-white/25 text-xs font-bold tabular-nums">{{ count($missingDetails) }}</span>
+                </button>
+            @endif
         </div>
 
         {{-- Learning streak + weekly watch goal (from per-play watch sessions). --}}
@@ -558,6 +585,131 @@
         </div>
     </div>
 </div>
+
+{{-- "Complete your profile" prompt — dismissible modal shown while any required
+     personal / education / contact detail is still blank. The modal itself is a
+     Vue SFC (resources/js/portal/complete-profile/CompleteProfileModal.vue),
+     bundled by Vite and loaded via @vite() below — so a change there needs
+     `npm run build` (or `npm run dev`). This block only builds the JSON payload
+     the app boots from: the still-blank fields grouped into sections, every
+     label translated server-side, plus the endpoint URLs + CSRF token. --}}
+@if (! empty($missingDetails))
+@php
+    $bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+    // field key => [label, input type, options?]. Drives how each field renders.
+    $defs = [
+        'mobile'                 => [__('Mobile'), 'tel'],
+        'gender'                 => [__('Gender'), 'select', ['male' => __('Male'), 'female' => __('Female'), 'other' => __('Other')]],
+        'date_of_birth'          => [__('Date of Birth'), 'date'],
+        'address'                => [__('Address'), 'textarea'],
+        'preferred_language'     => [__('Preferred Language'), 'select', \Modules\Student\Models\Student::LANGUAGES],
+        'school_qualification'   => [__('School Qualification'), 'text'],
+        'school_board'           => [__('School Board'), 'text'],
+        'school_year_of_passing' => [__('School Year of Passing'), 'number'],
+        'qualification'          => [__('Higher Qualification'), 'text'],
+        'institution'            => [__('Institution'), 'text'],
+        'alternate_mobile'       => [__('Alternate Mobile'), 'tel'],
+        'personal_email'         => [__('Personal Email'), 'email'],
+        'blood_group'            => [__('Blood Group'), 'select', array_combine($bloodGroups, $bloodGroups)],
+        'permanent_address'      => [__('Permanent Address'), 'textarea'],
+    ];
+
+    // Section label => ordered field keys. A section renders only when it has a
+    // missing field; within it, only the missing fields show.
+    $sectionDefs = [
+        __('Personal & Contact') => ['mobile', 'gender', 'date_of_birth', 'address', 'preferred_language'],
+        __('Education')          => ['school_qualification', 'school_board', 'school_year_of_passing', 'qualification', 'institution'],
+        __('Additional Details') => ['alternate_mobile', 'personal_email', 'blood_group', 'permanent_address'],
+    ];
+
+    $profileFields = \Modules\Student\Models\Student::REQUIRED_DETAIL_FIELDS['profile'];
+    $missingSet    = array_flip($missingDetails);
+
+    // Current value for a field — profile-side keys read through the relation.
+    $valueFor = function ($field) use ($user, $profileFields) {
+        if (in_array($field, $profileFields, true)) {
+            return $user->profile?->{$field};
+        }
+        if ($field === 'date_of_birth') {
+            return $user->date_of_birth?->format('Y-m-d');
+        }
+        return $user->{$field};
+    };
+
+    // Build only the still-missing fields, grouped into their sections, with
+    // labels/options resolved server-side (Vue island pattern).
+    $profileSections = [];
+    foreach ($sectionDefs as $sectionLabel => $fields) {
+        $sectionFields = [];
+        foreach ($fields as $field) {
+            if (! isset($missingSet[$field])) {
+                continue;
+            }
+            [$label, $type, $options] = array_pad($defs[$field], 3, null);
+            $descriptor = [
+                'key'   => $field,
+                'label' => $label,
+                'type'  => $type,
+                'wide'  => $type === 'textarea',
+                'value' => (string) ($valueFor($field) ?? ''),
+            ];
+            if ($type === 'select') {
+                $descriptor['options'] = collect($options)
+                    ->map(fn ($optLabel, $optVal) => ['value' => (string) $optVal, 'label' => $optLabel])
+                    ->values()
+                    ->all();
+            }
+            if ($field === 'school_year_of_passing') {
+                $descriptor['min'] = 1970;
+                $descriptor['max'] = (int) date('Y');
+            }
+            if ($type === 'date') {
+                $descriptor['max'] = now()->subDay()->format('Y-m-d');
+            }
+            $sectionFields[] = $descriptor;
+        }
+        if (! empty($sectionFields)) {
+            $profileSections[] = ['label' => $sectionLabel, 'fields' => $sectionFields];
+        }
+    }
+
+    $completeProfilePayload = [
+        'userId'     => $user->id,
+        'name'       => $user->name,
+        'updateUrl'  => route('student.profile.update'),
+        'profileUrl' => route('student.profile.edit'),
+        'csrf'       => csrf_token(),
+        'sections'   => $profileSections,
+        'labels'     => [
+            'title'       => __('Complete your profile'),
+            'subtitle'    => __('A few required details are missing. Please fill them in to keep your records up to date.'),
+            'select'      => __('Select'),
+            'later'       => __('Later'),
+            'save'        => __('Save details'),
+            'saving'      => __('Saving…'),
+            'openProfile' => __('Open full profile'),
+            'remindLater' => __('Remind me later'),
+            'error'       => __('Something went wrong. Please try again.'),
+        ],
+    ];
+@endphp
+
+{{-- Vue mount point. x-ignore keeps Alpine (the layout shell) out of the
+     Vue-owned subtree; the initial state is embedded as JSON (HEX flags prevent
+     a </script> breakout) and read by the app on boot. --}}
+<div id="complete-profile-app" x-ignore>
+    <script type="application/json" id="complete-profile-data">
+        @json($completeProfilePayload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+    </script>
+</div>
+
+@push('after-scripts')
+    {{-- "Complete your profile" modal — SFC bundle built by Vite. Requires
+         `npm run build` (or `npm run dev`); entry registered in vite.config.js. --}}
+    @vite('resources/js/portal/complete-profile/main.js')
+@endpush
+@endif
 
 @endsection
 

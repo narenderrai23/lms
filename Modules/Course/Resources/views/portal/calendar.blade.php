@@ -76,7 +76,7 @@
         @foreach ($weeks as $week)
             <div class="grid grid-cols-7">
                 @foreach ($week as $day)
-                    <div class="min-h-[106px] p-2 border-b border-r border-slate-100 {{ $loop->last ? 'border-r-0' : '' }} {{ $day['inMonth'] ? '' : 'bg-slate-50/40' }}">
+                    <div class="min-h-[120px] p-2 border-b border-r border-slate-100 {{ $loop->last ? 'border-r-0' : '' }} {{ $day['inMonth'] ? '' : 'bg-slate-50/40' }}">
                         <div class="mb-1">
                             <span class="inline-grid place-items-center text-xs font-semibold {{ $day['isToday'] ? 'w-6 h-6 rounded-full bg-brand-grad text-white' : ($day['inMonth'] ? 'text-slate-600' : 'text-slate-300') }}">{{ $day['date']->day }}</span>
                         </div>
@@ -88,14 +88,22 @@
                                         ? 'bg-rose-50 text-rose-600'
                                         : ($ev['past'] ? 'bg-slate-100 text-slate-500' : 'bg-brand-50 text-brand-600');
                                     $ic = $isExpiry ? 'ti-alarm' : 'ti-player-play';
+                                    // Second line: course (+ module) for a lesson, the
+                                    // deadline label for an access-expiry entry.
+                                    $sub = $isExpiry
+                                        ? __('Access expiry')
+                                        : $ev['course'] . ($ev['module'] ? ' · ' . $ev['module'] : '');
+                                    $tip = ($isExpiry ? '' : $sub . ' — ') . $ev['title'];
                                 @endphp
                                 @if ($ev['url'])
-                                    <a href="{{ $ev['url'] }}" class="flex items-center gap-1 truncate text-[11px] px-1.5 py-0.5 rounded {{ $tone }}" title="{{ $ev['title'] }}">
-                                        <i class="ti {{ $ic }} text-[10px] shrink-0"></i><span class="truncate">{{ $ev['title'] }}</span>
+                                    <a href="{{ $ev['url'] }}" class="block text-[11px] px-1.5 py-1 rounded {{ $tone }}" title="{{ $tip }}">
+                                        <span class="flex items-center gap-1 min-w-0"><i class="ti {{ $ic }} text-[10px] shrink-0"></i><span class="truncate font-medium">{{ $ev['title'] }}</span></span>
+                                        <span class="block truncate text-[10px] opacity-80 pl-[15px] leading-tight">{{ $sub }}</span>
                                     </a>
                                 @else
-                                    <span class="flex items-center gap-1 truncate text-[11px] px-1.5 py-0.5 rounded {{ $tone }}" title="{{ $ev['title'] }}">
-                                        <i class="ti {{ $ic }} text-[10px] shrink-0"></i><span class="truncate">{{ $ev['title'] }}</span>
+                                    <span class="block text-[11px] px-1.5 py-1 rounded {{ $tone }}" title="{{ $tip }}">
+                                        <span class="flex items-center gap-1 min-w-0"><i class="ti {{ $ic }} text-[10px] shrink-0"></i><span class="truncate font-medium">{{ $ev['title'] }}</span></span>
+                                        <span class="block truncate text-[10px] opacity-80 pl-[15px] leading-tight">{{ $sub }}</span>
                                     </span>
                                 @endif
                             @endforeach
@@ -132,7 +140,7 @@
                                 <span class="grid place-items-center w-9 h-9 rounded-xl shrink-0 {{ $tone }}"><i class="ti {{ $ic }}"></i></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-sm font-semibold truncate">{{ $ev['title'] }}</span>
-                                    <span class="block text-xs text-slate-400 truncate">{{ $isExpiry ? __('Access expiry') : __('Lesson release') }}@if ($ev['module']) · {{ $ev['module'] }}@endif</span>
+                                    <span class="block text-xs text-slate-400 truncate">{{ $isExpiry ? __('Access expiry') : $ev['course'] }}@if (! $isExpiry && $ev['module']) · {{ $ev['module'] }}@endif</span>
                                 </span>
                                 <i class="ti ti-arrow-right text-slate-300 shrink-0"></i>
                             </a>
@@ -141,7 +149,7 @@
                                 <span class="grid place-items-center w-9 h-9 rounded-xl shrink-0 {{ $tone }}"><i class="ti {{ $ic }}"></i></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block text-sm font-semibold truncate">{{ $ev['title'] }}</span>
-                                    <span class="block text-xs text-slate-400 truncate">{{ $isExpiry ? __('Access expiry') : __('Lesson release') }}@if ($ev['module']) · {{ $ev['module'] }}@endif</span>
+                                    <span class="block text-xs text-slate-400 truncate">{{ $isExpiry ? __('Access expiry') : $ev['course'] }}@if (! $isExpiry && $ev['module']) · {{ $ev['module'] }}@endif</span>
                                 </span>
                             </div>
                         @endif

@@ -5,7 +5,9 @@
     button (action_column with ->with('magicLinkType', '<panel>')). Clicking a
     `.magic-link-btn` POSTs to its data-generate-url, then shows the returned
     signed URL here for the admin to copy / share. A `.magic-link-login-btn`
-    instead opens the signed link straight away in a new tab (one-click login).
+    instead mints the one-time link and POSTs it straight to the login endpoint
+    in a new tab — landing on the user's dashboard directly, skipping the
+    "Continue Sign In" confirmation page (one-click login).
 
     NOTE: this partial is itself @included from inside the page's
     @push('after-scripts') block, so we must NOT open another @push here (a
@@ -64,6 +66,14 @@
                     errorBox.classList.remove('d-none');
                 }
 
+                function hiddenInput(name, value) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value || '';
+                    return input;
+                }
+
                 function mint(btn) {
                     return fetch(btn.dataset.generateUrl, {
                         method: 'POST',
@@ -110,28 +120,44 @@
                         });
                 });
 
-                // One-click login: mint the link and open it straight in a new tab.
-                // The tab is opened synchronously on click (then redirected once the
-                // link is ready) so it isn't blocked as a popup.
+                // One-click "Login as this user": mint the one-time link, then POST
+                // it straight to the login endpoint (the same request the "Continue
+                // Sign In" page makes) in a new tab — so the admin lands on the
+                // user's dashboard directly, no confirmation page. The tab is opened
+                // synchronously on click (named, then targeted by the form) so it
+                // isn't blocked as a popup.
                 document.addEventListener('click', function (e) {
                     var btn = e.target.closest('.magic-link-login-btn');
                     if (!btn) return;
 
                     e.preventDefault();
 
-                    var win = window.open('', '_blank');
+                    var tabName = 'magicLogin_' + Date.now();
+                    var win = window.open('', tabName);
 
                     var original = btn.innerHTML;
                     btn.disabled = true;
 
                     mint(btn)
                         .then(function (data) {
-                            if (win) {
-                                win.location = data.url;
-                            } else {
-                                // Popup blocked — navigate the current tab instead.
-                                window.location = data.url;
-                            }
+                            // The one-time token rides in the signed URL generate() returned.
+                            var token = '';
+                            try { token = new URL(data.url).searchParams.get('token') || ''; } catch (_) {}
+
+                            // Post to the login endpoint targeting the pre-opened tab; the
+                            // controller consumes the token, logs into the target guard and
+                            // redirects that tab to the dashboard — skipping the interstitial.
+                            var form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = btn.dataset.loginUrl;
+                            form.target = tabName;
+                            form.style.display = 'none';
+                            form.appendChild(hiddenInput('_token', csrf));
+                            form.appendChild(hiddenInput('token', token));
+
+                            document.body.appendChild(form);
+                            form.submit();
+                            form.remove();
                         })
                         .catch(function (err) {
                             if (win) win.close();
