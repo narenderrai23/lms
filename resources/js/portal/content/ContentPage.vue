@@ -70,9 +70,9 @@ const reels = props.initial.reels || { strip: [], feed: [], watermark: '' };
 // Reactive viewport flag. A plain computed on matchMedia().matches has no
 // reactive dependency, so Vue caches it forever and it never re-evaluates on
 // resize/rotate — the breadcrumb would stay stuck in its first-paint state.
-// Track the media query and update the ref whenever it flips. Breakpoint kept
-// at 1024px to match the outline toggle / offcanvas (lg:) and the CSS layout
-// switch below.
+// Track the media query and update the ref whenever it flips. Kept at 1024px
+// (Tailwind lg:) — this flag drives the breadcrumb trail. The outline offcanvas
+// switches separately at xl: (1280px); see the toggle button + lms-portal.css.
 const desktopMq = window.matchMedia('(min-width: 1024px)');
 const isDesktop = ref(desktopMq.matches);
 function onViewportChange(e) { isDesktop.value = e.matches; }
@@ -223,7 +223,7 @@ onBeforeUnmount(() => {
                 <i class="ti leading-none" :class="breadcrumbOpen ? 'ti-chevrons-up' : 'ti-chevrons-down'"></i>
             </button>
             <button type="button" @click="outlineOpen = true"
-                    class="lg:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#f4f3fb] text-[#362F75] border border-[#dcdaf0] hover:bg-[#362F75] hover:text-white hover:border-[#362F75] transition-colors duration-150 focus:outline-none">
+                    class="xl:hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-[#f4f3fb] text-[#362F75] border border-[#dcdaf0] hover:bg-[#362F75] hover:text-white hover:border-[#362F75] transition-colors duration-150 focus:outline-none">
                 <i class="ti ti-layout-sidebar-right text-base leading-none"></i>
             </button>
         </div>

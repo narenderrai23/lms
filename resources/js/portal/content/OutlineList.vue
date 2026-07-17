@@ -6,10 +6,9 @@
 // which scans the rendered DOM rather than the source, so composing class
 // strings in JS (ROW / ICON below) is safe here.
 //
-// The `lg:max-xl:` variants cover 1024–1279px, where the aside is on screen but
-// the 264px left sidebar leaves it little room, so the rows tighten up. Below
-// 1024px only the roomier offcanvas renders, and from 1280px the base sizes
-// apply again.
+// Base Tailwind sizes throughout: the desktop aside renders only from xl:
+// (1280px) up, and below that the roomier offcanvas drawer hosts this same
+// tree — so no compact tablet variant is needed.
 import { nextTick, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -23,7 +22,6 @@ defineEmits(['select']);
 const ROW = [
     'relative isolate overflow-hidden',
     'flex items-center gap-[9px] px-2.5 py-2 rounded-lg text-[13px]',
-    'lg:max-xl:gap-[7px] lg:max-xl:px-2 lg:max-xl:py-[7px] lg:max-xl:text-xs',
 ].join(' ');
 
 /** 22px rounded glyph box. Lesson colours are per content-type, so those stay inline. */
@@ -79,20 +77,20 @@ watch(() => props.modules, () => nextTick(revealActive), { deep: true });
 </script>
 
 <template>
-    <div class="flex items-center gap-2 px-4 py-3.5 lg:max-xl:px-3 lg:max-xl:py-[11px]
-                border-b border-[#eef0f7] text-sm lg:max-xl:text-[13px] font-bold text-brand-500">
-        <i class="ti ti-list-check text-lg lg:max-xl:text-base"></i><span>Course Content</span>
+    <div class="flex items-center gap-2 px-4 py-3.5
+                border-b border-[#eef0f7] text-sm font-bold text-brand-500">
+        <i class="ti ti-list-check text-lg"></i><span>Course Content</span>
     </div>
 
     <div v-for="m in modules" :key="m.id" class="border-t border-[#f0f1f8] first:border-t-0">
-        <div class="flex items-center gap-2.5 px-4 py-3 lg:max-xl:gap-2 lg:max-xl:px-3 lg:max-xl:py-2.5
+        <div class="flex items-center gap-2.5 px-4 py-3
                     text-[13px] font-semibold text-brand-600">
             <span :class="ICON" class="bg-brand-50 text-brand-500">{{ m.position }}</span>
             <span class="leading-[1.3]">{{ m.title }}</span>
             <i v-if="!m.unlocked" class="ti ti-lock ms-auto shrink-0 text-base text-[#aaadbe]"></i>
         </div>
 
-        <div v-if="m.unlocked" class="px-2 pb-2 lg:max-xl:px-1.5 lg:max-xl:pb-1.5">
+        <div v-if="m.unlocked" class="px-2 pb-2">
             <template v-for="c in m.lessons" :key="c.id">
                 <a v-if="c.released"
                    :ref="(el) => setActive(el, c.isCurrent)"

@@ -209,12 +209,13 @@
     display: flex;
     flex-direction: column;
 }
-/* Below 1024px matches the Tailwind lg: breakpoint used by the outline toggle
-   button + mobile offcanvas, so the desktop aside and the mobile trigger are
-   never both visible at once. */
-@media (max-width: 1023px) {
+/* Below 1280px matches the Tailwind xl: breakpoint used by the outline toggle
+   button + offcanvas, so the desktop aside and the trigger are never both
+   visible at once. Tablets (incl. landscape ~1024–1279px) use the offcanvas
+   drawer instead of a squeezed inline aside. */
+@media (max-width: 1279px) {
     .lms-content-layout { flex-direction: column; }
-    .lms-content-nav { display: none !important; } /* hidden on mobile — use offcanvas instead */
+    .lms-content-nav { display: none !important; } /* hidden below xl — use offcanvas instead */
     .lms-content-main { width: 100%; }
 }
 
@@ -223,17 +224,6 @@
    including the compact 1024–1279px sizing, via its `lg:max-xl:` variants.
    Only the aside shell that hosts it lives here. */
 .lms-content-nav { overflow-y: auto; }
-
-/* Tablet landscape (1024–1279px) — compact outline.
-   The aside appears at 1024px, but the 264px left sidebar and the main padding
-   leave only ~712px: a 320px outline plus the gap squeezes the viewer down to
-   ~372px, so the video is narrower than the lesson list beside it. Trimming the
-   outline to 240px hands ~86px back to the player without dropping to the
-   offcanvas. From 1280px up there is room for the full width again. */
-@media (min-width: 1024px) and (max-width: 1279px) {
-    .lms-content-layout { gap: 14px; }
-    .lms-content-nav { flex-basis: 240px; max-width: 240px; }
-}
 
 /* Protected viewer + watermark */
 .protected-viewer { user-select: none; -webkit-user-select: none; }
