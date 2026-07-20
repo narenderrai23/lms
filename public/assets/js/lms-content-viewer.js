@@ -268,7 +268,20 @@
                 .then(function () { flush(false); });
         }
 
-        var timer = setInterval(refreshThenFlush, FLUSH_MS);
+        // The beat is only worth sending while something is actually playing, or
+        // while an earlier send is still owed. flush()'s own guard can't detect
+        // idleness: buildSegments() folds in `lastPlayed`, which is the player's
+        // cumulative record and never empties once a second has been watched — so
+        // it stays non-empty for the life of the page and the guard never trips.
+        // Check the mutable state directly instead. Explicit report() calls (pause,
+        // ended, error, destroy) bypass this and always send.
+        function tick() {
+            if (destroyed) { return; }
+            if (!sessActive && sessSent && !pending.length && spent < 1) { return; }
+            refreshThenFlush();
+        }
+
+        var timer = setInterval(tick, FLUSH_MS);
 
         // A new play span. Starts a session (if not already in one) and reports
         // promptly so the play is counted server-side.
