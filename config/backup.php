@@ -43,6 +43,12 @@ return [
                     base_path('.git'),
                     base_path('vendor'),
                     base_path('node_modules'),
+
+                    // Regenerable or debug-only; nothing here aids a restore.
+                    base_path('storage/debugbar'),        // ~16MB of profiler dumps
+                    base_path('storage/framework/cache'),
+                    base_path('storage/framework/views'), // compiled blade
+                    base_path('storage/framework/sessions'),
                 ],
 
                 /*
