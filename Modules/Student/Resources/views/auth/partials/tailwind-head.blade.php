@@ -34,4 +34,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
     body { font-family: "Inter", ui-sans-serif, system-ui, sans-serif; }
+    
+    #otp-logo-three{
+        width : 100%
+    }
 </style>
