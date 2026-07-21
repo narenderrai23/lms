@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Student\Http\Controllers\Backend\StudentsController;
+use Modules\Student\Http\Controllers\Portal\DashboardController;
+use Modules\Student\Http\Controllers\Portal\DashboardV2Controller;
 use Modules\Student\Http\Controllers\Portal\LoggedInDevicesController;
 use Modules\Student\Http\Controllers\Portal\ProfileController;
 use Modules\Assessment\Http\Controllers\Portal\AssessmentsController;
@@ -16,7 +18,14 @@ require __DIR__.'/auth.php';
 
 // ── Authenticated student routes ──────────────────────────────────────
 Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:student'])->group(function () {
-    Route::get('dashboard', fn () => view('student::portal.dashboard'))->name('dashboard');
+    // Was an inline closure; it now needs a controller to supply the
+    // performance KPI row from the shared metrics engine.
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Dashboard v2 — chart-led rebuild. Runs alongside v1 (which stays the
+    // default landing page) so it can be reviewed before either replaces the
+    // other. Unlike v1 this one aggregates in a controller, not in the Blade.
+    Route::get('dashboard/v2', [DashboardV2Controller::class, 'index'])->name('dashboard.v2');
 
     // ── Assessment Tests (quizzes) ─────────────────────────────────────
     Route::prefix('quizzes')->name('quizzes.')->group(function () {

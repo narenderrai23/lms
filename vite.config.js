@@ -41,6 +41,9 @@ export default defineConfig({
 
                 // Admin — Backup manager Vue island (migrated from Livewire).
                 'resources/js/backend/backup/main.js',
+
+                // Admin — "Content Coverage Report" Vue island (SFC build).
+                'resources/js/backend/content-coverage/main.js',
             ],
             refresh: [
                 'app/View/Components/**',

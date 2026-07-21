@@ -55,8 +55,7 @@
         </div>
     </div>
 
-    <!-- FORMDBG center_isset={{ isset($center) ? 'yes' : 'no' }} data_isset={{ isset($data) ? 'yes' : 'no' }} data_status={{ isset($data) ? var_export($data->status ?? '(none)', true) : 'n/a' }} -->
-    <x-form.select2
+    <x-forms.select
         name="status"
         :label="__('center::text.status')"
         col="col-12 col-sm-3"
@@ -146,7 +145,7 @@
         :submitCountryId="false"
     />
 
-    <x-form.select2
+    <x-forms.select
         name="regional_id"
         :label="__('center::text.regional')"
         col="col-12 col-sm-4"

@@ -99,6 +99,16 @@
     $streak = 0;
     $weekMinutes = 0;
     $weeklyGoalMinutes = 60;
+
+    // Watch-activity chart window, zero-filled so every day owns a slot. A day
+    // with no sessions is meaningful data ("watched nothing"), not a missing
+    // point, which is why this is a bar series rather than a line.
+    $watchWindowDays = 30;
+    $watchDaily = [];
+    for ($i = $watchWindowDays - 1; $i >= 0; $i--) {
+        $watchDaily[now()->subDays($i)->toDateString()] = 0;
+    }
+
     if ($viewIds->isNotEmpty()) {
         $sessions = \Modules\Course\Models\ContentWatchSession::query()
             ->whereIn('content_view_id', $viewIds)
@@ -120,8 +130,39 @@
 
         $weekStart = now()->startOfWeek();
         $weekMinutes = intdiv((int) $sessions->filter(fn ($s) => $s->started_at && $s->started_at->gte($weekStart))->sum('spent_seconds'), 60);
+
+        // Bucket the same 60-day collection loaded above by start date — the chart
+        // costs no extra query. Sessions older than the window simply miss every
+        // key and fall out. Caveat: started_at is stamped once when a play span
+        // begins, so a session running past midnight books all of its seconds to
+        // the day it started.
+        foreach ($sessions as $s) {
+            $day = optional($s->started_at)->toDateString();
+            if ($day !== null && array_key_exists($day, $watchDaily)) {
+                $watchDaily[$day] += (int) $s->spent_seconds;
+            }
+        }
     }
     $weeklyPct = $weeklyGoalMinutes > 0 ? min(100, (int) round($weekMinutes / $weeklyGoalMinutes * 100)) : 0;
+
+    // Seconds-per-day is the single source of truth for the card: the headline
+    // figures below are derived from the same array the bars are drawn from, so
+    // the summary can never disagree with the chart.
+    $watchSeries = [];
+    foreach ($watchDaily as $day => $secs) {
+        $watchSeries[] = ['d' => $day, 's' => $secs];
+    }
+    $watchTotalSeconds = array_sum($watchDaily);
+    $watchActiveDays   = count(array_filter($watchDaily));
+    $watchBestSeconds  = $watchDaily ? max($watchDaily) : 0;
+    $watchFmt = function (int $sec): string {
+        if ($sec <= 0) {
+            return '0m';
+        }
+        $m = (int) round($sec / 60);
+
+        return $m < 60 ? $m.'m' : intdiv($m, 60).'h '.($m % 60).'m';
+    };
 
     // Upcoming deadlines from enrollment expiry dates.
     $deadlines = $enrollments
@@ -155,6 +196,99 @@
     <div class="absolute -bottom-40 -left-40 w-[44rem] h-[44rem] rounded-full blur-3xl opacity-50"
          style="background: radial-gradient(circle, rgba(124,58,237,.50), rgba(6,182,212,.45) 58%, transparent 72%);"></div>
 </div>
+
+@php
+    // Only the KPI row below uses these; the rest of the view keeps its own
+    // inline styling. $stats/$assessments/$attendance come from
+    // Modules\Student\Http\Controllers\Portal\DashboardController, which reads
+    // the shared performance engine rather than querying here.
+    $card = 'rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6';
+
+    $fmtDuration = function (int $sec): string {
+        if ($sec <= 0) {
+            return '0m';
+        }
+        $m = (int) round($sec / 60);
+
+        return $m < 60 ? $m.'m' : intdiv($m, 60).'h '.($m % 60).'m';
+    };
+@endphp
+
+{{-- ── KPI row. Stat tiles, not charts: these are single current values,
+       and a one-bar bar chart would say less than the number does.
+
+       Three tiles about effort (time, lessons, streak) and three about
+       outcome (progress, score, attendance). Score and attendance read
+       "—" rather than 0% when there is nothing recorded, so an unassessed
+       student is never shown as having failed.
+
+       Sits outside the grid below, which places its children on explicit
+       grid lines — a full-width child inside it would land on top of the
+       main column. ── --}}
+<div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div class="{{ $card }} !p-5">
+        <p class="text-xs text-slate-500">{{ __('Watch time') }}</p>
+        <p class="text-2xl font-extrabold leading-none mt-1.5">{{ $fmtDuration($stats['watchSeconds']) }}</p>
+        {{-- Sparkline: the last 30 days of video time. --}}
+        <div id="spark-watch" class="mt-2 -mb-1 h-8"></div>
+    </div>
+    <div class="{{ $card }} !p-5">
+        <p class="text-xs text-slate-500">{{ __('Average progress') }}</p>
+        <p class="text-2xl font-extrabold leading-none mt-1.5">{{ $stats['avgProgress'] }}%</p>
+        <div id="meter-progress" class="mt-3"></div>
+    </div>
+    <div class="{{ $card }} !p-5">
+        <p class="text-xs text-slate-500">{{ __('Lessons completed') }}</p>
+        <p class="text-2xl font-extrabold leading-none mt-1.5">
+            {{ $stats['videosDone'] }}<span class="text-slate-300 font-bold">/{{ $stats['videosTotal'] }}</span>
+        </p>
+        <p class="text-xs text-slate-400 mt-2.5">{{ trans_choice(':count course|:count courses', $stats['courses'], ['count' => $stats['courses']]) }}</p>
+    </div>
+    <div class="{{ $card }} !p-5">
+        <p class="text-xs text-slate-500">{{ __('Average score') }}</p>
+        <p class="text-2xl font-extrabold leading-none mt-1.5">
+            @if ($stats['avgScore'] !== null)
+                {{ $stats['avgScore'] }}%
+            @else
+                <span class="text-slate-300">&mdash;</span>
+            @endif
+        </p>
+        <p class="text-xs text-slate-400 mt-2.5">
+            {{ $assessments['attempts'] > 0
+                ? trans_choice(':count attempt|:count attempts', $assessments['attempts'], ['count' => $assessments['attempts']])
+                : __('No assessments yet') }}
+        </p>
+    </div>
+    <div class="{{ $card }} !p-5">
+        <p class="text-xs text-slate-500">{{ __('Attendance') }}</p>
+        <p class="text-2xl font-extrabold leading-none mt-1.5">
+            @if ($stats['attendance'] !== null)
+                {{ $stats['attendance'] }}%
+            @else
+                <span class="text-slate-300">&mdash;</span>
+            @endif
+        </p>
+        <p class="text-xs text-slate-400 mt-2.5">
+            {{ $attendance['total'] > 0
+                ? trans_choice(':count class|:count classes', $attendance['total'], ['count' => $attendance['total']])
+                : __('No classes recorded') }}
+        </p>
+    </div>
+    <div class="{{ $card }} !p-5">
+        <p class="text-xs text-slate-500">{{ __('Current streak') }}</p>
+        <p class="text-2xl font-extrabold leading-none mt-1.5">
+            {{ $stats['streak'] }}<span class="text-base font-bold text-slate-400 ml-1">{{ trans_choice('day|days', $stats['streak']) }}</span>
+        </p>
+        <p class="text-xs text-slate-400 mt-2.5">
+            {{ $stats['streak'] > 0 ? __('Keep it going') : __('Watch a lesson to start one') }}
+        </p>
+    </div>
+</div>
+
+{{-- Payload for the two KPI charts. HEX flags prevent a </script> breakout. --}}
+<script type="application/json" id="dash-kpi-data">
+    @json(['spark' => $stats['spark'], 'progress' => $stats['avgProgress']], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+</script>
 
 {{-- Mobile/tablet (< xl): a single flex column whose children are reordered
      with order-* utilities. Desktop (xl): a 3-col grid with explicit line-based
@@ -257,6 +391,99 @@
                     <p class="text-xs text-slate-500 mt-1.5">{{ $label }}</p>
                 </div>
             @endforeach
+        </div>
+
+        {{-- ═══════════════ Watch activity — daily video time, last 30 days ═══
+             A d3 column chart drawn from $watchSeries (seconds per day). d3 v7 is
+             already on the page as window.d3 (vendored under
+             public/assets/plugins/markmap/), so this adds no dependency and no
+             build step. Init lives in the @push('after-scripts') block at the
+             bottom of this file — see the note there about load order. --}}
+        <div class="rounded-3xl bg-white border border-slate-100 shadow-sm shadow-slate-200/40 p-6 animate-fade-up"
+             style="animation-delay: 320ms">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h3 class="text-lg font-bold">{{ __('Watch activity') }}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        {{ __('Video time over the last :days days', ['days' => $watchWindowDays]) }}
+                    </p>
+                </div>
+                <i class="ti ti-chart-bar text-slate-300 text-xl shrink-0"></i>
+            </div>
+
+            @if ($watchTotalSeconds > 0)
+                {{-- Summary figures. Values lead, labels follow; all three derive
+                     from $watchDaily so they always agree with the bars. --}}
+                <div class="flex flex-wrap items-baseline gap-x-8 gap-y-2 mt-4">
+                    <div>
+                        <p class="text-2xl font-extrabold leading-none">{{ $watchFmt($watchTotalSeconds) }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ __('Total watched') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-extrabold leading-none">{{ $watchActiveDays }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ __('Active days') }}</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-extrabold leading-none">{{ $watchFmt($watchBestSeconds) }}</p>
+                        <p class="text-xs text-slate-500 mt-1">{{ __('Best day') }}</p>
+                    </div>
+                </div>
+
+                {{-- Initial state as JSON (HEX flags prevent a </script> breakout),
+                     mirroring the Vue-island convention used elsewhere on this page. --}}
+                <script type="application/json" id="watch-activity-data">
+                    @json($watchSeries, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP)
+                </script>
+
+                <div id="watch-activity-chart" class="relative mt-4">
+                    <svg class="w-full block" role="img"
+                         aria-label="{{ __('Daily video watch time for the last :days days. Total :total across :days_active active days.', [
+                            'days' => $watchWindowDays,
+                            'total' => $watchFmt($watchTotalSeconds),
+                            'days_active' => $watchActiveDays,
+                         ]) }}"></svg>
+                    <div id="watch-activity-tip"
+                         class="pointer-events-none absolute z-10 hidden rounded-xl bg-slate-900 text-white
+                                px-3 py-2 text-xs shadow-lg whitespace-nowrap"></div>
+                </div>
+
+                {{-- Table view: keeps every value reachable without hovering, and
+                     gives keyboard and screen-reader users the full series. --}}
+                <details class="mt-3 group">
+                    <summary class="text-xs text-slate-500 hover:text-brand-600 cursor-pointer select-none
+                                    marker:text-slate-300">
+                        {{ __('View as table') }}
+                    </summary>
+                    <div class="mt-2 max-h-56 overflow-y-auto rounded-xl border border-slate-100">
+                        <table class="w-full text-sm">
+                            <thead class="sticky top-0 bg-slate-50 text-slate-500">
+                                <tr>
+                                    <th scope="col" class="text-left font-semibold px-3 py-2">{{ __('Date') }}</th>
+                                    <th scope="col" class="text-right font-semibold px-3 py-2">{{ __('Watch time') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (array_reverse($watchSeries) as $row)
+                                    <tr class="border-t border-slate-100">
+                                        <td class="px-3 py-1.5 text-slate-600">
+                                            {{ \Illuminate\Support\Carbon::parse($row['d'])->format('D, d M Y') }}
+                                        </td>
+                                        <td class="px-3 py-1.5 text-right tabular-nums {{ $row['s'] > 0 ? 'font-semibold' : 'text-slate-400' }}">
+                                            {{ $watchFmt($row['s']) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            @else
+                <div class="text-center py-10 text-slate-400">
+                    <i class="ti ti-player-play text-3xl"></i>
+                    <p class="text-sm mt-2">{{ __('No video watched in the last :days days', ['days' => $watchWindowDays]) }}</p>
+                    <p class="text-xs mt-1">{{ __('Your daily watch time will appear here once you start a lesson.') }}</p>
+                </div>
+            @endif
         </div>
 
         {{-- In-progress courses with rings --}}
@@ -751,3 +978,221 @@
 </script>
 @endpush
 @endif
+
+@if ($watchTotalSeconds > 0)
+@push('after-scripts')
+<script>
+    // Watch-activity column chart. d3 v7 (window.d3) is vendored under
+    // public/assets/plugins/markmap/ and loaded by the portal layout AFTER this
+    // stack — the same constraint the markmap block above documents — so init
+    // waits on window load, not DOMContentLoaded.
+    window.addEventListener('load', function () {
+        var host   = document.getElementById('watch-activity-chart');
+        var dataEl = document.getElementById('watch-activity-data');
+        var tip    = document.getElementById('watch-activity-tip');
+        if (!host || !dataEl || !tip || !window.d3) { return; }
+
+        var d3 = window.d3;
+        var series;
+        try {
+            series = JSON.parse(dataEl.textContent);
+        } catch (e) {
+            console.error('[watch-activity] failed to parse payload', e);
+            return;
+        }
+        if (!Array.isArray(series) || !series.length) { return; }
+
+        // One series, so one colour and no legend — the card title says what is
+        // plotted. #6D5EFC was validated against this card's white surface
+        // (lightness band, chroma floor and 3:1 contrast all pass) and is the
+        // same purple as the dashboard's decorative gradient. Text never wears
+        // it: every label stays on a slate ink token.
+        var SERIES  = '#6D5EFC';
+        var HOVER   = '#8B7DFD';
+        var GRID    = '#eef2f7';
+        var BASE    = '#e2e8f0';
+        var MUTED   = '#94a3b8';
+        var BAR_MAX = 24;  // cap the mark; never fill the whole band
+        var GAP     = 2;   // surface gap separating adjacent bars
+
+        function fmt(sec) {
+            if (!sec) { return '0 min'; }
+            var mins = Math.round(sec / 60);
+            if (mins < 60) { return mins + ' min'; }
+            var h = Math.floor(mins / 60);
+            var r = mins % 60;
+            return r ? h + 'h ' + r + 'm' : h + 'h';
+        }
+        function fmtAxis(sec) {
+            var mins = Math.round(sec / 60);
+            return mins >= 60 ? Math.round(mins / 60) + 'h' : mins + 'm';
+        }
+        function dayLabel(iso, opts) {
+            return new Date(iso + 'T00:00:00').toLocaleDateString(undefined, opts);
+        }
+
+        // Square at the baseline, 4px rounded at the data end.
+        function barPath(x, y, w, h, r) {
+            r = Math.min(r, w / 2, h);
+            return 'M' + x + ',' + (y + h) +
+                   'V' + (y + r) +
+                   'Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
+                   'H' + (x + w - r) +
+                   'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) +
+                   'V' + (y + h) + 'Z';
+        }
+
+        var svg = d3.select(host).select('svg');
+        var lastWidth = 0;
+
+        function render() {
+            var W = host.clientWidth;
+            // Only width matters; guarding on it also stops the ResizeObserver
+            // from re-entering when the render resizes the SVG.
+            if (!W || W === lastWidth) { return; }
+            lastWidth = W;
+
+            var H = 190;
+            var pad = { top: 14, right: 2, bottom: 24, left: 36 };
+            var iw = Math.max(0, W - pad.left - pad.right);
+            var ih = H - pad.top - pad.bottom;
+
+            svg.attr('viewBox', '0 0 ' + W + ' ' + H).attr('height', H);
+            svg.selectAll('*').remove();
+            var g = svg.append('g').attr('transform', 'translate(' + pad.left + ',' + pad.top + ')');
+
+            var x = d3.scaleBand()
+                .domain(series.map(function (d) { return d.d; }))
+                .range([0, iw]);
+            var peak = d3.max(series, function (d) { return d.s; }) || 60;
+            var y = d3.scaleLinear().domain([0, peak]).nice(3).range([ih, 0]);
+            var ticks = y.ticks(3);
+
+            // Gridlines: hairline, solid, recessive.
+            g.append('g').selectAll('line').data(ticks).join('line')
+                .attr('x1', 0).attr('x2', iw)
+                .attr('y1', function (d) { return y(d); })
+                .attr('y2', function (d) { return y(d); })
+                .attr('stroke', GRID).attr('stroke-width', 1);
+
+            g.append('g').selectAll('text').data(ticks).join('text')
+                .attr('x', -8).attr('y', function (d) { return y(d); })
+                .attr('dy', '0.32em').attr('text-anchor', 'end')
+                .attr('font-size', 10).attr('fill', MUTED)
+                .style('font-variant-numeric', 'tabular-nums')
+                .text(function (d) { return d === 0 ? '0' : fmtAxis(d); });
+
+            var bw  = Math.min(BAR_MAX, Math.max(2, x.bandwidth() - GAP));
+            var off = (x.bandwidth() - bw) / 2;
+
+            // Zero days draw no mark — the gap is the message — but they keep a
+            // hit target below, so hovering one still reports "0 min".
+            g.append('g').selectAll('path')
+                .data(series.filter(function (d) { return d.s > 0; }))
+                .join('path')
+                .attr('class', 'wa-bar')
+                .attr('d', function (d) { return barPath(x(d.d) + off, y(d.s), bw, ih - y(d.s), 4); })
+                .attr('fill', SERIES);
+
+            // Label a few dates, never all 30.
+            var step = Math.max(1, Math.floor(series.length / 4));
+            g.append('g').selectAll('text')
+                .data(series.filter(function (d, i) { return i % step === 0 || i === series.length - 1; }))
+                .join('text')
+                .attr('x', function (d) { return x(d.d) + x.bandwidth() / 2; })
+                .attr('y', ih + 16).attr('text-anchor', 'middle')
+                .attr('font-size', 10).attr('fill', MUTED)
+                .text(function (d) { return dayLabel(d.d, { day: 'numeric', month: 'short' }); });
+
+            g.append('line')
+                .attr('x1', 0).attr('x2', iw).attr('y1', ih).attr('y2', ih)
+                .attr('stroke', BASE).attr('stroke-width', 1);
+
+            // Hit target is the full column, wider than the mark it serves.
+            g.append('g').selectAll('rect').data(series).join('rect')
+                .attr('x', function (d) { return x(d.d); }).attr('y', 0)
+                .attr('width', x.bandwidth()).attr('height', ih)
+                .attr('fill', 'transparent')
+                .on('pointerenter pointermove', function (event, d) { show(d); })
+                .on('pointerleave', hide);
+
+            function show(d) {
+                g.selectAll('.wa-bar').attr('fill', function (b) {
+                    return b.d === d.d ? HOVER : SERIES;
+                });
+
+                // Built as text nodes, never innerHTML. Inline styles rather than
+                // utility classes: the Tailwind Play CDN generates from markup it
+                // has scanned, and these nodes are created after that pass.
+                tip.textContent = '';
+                var value = document.createElement('div');
+                value.style.fontWeight = '600';
+                value.textContent = fmt(d.s);
+                var label = document.createElement('div');
+                label.style.color = '#cbd5e1';
+                label.style.marginTop = '1px';
+                label.textContent = dayLabel(d.d, { weekday: 'short', day: 'numeric', month: 'short' });
+                tip.appendChild(value);
+                tip.appendChild(label);
+                tip.classList.remove('hidden');
+
+                var centre = pad.left + x(d.d) + x.bandwidth() / 2;
+                var tw = tip.offsetWidth;
+                tip.style.left = Math.max(0, Math.min(W - tw, centre - tw / 2)) + 'px';
+                tip.style.top  = Math.max(0, pad.top + y(d.s) - tip.offsetHeight - 8) + 'px';
+            }
+
+            function hide() {
+                tip.classList.add('hidden');
+                g.selectAll('.wa-bar').attr('fill', SERIES);
+            }
+        }
+
+        render();
+
+        if (window.ResizeObserver) {
+            new ResizeObserver(render).observe(host);
+        } else {
+            window.addEventListener('resize', render);
+        }
+    });
+</script>
+@endpush
+@endif
+
+{{-- ── KPI row charts: the watch sparkline and the progress meter. ── --}}
+@push('after-styles')
+<style>
+    /* Tooltip used by the chart kit. */
+    .lms-chart-tip {
+        position: absolute; z-index: 20; pointer-events: none;
+        background: #0f172a; color: #fff; border-radius: 12px;
+        padding: 8px 12px; font-size: .75rem; white-space: nowrap;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, .25);
+    }
+    .lms-chart-tip[hidden] { display: none; }
+</style>
+@endpush
+
+@push('after-scripts')
+<script src="{{ asset('assets/js/lms-charts.js') }}?v={{ @filemtime(public_path('assets/js/lms-charts.js')) ?: '1' }}"></script>
+<script>
+    // The portal layout loads d3 AFTER this stack, so wait for window load —
+    // the same constraint the mind-map block above documents.
+    window.addEventListener('load', function () {
+        var el = document.getElementById('dash-kpi-data');
+        if (!el || !window.LmsCharts) { return; }
+
+        var data;
+        try {
+            data = JSON.parse(el.textContent);
+        } catch (e) {
+            console.error('[dashboard] failed to parse KPI payload', e);
+            return;
+        }
+
+        LmsCharts.spark('#spark-watch', data.spark);
+        LmsCharts.meter('#meter-progress', data.progress, { max: 100 });
+    });
+</script>
+@endpush

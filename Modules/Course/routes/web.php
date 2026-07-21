@@ -17,6 +17,7 @@ use Modules\Course\Http\Controllers\Backend\ModuleUnlocksController;
 use Modules\Course\Http\Controllers\Backend\QuizQuestionsController;
 use Modules\Course\Http\Controllers\Backend\QuizRetakesController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
+use Modules\Course\Http\Controllers\Backend\ContentCoverageReportController;
 use Modules\Course\Http\Controllers\Backend\CourseCompletionReportController;
 use Modules\Course\Http\Controllers\Portal\CourseCompletionReportController as StudentCompletionReportController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
@@ -310,6 +311,16 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->middleware('can:view_courses')->name('reports.course-completion.export');
     Route::get('reports/course-completion/{enrollment}', [CourseCompletionReportController::class, 'show'])
         ->whereNumber('enrollment')->middleware('can:view_courses')->name('reports.course-completion.show');
+
+    /*
+     *  Content Coverage Report — which modules are missing a video, PDF,
+     *  mindmap or assessment, and which courses have no FAQ.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('reports/content-coverage', [ContentCoverageReportController::class, 'index'])
+        ->middleware('can:view_courses')->name('reports.content-coverage');
+    Route::get('reports/content-coverage/export', [ContentCoverageReportController::class, 'export'])
+        ->middleware('can:view_courses')->name('reports.content-coverage.export');
 });
 
 /*

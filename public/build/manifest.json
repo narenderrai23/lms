@@ -24,6 +24,15 @@
       "_api-DObzkyIb.js"
     ]
   },
+  "resources/js/backend/content-coverage/main.js": {
+    "file": "assets/main-Bcqdce2x.js",
+    "name": "main",
+    "src": "resources/js/backend/content-coverage/main.js",
+    "isEntry": true,
+    "imports": [
+      "_runtime-dom.esm-bundler-mh8HdqKN.js"
+    ]
+  },
   "resources/js/backend/course-assessments/main.js": {
     "file": "assets/main-C7RW4M4N.js",
     "name": "main",
