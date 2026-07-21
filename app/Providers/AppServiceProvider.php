@@ -34,9 +34,9 @@ class AppServiceProvider extends ServiceProvider
          * served over plain HTTP locally, so links/assets/redirects would otherwise
          * be built as http:// and get blocked as mixed content.
          */
-        // if (str_starts_with((string) config('app.url'), 'https://')) {
-        //     URL::forceScheme('https');
-        // }
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         /**
          * Prevent lazy loading, silently discarding attributes, and accessing missing attributes.
