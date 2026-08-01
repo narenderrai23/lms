@@ -5,6 +5,8 @@ return [
     'name'              => 'Name',
     'email'             => 'Email',
     'mobile'            => 'Mobile',
+    'biometric_id'      => 'Biometric ID',
+    'biometric_id_help' => 'Enrolment ID on the biometric machine',
     'preferred_language' => 'Preferred Language',
     'password'              => 'Password',
     'password_confirmation' => 'Confirm Password',

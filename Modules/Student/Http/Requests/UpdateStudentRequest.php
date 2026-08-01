@@ -27,6 +27,8 @@ class UpdateStudentRequest extends FormRequest
             'name'          => ['required', 'string', 'max:255'],
             'email'         => ['required', 'email', 'max:255', Rule::unique('students', 'email')->ignore($studentId)],
             'mobile'        => ['required', 'string', 'max:20'],
+            // Enrolment id on the biometric machine; drives Attendance module ingest.
+            'biometric_id'  => ['nullable', 'string', 'max:50', Rule::unique('students', 'biometric_id')->ignore($studentId)],
             // Regional / preferred language — optional, validated against the
             // active language codes managed in the Language module.
             'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Language\Models\Language::options()))],

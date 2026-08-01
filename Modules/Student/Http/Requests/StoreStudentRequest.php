@@ -27,6 +27,8 @@ class StoreStudentRequest extends FormRequest
             'name'          => ['required', 'string', 'max:255'],
             'email'         => ['required', 'email', 'max:255', 'unique:students,email'],
             'mobile'        => ['required', 'string', 'max:20'],
+            // Enrolment id on the biometric machine; drives Attendance module ingest.
+            'biometric_id'  => ['nullable', 'string', 'max:50', 'unique:students,biometric_id'],
             // Regional / preferred language — optional, validated against the
             // active language codes managed in the Language module.
             'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Language\Models\Language::options()))],

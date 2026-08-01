@@ -272,6 +272,7 @@ class SidebarMenu
                     'submenu'    => [
                         ['title' => 'All Students',   'icon' => 'ti ti-user',      'route' => 'backend.students.index',  'permission' => 'view_backend'],
                         ['title' => 'Add Student',    'icon' => 'ti ti-user-plus', 'route' => 'backend.students.create', 'permission' => 'view_backend'],
+                        ['title' => 'Attendance',     'icon' => 'ti ti-fingerprint', 'route' => 'backend.attendances.index', 'permission' => 'view_attendances'],
                     ],
                 ],
                 [
