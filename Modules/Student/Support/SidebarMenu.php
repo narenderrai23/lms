@@ -30,6 +30,7 @@ class SidebarMenu extends BaseSidebarMenu
             ['title' => 'My Learning',       'icon' => 'ti ti-chart-line',  'route' => 'student.learning.index'],
             ['title' => 'Completion Report', 'icon' => 'ti ti-report-analytics', 'route' => 'student.portal.reports.course-completion', 'active' => 'student.portal.reports.*'],
             ['title' => 'Calendar',          'icon' => 'ti ti-calendar-event', 'route' => 'student.portal.calendar'],
+            ['title' => 'Attendance',        'icon' => 'ti ti-calendar-stats', 'route' => 'student.portal.attendance.calendar'],
             ['title' => 'Video Lessons',     'icon' => 'ti ti-player-play', 'route' => 'student.videos.index'],
             ['title' => 'Ebooks',            'icon' => 'ti ti-book',        'route' => 'student.ebooks.index'],
             ['title' => 'Assignments',       'icon' => 'ti ti-clipboard',   'route' => 'student.assignments.index'],
