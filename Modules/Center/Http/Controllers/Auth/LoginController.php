@@ -86,6 +86,13 @@ class LoginController extends Controller
         return Center::where('email', $email)->first();
     }
 
+    protected function findUserByMobile(string $mobile): ?Center
+    {
+        // Primary mobile only: the OTP is sent to $user->mobile, so matching
+        // mobile_alt would text the code to a different number than entered.
+        return Center::where('mobile', $mobile)->first();
+    }
+
     protected function getRouteNamePrefix(): string
     {
         return 'center';
@@ -93,6 +100,8 @@ class LoginController extends Controller
 
     protected function getAuthViewPrefix(): string
     {
-        return 'auth.';
+        // Clinic-branded OTP pages live in the module; the admin guard keeps
+        // using the generic `auth.` views.
+        return 'center::auth.';
     }
 }

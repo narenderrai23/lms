@@ -7,7 +7,8 @@
     $emailOtp = \App\Support\LoginMethods::enabled($otpGuard, 'email_otp');
     $phoneOtp = \App\Support\LoginMethods::enabled($otpGuard, 'phone_otp');
 
-    $activeMethod = old('method', session('otp_method', $emailOtp ? 'email' : 'sms'));
+    // SMS is the preferred default channel when it is enabled.
+    $activeMethod = old('method', session('otp_method', $phoneOtp ? 'sms' : 'email'));
 
     // If the remembered/chosen method is disabled, fall back to an enabled one.
     if ($activeMethod === 'email' && ! $emailOtp) {
@@ -56,15 +57,15 @@
     {{-- channel tabs --}}
     @if ($bothMethods)
     <div class="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist">
-        <button type="button" data-otp-tab="email"
-                class="otp-tab flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition
-                       {{ $activeMethod === 'email' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500 hover:text-brand' }}">
-            <i class="ti ti-mail-filled text-base"></i>{{ __('Email OTP') }}
-        </button>
         <button type="button" data-otp-tab="sms"
                 class="otp-tab flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition
                        {{ $activeMethod === 'sms' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500 hover:text-brand' }}">
             <i class="ti ti-device-mobile text-base"></i>{{ __('SMS OTP') }}
+        </button>
+        <button type="button" data-otp-tab="email"
+                class="otp-tab flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold transition
+                       {{ $activeMethod === 'email' ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500 hover:text-brand' }}">
+            <i class="ti ti-mail-filled text-base"></i>{{ __('Email OTP') }}
         </button>
     </div>
     @endif

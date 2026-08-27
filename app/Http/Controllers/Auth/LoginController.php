@@ -86,6 +86,11 @@ class LoginController extends Controller
         return User::where('email', $email)->first();
     }
 
+    protected function findUserByMobile(string $mobile): ?User
+    {
+        return User::where('mobile', $mobile)->first();
+    }
+
     protected function getRouteNamePrefix(): string
     {
         return 'admin';

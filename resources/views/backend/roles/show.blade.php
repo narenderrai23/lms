@@ -66,7 +66,6 @@
                             <th>{{ __("labels.backend.$module_name.fields.permissions") }}</th>
                             <td>
                                 @php
-                                    use Illuminate\Support\Str;
                                     $permGroups = $$module_name_singular->permissions
                                         ->groupBy(function ($p) {
                                             $parts = explode('_', $p->name, 2);

@@ -86,6 +86,11 @@ class LoginController extends Controller
         return Trainer::where('email', $email)->first();
     }
 
+    protected function findUserByMobile(string $mobile): ?Trainer
+    {
+        return Trainer::where('mobile', $mobile)->first();
+    }
+
     protected function getRouteNamePrefix(): string
     {
         return 'trainer';
@@ -93,6 +98,8 @@ class LoginController extends Controller
 
     protected function getAuthViewPrefix(): string
     {
-        return 'auth.';
+        // Trainer-branded OTP pages live in the module; the admin and center
+        // guards keep sharing the generic `auth.` views.
+        return 'trainer::auth.';
     }
 }

@@ -81,16 +81,16 @@
                 <a href="{{ route("backend.$module_name.show", $student) }}" class="btn btn-white">
                     {{ __('Cancel') }}
                 </a>
+                @can('delete_' . $module_name)
+                    {{-- Submits the separate delete form below — nesting a form
+                         inside the wizard form is invalid HTML. --}}
+                    <button type="submit" form="student-delete-form" class="btn btn-outline-danger"
+                            onclick="return confirm('{{ __('Are you sure you want to delete this student?') }}');">
+                        <i class="ti ti-trash me-1"></i>{{ __('Delete') }}
+                    </button>
+                @endcan
             </div>
             <div class="d-flex gap-2">
-                @can('delete_' . $module_name)
-                    <a href="{{ route("backend.$module_name.destroy", $student) }}"
-                       class="btn btn-outline-danger wiz-last d-none"
-                       data-method="DELETE" data-token="{{ csrf_token() }}"
-                       data-confirm="{{ __('Are you sure?') }}" title="{{ __('Delete') }}">
-                        <i class="ti ti-trash"></i>
-                    </a>
-                @endcan
                 <button type="button" class="btn btn-primary wiz-next">
                     {{ __('Next') }}<i class="ti ti-arrow-right ms-1"></i>
                 </button>
@@ -102,6 +102,14 @@
             </div>
         </div>
     </form>
+
+    @can('delete_' . $module_name)
+        <form id="student-delete-form" class="d-none" method="POST"
+              action="{{ route("backend.$module_name.destroy", $student) }}">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endcan
 
 </x-backend.layouts.edit>
 @endsection
