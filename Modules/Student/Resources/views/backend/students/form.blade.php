@@ -166,42 +166,7 @@
     </div>
 </div>
 
-{{-- ── Row 4: Password (create only — admin may set one manually) ──
-     Hidden on edit; password changes there go through password reset. --}}
-@empty($data)
-<div class="row">
-    <div class="col-12 col-sm-4 mb-3">
-        <div class="form-group">
-            <label for="password" class="form-label">@lang('student::text.password')</label>
-
-            <input type="password"
-                   name="password"
-                   id="password"
-                   class="form-control"
-                   autocomplete="new-password"
-                   placeholder="@lang('student::text.password')">
-            <small class="form-text text-muted">
-                @lang('student::text.password_help_create')
-            </small>
-        </div>
-    </div>
-
-    <div class="col-12 col-sm-4 mb-3">
-        <div class="form-group">
-            <label for="password_confirmation" class="form-label">@lang('student::text.password_confirmation')</label>
-
-            <input type="password"
-                   name="password_confirmation"
-                   id="password_confirmation"
-                   class="form-control"
-                   autocomplete="new-password"
-                   placeholder="@lang('student::text.password_confirmation')">
-        </div>
-    </div>
-</div>
-@endempty
-
-{{-- ── Row 5: Address ─────────────────────────────────────────── --}}
+{{-- ── Row 4: Address ─────────────────────────────────────────── --}}
 <div class="row">
     <div class="col-12 mb-3">
         <div class="form-group">

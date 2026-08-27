@@ -164,51 +164,6 @@
 
                     </div>
 
-                    {{-- Password --}}
-                    <div @class(['row'])>
-
-                        <div @class(['col-12', 'col-sm-6', 'mb-3'])>
-
-                            <div @class(['form-group'])>
-
-                                <label for="password" id="password-label" @class(['form-label'])>
-
-                                    {{ label_case('password') }}
-
-                                </label>
-
-                                {!! field_required('required') !!}
-
-                                <input type="password" name="password" id="password" @class(['form-control'])
-                                    placeholder="{{ label_case('password') }}" required aria-labelledby="password-label">
-
-                            </div>
-
-                        </div>
-
-                        <div @class(['col-12', 'col-sm-6', 'mb-3'])>
-
-                            <div @class(['form-group'])>
-
-                                <label for="password_confirmation" id="password_confirmation-label"
-                                    @class(['form-label'])>
-
-                                    {{ label_case('password_confirmation') }}
-
-                                </label>
-
-                                {!! field_required('required') !!}
-
-                                <input type="password" name="password_confirmation" id="password_confirmation"
-                                    @class(['form-control']) placeholder="{{ label_case('password_confirmation') }}"
-                                    required aria-labelledby="password_confirmation-label">
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
                     {{-- Status --}}
                     <div @class(['form-group', 'row', 'mb-3'])>
 
@@ -321,9 +276,21 @@
 
                                                             @if ($role->id != 1)
                                                                 @if ($role->permissions->count())
-                                                                    @foreach ($role->permissions as $permission)
-                                                                        <i @class(['ti', 'ti-check-circle', 'mr-1'])></i>
-                                                                        {{ $permission->name }}
+                                                                    @php
+                                                                        $rolePermGroups = $role->permissions
+                                                                            ->groupBy(function ($p) {
+                                                                                $parts = explode('_', $p->name, 2);
+                                                                                return count($parts) === 2 ? $parts[1] : $parts[0];
+                                                                            })
+                                                                            ->sortKeys();
+                                                                    @endphp
+                                                                    @foreach ($rolePermGroups as $group => $perms)
+                                                                        <div class="mb-1">
+                                                                            <span class="fw-semibold me-2">{{ Str::headline($group) }}:</span>
+                                                                            @foreach ($perms as $permission)
+                                                                                <span class="badge bg-light text-dark border me-1">{{ Str::headline(explode('_', $permission->name, 2)[0]) }}</span>
+                                                                            @endforeach
+                                                                        </div>
                                                                     @endforeach
                                                                 @else
                                                                     @lang('None')
@@ -355,26 +322,11 @@
 
                                         <div @class(['card-body'])>
 
-                                            @if ($permissions->count())
-                                                @foreach ($permissions as $permission)
-                                                    <div @class(['form-check'])>
-
-                                                        <input type="checkbox" name="permissions[]"
-                                                            id="permission-{{ $permission->id }}"
-                                                            @class(['form-check-input']) value="{{ $permission->name }}"
-                                                            aria-label="{{ $permission->name }}"
-                                                            {{ old('permissions') && in_array($permission->name, old('permissions')) ? 'checked' : '' }}>
-
-                                                        <label for="permission-{{ $permission->id }}"
-                                                            @class(['form-check-label'])>
-
-                                                            {{ $permission->name }}
-
-                                                        </label>
-
-                                                    </div>
-                                                @endforeach
-                                            @endif
+                                            {{-- Same grouped picker as roles create/edit --}}
+                                            @include('backend.roles.partials.permissions', [
+                                                'permissions' => $permissions,
+                                                'checked'     => old('permissions', []),
+                                            ])
 
                                         </div>
 

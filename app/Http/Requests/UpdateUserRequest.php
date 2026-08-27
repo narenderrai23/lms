@@ -28,9 +28,6 @@ class UpdateUserRequest extends FormRequest
             'mobile' => 'nullable|max:191',
             'gender' => 'nullable|max:191',
             'date_of_birth' => 'nullable|date',
-            'address' => 'nullable',
-            'bio' => 'nullable',
-            'social_profiles' => 'nullable|array',
             'roles' => 'nullable|array',
             'permissions' => 'nullable|array',
         ];

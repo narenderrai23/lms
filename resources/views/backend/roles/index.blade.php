@@ -90,11 +90,24 @@
                                             </strong>
                                         </td>
                                         <td>
-                                            <ul>
-                                                @foreach ($module_name_singular->permissions as $permission)
-                                                    <li>{{ $permission->name }}</li>
-                                                @endforeach
-                                            </ul>
+                                            @php
+                                                $permGroups = $module_name_singular->permissions
+                                                    ->groupBy(function ($p) {
+                                                        $parts = explode('_', $p->name, 2);
+                                                        return count($parts) === 2 ? $parts[1] : $parts[0];
+                                                    })
+                                                    ->sortKeys();
+                                            @endphp
+                                            @forelse ($permGroups as $group => $perms)
+                                                <div class="mb-1">
+                                                    <span class="fw-semibold me-2">{{ Str::headline($group) }}:</span>
+                                                    @foreach ($perms as $permission)
+                                                        <span class="badge bg-light text-dark border me-1">{{ Str::headline(explode('_', $permission->name, 2)[0]) }}</span>
+                                                    @endforeach
+                                                </div>
+                                            @empty
+                                                <span class="text-muted">{{ __('No permissions assigned.') }}</span>
+                                            @endforelse
                                         </td>
                                         <td class="text-center">
                                             <span class="badge bg-primary">

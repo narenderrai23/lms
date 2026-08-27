@@ -23,6 +23,18 @@ class LoginMethods
     /** Available login methods. */
     public const METHODS = ['password', 'email_otp', 'phone_otp'];
 
+    /**
+     * Methods each guard may use. Password login is admin-only: students,
+     * trainers and centers sign in with OTP (their accounts are created
+     * without a password from the backend forms).
+     */
+    public const GUARD_METHODS = [
+        'web'     => ['password', 'email_otp', 'phone_otp'],
+        'student' => ['email_otp', 'phone_otp'],
+        'trainer' => ['email_otp', 'phone_otp'],
+        'center'  => ['email_otp', 'phone_otp'],
+    ];
+
     /** Human friendly guard labels for the settings UI. */
     public const GUARD_LABELS = [
         'web'     => 'Admin',
@@ -47,12 +59,21 @@ class LoginMethods
     }
 
     /**
+     * May the guard use this method at all? Unlike enabled(), this is a hard
+     * rule (not admin-configurable): password login exists only for admins.
+     */
+    public static function available(string $guard, string $method): bool
+    {
+        return in_array($method, self::GUARD_METHODS[$guard] ?? [], true);
+    }
+
+    /**
      * Is the given login method enabled for the guard?
      * Defaults to true when the setting has never been saved.
      */
     public static function enabled(string $guard, string $method): bool
     {
-        if (! in_array($guard, self::GUARDS, true) || ! in_array($method, self::METHODS, true)) {
+        if (! self::available($guard, $method)) {
             return false;
         }
 

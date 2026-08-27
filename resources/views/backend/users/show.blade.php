@@ -85,8 +85,6 @@
                                 ["name" => "mobile", "type" => "text"],
                                 ["name" => "gender", "type" => "text"],
                                 ["name" => "date_of_birth", "type" => "date"],
-                                ["name" => "address", "type" => "text"],
-                                ["name" => "bio", "type" => "text"],
                                 ["name" => "last_ip", "type" => "text"],
                                 ["name" => "login_count", "type" => "text"],
                                 ["name" => "last_login", "type" => "datetime"],
@@ -171,13 +169,24 @@
                         <tr>
                             <th>{{ __("labels.backend.users.fields.permissions") }}</th>
                             <td>
-                                @if ($user->getAllPermissions()->count() > 0)
-                                    <ul>
-                                        @foreach ($user->getAllPermissions() as $permission)
-                                            <li>{{ $permission->name }}</li>
+                                @php
+                                    $permGroups = $user->getAllPermissions()
+                                        ->groupBy(function ($p) {
+                                            $parts = explode('_', $p->name, 2);
+                                            return count($parts) === 2 ? $parts[1] : $parts[0];
+                                        })
+                                        ->sortKeys();
+                                @endphp
+                                @forelse ($permGroups as $group => $perms)
+                                    <div class="mb-1">
+                                        <span class="fw-semibold me-2">{{ Str::headline($group) }}:</span>
+                                        @foreach ($perms as $permission)
+                                            <span class="badge bg-light text-dark border me-1">{{ Str::headline(explode('_', $permission->name, 2)[0]) }}</span>
                                         @endforeach
-                                    </ul>
-                                @endif
+                                    </div>
+                                @empty
+                                    <span class="text-muted">{{ __('No permissions assigned.') }}</span>
+                                @endforelse
                             </td>
                         </tr>
 

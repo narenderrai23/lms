@@ -235,7 +235,8 @@ class StudentsController extends BackendBaseController
     }
 
     /**
-     * Store a new student. Password is auto-generated; admin resets later.
+     * Store a new student. No password is set here — the student sets one
+     * via the password-reset flow.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -249,12 +250,6 @@ class StudentsController extends BackendBaseController
         $module_action = 'Store';
 
         $data = collect($validated)->except($this->nonStudentKeys())->all();
-
-        // Password is optional: keep it null unless the admin set one manually.
-        // (The 'hashed' cast on the model hashes it when present.)
-        if (blank($data['password'] ?? null)) {
-            unset($data['password']);
-        }
 
         // Profile image → stored on the public disk; the path lands in the avatar column.
         if ($request->hasFile('avatar')) {
@@ -285,11 +280,7 @@ class StudentsController extends BackendBaseController
 
         $this->sendWelcomeEmail($student);
 
-        $passwordNote = array_key_exists('password', $data)
-            ? ''
-            : ' '.__('No password was set — the student can use password reset to set one.');
-
-        flash("New '".Str::singular($module_title)."' Added.".$passwordNote)->success()->important();
+        flash("New '".Str::singular($module_title)."' Added. ".__('The student can use password reset to set a password.'))->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$student->id}");
 
@@ -332,7 +323,8 @@ class StudentsController extends BackendBaseController
     }
 
     /**
-     * Update an existing student. Password is only changed when one is supplied.
+     * Update an existing student. Password is never changed here — password
+     * changes go through the password-reset flow.
      */
     public function update(Request $request, $id): RedirectResponse
     {
@@ -343,11 +335,6 @@ class StudentsController extends BackendBaseController
         $module_action = 'Update';
 
         $data = collect($validated)->except($this->nonStudentKeys())->all();
-
-        // Keep the existing password when the field is left blank.
-        if (blank($data['password'] ?? null)) {
-            unset($data['password']);
-        }
 
         // Replace the profile image when a new file is uploaded (old file cleaned up).
         if ($request->hasFile('avatar')) {

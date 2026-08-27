@@ -63,6 +63,7 @@
 
                         <p class="text-muted">
                             {{ __('Control which sign-in methods are available for each user type. At least one method must stay enabled per role.') }}
+                            {{ __('Password login is available for Admin only — all other roles sign in with a one-time code.') }}
                         </p>
 
                         @error('login_methods')
@@ -88,18 +89,22 @@
                                                 @php($id = "login_methods_{$guard}_{$method}")
                                                 @php($checked = old("login_methods.{$guard}.{$method}", LoginMethods::enabled($guard, $method) ? '1' : '0') === '1')
                                                 <td class="text-center">
-                                                    <input type="hidden" name="{{ $field }}" value="0">
-                                                    <div class="form-check form-switch d-inline-block">
-                                                        <input class="form-check-input" type="checkbox"
-                                                               role="switch"
-                                                               id="{{ $id }}"
-                                                               name="{{ $field }}"
-                                                               value="1"
-                                                               {{ $checked ? 'checked' : '' }}>
-                                                        <label class="form-check-label visually-hidden" for="{{ $id }}">
-                                                            {{ __(LoginMethods::GUARD_LABELS[$guard]) }} {{ __(LoginMethods::METHOD_LABELS[$method]) }}
-                                                        </label>
-                                                    </div>
+                                                    @if (LoginMethods::available($guard, $method))
+                                                        <input type="hidden" name="{{ $field }}" value="0">
+                                                        <div class="form-check form-switch d-inline-block">
+                                                            <input class="form-check-input" type="checkbox"
+                                                                   role="switch"
+                                                                   id="{{ $id }}"
+                                                                   name="{{ $field }}"
+                                                                   value="1"
+                                                                   {{ $checked ? 'checked' : '' }}>
+                                                            <label class="form-check-label visually-hidden" for="{{ $id }}">
+                                                                {{ __(LoginMethods::GUARD_LABELS[$guard]) }} {{ __(LoginMethods::METHOD_LABELS[$method]) }}
+                                                            </label>
+                                                        </div>
+                                                    @else
+                                                        <span class="text-muted" title="{{ __('Not available for this role') }}">&mdash;</span>
+                                                    @endif
                                                 </td>
                                             @endforeach
                                         </tr>

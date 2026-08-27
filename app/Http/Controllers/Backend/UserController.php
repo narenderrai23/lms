@@ -239,7 +239,12 @@ class UserController extends Controller
         $data_array = Arr::except($validated_data, ['_token', 'roles', 'permissions', 'password_confirmation']);
 
         $data_array['name'] = $request->first_name.' '.$request->last_name;
-        $data_array['password'] = $request->password;
+
+        // No password field on the create form: generate a random one (the
+        // 'hashed' cast hashes it). It is emailed when "Email Credentials" is
+        // ticked; otherwise the user sets one via Change Password / reset.
+        $generated_password = Str::password(12);
+        $data_array['password'] = $generated_password;
 
         if ($request->confirmed == 1) {
             $data_array = Arr::add($data_array, 'email_verified_at', Carbon::now());
@@ -279,7 +284,7 @@ class UserController extends Controller
 
         if ($request->email_credentials == 1) {
             $data = [
-                'password' => $request->password,
+                'password' => $generated_password,
             ];
             $$module_name_singular->notify(new UserAccountCreated($data));
 

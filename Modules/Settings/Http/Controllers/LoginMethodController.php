@@ -73,7 +73,10 @@ class LoginMethodController extends Controller
         $resolved = [];
         foreach (LoginMethods::GUARDS as $guard) {
             foreach (LoginMethods::METHODS as $method) {
-                $resolved[$guard][$method] = (bool) (int) ($input[$guard][$method] ?? 0);
+                // Unavailable combos (e.g. password for non-admin roles) are
+                // forced off regardless of what was posted.
+                $resolved[$guard][$method] = LoginMethods::available($guard, $method)
+                    && (bool) (int) ($input[$guard][$method] ?? 0);
             }
         }
 

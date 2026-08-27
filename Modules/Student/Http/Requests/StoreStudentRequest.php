@@ -30,8 +30,6 @@ class StoreStudentRequest extends FormRequest
             // Regional / preferred language — optional, validated against the
             // active language codes managed in the Language module.
             'preferred_language' => ['nullable', 'string', 'in:'.implode(',', array_keys(\Modules\Language\Models\Language::options()))],
-            // Optional — admin may set a password manually, else it stays null.
-            'password'      => ['nullable', 'string', 'min:8', 'confirmed'],
             // Optional profile image (create form).
             'avatar'        => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'gender'        => ['nullable', 'in:male,female,other'],
