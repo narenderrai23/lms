@@ -5,77 +5,57 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Guest-accessible pages. The public website itself is covered in more depth
+ * by Tests\Feature\Frontend\PublicSiteTest.
+ */
 class FrontendPublicViewTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_homepage_public_view(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
-
-        $value = app_name();
-
-        $response->assertSeeText($value, $escxaped = true);
+        $this->get('/')
+            ->assertOk()
+            ->assertSeeText(app_name());
     }
 
-    public function test_login_page_public_view(): void
+    public function test_login_redirects_to_the_student_login(): void
     {
-        $response = $this->get('/login');
-
-        $response->assertStatus(200);
-
-        $value = __('Log in');
-
-        $response->assertSeeText($value, $escxaped = true);
+        // There is no generic login page — /login sends visitors to the student portal.
+        $this->get('/login')->assertRedirect(route('student.login'));
     }
 
-    public function test_registration_page_public_view(): void
+    public function test_admin_login_page_public_view(): void
     {
-        $response = $this->get('/register');
-
-        if (config('app.user_registration')) {
-            $response->assertStatus(200);
-
-            $value = 'Register';
-
-            $response->assertSeeText($value, $escxaped = true);
-        } else {
-            $response->assertStatus(404);
-        }
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSeeText('Welcome Back');
     }
 
-    public function test_forget_password_page_public_view(): void
+    public function test_registration_page_is_not_available(): void
     {
-        $response = $this->get('/forgot-password');
+        // Self-registration is not offered: student, trainer and center accounts
+        // are created from the admin panel, so there is no public /register.
+        $this->get('/register')->assertNotFound();
+    }
 
-        $response->assertStatus(200);
-
-        $value = 'Email password reset link';
-
-        $response->assertSeeText($value, $escxaped = true);
+    public function test_admin_forgot_password_page_public_view(): void
+    {
+        $this->get('/admin/forgot-password')->assertOk();
     }
 
     public function test_privacy_policy_page_public_view(): void
     {
-        $response = $this->get('/privacy');
-
-        $response->assertStatus(200);
-
-        $value = 'Privacy Policy';
-
-        $response->assertSeeText($value, $escxaped = true);
+        $this->get('/privacy')
+            ->assertOk()
+            ->assertSeeText('Privacy Policy');
     }
 
     public function test_terms_page_public_view(): void
     {
-        $response = $this->get('/terms');
-
-        $response->assertStatus(200);
-
-        $value = 'Terms and Conditions ';
-
-        $response->assertSeeText($value, $escxaped = true);
+        $this->get('/terms')
+            ->assertOk()
+            ->assertSeeText('Terms and Conditions');
     }
 }

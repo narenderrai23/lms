@@ -15,6 +15,10 @@ class CenterMasterSeeder extends Seeder
      * Run command:
      * php artisan db:seed --class="Modules\\Center\\database\\seeders\\CenterMasterSeeder"
      *
+     * CSV columns used (public/center_master.csv):
+     *   city, center, mobile_no, calling_mobile_no, lsq_installed_phone_no,
+     *   email, address, address_google_link, gst_no, Active (Yes/No)
+     *
      * Center Code format:
      *   1 char  of Country  (India       → I)
      *   2 chars of State    (Maharashtra → MA)
@@ -75,33 +79,34 @@ class CenterMasterSeeder extends Seeder
 
             $data = array_combine($headers, $row);
 
-            $centerName = $this->clean($data['Center Name'] ?? '');
+            $centerName = $this->clean($data['center'] ?? '');
             if (empty($centerName)) {
                 $skipped++;
                 continue;
             }
 
-            $city        = $this->clean($data['City'] ?? null);
+            $city        = $this->clean($data['city'] ?? null);
             $stateName   = self::CITY_STATE_MAP[$city] ?? null;
             $countryName = ($city === 'Dhaka') ? 'Bangladesh' : 'India';
 
             $countryId = $countries[$countryName] ?? null;
             $stateId   = $stateName ? ($states[$stateName] ?? null) : null;
 
-            $code = $this->generateCode($countryName, $stateName ?? $city, $centerName, $usedCodes);
+            $code   = $this->generateCode($countryName, $stateName ?? $city, $centerName, $usedCodes);
+            $mobile = $this->clean($data['mobile_no'] ?? null);
 
             Center::query()->updateOrCreate(
                 ['city' => $city, 'name' => $centerName],
                 [
                     'code'        => $code,
-                    'mobile'      => $this->clean($data['Mobile Number']          ?? null),
-                    'mobile_alt'  => $this->clean($data['Alternative Mobile No.'] ?? null),
-                    'email'       => $this->clean($data['Email']                  ?? null),
-                    'address'     => $this->clean($data['address']                ?? null),
-                    'google_link' => $this->clean($data['address_google_link']    ?? null),
-                    'gst_no'      => $this->cleanGst($data['gst_no']              ?? null),
+                    'mobile'      => $mobile,
+                    'mobile_alt'  => $this->altMobile($mobile, $data),
+                    'email'       => $this->clean($data['email']               ?? null),
+                    'address'     => $this->clean($data['address']             ?? null),
+                    'google_link' => $this->clean($data['address_google_link'] ?? null),
+                    'gst_no'      => $this->cleanGst($data['gst_no']           ?? null),
                     'state_id'    => $stateId,
-                    'status'      => $this->status($data['status']                ?? null),
+                    'status'      => $this->status($data['Active']             ?? null),
                 ]
             );
 
@@ -140,6 +145,22 @@ class CenterMasterSeeder extends Seeder
 
         $used[$base]++;
         return $base . $used[$base];
+    }
+
+    /**
+     * Alternative mobile: first secondary phone column in the CSV that is set
+     * and differs from the primary number (they are frequently identical).
+     */
+    private function altMobile(?string $mobile, array $data): ?string
+    {
+        foreach (['calling_mobile_no', 'lsq_installed_phone_no'] as $column) {
+            $value = $this->clean($data[$column] ?? null);
+            if ($value !== null && $value !== $mobile) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     /** Trim, collapse whitespace, return null for empty / NULL strings. */

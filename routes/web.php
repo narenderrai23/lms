@@ -5,9 +5,10 @@ use App\Http\Controllers\Backend\MagicLinkController;
 use App\Http\Controllers\Backend\RedisDashboardController;
 use App\Http\Controllers\Backend\RolesController;
 use App\Http\Controllers\Backend\UserController as BackendUserController;
+use App\Http\Controllers\Frontend\ContactController;
+use App\Http\Controllers\Frontend\FrontendController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/student/login');
 Route::redirect('/login', '/student/login')->name('login');
 Route::redirect('/admin', '/admin/dashboard')->name('backend.home');
 Route::redirect('/center', '/center/dashboard');
@@ -25,17 +26,36 @@ require __DIR__.'/auth.php';
 |--------------------------------------------------------------------------
 | Frontend Routes
 |--------------------------------------------------------------------------
+|
+| The public website is a single page: home, the course catalogue (details
+| open in modals), about, centers and the contact form are sections of "/"
+| reached through #anchors; only the legal pages are separate. Everything
+| here is guest-accessible; the portals (student / trainer / center / admin)
+| keep their own login pages and are linked from the header.
+| Controllers: app/Http/Controllers/Frontend, views: resources/views/frontend.
+|
 */
+Route::name('frontend.')->group(function () {
+    Route::get('/', [FrontendController::class, 'index'])->name('index');
 
-// Named 'home' — used by auth redirects, layouts, etc.
-// Route::get('/', function () {
-//     if (!auth()->check()) {
-//         return redirect()->route('login');
-//     }else{
-//         return redirect()->route('admin.dashboard');
-//     }
-//     // Note: You should also define what happens if they are NOT logged in!
-// });
+    Route::post('contact', [ContactController::class, 'send'])
+        ->middleware('throttle:5,1')
+        ->name('contact.send');
+
+    Route::get('privacy', [FrontendController::class, 'privacy'])->name('privacy');
+    Route::get('terms', [FrontendController::class, 'terms'])->name('terms');
+});
+
+// The former multi-page URLs jump to the matching section of the single page
+// (a course's modal for /courses/{slug}; /contact keeps its ?course= pre-selection).
+Route::redirect('/about', '/#about');
+Route::redirect('/courses', '/#courses');
+Route::redirect('/centers', '/#centers');
+Route::get('courses/{slug}', [FrontendController::class, 'course']);
+Route::get('contact', [FrontendController::class, 'contact']);
+
+// Named 'home' — referenced by auth redirects (e.g. SocialLoginController).
+Route::redirect('/home', '/')->name('home');
 
 // Passwordless "magic link" login (issued from the admin panel). The signed
 // middleware validates the signature + expiry minted by MagicLinkController.
@@ -49,7 +69,7 @@ Route::post('magic-link/{type}/{id}', [MagicLinkController::class, 'login'])
     ->whereIn('type', ['student', 'trainer', 'center'])
     ->whereNumber('id')
     ->name('magic-link.complete');
-    
+
 /*
 |--------------------------------------------------------------------------
 | Backend Routes

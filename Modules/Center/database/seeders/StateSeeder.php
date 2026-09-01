@@ -4,6 +4,7 @@ namespace Modules\Center\database\seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class StateSeeder extends Seeder
 {
@@ -17,6 +18,16 @@ class StateSeeder extends Seeder
      */
     public function run(): void
     {
+        // Fresh run: `states` has no unique index, so wipe it first to keep
+        // re-seeding idempotent. FK checks are toggled because centers.state_id
+        // references this table.
+        Schema::disableForeignKeyConstraints();
+        try {
+            DB::table('states')->truncate();
+        } finally {
+            Schema::enableForeignKeyConstraints();
+        }
+
         // India
         $indiaId = DB::table('countries')->where('iso2', 'IN')->value('id');
 

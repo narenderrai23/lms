@@ -1,0 +1,98 @@
+"id","center_code","city","center","mobile_no","lsq_installed_phone_no","calling_mobile_no","email","manager_email","address","address_google_link","gst_no","tentacle_branch_name","tentacle_handler","tentacle_handler_whatsapp","report_sequence","country","operation_head_email","cc_emails","allow_deny","Active","whatsapp_group_id","record_date"
+"1","Pune-1","Pune","Kalyani Nagar","9146921328","9146769027",NULL,"kn.pune@vibes.co.in","patil.archana@vibes.co.in","Shop No. 1 &2, Ground Floor, Hermes Waves, Kalyani Nagar, Pune-411006
+","https://goo.gl/maps/9iQ559TbBsZbDgq87","27AACCV9949A1Z3
+","Pune - Kalyani Nagar","pu1b@vibes.co.in","pu1a@vibes.co.in","8","INDIA","gohil.sujata@vibes.co.in","patil.archana@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919810299577-1517807826@g.us","2021-06-08 11:46:11"
+"2","Agra-1","Agra","Surya Nagar","7078690085","7078690085",NULL,"agra@vibes.co.in",NULL,"GF-5, Vimal Plaza, 62, Surya Nagar, 
+Opp. Gate No. 4, Diwani
+Agra, Uttar Pradesh - 282002
+","https://goo.gl/maps/XbPeAvCf5TzrkX8Y8","09CRVPS7676A1ZX","Agra - Surya Nagar","agra1b@vibes.co.in","agra1b@vibes.co.in","10","FRANCHISE",NULL,"amitasharma06@rediffmail.com;","Deny","No",NULL,"2021-06-08 11:46:11"
+"3","Blr-1","Bangalore","Koramangla","9663882388","9663882388",NULL,"koramangla.blr@vibes.co.in","tv.padma@vibes.co.in","First Floor, Building No. 4. 100 Feet Road, 
+5th Block, Koramangala Extension, 
+Bangalore- 560080  ","https://g.page/vibes---koramangla---bengaluru","29AACCV9949A1ZZ
+","Bangalore - Koramangala","blr1b@vibes.co.in","blr1b@vibes.co.in","1","INDIA","gohil.sujata@vibes.co.in","chatterjee.debaroti@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1463841597@g.us","2021-06-08 11:46:11"
+"4","Blr-5","Bangalore","Sadashiv Nagar","9538319040","9538319040",NULL,"sadashivnagar.blr@vibes.co.in","karunakar.preethy@vibes.co.in","17, 2nd Main Rd, Vyalikaval, Sadashiva Nagar, Guttahalli, Bengaluru, Karnataka 560003","https://maps.app.goo.gl/xmJkKwR6wzauTLqv7","29AACCV9949A1ZZ
+","Bangalore - Sadashiv Nagar","blr5b@vibes.co.in","blr5b@vibes.co.in","1","INDIA","gohil.sujata@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919035772546-1463820598@g.us","2021-06-08 11:46:11"
+"5","Blr-2","Bangalore","Jaya Nagar","9108686354","9108686354",NULL,"jyn.blr@vibes.co.in","zargar.sumaira@vibes.co.in","#No 93/12, Shreyas Point, South End Road, opp. Surana College, Basavanagudi, Bangalore-560004                                                                                                                                                  
+","https://goo.gl/maps/d9RfKMEQsNYJ33HNA","29AACCV9949A1ZZ
+","Bangalore - Jaya Nagar","blr2b@vibes.co.in","blr2b@vibes.co.in","1","INDIA","gohil.sujata@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1463985504@g.us","2021-06-08 11:46:11"
+"6","Blr-4","Bangalore","JP Nagar","9663453044","8800254619",NULL,"jpnagar.blr@vibes.co.in","jahan.musarrat@vibes.co.in","253, Ground Floor, 24th Main, 16th Cross, 5th Phase, J.P.Nagar, Bangalore-560078
+","https://goo.gl/maps/iC6DhmEHPyN2SBA96","29AACCV9949A1ZZ
+","Bangalore - JP Nagar","blr4b@vibes.co.in","blr4b@vibes.co.in","1","INDIA","gohil.sujata@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919663696404-1463816039@g.us","2021-06-08 11:46:11"
+"7","Blr-3","Bangalore","Indira Nagar","8826668149","9394345441",NULL,"idn.blr@vibes.co.in","malarvizhi.g@vibes.co.in","133, 100 Feet Rd, opposite Royal Enfield, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka 560038
+","https://goo.gl/maps/DqbjQNGDPMMoHt5U6","29AACCV9949A1ZZ
+","Bangalore - New Thippasandra","blr3b@vibes.co.in","blr3b@vibes.co.in","1","INDIA","gohil.sujata@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","918050065465-1463818102@g.us","2021-06-08 11:46:11"
+"32","Dhaka-2","Dhaka","Gulshan","1901376463","1901376463",NULL,"gulshan.dhaka@vibes.co.in",NULL,"Pink City-(Level 5), House 15, Road No-103, Room No-5.6, Gulshan-2, Dhaka-1212   
+","https://goo.gl/maps/XQLJArgXa2AenCxa9","0018529220101","Dhaka - Gulshan","bd2b@vibes.co.in","bd2b@vibes.co.in","12","DHAKA","sharma.aanchal@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-10 06:32:29"
+"9","Bhubaneswar","Bhubaneswar","Nayapalli","7873980994","7873980994",NULL,"bb.orissa@vibes.co.in","padhi.monalisa@vibes.co.in","Plot No-647, 3rd Floor, Gulab Resorts, Near Kalinga Stadium, Nayapalli, Bhubaneswar-751015
+","https://goo.gl/maps/RaLhRGt2zQrmLLLXA","21AACCV9949A1ZF
+","Bhubaneshwar","bh1b@vibes.co.in","bh1b@vibes.co.in","5","INDIA",NULL,"sahakundu.mahua@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1470409741@g.us","2021-06-08 11:46:11"
+"10","Del GP","Delhi / NCR","Green Park","9711156206","9711156206",NULL,"greenpark.del@vibes.co.in","kasana.pooja@vibes.co.in","C-1, Green Park Extn.,Main Road, Opp IOC Building, Adjacent to the Gurudwara, New Delhi-110016
+","https://goo.gl/maps/ba8wz7zvzLUVNNJ18","07AACCV9949A1Z5
+","New Delhi - Green Park","gpb@vibes.co.in","gpb@vibes.co.in","7","INDIA","hayat.shaheda@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1596438097@g.us","2021-06-08 11:46:11"
+"11","Del PP","Delhi / NCR","Pitampura","8800615228","8800615228",NULL,"pitampura.del@vibes.co.in",NULL,"GD-23, 1st Floor, Near Pitampura Metro Station, Pitampura, New Delhi-110088
+","https://goo.gl/maps/11JLjAuo3E3ZF5qq5","07AACCV9949A1Z5
+","New Delhi - Pitampura","ppb@vibes.co.in","ppb@vibes.co.in","7","INDIA","hayat.shaheda@vibes.co.in","arora.deepa@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1398178671@g.us","2021-06-08 11:46:11"
+"12","Del PV","Delhi / NCR","Preet Vihar","7011977683","7011977683",NULL,NULL,NULL,NULL,"NA",NULL,"New Delhi - Preet Vihar","kohli.arti@vibes.co.in","kohli.arti@vibes.co.in","7","INDIA",NULL,NULL,"Allow","No",NULL,"2021-06-08 11:46:11"
+"13","Del GG","Delhi / NCR","Gurgaon","8920315983","9821411174",NULL,"gg.haryana@vibes.co.in","mehrotra.ruchi@vibes.co.in","B-711, 1st Floor, Metro Station, near Millennium City Centre, Sushant Lok Phase I, Sector 43, Gurugram, Haryana 122002","https://maps.google.com/?cid=18025314821033964976","06AACCV9949A2Z6
+","Gurgaon - DLF Phase 1","gga@vibes.co.in","gga@vibes.co.in","7","INDIA","hayat.shaheda@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1598358803@g.us","2021-06-08 11:46:11"
+"14","Hyd-1","Hyderabad","Banjara Hills","9701035348","7893160606",NULL,"bh.hyd@vibes.co.in","vilasini.kammakolu@vibes.co.in","8-2618/8 & 9, Road No 1 & 11, ABK Olbee Plaza, 1st Floor, Banjara Hills Opp Care Hospital, Hyderabad-500082
+","https://goo.gl/maps/zgPPKQ2JXY1BDnSG6","36AACCV9949A1Z4
+","Hyderabad - Banjara Hills","hyd1d@vibes.co.in","hyd1d@vibes.co.in","2","INDIA","gohil.sujata@vibes.co.in","taneja.babita@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919810118519-1426495724@g.us","2021-06-08 11:46:11"
+"15","Hyd-4","Hyderabad","Karkhana Road","7893970707","7893970707","8886053217","kr.hyd@vibes.co.in","surampalli.narmada@vibes.co.in","59/1/2, Vikrampuri, Karkhana Road, Secunderabad-500009
+","https://goo.gl/maps/hHTy5gsoQVTpHWFV8","36AACCV9949A1Z4
+","Hyderabad - Karkhana Road","hyd4b@vibes.co.in","hyd4b@vibes.co.in","2","INDIA","gohil.sujata@vibes.co.in","taneja.babita@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","918790974583-1440338721@g.us","2021-06-08 11:46:11"
+"16","Hyd-5","Hyderabad","Gachibowli","9398993647","9398993647",NULL,"gb.hyd@vibes.co.in","d.swarna@vibes.co.in","Oppoiste Telecom Nagar, Adjacent to Labenel Bakery, Gachibowli Main Road, Hyderabad-500032
+","https://goo.gl/maps/DWZB2FuSmsiNLnPD9","36AACCV9949A1Z4
+","Hyderabad - Gachibowli","hyd5b@vibes.co.in","hyd5b@vibes.co.in","2","INDIA","gohil.sujata@vibes.co.in","taneja.babita@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-08 11:46:11"
+"17","Hyd-2","Hyderabad","Kukatpally","9000771590","9000771590",NULL,"kukatpally.hyd@vibes.co.in","bakka.jasmine@vibes.co.in","Plot no. 2, MIG-1, KPHB Colony, Kukatpally, Hyderabad - 500072
+","https://goo.gl/maps/QnypuFBe66E3WPz38","36AACCV9949A1Z4
+","Hyderabad - Kukatpally","hyd2b@vibes.co.in","hyd2b@vibes.co.in","2","INDIA","gohil.sujata@vibes.co.in","taneja.babita@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919346070001-1444912218@g.us","2021-06-08 11:46:11"
+"18","Hyd-6","Hyderabad","Himayat Nagar","9640080808","9640080808",NULL,"hn.hyd@vibes.co.in","k.srivalli@vibes.co.in","H.No.-3-6-12 & 13, 1st Floor, Opp.Tirumal Tirupati Devasthanam, Himayat Nagar, Hyderabad-500029
+","https://goo.gl/maps/wzvcGXmzzkHqwo1J9","36AACCV9949A1Z4
+","Hyderabad - Himayath Nagar","hyd6b@vibes.co.in","hyd6b@vibes.co.in","2","INDIA","gohil.sujata@vibes.co.in","taneja.babita@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1457707683@g.us","2021-06-08 11:46:11"
+"20","Kol-7","Kolkata","Garia","8583956322","6291505910",NULL,"garia.cal@vibes.co.in",NULL,"Vibes Health care Ltd., Pacific Paramount,1st Floor, 404 A/1B, NSC Bose Road, Kolkata-700047
+","https://goo.gl/maps/RVcrHoZhkYcyb5UG6","19AACCV9949A1Z0
+","Kolkata - Garia","kol7b@vibes.co.in","kol7b@vibes.co.in","3","INDIA",NULL,"sahakundu.mahua@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-08 11:46:11"
+"21","Kol-3","Kolkata","Kakurgachi","7439214122","9330375594",NULL,"kakurgachi.cal@vibes.co.in","biswas.nabanita@vibes.co.in","P-274, CIT Scheme, IV M, 1st Floor, SBI Building, Bata Chowk, Kolkata-700054
+","https://goo.gl/maps/HCAPB1jyiYsgdhWEA","19AACCV9949A1Z0
+","Kolkata - Kakurgachi","kol3b@vibes.co.in","kol3b@vibes.co.in","3","INDIA",NULL,"rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-08 11:46:11"
+"22","Kol-4","Kolkata","Girish Park","7044264528","7044264528",NULL,"girishpark.cal@vibes.co.in","chatterjee.sangita@vibes.co.in"," 207 Central Avenue, Meridian Plaza, 1st floor, Near Girish Park Metro Station, Kolkata-700006
+","https://goo.gl/maps/inSEZKeohNQ5qquH6","19AACCV9949A1Z0
+","Kolkata - Girish Park","kol4b@vibes.co.in","kol4b@vibes.co.in","3","INDIA",NULL,"rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1436693663@g.us","2021-06-08 11:46:11"
+"23","Kol-1","Kolkata","Theatre Road","8017754921","7428868400",NULL,"theatreroad.cal@vibes.co.in","das.susmita@vibes.co.in","47 A-Theatre Road, Opp. Kala Mandir, Kundalia Tower, Ground Floor, Kolkata-700017  
+","https://goo.gl/maps/n4sB4Vx9FhxyVH9G8","19AACCV9949A1Z0
+","Kolkata - Theatre Road","kol1b@vibes.co.in","kol1b@vibes.co.in","3","INDIA",NULL,"rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1483368517@g.us","2021-06-08 11:46:11"
+"24","Kol-5","Kolkata","Kasba","7596906313","9330363001",NULL,"kasba.cal@vibes.co.in","shah.kanchan@vibes.co.in","Plot No-1-13A, Sector-C, No.289, Shanti Pally, Ward No-107, Kasba, Kolkata-700107
+","https://goo.gl/maps/yQdGo35hge8zSWJN9","19AACCV9949A1Z0
+","Kolkata - Kasba","kol5b@vibes.co.in","kol5b@vibes.co.in","3","INDIA",NULL,"sahakundu.mahua@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919810299577-1477289088@g.us","2021-06-08 11:46:11"
+"25","Kol-6","Kolkata","VIP Road","9748516119","9748915551",NULL,"viproad.cal@vibes.co.in","chatterjee.sangita@vibes.co.in","AA- 45 , VIP ROAD, Near VIP Road BIG BAZAAR, RAGHUNATHPUR, KOLKATA  - 700059
+","https://goo.gl/maps/6Ne9yimSZEAaqPUB6","19AACCV9949A1Z0
+","Kolkata - VIP Road","kol6b@vibes.co.in","kol6b@vibes.co.in","3","INDIA",NULL,"rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","919650295386-1593242876@g.us","2021-06-08 11:46:11"
+"26","Kol-2","Kolkata","Southern Avenue","8420957902","9007508151",NULL,"savenue.cal@vibes.co.in","sen.regina@vibes.co.in","3, Southern Avenue, Near Kalighat Metro Station, Kolkata-700029
+","https://goo.gl/maps/5QqBRj2MkVGGV9sp6","19AACCV9949A1Z0
+","Kolkata - Southern Avenue","kol2b@vibes.co.in","kol2b@vibes.co.in","3","INDIA",NULL,"rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-08 11:46:11"
+"27","Lucknow-1","Lucknow","Gomti Nagar","9717782005","9717782005",NULL,"gomtinagar.lucknow@vibes.co.in",NULL,"2/2, 2nd Floor, Vishwas Khand, Gomti Nagar, Above Shamsi Florist, Lucknow, Uttar Pradesh, 226010
+","https://maps.app.goo.gl/SvDSD8ZBbrvoqUTb8","09AACCV9949A1Z1
+","Lucknow - Gomti Nagar","luck1b@vibes.co.in","luck1b@vibes.co.in","9","INDIA",NULL,NULL,"Allow","No",NULL,"2021-06-08 11:46:11"
+"28","Patna-1","Patna","Bandar Bagicha","9931660660","9931660660",NULL,"bb.patna@vibes.co.in",NULL,"2 B  & C, Ground Floor, Santosha Complex, Bandar Bagicha, Dak Bunglow Road, Patna-800001
+","NA","10AACCV9949A1ZI
+","Patna - Bandar Bagicha","kohli.arti@vibes.co.in","kohli.arti@vibes.co.in","6","INDIA",NULL,NULL,"Allow","No",NULL,"2021-06-08 11:46:11"
+"29","Ranchi-1","Ranchi","Doranda","7428630077","6206054883",NULL,"doranda.ranchi@vibes.co.in","thapa.prerna@vibes.co.in","2nd Floor, 45, Lake View Tower, Doranda, Kadru Bye Pass Road, Ranchi, Jharkhand-834002
+","https://goo.gl/maps/ESJQ3c8nbKZBNWQ87","20AACCV9949A1ZH
+","Ranchi - Doranda","ran1b@vibes.co.in","ran1b@vibes.co.in","4","INDIA",NULL,"khatoon.rehana@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-08 11:46:11"
+"30","Kanpur-1","Kanpur","Parvati Bangla","6389428428","6389428428",NULL,"kanpur@vibes.co.in",NULL,"House No. 4/279, Parvati Bangla Road, Near Rave-3 Mall, Kanpur-208002, UP
+","https://goo.gl/maps/gsbTVbRwN47CrUfw9","09AACCV9949A1Z1","Kanpur - Parvati Bangla Road","kan1b@vibes.co.in","kan1b@vibes.co.in","11","INDIA",NULL,NULL,"Allow","No",NULL,"2021-06-08 11:46:11"
+"33","Dhaka-1","Dhaka","Dhanmondi","1901376460","1901376460",NULL,"dm.dhaka@vibes.co.in","monjouri.laila@vibes.co.in","Imperial Amin Ahmed Centre, 9th Floor, Plot No. 54, Road 10/A, Satmasjid Road, Dhaka 1208
+","https://goo.gl/maps/9QpEJaqrU4xbwUq57","0018529220101","Dhaka - Dhanmondi","bd1b@vibes.co.in","bd1b@vibes.co.in","12","DHAKA","sharma.aanchal@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-10 06:32:29"
+"34","Dhaka-3","Dhaka","Uttara","1976676607","1976676607",NULL,"uttara.dhaka@vibes.co.in","monika.nusrat@vibes.co.in","Paradise Tower,Level #07, Uttara Joshim Uddin - 1230
+","https://goo.gl/maps/9Hagpdo14PftSKGdA","002000246-0102","Dhaka - Uttara","uttara@vibes.co.in","uttara@vibes.co.in","12","DHAKA","sharma.aanchal@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2021-06-10 06:32:58"
+"35","Siliguri","Siliguri","Siliguri","7384398293","7384398293",NULL,"vibesfooothills@gmail.com",NULL,"2, JK GEM HOUSE , 2ND FLOOR , 2 MILE SEVOKE ROAD, ADJUST UTTAR BANGA MARWARI BHAWAN , SILIGURI -734001","https://g.page/vibes-slg","19ACRPA9076D2ZA","Siliguri","kohli.arti@vibes.co.in","kohli.arti@vibes.co.in","10","FRANCHISE",NULL,NULL,"Allow","Yes",NULL,"2021-06-08 11:46:11"
+"36","Jalpaiguri","Siliguri","Jalpaiguri","7477854510","7477854510",NULL,"vibesdooars@gmail.com",NULL,"Silpasamiti para, Rudra complex 1st floor, near Himalayan eye Institute. jalpaiguri 735101","https://g.page/vibes-salon-jalpaiguri","19ACRPA9076D2ZA","Jalpaiguri","kohli.arti@vibes.co.in","kohli.arti@vibes.co.in","10","FRANCHISE",NULL,NULL,"Allow","Yes",NULL,"2021-06-08 11:46:11"
+"37","Hyd-7","Hyderabad","Habsiguda","9133579291","9133579291",NULL,"habsiguda.hyd@vibes.co.in","goud.swapna@vibes.co.in","1-4-1/JJM/101&102,
+1St Floor
+JJ Makuta Building
+New Found Co-operative Housing Society Limited, Pillar No.964, NGRI Metro Station, Habsiguda
+Hyderabad-500007.",NULL,"36DGWPK2269G1ZU","Habsiguda","hyd7b@vibes.co.in","hyd7b@vibes.co.in","10","FRANCHISE",NULL,"taneja.babita@vibes.co.in;rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes",NULL,"2024-10-03 06:46:11"
+"38","Jaipur-1","Jaipur","C-Scheme","8448029111","8448026111",NULL,"cs.jaipur@vibes.co.in","bhargava.maryada@vibes.co.in","1st Floor, Durlabh Chambers, C Scheme, Prithviraj Road, Jaipur, Rajasthan, 302001","https://maps.app.goo.gl/vua8Wd5bfFd62PF97","08AACCV9949A1Z3","C-Scheme","cs.jaipur@vibes.co.in","cs.jaipur@vibes.co.in","13","INDIA","kaur.jaspreet@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","120363395847659814@g.us","2021-06-08 11:46:11"
+"39","Jaipur-2","Jaipur","Vaishali Nagar","9667033324","9667833315",NULL,"vn.jaipur@vibes.co.in","ahluwalia.juhi@vibes.co.in","1st Floor, 177, Vaishali Nagar, Jaipur, Jaipur, Rajasthan, 302021","https://maps.app.goo.gl/QdiRzNnNgLrMPCNA8","08AACCV9949A1Z3","Vaishali Nagar","vn.jaipur@vibes.co.in","vn.jaipur@vibes.co.in","13","INDIA","kaur.jaspreet@vibes.co.in","rajgian.sumeeta@vibes.co.in;jain.ankur@vibes.co.in;jain.nitin@vibes.co.in;verma.kopall@vibes.co.in;singh.gautam@vibes.co.in;","Allow","Yes","120363378685761176@g.us","2021-06-08 11:46:11"
+"40","Kol SL","Kolkata","Salt Lake",NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,"Kolkata - Salt Lake",NULL,NULL,"3","INDIA",NULL,NULL,"Allow","Yes",NULL,"2021-06-08 11:46:11"

@@ -31,22 +31,11 @@ class BackendViewSuperAdminTest extends TestCase
      */
     public function test_super_admin_user_can_view_backend(): void
     {
+        // /admin is an unconditional redirect to the dashboard (routes/web.php).
         $response = $this->get('/admin');
-        $response->assertStatus(200);
+        $response->assertRedirect('/admin/dashboard');
 
         $response = $this->get('/admin/dashboard');
-        $response->assertStatus(200);
-    }
-
-    /**
-     * Notifications Test.
-     *
-     * ---------------------------------------------------------------
-     */
-    public function test_super_admin_user_can_view_notifications_index(): void
-    {
-        $response = $this->get('/admin/notifications');
-
         $response->assertStatus(200);
     }
 

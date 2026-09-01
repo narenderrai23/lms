@@ -47,7 +47,8 @@ class RolePermissionEnforcementTest extends TestCase
     {
         $this->actingAs($this->plainUser());
 
-        $this->get('/admin')->assertStatus(403);
+        // Note: /admin itself is an unconditional redirect to /admin/dashboard.
+        $this->get('/admin/dashboard')->assertStatus(403);
         $this->get('/admin/users')->assertStatus(403);
         $this->get('/admin/roles')->assertStatus(403);
     }
@@ -56,7 +57,7 @@ class RolePermissionEnforcementTest extends TestCase
     {
         $this->actingAs($this->manager());
 
-        $this->get('/admin')->assertStatus(200);
+        $this->get('/admin/dashboard')->assertStatus(200);
 
         // The Authorizable trait requires view_users / view_roles here.
         $this->get('/admin/users')->assertStatus(403);
@@ -107,7 +108,7 @@ class RolePermissionEnforcementTest extends TestCase
         $member->assignRole('support');
 
         $this->actingAs($member);
-        $this->get('/admin')->assertStatus(200);
+        $this->get('/admin/dashboard')->assertStatus(200);
         $this->get('/admin/users')->assertStatus(200);
         $this->get('/admin/roles')->assertStatus(403);
     }
@@ -128,7 +129,7 @@ class RolePermissionEnforcementTest extends TestCase
         $member->assignRole('helpdesk');
 
         $this->actingAs($member);
-        $this->get('/admin')->assertStatus(200);
+        $this->get('/admin/dashboard')->assertStatus(200);
         $this->get('/admin/users')->assertStatus(403);
 
         // Admin widens the role; the controller bumps the permission cache
