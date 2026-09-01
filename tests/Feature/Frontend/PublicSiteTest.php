@@ -96,7 +96,7 @@ class PublicSiteTest extends TestCase
         $this->get('/courses/does-not-exist')->assertNotFound();
     }
 
-    public function test_homepage_shows_course_curriculum_fees_and_centers(): void
+    public function test_homepage_shows_course_curriculum_and_centers_but_not_fees(): void
     {
         $course = Course::factory()->create([
             'title' => 'Slimming Specialist Programme',
@@ -134,7 +134,8 @@ class PublicSiteTest extends TestCase
             ->assertSeeText('Introduction to body composition')
             ->assertSeeText('Available at these centers')
             ->assertSeeText('Hauz Khas Center')
-            ->assertSeeText('₹12,000 – ₹15,000')
+            // Fees are never shown on the public site.
+            ->assertDontSeeText('₹12,000')
             ->assertSeeText('English, Hindi')
             ->assertSee('<strong>body composition</strong>', false)
             ->assertDontSee('<script>alert(1)</script>', false)

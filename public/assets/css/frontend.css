@@ -424,12 +424,11 @@ body.fe-body {
     margin-top: auto;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: .75rem;
     padding-top: .85rem;
     border-top: 1px solid var(--fe-border);
 }
-.fe-price { font-weight: 800; color: var(--fe-primary); font-size: .95rem; }
 
 /* ── Feature tiles / steps ────────────────────────────────────────────── */
 .fe-feature {
@@ -568,7 +567,6 @@ body.fe-body {
     overflow: hidden;
 }
 .fe-sidebar-body { padding: 1.25rem; }
-.fe-sidebar-price { font-size: 1.6rem; font-weight: 800; color: var(--fe-primary); letter-spacing: -.02em; line-height: 1.1; }
 .fe-facts { list-style: none; padding: 0; margin: 1rem 0 0; font-size: .88rem; }
 .fe-facts li {
     display: flex;

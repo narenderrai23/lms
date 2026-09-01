@@ -135,10 +135,7 @@
                             </div>
 
                             <div class="fe-sidebar-body">
-                                <div class="fe-sidebar-price">{{ Frontend::feeLabel($course) }}</div>
-                                <small class="text-muted">{{ __('Course fee') }}</small>
-
-                                <div class="d-grid gap-2 mt-3">
+                                <div class="d-grid gap-2">
                                     {{-- frontend.js closes the modal, pre-selects the course in the
                                          enquiry form and scrolls there; without JS the link reloads
                                          the page at /?course={slug}#contact, which does the same. --}}

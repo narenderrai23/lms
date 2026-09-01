@@ -29,7 +29,6 @@
         @endif
 
         <div class="fe-course-foot">
-            <span class="fe-price">{{ Frontend::feeLabel($course) }}</span>
             <a href="{{ $modal }}" class="fe-link" data-bs-toggle="modal" data-bs-target="{{ $modal }}">
                 {{ __('View course') }} <i class="ti ti-arrow-right"></i>
             </a>

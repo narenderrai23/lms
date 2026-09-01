@@ -159,31 +159,6 @@ final class Frontend
     }
 
     /**
-     * "₹12,000 – ₹15,000", "₹12,000", or a "contact us" label when no fee is set.
-     */
-    public static function feeLabel(Course $course): string
-    {
-        $min = (float) ($course->fee_min ?? 0);
-        $max = (float) ($course->fee_max ?? 0);
-
-        if ($min <= 0 && $max <= 0) {
-            return __('Contact for fees');
-        }
-
-        if ($min > 0 && $max > 0 && $min !== $max) {
-            return self::money(min($min, $max)).' – '.self::money(max($min, $max));
-        }
-
-        return self::money($min > 0 ? $min : $max);
-    }
-
-    /** Indian-rupee amount, dropping the decimals when they are zero. */
-    public static function money(float $amount): string
-    {
-        return '₹'.number_format($amount, fmod($amount, 1.0) > 0 ? 2 : 0);
-    }
-
-    /**
      * Human labels for the languages a course is offered in (default language
      * first, then any additional supported languages).
      *

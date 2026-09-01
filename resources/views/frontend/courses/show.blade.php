@@ -144,10 +144,7 @@
                         </div>
 
                         <div class="fe-sidebar-body">
-                            <div class="fe-sidebar-price">{{ Frontend::feeLabel($course) }}</div>
-                            <small class="text-muted">{{ __('Course fee') }}</small>
-
-                            <div class="d-grid gap-2 mt-3">
+                            <div class="d-grid gap-2">
                                 <a href="{{ route('frontend.contact', ['course' => $course->slug]) }}" class="btn fe-btn-primary">
                                     <i class="ti ti-message-circle"></i>{{ __('Enquire about this course') }}
                                 </a>
