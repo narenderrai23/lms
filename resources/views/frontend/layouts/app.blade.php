@@ -17,6 +17,7 @@
       @section('content')           — the page body
       @push('after-styles') / @push('after-scripts')
 --}}
+@use('App\Support\Frontend')
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->currentLocale()) }}" class="no-js">
 
@@ -25,7 +26,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', __('Home')) | {{ config('app.name') }}</title>
+    <title>@yield('title', __('Home')) | {{ Frontend::brand() }}</title>
 
     <meta name="description" content="@yield('meta_description', setting('meta_description'))">
     <meta name="keywords" content="{{ setting('meta_keyword') }}">
@@ -34,12 +35,21 @@
     {{-- Social sharing --}}
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:site_name" content="{{ setting('meta_site_name', config('app.name')) }}">
-    <meta property="og:title" content="@yield('title', __('Home')) | {{ config('app.name') }}">
+    <meta property="og:site_name" content="{{ setting('meta_site_name', Frontend::brand()) }}">
+    <meta property="og:title" content="@yield('title', __('Home')) | {{ Frontend::brand() }}">
     <meta property="og:description" content="@yield('meta_description', setting('meta_description'))">
     <meta property="og:image" content="@yield('meta_image', asset(setting('meta_image', 'img/logo-with-text.png')))">
+    @if (filled(setting('meta_fb_app_id')))
+        <meta property="fb:app_id" content="{{ setting('meta_fb_app_id') }}">
+    @endif
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', __('Home')) | {{ config('app.name') }}">
+    @if (filled(setting('meta_twitter_site')))
+        <meta name="twitter:site" content="{{ setting('meta_twitter_site') }}">
+    @endif
+    @if (filled(setting('meta_twitter_creator')))
+        <meta name="twitter:creator" content="{{ setting('meta_twitter_creator') }}">
+    @endif
+    <meta name="twitter:title" content="@yield('title', __('Home')) | {{ Frontend::brand() }}">
     <meta name="twitter:description" content="@yield('meta_description', setting('meta_description'))">
     <meta name="twitter:image" content="@yield('meta_image', asset(setting('meta_image', 'img/logo-with-text.png')))">
 

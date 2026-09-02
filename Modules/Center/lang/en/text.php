@@ -31,10 +31,4 @@ return [
     'currency'            => 'Currency',
     'state_code'          => 'State Code',
 
-    // Regional fields
-    'regional'            => 'Regional',
-    'head_center'         => 'Head Center',
-    'centers_count'       => 'Centers',
-    'centers_in_regional' => 'Centers in this Regional',
-
 ];

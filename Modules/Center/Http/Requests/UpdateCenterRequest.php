@@ -29,7 +29,6 @@ class UpdateCenterRequest extends FormRequest
             'city'        => ['nullable', 'string', 'max:100'],
             'gst_no'      => ['nullable', 'string', 'max:15'],
             'state_id'    => ['required', 'integer', 'exists:states,id'],
-            'regional_id' => ['nullable', 'integer', 'exists:regionals,id'],
             'status'      => ['required', 'integer', 'in:0,1,2'],
         ];
     }

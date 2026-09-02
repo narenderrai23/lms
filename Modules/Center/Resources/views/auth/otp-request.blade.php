@@ -336,12 +336,10 @@
         <i class="ti ti-shield-lock"></i>{{ __('Your code works once and expires in 10 minutes.') }}
     </p>
 
-    @if (\App\Support\LoginMethods::passwordEnabled($otpGuard))
     <div class="text-center mt-4">
-        <a href="{{ route($loginRoute) }}" class="portal-link text-decoration-none fw-semibold d-inline-flex align-items-center gap-1">
-            <i class="ti ti-arrow-left"></i>{{ __('Back to password login') }}
+        <a href="{{ route('admin.login') }}" class="portal-link text-decoration-none fw-semibold d-inline-flex align-items-center gap-1">
+            <i class="ti ti-arrow-left"></i>{{ __('Back to Admin Login') }}
         </a>
     </div>
-    @endif
 </div>
 @endsection

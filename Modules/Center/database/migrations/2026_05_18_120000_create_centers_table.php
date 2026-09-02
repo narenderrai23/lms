@@ -40,7 +40,6 @@ return new class extends Migration
             $table->string('gst_no')->nullable()->comment('GST number');
 
             $table->unsignedBigInteger('state_id')->nullable();
-            $table->unsignedBigInteger('regional_id')->nullable();
 
             $table->tinyInteger('status')->default(1)->comment('1=Active 0=Inactive 2=Pending');
 

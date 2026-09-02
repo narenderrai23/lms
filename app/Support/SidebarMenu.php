@@ -289,7 +289,6 @@ class SidebarMenu
                     'permission' => 'view_backend',
                     'submenu'    => [
                         ['title' => 'Centers',   'icon' => 'ti ti-building', 'route' => 'backend.centers.index',   'permission' => 'view_backend'],
-                        ['title' => 'Regionals', 'icon' => 'ti ti-building', 'route' => 'backend.regionals.index', 'permission' => 'view_backend'],
                         ['title' => 'Countries', 'icon' => 'ti ti-building', 'route' => 'backend.countries.index', 'permission' => 'view_backend'],
                         ['title' => 'States',    'icon' => 'ti ti-building', 'route' => 'backend.states.index',    'permission' => 'view_backend'],
                     ],

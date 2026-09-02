@@ -119,12 +119,11 @@ class CentersController extends BackendBaseController
 
     public function index_data(): JsonResponse
     {
-        $data = Center::with(['state', 'regional'])
+        $data = Center::with('state')
             ->select('centers.*');
 
         return DataTables::of($data)
             ->addColumn('state',        fn ($r) => $r->state?->name    ?? '—')
-            ->addColumn('regional',     fn ($r) => $r->regional?->name ?? '—')
             ->addColumn('status_label', fn ($r) => $r->status_label)
             ->addColumn('action', function ($row) {
                 $module_name = $this->module_name;

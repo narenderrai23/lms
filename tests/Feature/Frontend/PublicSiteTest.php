@@ -31,7 +31,7 @@ class PublicSiteTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSeeText(app_name())
+            ->assertSeeText(Frontend::brand())
             ->assertSeeText('Advanced Laser Therapy')
             ->assertDontSeeText('Hidden Draft Course')
             // Course details open in a modal on the same page.

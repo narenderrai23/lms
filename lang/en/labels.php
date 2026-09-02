@@ -87,7 +87,6 @@ return [
                 'email_credentials' => 'Email Credentials',
                 'roles' => 'Roles',
                 'permissions' => 'Permissions',
-                'social' => 'Social',
                 'picture' => 'Picture',
                 'avatar' => 'Avatar',
                 'status' => 'Status',

@@ -21,9 +21,9 @@
                        :options="[1 => 'Active', 0 => 'Inactive']"
                        :selected="$model->status ?? ''" required
 
-        x-forms.select name="regional_id" :label="__('Regional')"
-                       :options="\Modules\Center\Models\Regional::orderBy('name')->get()"
-                       :selected="$model->regional_id ?? ''"
+        x-forms.select name="state_id" :label="__('State')"
+                       :options="\Modules\Center\Models\State::orderBy('name')->get()"
+                       :selected="$model->state_id ?? ''"
 --}}
 @props([
     'name',

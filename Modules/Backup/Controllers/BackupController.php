@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Modules\Backup\Jobs\RunBackupJob;
 
 class BackupController extends Controller
@@ -26,9 +27,12 @@ class BackupController extends Controller
         Gate::authorize('view_backups');
 
         $initial = [
-            'backups'    => $this->backupList(),
-            'running'    => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
-            'lastResult' => Cache::get(RunBackupJob::RESULT_KEY),
+            'backups'     => $this->backupList(),
+            'running'     => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
+            'runningType' => Cache::get(RunBackupJob::RUNNING_TYPE_KEY),
+            'lastResult'  => Cache::get(RunBackupJob::RESULT_KEY),
+            'types'       => $this->backupTypes(),
+            'defaultType' => RunBackupJob::TYPE_FULL,
             'canCreate'  => auth()->user()?->can('add_backups') ?? false,
             'canDelete'  => auth()->user()?->can('delete_backups') ?? false,
             'demoMode'   => demo_mode(),
@@ -52,7 +56,9 @@ class BackupController extends Controller
                 'no_backups'      => __('No backup has been created yet!'),
                 'confirm_delete'  => __('Delete this backup file?'),
                 'in_progress'     => __('Backup in progress… this page updates automatically when it finishes.'),
+                'in_progress_typed' => __(':type in progress… this page updates automatically when it finishes.'),
                 'demo_disabled'   => __('Backup creation is disabled in demo mode.'),
+                'type'            => __('Backup type'),
             ],
         ];
 
@@ -73,9 +79,10 @@ class BackupController extends Controller
         Gate::authorize('view_backups');
 
         return response()->json([
-            'running'    => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
-            'lastResult' => Cache::get(RunBackupJob::RESULT_KEY),
-            'backups'    => $this->backupList(),
+            'running'     => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
+            'runningType' => Cache::get(RunBackupJob::RUNNING_TYPE_KEY),
+            'lastResult'  => Cache::get(RunBackupJob::RESULT_KEY),
+            'backups'     => $this->backupList(),
         ]);
     }
 
@@ -93,6 +100,12 @@ class BackupController extends Controller
             ], 403);
         }
 
+        $validated = $request->validate([
+            'type' => ['sometimes', 'string', Rule::in(RunBackupJob::TYPES)],
+        ]);
+
+        $type = $validated['type'] ?? RunBackupJob::TYPE_FULL;
+
         if (Cache::get(RunBackupJob::RUNNING_KEY)) {
             return response()->json([
                 'notice' => __('A backup is already in progress.'),
@@ -102,14 +115,18 @@ class BackupController extends Controller
         // Flag as running immediately — the worker may not pick up the job for a
         // few seconds, but the UI should start spinning right away.
         Cache::put(RunBackupJob::RUNNING_KEY, true, now()->addMinutes(35));
+        Cache::put(RunBackupJob::RUNNING_TYPE_KEY, $type, now()->addMinutes(35));
         Cache::forget(RunBackupJob::RESULT_KEY);
 
-        RunBackupJob::dispatch();
+        RunBackupJob::dispatch($type);
 
-        logUserAccess('Backup Create (queued)');
+        logUserAccess('Backup Create (queued) | '.$type);
 
         return response()->json([
-            'notice' => __('Backup queued. It will appear in the list once it finishes.'),
+            'notice' => __(':type queued. It will appear in the list once it finishes.', [
+                'type' => RunBackupJob::label($type),
+            ]),
+            'runningType' => $type,
         ]);
     }
 
@@ -164,6 +181,23 @@ class BackupController extends Controller
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * The backup kinds offered in the UI, in menu order.
+     *
+     * "files" maps to `backup:run --only-files`, which covers everything in
+     * config('backup.backup.source.files.include') — base_path() minus .git,
+     * vendor and node_modules — so it includes storage/ and public uploads.
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    private function backupTypes(): array
+    {
+        return array_map(
+            fn (string $type) => ['value' => $type, 'label' => RunBackupJob::label($type)],
+            RunBackupJob::TYPES
+        );
+    }
 
     /** Build the backup-file list array (newest first). */
     private function backupList(): array

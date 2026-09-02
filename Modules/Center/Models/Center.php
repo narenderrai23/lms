@@ -43,7 +43,6 @@ class Center extends BaseModel implements AuthenticatableContract, CanResetPassw
         'city',
         'gst_no',
         'state_id',
-        'regional_id',
         'status',
         'last_login',
         'last_ip',
@@ -71,16 +70,6 @@ class Center extends BaseModel implements AuthenticatableContract, CanResetPassw
     public function state(): BelongsTo
     {
         return $this->belongsTo(State::class);
-    }
-
-    public function regional(): BelongsTo
-    {
-        return $this->belongsTo(Regional::class);
-    }
-
-    public function regionals(): HasMany
-    {
-        return $this->hasMany(Regional::class, 'center_id');
     }
 
     public function students(): HasMany

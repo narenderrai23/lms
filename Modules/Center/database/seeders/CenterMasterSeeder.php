@@ -3,7 +3,6 @@
 namespace Modules\Center\database\seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Center\Models\Center;
 use Modules\Center\Models\Country;
@@ -186,9 +185,6 @@ class CenterMasterSeeder extends Seeder
     /** Truncate centers safely. */
     private function truncateCenters(): void
     {
-        if (Schema::hasTable('regionals')) {
-            DB::table('regionals')->whereNotNull('center_id')->update(['center_id' => null]);
-        }
         Schema::disableForeignKeyConstraints();
         try {
             Center::query()->truncate();

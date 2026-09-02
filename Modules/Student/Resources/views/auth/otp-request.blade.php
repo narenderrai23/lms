@@ -1,6 +1,6 @@
 {{-- Student OTP request — extends the shared standalone Tailwind OTP layout.
      All backend wiring (guard detection, $sendOtpRoute / $loginRoute,
-     email/mobile fields, validation, old() values, password-login fallback)
+     email/mobile fields, validation, old() values)
      is preserved. --}}
 @php
     $otpGuard = $guard ?? 'student';
@@ -151,14 +151,12 @@
     </div>
     @endif
 
-    {{-- back to password login --}}
-    @if (\App\Support\LoginMethods::passwordEnabled($otpGuard))
+    {{-- back to admin login --}}
     <div class="mt-6 text-center">
-        <a href="{{ route($loginRoute) }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-brand hover:underline">
-            <i class="ti ti-arrow-left"></i>{{ __('Back to password login') }}
+        <a href="{{ route('admin.login') }}" class="inline-flex items-center gap-1 text-[13px] font-medium text-brand hover:underline">
+            <i class="ti ti-arrow-left"></i>{{ __('Back to Admin Login') }}
         </a>
     </div>
-    @endif
 @endsection
 
 @section('scripts')

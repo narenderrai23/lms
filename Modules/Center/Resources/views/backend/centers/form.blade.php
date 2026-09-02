@@ -134,7 +134,7 @@
     </div>
 </div>
 
-{{-- ── Row 3: Country / State / Regional ───────────────────────── --}}
+{{-- ── Row 3: Country / State ──────────────────────────────────── --}}
 <div class="row">
     <x-library.country-state
         :selectedCountryId="$center?->state?->country_id ?? old('country_id')"
@@ -143,15 +143,6 @@
         colCountry="col-12 col-sm-4"
         colState="col-12 col-sm-4"
         :submitCountryId="false"
-    />
-
-    <x-forms.select
-        name="regional_id"
-        :label="__('center::text.regional')"
-        col="col-12 col-sm-4"
-        placeholder="-- Select Regional --"
-        :options="\Modules\Center\Models\Regional::orderBy('name')->get()"
-        :selected="$center->regional_id ?? ''"
     />
 </div>
 

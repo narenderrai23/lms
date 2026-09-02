@@ -1,7 +1,8 @@
 @extends('frontend.layouts.app')
+@use('App\Support\Frontend')
 
 @section('title', __('Contact Us'))
-@section('meta_description', __('Ask about a course, enrolment or a center — the :brand team will get back to you.', ['brand' => setting('app_name', config('app.name'))]))
+@section('meta_description', __('Ask about a course, enrolment or a center — the :brand team will get back to you.', ['brand' => Frontend::brand()]))
 
 @php
     $address  = setting('address');

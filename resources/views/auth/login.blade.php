@@ -244,31 +244,6 @@
                 {{ __('Login is currently unavailable. Please contact an administrator.') }}
             </div>
             @endunless
-
-            <div class="login-or">
-                <span class="span-or">{{ __('Or') }}</span>
-            </div>
-
-            <div class="d-flex align-items-center justify-content-center flex-wrap gap-2">
-                <div class="text-center flex-fill">
-                    <a href="{{ route('admin.social.login', 'facebook') }}"
-                        class="br-10 p-2 btn bg-nightblue border d-flex align-items-center justify-content-center">
-                        <img class="img-fluid m-1" src="{{ asset('assets/img/icons/facebook-logo.svg') }}" alt="Facebook" style="height: 20px;">
-                    </a>
-                </div>
-                <div class="text-center flex-fill">
-                    <a href="{{ route('admin.social.login', 'google') }}"
-                        class="br-10 p-2 btn btn-outline-light border d-flex align-items-center justify-content-center">
-                        <img class="img-fluid m-1" src="{{ asset('assets/img/icons/google-logo.svg') }}" alt="Google" style="height: 20px;">
-                    </a>
-                </div>
-                <div class="text-center flex-fill">
-                    <a href="{{ route('admin.social.login', 'apple') }}"
-                        class="bg-dark br-10 p-2 btn btn-dark d-flex align-items-center justify-content-center">
-                        <img class="img-fluid m-1" src="{{ asset('assets/img/icons/apple-logo.svg') }}" alt="Apple" style="height: 20px;">
-                    </a>
-                </div>
-            </div>
         </div>
     </form>
 

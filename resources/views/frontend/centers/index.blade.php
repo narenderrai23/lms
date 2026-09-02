@@ -1,7 +1,8 @@
 @extends('frontend.layouts.app')
+@use('App\Support\Frontend')
 
 @section('title', __('Our Centers'))
-@section('meta_description', __('Find a :brand training center near you — addresses, phone numbers and directions.', ['brand' => setting('app_name', config('app.name'))]))
+@section('meta_description', __('Find a :brand training center near you — addresses, phone numbers and directions.', ['brand' => Frontend::brand()]))
 
 @section('content')
 

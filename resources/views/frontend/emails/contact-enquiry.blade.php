@@ -1,7 +1,7 @@
 <x-mail::message>
 # {{ __('New website enquiry') }}
 
-{{ __('Someone submitted the contact form on :site.', ['site' => config('app.name')]) }}
+{{ __('Someone submitted the contact form on :site.', ['site' => \App\Support\Frontend::brand()]) }}
 
 **{{ __('Name') }}:** {{ $data['name'] }}<br>
 **{{ __('Email') }}:** {{ $data['email'] }}<br>

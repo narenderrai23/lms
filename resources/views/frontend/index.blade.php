@@ -20,7 +20,7 @@
 @section('title', __('Home'))
 
 @php
-    $brand    = setting('app_name', config('app.name'));
+    $brand    = Frontend::brand();
     $story    = (string) setting('app_description');
     $address  = setting('address');
     $phone    = setting('phone_number');

@@ -6,7 +6,6 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,10 +41,4 @@ Route::prefix('admin')->name('admin.')->middleware('web')->group(function () {
     });
 
     Route::post('logout', LogoutController::class)->name('logout');
-
-    // Social Login Routes
-    Route::middleware('guest')->group(function () {
-        Route::get('login/{provider}', [SocialLoginController::class, 'redirectToProvider'])->name('social.login');
-        Route::get('login/{provider}/callback', [SocialLoginController::class, 'handleProviderCallback'])->name('social.login.callback');
-    });
 });

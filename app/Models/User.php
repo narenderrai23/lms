@@ -6,7 +6,6 @@ use App\Models\Presenters\UserPresenter;
 use App\Models\Traits\HasHashedMediaTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -60,14 +59,6 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
             'last_login' => 'datetime',
             'deleted_at' => 'datetime',
         ];
-    }
-
-    /**
-     * Retrieve the providers associated with the user.
-     */
-    public function providers(): HasMany
-    {
-        return $this->hasMany(UserProvider::class);
     }
 
     /**

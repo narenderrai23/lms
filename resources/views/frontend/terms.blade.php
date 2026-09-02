@@ -1,10 +1,11 @@
 @extends('frontend.layouts.app')
+@use('App\Support\Frontend')
 
 @section('title', __('Terms and Conditions'))
-@section('meta_description', __('The terms that apply to using the :brand website, courses and learning portal.', ['brand' => config('app.name')]))
+@section('meta_description', __('The terms that apply to using the :brand website, courses and learning portal.', ['brand' => Frontend::brand()]))
 
 @php
-    $brand = config('app.name');
+    $brand = Frontend::brand();
     $email = setting('email');
 @endphp
 

@@ -12,7 +12,6 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\UserProvider;
 use App\Notifications\UserAccountCreated;
 use Carbon\Carbon;
 use Exception;
@@ -315,7 +314,7 @@ class UserController extends Controller
 
         $module_action = 'Show';
 
-        $$module_name_singular = $module_model::with(['providers', 'roles.permissions', 'permissions'])->findOrFail($id);
+        $$module_name_singular = $module_model::with(['roles.permissions', 'permissions'])->findOrFail($id);
 
         logUserAccess(__METHOD__." | {$$module_name_singular->name} ($id)");
 
@@ -798,49 +797,6 @@ class UserController extends Controller
         logUserAccess("{$module_title} {$module_action} {$$module_name_singular->name} ($id)");
 
         return redirect()->back();
-    }
-
-    /**
-     * Destroy a user provider.
-     *
-     * @param  Request  $request  The request object.
-     * @return void
-     *
-     * @throws Exception There was a problem updating this user. Please try again.
-     */
-    public function userProviderDestroy(Request $request)
-    {
-        if (! Auth::user()->can('edit_users')) {
-            abort(403);
-        }
-
-        $module_title = $this->module_title;
-        $module_name = $this->module_name;
-        $module_path = $this->module_path;
-        $module_icon = $this->module_icon;
-        $module_model = $this->module_model;
-        $module_name_singular = Str::singular($module_name);
-
-        $user_provider_id = $request->user_provider_id;
-        $user_id = $request->user_id;
-
-        if (! ($user_provider_id > 0) || ! ($user_id > 0)) {
-            flash('Invalid Request. Please try again.')->error()->important();
-
-            return redirect()->back();
-        }
-        $user_provider = UserProvider::findOrFail($user_provider_id);
-
-        if ($user_id == $user_provider->user->id) {
-            $user_provider->delete();
-
-            flash('Unlinked from User, "'.$user_provider->user->name.'"!')->success()->important();
-
-            return redirect()->back();
-        }
-        flash('Request rejected. Please contact the Administrator!')->warning()->important();
-
-        throw new Exception('There was a problem updating this user. Please try again.');
     }
 
     /**

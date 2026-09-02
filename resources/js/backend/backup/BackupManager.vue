@@ -24,6 +24,11 @@ const backups    = ref(props.initial.backups ?? []);
 const running    = ref(props.initial.running ?? false);
 const lastResult = ref(props.initial.lastResult ?? null);
 
+// Which kind of backup to run: full | database | files (see RunBackupJob::TYPES).
+const types       = props.initial.types ?? [];
+const backupType  = ref(props.initial.defaultType ?? 'full');
+const runningType = ref(props.initial.runningType ?? null);
+
 const notice     = ref(null);
 const error      = ref(null);
 const creating   = ref(false);
@@ -54,9 +59,10 @@ function stopPolling() {
 async function pollStatus() {
     try {
         const data = await request(props.initial.urls.status, { method: 'GET' });
-        running.value    = data.running;
-        lastResult.value = data.lastResult;
-        backups.value    = data.backups ?? backups.value;
+        running.value     = data.running;
+        runningType.value = data.runningType ?? null;
+        lastResult.value  = data.lastResult;
+        backups.value     = data.backups ?? backups.value;
 
         if (!data.running) stopPolling();
     } catch (e) {
@@ -82,10 +88,14 @@ async function createBackup() {
     creating.value = true;
 
     try {
-        const data = await request(props.initial.urls.store, { method: 'POST' });
-        notice.value  = data.notice ?? null;
-        error.value   = data.error  ?? null;
-        running.value = true;            // optimistic — start spinner + polling
+        const data = await request(props.initial.urls.store, {
+            method: 'POST',
+            body: { type: backupType.value },
+        });
+        notice.value      = data.notice ?? null;
+        error.value       = data.error  ?? null;
+        runningType.value = data.runningType ?? backupType.value;
+        running.value     = true;        // optimistic — start spinner + polling
     } catch (e) {
         error.value = e.data?.error ?? e.message;
     } finally {
@@ -114,6 +124,19 @@ async function deleteBackup(fileName) {
 // ── Computed helpers ─────────────────────────────────────────────────────────
 
 const createDisabled = computed(() => running.value || creating.value || demoMode);
+
+/** Label of the type currently running, or null when we don't know it. */
+const runningLabel = computed(() => {
+    const match = types.find((t) => t.value === runningType.value);
+    return match ? match.label : null;
+});
+
+/** Progress text — names the running kind when we know it. */
+const inProgressText = computed(() =>
+    runningLabel.value && L.in_progress_typed
+        ? L.in_progress_typed.replace(':type', runningLabel.value)
+        : L.in_progress
+);
 </script>
 
 <template>
@@ -143,19 +166,30 @@ const createDisabled = computed(() => running.value || creating.value || demoMod
                     <i class="ti ti-archive me-2"></i>{{ L.title }}
                 </h5>
 
-                <button v-if="canCreate"
-                        type="button"
-                        class="btn btn-primary d-flex align-items-center"
-                        :disabled="createDisabled"
-                        @click="createBackup">
-                    <template v-if="creating">
-                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                        {{ L.queuing }}
-                    </template>
-                    <template v-else>
-                        <i class="ti ti-circle-plus me-2"></i>{{ L.create }}
-                    </template>
-                </button>
+                <div v-if="canCreate" class="d-flex align-items-center gap-2">
+                    <label for="backup-type" class="visually-hidden">{{ L.type }}</label>
+                    <select id="backup-type"
+                            v-model="backupType"
+                            class="form-select form-select-sm w-auto"
+                            :disabled="createDisabled"
+                            :title="L.type"
+                            :aria-label="L.type">
+                        <option v-for="t in types" :key="t.value" :value="t.value">{{ t.label }}</option>
+                    </select>
+
+                    <button type="button"
+                            class="btn btn-primary d-flex align-items-center"
+                            :disabled="createDisabled"
+                            @click="createBackup">
+                        <template v-if="creating">
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            {{ L.queuing }}
+                        </template>
+                        <template v-else>
+                            <i class="ti ti-circle-plus me-2"></i>{{ L.create }}
+                        </template>
+                    </button>
+                </div>
             </div>
 
             <div class="card-body">
@@ -164,7 +198,7 @@ const createDisabled = computed(() => running.value || creating.value || demoMod
                      class="alert alert-info d-flex align-items-center gap-2"
                      role="status">
                     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                    <div>{{ L.in_progress }}</div>
+                    <div>{{ inProgressText }}</div>
                 </div>
 
                 <!-- Last-result banner -->

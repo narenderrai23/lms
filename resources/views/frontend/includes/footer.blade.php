@@ -11,6 +11,7 @@
         'twitter_url'   => ['icon' => 'ti ti-brand-x',         'label' => 'X (Twitter)'],
         'pinterest_url' => ['icon' => 'ti ti-brand-pinterest', 'label' => 'Pinterest'],
         'whatsapp_url'  => ['icon' => 'ti ti-brand-whatsapp',  'label' => 'WhatsApp'],
+        'messenger_url' => ['icon' => 'ti ti-brand-messenger', 'label' => 'Messenger'],
     ])->map(fn ($meta, $key) => $meta + ['url' => (string) setting($key)])
       ->filter(fn ($s) => filled($s['url']) && $s['url'] !== '#');
 
@@ -26,7 +27,7 @@
         <div class="row g-4 g-lg-5">
             <div class="col-lg-4">
                 <div class="fe-footer-brand mb-3">
-                    <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ config('app.name') }}">
+                    <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ Frontend::brand() }}">
                 </div>
                 <p>{{ \Illuminate\Support\Str::limit((string) setting('app_description'), 200) }}</p>
 

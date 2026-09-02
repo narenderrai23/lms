@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\Frontend;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,7 +18,7 @@ class FrontendPublicViewTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSeeText(app_name());
+            ->assertSeeText(Frontend::brand());
     }
 
     public function test_login_redirects_to_the_student_login(): void

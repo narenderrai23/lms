@@ -1,10 +1,11 @@
 @extends('frontend.layouts.app')
+@use('App\Support\Frontend')
 
 @section('title', __('About Us'))
 @section('meta_description', \Illuminate\Support\Str::limit((string) setting('app_description', setting('meta_description')), 155))
 
 @php
-    $brand = setting('app_name', config('app.name'));
+    $brand = Frontend::brand();
     $story = (string) setting('app_description');
 @endphp
 

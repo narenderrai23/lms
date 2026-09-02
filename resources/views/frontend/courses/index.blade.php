@@ -1,7 +1,8 @@
 @extends('frontend.layouts.app')
+@use('App\Support\Frontend')
 
 @section('title', __('Courses'))
-@section('meta_description', __('Browse professional beauty, wellness and aesthetics courses from :brand — video lessons, assessments and certification.', ['brand' => setting('app_name', config('app.name'))]))
+@section('meta_description', __('Browse professional beauty, wellness and aesthetics courses from :brand — video lessons, assessments and certification.', ['brand' => Frontend::brand()]))
 
 @section('content')
 

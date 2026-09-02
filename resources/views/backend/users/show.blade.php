@@ -115,24 +115,6 @@
                         </tr>
 
                         <tr>
-                            <th>{{ __("labels.backend.users.fields.social") }}</th>
-                            <td>
-                                <ul class="list-unstyled">
-                                    @foreach ($user->providers as $provider)
-                                        <li>
-                                            @php
-    $providerIcons = ['github' => 'ti ti-brand-github', 'google' => 'ti ti-brand-google', 'facebook' => 'ti ti-brand-facebook', 'twitter' => 'ti ti-brand-twitter', 'linkedin' => 'ti ti-brand-linkedin'];
-    $providerIcon = $providerIcons[$provider->provider] ?? 'ti ti-link';
-@endphp
-                                            <i class="{{ $providerIcon }}"></i>
-                                            {{ label_case($provider->provider) }}
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </td>
-                        </tr>
-
-                        <tr>
                             <th>{{ __("labels.backend.users.fields.status") }}</th>
                             <td>{!! $user->status_label !!}</td>
                         </tr>

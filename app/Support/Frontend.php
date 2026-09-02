@@ -44,6 +44,17 @@ final class Frontend
     }
 
     /**
+     * The site name shown to visitors: Admin -> Settings -> General -> App Name,
+     * falling back to APP_NAME when the setting has never been saved. Every
+     * frontend view goes through here so changing the setting renames the site
+     * everywhere at once.
+     */
+    public static function brand(): string
+    {
+        return (string) setting('app_name', config('app.name'));
+    }
+
+    /**
      * Where each Indian state sits on the jVectorMap "in_mill" map behind the
      * Centre Locator (public/assets/js/jquery-jvectormap-in-mill.js): the map's
      * region code plus a marker position (lat, lng), keyed by states.state_code

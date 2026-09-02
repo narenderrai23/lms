@@ -3,16 +3,10 @@
 namespace Modules\Student\Http\Controllers\Auth;
 
 use App\Http\Controllers\Auth\Concerns\HandlesOtpLogin;
-use App\Support\PanelRedirector;
-use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 use Modules\Student\Models\Student;
 
 class LoginController extends Controller
@@ -21,59 +15,14 @@ class LoginController extends Controller
 
     protected string $guard = 'student';
 
-    public function create(): View|RedirectResponse
+    /**
+     * Students sign in with a one-time code only — this guard has no password
+     * login. The `student.login` route name is kept because PanelRedirector and
+     * the public site link to it; it simply forwards to the OTP screen.
+     */
+    public function create(): RedirectResponse
     {
-        if ($redirect = $this->redirectIfPasswordLoginDisabled()) {
-            return $redirect;
-        }
-
-        return view('student::auth.login');
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'email'    => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
-        ]);
-
-        $this->ensurePasswordLoginEnabled();
-
-        $this->ensureIsNotRateLimited($request);
-
-        if (! Auth::guard($this->guard)->attempt(
-            ['email' => $request->email, 'password' => $request->password, 'status' => 1],
-            $request->boolean('remember')
-        )) {
-            RateLimiter::hit($this->throttleKey($request));
-
-            throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
-            ]);
-        }
-
-        RateLimiter::clear($this->throttleKey($request));
-        $request->session()->regenerate();
-
-        return redirect(app(PanelRedirector::class)->intendedUrlForGuard($this->guard));
-    }
-
-    protected function ensureIsNotRateLimited(Request $request): void
-    {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey($request), 5)) {
-            return;
-        }
-
-        event(new Lockout($request));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey($request));
-
-        throw ValidationException::withMessages([
-            'email' => __('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
-        ]);
+        return redirect()->route($this->getOtpRequestRouteName());
     }
 
     protected function throttleKey(Request $request): string
@@ -90,6 +39,7 @@ class LoginController extends Controller
     {
         return Student::where('mobile', $mobile)->first();
     }
+
 
     protected function getRouteNamePrefix(): string
     {

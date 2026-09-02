@@ -20,7 +20,7 @@
     <nav class="navbar navbar-expand-lg fe-navbar" aria-label="{{ __('Main navigation') }}">
         <div class="container">
             <a class="navbar-brand" href="{{ route('frontend.index') }}">
-                <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ config('app.name') }}">
+                <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ Frontend::brand() }}">
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#feNav"

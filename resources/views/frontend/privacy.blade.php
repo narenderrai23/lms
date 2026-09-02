@@ -1,10 +1,11 @@
 @extends('frontend.layouts.app')
+@use('App\Support\Frontend')
 
 @section('title', __('Privacy Policy'))
-@section('meta_description', __('How :brand collects, uses and protects the personal information of learners and website visitors.', ['brand' => config('app.name')]))
+@section('meta_description', __('How :brand collects, uses and protects the personal information of learners and website visitors.', ['brand' => Frontend::brand()]))
 
 @php
-    $brand = config('app.name');
+    $brand = Frontend::brand();
     $email = setting('email');
 @endphp
 
