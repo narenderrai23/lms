@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class TrackDeviceSession
 {
-    /** Guards checked, in panel priority order. */
+    /** Guards checked. A session may be authenticated on more than one. */
     protected array $guards = ['web', 'student', 'trainer', 'center'];
 
     public function __construct(protected DeviceSessions $devices)
@@ -37,8 +37,12 @@ class TrackDeviceSession
                 $user = Auth::guard($guard)->user();
 
                 if ($user !== null) {
+                    // No break: one session can hold several panel logins (a
+                    // trainer who opened a student's account from their roster
+                    // is signed in on both). Stopping at the first would leave
+                    // the other guard's device entry to go stale and be pruned,
+                    // dropping it off that panel's "Logged In Devices" list.
                     $this->devices->ensure($guard, $user->getAuthIdentifier(), $request);
-                    break; // a request is authenticated on at most one panel guard
                 }
             }
         }

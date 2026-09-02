@@ -40,12 +40,25 @@ class SidebarMenu
     }
 
     /**
-     * The active guard for the current request, preferring an explicit panel
-     * order. Returns one of: web | student | trainer | center, or null when no
-     * panel guard is authenticated.
+     * The active guard for the current request. Returns one of:
+     * web | student | trainer | center, or null when no panel guard is
+     * authenticated.
+     *
+     * The URL decides first. Several panel guards can be signed into one
+     * browser session — a trainer who opens a student's account from their
+     * roster holds both `trainer` and `student` — and a fixed precedence list
+     * would then render the same menu in every tab (student sorts ahead of
+     * trainer, so the trainer's own pages would show the student portal).
+     * Falling back to that list still covers URLs outside any panel.
      */
     public static function activeGuard(): ?string
     {
+        $requested = app(PanelRedirector::class)->guardForRequestPath(request());
+
+        if ($requested !== null && Auth::guard($requested)->check()) {
+            return $requested;
+        }
+
         foreach (['web', 'student', 'trainer', 'center'] as $guard) {
             if (Auth::guard($guard)->check()) {
                 return $guard;

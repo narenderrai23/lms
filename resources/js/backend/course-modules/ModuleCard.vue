@@ -18,6 +18,9 @@ defineEmits(['toggle']);
 
 const ctx = inject('modulesCtx');
 
+// How many positions the picker offers — i.e. how many modules the course has.
+const moduleCount = computed(() => ctx.moduleCount.value);
+
 const isEditing = computed(() => ctx.editingModuleId.value === props.module.id);
 const isAddingContent = computed(() => ctx.addingContentModuleId.value === props.module.id);
 
@@ -107,7 +110,17 @@ function openAddAssessment() {
         <div class="module-card__head">
             <div class="d-flex align-items-center min-w-0">
                 <i class="ti ti-grip-vertical module-drag-handle" role="button" title="Drag to reorder"></i>
-                <span class="module-card__num module-position">{{ module.position }}</span>
+                <!-- The position badge doubles as a picker, so a module can be sent
+                     straight to a position without dragging it down a long list. -->
+                <select
+                    class="module-card__num module-position"
+                    :value="module.position"
+                    :title="'Position ' + module.position + ' of ' + moduleCount + ' — change to move this module'"
+                    aria-label="Module position"
+                    @change="ctx.moveModuleTo(module.id, Number($event.target.value))"
+                >
+                    <option v-for="n in moduleCount" :key="n" :value="n">{{ n }}</option>
+                </select>
                 <div class="min-w-0">
                     <div class="d-flex align-items-center flex-wrap gap-2">
                         <strong class="text-truncate">{{ module.title }}</strong>

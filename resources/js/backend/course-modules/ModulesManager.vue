@@ -32,6 +32,27 @@ function applyResult(data) {
     if (data && data.notice) { notice.value = data.notice; }
 }
 
+/**
+ * Apply an id order to the local tree and persist it. Positions are renumbered
+ * 1..n to match what the server writes, so every card's position picker stays
+ * correct without waiting for the round trip. Shared by the drag handle and the
+ * per-card picker; a failed save falls back to a reload rather than leaving the
+ * page showing an order the database never accepted.
+ */
+function applyOrder(ids) {
+    const byId = new Map(modules.value.map((m) => [m.id, m]));
+    const next = ids.map((id) => byId.get(id)).filter(Boolean);
+
+    // Defensive: keep any module the incoming order forgot, rather than dropping it.
+    modules.value.forEach((m) => { if (!ids.includes(m.id)) { next.push(m); } });
+
+    next.forEach((m, i) => { m.position = i + 1; });
+    modules.value = next;
+
+    request(urls.moduleReorder, { body: { order: next.map((m) => m.id) } })
+        .catch(() => window.location.reload());
+}
+
 const ctx = {
     urls,
     courseId: course.id,
@@ -40,6 +61,19 @@ const ctx = {
     editingContentId,
     applyResult,
     flash: (msg) => { notice.value = msg || ''; },
+    // Backs the position picker in each card's head.
+    moduleCount: computed(() => modules.value.length),
+    /** Move one module to a 1-based position, pushing the others along. */
+    moveModuleTo(id, position) {
+        const from = modules.value.findIndex((m) => m.id === id);
+        const to = Math.min(Math.max(position, 1), modules.value.length) - 1;
+
+        if (from < 0 || from === to) { return; }
+
+        const ids = modules.value.map((m) => m.id);
+        ids.splice(to, 0, ids.splice(from, 1)[0]);
+        applyOrder(ids);
+    },
     startEditModule(id) {
         editingModuleId.value = id;
         addingContentModuleId.value = null;
@@ -152,20 +186,13 @@ async function importFaq() {
     }
 }
 
-/* ── Module reorder (drag) ────────────────────────────────────────────── */
+/* ── Module reorder (drag handle, or a card's position picker) ─────────── */
 const modulesList = ref(null);
 useSortable(modulesList, {
     handle: '.module-drag-handle',
     draggable: '.module-item',
     idAttr: 'data-module-id',
-    onOrder(ids) {
-        const byId = new Map(modules.value.map((m) => [m.id, m]));
-        const next = ids.map((id) => byId.get(id)).filter(Boolean);
-        modules.value.forEach((m) => { if (!ids.includes(m.id)) { next.push(m); } });
-        next.forEach((m, i) => { m.position = i + 1; });
-        modules.value = next;
-        request(urls.moduleReorder, { body: { order: ids } }).catch(() => window.location.reload());
-    },
+    onOrder: applyOrder,
 });
 </script>
 

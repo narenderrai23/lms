@@ -233,6 +233,36 @@
             font-weight: 700;
         }
 
+        /* The position badge is a <select> so a module can be moved without
+           dragging. Strip the native chrome so it still reads as the number
+           chip above; `display: grid` from .module-card__num does not lay out a
+           select's text, hence the explicit line-height + centring here. */
+        select.module-card__num {
+            display: block;
+            appearance: none;
+            -webkit-appearance: none;
+            border: 0;
+            padding: 0;
+            line-height: 28px;
+            text-align: center;
+            text-align-last: center;
+            cursor: pointer;
+        }
+
+        select.module-card__num:hover,
+        select.module-card__num:focus {
+            background: #2a2459;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(54, 47, 117, .25);
+        }
+
+        /* The dropdown list itself renders on the OS surface, not the chip. */
+        select.module-card__num option {
+            background: #fff;
+            color: #333;
+            font-weight: 500;
+        }
+
         .module-drag-handle,
         .content-drag-handle {
             color: #b9bccb;

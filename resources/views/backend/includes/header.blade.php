@@ -1,9 +1,12 @@
 @php
-    // Resolve the authenticated user from whichever guard is active.
-    // Portal guards (student, trainer, center) don't have web-guard Users,
-    // so we check each guard in priority order.
-    $activeGuard = collect(['web', 'student', 'trainer', 'center'])
-        ->first(fn ($g) => Auth::guard($g)->check());
+    // Resolve the authenticated user from whichever guard is active. Portal
+    // guards (student, trainer, center) don't have web-guard Users, and several
+    // of them can be signed into one browser session (a trainer who opened a
+    // student's account holds both), so the panel is resolved from the request
+    // path — see SidebarMenu::activeGuard(). Picking by a fixed priority order
+    // here would show the student's name, avatar and logout button on the
+    // trainer's own pages.
+    $activeGuard = \App\Support\SidebarMenu::activeGuard();
 
     $authUser   = $activeGuard ? Auth::guard($activeGuard)->user() : null;
     $isWebUser  = $activeGuard === 'web';   // only web users have backend profile/notifications

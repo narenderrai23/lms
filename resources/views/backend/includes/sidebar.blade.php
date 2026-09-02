@@ -1,13 +1,17 @@
 <?php
 use App\Support\SidebarMenu;
 
-// Resolve the active user across panels: admin (web) first, then student.
-$user        = auth()->user() ?? auth('student')->user();
+// Resolve the active user from the panel this URL belongs to. Several panel
+// guards can share one browser session, so the guard cannot be picked by a
+// fixed order here — see SidebarMenu::activeGuard().
+$activeGuard = SidebarMenu::activeGuard();
+$user        = $activeGuard ? auth($activeGuard)->user() : null;
 
-// Role label — only admin/web users have the HasRoles trait; students do not.
+// Role label — only admin/web users have the HasRoles trait; portal users fall
+// back to the name of their own panel.
 $userRoleLabel = ($user && method_exists($user, 'getRoleNames'))
     ? ($user->getRoleNames()->first() ?? __('User'))
-    : __('Student');
+    : __(ucfirst($activeGuard ?? 'user'));
 
 // Centralized, permission- and route-filtered menu tree for the active panel.
 $menu = SidebarMenu::for();

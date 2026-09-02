@@ -40,6 +40,37 @@ class PanelRedirector
         return route($this->panelForRequest($request)['login']);
     }
 
+    /**
+     * Every panel guard, so callers that must consider all of them (device
+     * tracking, logout) don't each keep their own copy of the list.
+     *
+     * @return array<int, string>
+     */
+    public function guards(): array
+    {
+        return array_column(self::PANELS, 'guard');
+    }
+
+    /**
+     * The guard whose panel owns this request's path, or null when the path
+     * belongs to no panel (the public site, the magic-link endpoints, …).
+     *
+     * More than one panel guard can be authenticated in a single browser
+     * session — a trainer who opens a student's account from their roster holds
+     * both — so "which panel is this request?" has to be answered by the URL,
+     * not by whichever guard happens to be checked first.
+     */
+    public function guardForRequestPath(Request $request): ?string
+    {
+        foreach (self::PANELS as $panel) {
+            if ($request->is(...$panel['paths'])) {
+                return $panel['guard'];
+            }
+        }
+
+        return null;
+    }
+
     public function dashboardUrlForAuthenticatedUser(Request $request): string
     {
         $requestedPanel = $this->panelForRequest($request);

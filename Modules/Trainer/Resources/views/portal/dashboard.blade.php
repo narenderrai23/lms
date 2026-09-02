@@ -65,7 +65,7 @@
         <div class="card-body">
             @forelse ($trainer->centers as $center)
                 <div class="d-flex align-items-center gap-3 py-2 {{ ! $loop->last ? 'border-bottom' : '' }}">
-                    <span class="avatar avatar-md rounded bg-warning-subtle text-warning"><i class="ti ti-building fs-4"></i></span>
+                    <span class="avatar avatar-md rounded bg-warning-subtle text-warning"><i class="ti ti-building "></i></span>
                     <div class="flex-grow-1">
                         <div class="fw-semibold">
                             {{ $center->name }}
@@ -160,7 +160,7 @@
                 <a href="{{ route($link['route']) }}" class="card h-100 text-decoration-none">
                     <div class="card-body">
                         <span class="avatar avatar-md rounded bg-primary-subtle text-primary mb-3">
-                            <i class="{{ $link['icon'] }} fs-4"></i>
+                            <i class="{{ $link['icon'] }} "></i>
                         </span>
                         <h6 class="mb-1">{{ $link['title'] }}</h6>
                         <p class="text-muted small mb-0">{{ $link['desc'] }}</p>
