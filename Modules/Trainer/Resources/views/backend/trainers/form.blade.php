@@ -215,3 +215,79 @@
 @endempty
 
 <x-library.select2 />
+
+{{-- ── "Select all" entry for the Centers dropdown ─────────────── --}}
+@push('after-scripts')
+    <script>
+        // Puts a bulk toggle at the top of the #centers list: "Select all centers"
+        // until everything is picked, then "Clear all centers".
+        //
+        // Injected from JS rather than rendered in the markup so the sentinel value
+        // can never reach centers()->sync() if scripts fail to load. Each relabel
+        // swaps in a fresh <option> because select2 caches an option's data against
+        // its data-select2-id, so editing .text() in place would not re-render.
+        $(function () {
+            var $centers = $('#centers');
+
+            if (!$centers.length || !$centers.data('select2')) {
+                return;
+            }
+
+            var SENTINEL = '__all__';
+            var LABEL_SELECT = @json(__('trainer::text.select_all_centers'));
+            var LABEL_CLEAR = @json(__('trainer::text.clear_all_centers'));
+
+            var $toggle = $('<option>', { value: SENTINEL, text: LABEL_SELECT }).prependTo($centers);
+
+            /** Every real center id, sentinel excluded. */
+            function centerIds() {
+                return $centers.find('option').map(function () {
+                    return this.value;
+                }).get().filter(function (id) {
+                    return id !== SENTINEL;
+                });
+            }
+
+            /** Currently picked center ids, sentinel excluded. */
+            function pickedIds() {
+                return ($centers.val() || []).filter(function (id) {
+                    return id !== SENTINEL;
+                });
+            }
+
+            function allPicked() {
+                var ids = centerIds();
+
+                return ids.length > 0 && pickedIds().length === ids.length;
+            }
+
+            function refreshToggle() {
+                var label = allPicked() ? LABEL_CLEAR : LABEL_SELECT;
+
+                if ($toggle.text() === label) {
+                    return;
+                }
+
+                $toggle = $('<option>', { value: SENTINEL, text: label }).replaceAll($toggle);
+            }
+
+            $centers.on('select2:select', function (e) {
+                if (e.params.data.id !== SENTINEL) {
+                    return;
+                }
+
+                // Assigning the whole value deselects the sentinel along the way.
+                $centers.val(allPicked() ? [] : centerIds()).trigger('change');
+                $centers.select2('close');
+            });
+
+            $centers.on('change', refreshToggle);
+
+            // Safety net: the sentinel is never a valid center id, so keep it out
+            // of the payload even if a handler above did not run.
+            $centers.closest('form').on('submit', function () {
+                $toggle.prop('selected', false);
+            });
+        });
+    </script>
+@endpush

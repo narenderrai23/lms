@@ -48,6 +48,7 @@
                             <th>{{ __('Contact') }}</th>
                             <th>{{ __('Courses') }}</th>
                             <th class="text-center">{{ __('Status') }}</th>
+                            <th class="text-end">{{ __('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -77,6 +78,27 @@
                                     @endforelse
                                 </td>
                                 <td class="text-center">{!! $student->status_label !!}</td>
+                                <td class="text-end">
+                                    {{-- One-click login into the student's own portal, in a new tab.
+                                         Handled by the shared magic-link modal script below; the
+                                         trainer's own session here is untouched. Inactive students
+                                         cannot be signed in, so the button is simply not offered. --}}
+                                    @if ((int) $student->status === 1)
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-success btn-sm magic-link-login-btn"
+                                            data-generate-url="{{ route('trainer.students.login-link', $student->id) }}"
+                                            data-login-url="{{ route('magic-link.complete', ['type' => 'student', 'id' => $student->id]) }}"
+                                            data-name="{{ $student->name }}"
+                                            title="{{ __('Login as this student') }}"
+                                            aria-label="{{ __('Login as this student') }}"
+                                        >
+                                            <i class="ti ti-login-2" aria-hidden="true"></i>
+                                        </button>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -91,6 +113,7 @@
 @endsection
 
 @push('after-scripts')
+@include('backend.includes.magic_link_modal')
 <script type="module">
     const search = document.getElementById('studentSearch');
     const table = document.getElementById('studentsTable');

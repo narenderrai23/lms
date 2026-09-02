@@ -9,6 +9,7 @@ use Modules\Trainer\Http\Controllers\Portal\LoggedInDevicesController;
 use Modules\Trainer\Http\Controllers\Portal\ModuleUnlocksController;
 use Modules\Trainer\Http\Controllers\Portal\MyCentersController;
 use Modules\Trainer\Http\Controllers\Portal\StudentJourneyController;
+use Modules\Trainer\Http\Controllers\Portal\StudentLoginController;
 use Modules\Trainer\Http\Controllers\Portal\StudentsController;
 use Modules\Assessment\Http\Controllers\Trainer\AssessmentRetakesController;
 
@@ -29,6 +30,11 @@ Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:train
 
     // ── Students (roster across the trainer's centers) ─────────────────
     Route::get('students', [StudentsController::class, 'index'])->name('students.index');
+
+    // Mint a one-time link that signs the trainer into one of their own
+    // students' accounts; completed by the public magic-link.complete endpoint.
+    Route::post('students/{student}/login-link', [StudentLoginController::class, 'store'])
+        ->whereNumber('student')->name('students.login-link');
 
     // ── Monitor Students (Journey) ─────────────────────────────────────
     Route::get('journey', [StudentJourneyController::class, 'index'])->name('journey.index');

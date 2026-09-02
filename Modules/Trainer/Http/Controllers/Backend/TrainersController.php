@@ -75,7 +75,8 @@ class TrainersController extends BackendBaseController
 
                 return view('backend.includes.action_column', compact('module_name'))
                     ->with('data', $row)
-                    ->with('magicLinkType', 'trainer');
+                    ->with('magicLinkType', 'trainer')
+                    ->with('magicLinkDirect', true);
             })
             ->editColumn('name', fn ($r) => '<strong>'.e($r->name).'</strong>')
             ->editColumn('specialization', fn ($r) => $r->specialization ? e($r->specialization) : '—')
