@@ -66,6 +66,14 @@
 </div>
 
 {{-- ── Row 2: Mobile / Alt Mobile / Email / GST ───────────────── --}}
+{{-- ── Portal roles ───────────────────────────────────────────── --}}
+@php if (!empty($data)) { $data->loadMissing('roles'); } @endphp
+@include('backend.includes.panel_roles_field', [
+    'guard'    => 'center',
+    'selected' => old('roles', !empty($data) ? $data->roles->pluck('name')->all() : ['center']),
+    'help'     => __('What this center login can do in the center portal. Defaults to Center.'),
+])
+
 <div class="row">
     <div class="col-12 col-sm-3 mb-3">
         <div class="form-group">

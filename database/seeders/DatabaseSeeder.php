@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Traits\AutoDiscoverModuleSeeders;
+use Database\Seeders\Auth\PortalRoleAssignmentSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 use Modules\Center\database\seeders\CenterDatabaseSeeder;
@@ -44,6 +45,11 @@ class DatabaseSeeder extends Seeder
 
         // Seed default email templates (welcome, password reset, …)
         $this->call(MailManagerDatabaseSeeder::class);
+
+        // Last: every Center / Trainer above must end up holding its panel's
+        // role, or the permission-gated portal routes lock them out. Runs here
+        // because the role seeders execute before the accounts exist.
+        $this->call(PortalRoleAssignmentSeeder::class);
 
         Schema::enableForeignKeyConstraints();
 

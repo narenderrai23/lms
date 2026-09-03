@@ -23,52 +23,52 @@ require __DIR__.'/auth.php';
 
 // ── Authenticated trainer routes ──────────────────────────────────────
 Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:trainer'])->group(function () {
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('dashboard', [DashboardController::class, 'index'])->middleware('can:view_dashboard')->name('dashboard');
 
     // ── My Centers (centers this trainer is assigned to) ───────────────
-    Route::get('centers', [MyCentersController::class, 'index'])->name('centers.index');
+    Route::get('centers', [MyCentersController::class, 'index'])->middleware('can:view_centers')->name('centers.index');
 
     // ── Students (roster across the trainer's centers) ─────────────────
-    Route::get('students', [StudentsController::class, 'index'])->name('students.index');
+    Route::get('students', [StudentsController::class, 'index'])->middleware('can:view_students')->name('students.index');
 
     // Mint a one-time link that signs the trainer into one of their own
     // students' accounts; completed by the public magic-link.complete endpoint.
     Route::post('students/{student}/login-link', [StudentLoginController::class, 'store'])
-        ->whereNumber('student')->name('students.login-link');
+        ->whereNumber('student')->middleware('can:login_as_students')->name('students.login-link');
 
     // ── Monitor Students (Journey) ─────────────────────────────────────
-    Route::get('journey', [StudentJourneyController::class, 'index'])->name('journey.index');
-    Route::get('journey/{enrollment}', [StudentJourneyController::class, 'show'])->whereNumber('enrollment')->name('journey.show');
+    Route::get('journey', [StudentJourneyController::class, 'index'])->middleware('can:view_journey')->name('journey.index');
+    Route::get('journey/{enrollment}', [StudentJourneyController::class, 'show'])->whereNumber('enrollment')->middleware('can:view_journey')->name('journey.show');
 
     // ── Theory Classes (schedule + attendance) ─────────────────────────
-    Route::get('classes', [ClassSessionsController::class, 'index'])->name('classes.index');
-    Route::get('classes/create', [ClassSessionsController::class, 'create'])->name('classes.create');
-    Route::post('classes', [ClassSessionsController::class, 'store'])->name('classes.store');
-    Route::get('classes/{session}', [ClassSessionsController::class, 'show'])->whereNumber('session')->name('classes.show');
-    Route::patch('classes/{session}/status', [ClassSessionsController::class, 'updateStatus'])->whereNumber('session')->name('classes.status');
-    Route::post('classes/{session}/attendance', [ClassSessionsController::class, 'saveAttendance'])->whereNumber('session')->name('classes.attendance');
-    Route::delete('classes/{session}', [ClassSessionsController::class, 'destroy'])->whereNumber('session')->name('classes.destroy');
+    Route::get('classes', [ClassSessionsController::class, 'index'])->middleware('can:view_classes')->name('classes.index');
+    Route::get('classes/create', [ClassSessionsController::class, 'create'])->middleware('can:add_classes')->name('classes.create');
+    Route::post('classes', [ClassSessionsController::class, 'store'])->middleware('can:add_classes')->name('classes.store');
+    Route::get('classes/{session}', [ClassSessionsController::class, 'show'])->whereNumber('session')->middleware('can:view_classes')->name('classes.show');
+    Route::patch('classes/{session}/status', [ClassSessionsController::class, 'updateStatus'])->whereNumber('session')->middleware('can:edit_classes')->name('classes.status');
+    Route::post('classes/{session}/attendance', [ClassSessionsController::class, 'saveAttendance'])->whereNumber('session')->middleware('can:mark_attendance')->name('classes.attendance');
+    Route::delete('classes/{session}', [ClassSessionsController::class, 'destroy'])->whereNumber('session')->middleware('can:delete_classes')->name('classes.destroy');
 
     // ── Evaluation & Certification ─────────────────────────────────────
-    Route::get('certificates', [CertificationController::class, 'index'])->name('certificates.index');
-    Route::post('certificates', [CertificationController::class, 'store'])->name('certificates.store');
-    Route::get('certificates/{certificate}', [CertificationController::class, 'show'])->whereNumber('certificate')->name('certificates.show');
-    Route::delete('certificates/{certificate}', [CertificationController::class, 'destroy'])->whereNumber('certificate')->name('certificates.revoke');
+    Route::get('certificates', [CertificationController::class, 'index'])->middleware('can:view_certificates')->name('certificates.index');
+    Route::post('certificates', [CertificationController::class, 'store'])->middleware('can:issue_certificates')->name('certificates.store');
+    Route::get('certificates/{certificate}', [CertificationController::class, 'show'])->whereNumber('certificate')->middleware('can:view_certificates')->name('certificates.show');
+    Route::delete('certificates/{certificate}', [CertificationController::class, 'destroy'])->whereNumber('certificate')->middleware('can:revoke_certificates')->name('certificates.revoke');
 
     // ── Assessment Test retakes ────────────────────────────────────────
-    Route::get('retakes', [AssessmentRetakesController::class, 'index'])->name('retakes.index');
-    Route::post('retakes', [AssessmentRetakesController::class, 'store'])->name('retakes.store');
-    Route::delete('retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])->whereNumber('grant')->name('retakes.destroy');
+    Route::get('retakes', [AssessmentRetakesController::class, 'index'])->middleware('can:view_retakes')->name('retakes.index');
+    Route::post('retakes', [AssessmentRetakesController::class, 'store'])->middleware('can:grant_retakes')->name('retakes.store');
+    Route::delete('retakes/{grant}', [AssessmentRetakesController::class, 'destroy'])->whereNumber('grant')->middleware('can:revoke_retakes')->name('retakes.destroy');
 
     // ── Per-student module unlocks ─────────────────────────────────────
-    Route::get('module-unlocks', [ModuleUnlocksController::class, 'index'])->name('module-unlocks.index');
-    Route::get('module-unlocks/{enrollment}', [ModuleUnlocksController::class, 'show'])->whereNumber('enrollment')->name('module-unlocks.show');
-    Route::post('module-unlocks/{enrollment}/toggle', [ModuleUnlocksController::class, 'toggle'])->whereNumber('enrollment')->name('module-unlocks.toggle');
+    Route::get('module-unlocks', [ModuleUnlocksController::class, 'index'])->middleware('can:view_module_unlocks')->name('module-unlocks.index');
+    Route::get('module-unlocks/{enrollment}', [ModuleUnlocksController::class, 'show'])->whereNumber('enrollment')->middleware('can:view_module_unlocks')->name('module-unlocks.show');
+    Route::post('module-unlocks/{enrollment}/toggle', [ModuleUnlocksController::class, 'toggle'])->whereNumber('enrollment')->middleware('can:toggle_module_unlocks')->name('module-unlocks.toggle');
 
     // Logged In Devices (active sessions for the current trainer)
-    Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
-    Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
-    Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
+    Route::get('devices', [LoggedInDevicesController::class, 'index'])->middleware('can:view_devices')->name('devices.index');
+    Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->middleware('can:manage_devices')->name('devices.logout-others');
+    Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->middleware('can:manage_devices')->name('devices.logout-all');
 });
 
 // ── Admin backend — manage trainers ──────────────────────────────────────────

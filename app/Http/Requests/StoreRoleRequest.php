@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Controllers\Backend\RolesController;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreRoleRequest extends FormRequest
 {
@@ -20,8 +22,17 @@ class StoreRoleRequest extends FormRequest
      */
     public function rules(): array
     {
+        $guard = RolesController::resolveGuard($this->input('guard_name'));
+
         return [
-            'name' => 'required|max:100|unique:roles,name',
+            // Spatie keys roles on (name, guard_name), so the same name may exist
+            // once per guard — the uniqueness check has to be composite.
+            'name' => [
+                'required',
+                'max:100',
+                Rule::unique('roles', 'name')->where(fn ($q) => $q->where('guard_name', $guard)),
+            ],
+            'guard_name' => ['required', Rule::in(RolesController::guards())],
             'permissions' => 'nullable|array',
         ];
     }

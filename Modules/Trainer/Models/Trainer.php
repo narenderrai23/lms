@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 use Modules\Center\Models\Center;
 use Modules\Course\Models\Batch;
 use Modules\Course\Models\Course;
@@ -17,9 +18,12 @@ use Modules\Student\Models\Student;
 
 class Trainer extends Authenticatable
 {
-    use HasFactory, HasTableColumns, Notifiable, SoftDeletes;
+    use HasFactory, HasRoles, HasTableColumns, Notifiable, SoftDeletes;
 
     protected $guard = 'trainer';
+
+    /** Spatie resolves roles/permissions on the `trainer` guard. */
+    protected string $guard_name = 'trainer';
 
     // protected $table = 'trainers';
 

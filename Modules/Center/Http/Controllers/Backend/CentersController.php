@@ -2,6 +2,7 @@
 
 namespace Modules\Center\Http\Controllers\Backend;
 
+use App\Http\Controllers\Concerns\SyncsPanelRoles;
 use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
 use App\Http\Controllers\Concerns\ProvidesSelect2Feed;
@@ -22,6 +23,7 @@ class CentersController extends BackendBaseController
 {
     use Authorizable;
     use ProvidesSelect2Feed;
+    use SyncsPanelRoles;
 
     public function __construct()
     {
@@ -59,6 +61,8 @@ class CentersController extends BackendBaseController
 
         $center = DB::transaction(fn () => Center::create($data));
 
+        $this->syncPanelRoles($request, $center, 'center', 'center');
+
         flash("New '".Str::singular($module_title)."' Added")->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$center->id}");
@@ -93,6 +97,8 @@ class CentersController extends BackendBaseController
 
             return $record;
         });
+
+        $this->syncPanelRoles($request, $center, 'center', 'center');
 
         flash(Str::singular($module_title)." Updated Successfully")->success()->important();
 

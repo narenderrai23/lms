@@ -67,14 +67,55 @@ class RolesController extends Controller
 
         $module_action = 'List';
 
-        $$module_name = $module_model::with('permissions')->withCount('users')->paginate();
+        // One table per panel, so hand the view a guard => roles map. Roles are a
+        // small bounded set (one per job function per panel), so paginating would
+        // only split a panel's group across pages for no benefit.
+        $$module_name = $module_model::with('permissions')->withCount('users')
+            ->orderBy('name')
+            ->get()
+            ->groupBy('guard_name');
+
+        $guards = self::guards();
 
         logUserAccess($module_title.' '.$module_action);
 
         return view(
             view: "backend.{$module_path}.index",
-            data: compact('module_title', 'module_name', "{$module_name}", 'module_icon', 'module_name_singular', 'module_action')
+            data: compact('module_title', 'module_name', "{$module_name}", 'module_icon', 'module_name_singular', 'module_action', 'guards')
         );
+    }
+
+    /**
+     * Guards a role may belong to. The student panel is excluded: students have
+     * no differentiated privileges (docs/ROLES_AND_PERMISSIONS.md §1).
+     *
+     * @return array<int, string>
+     */
+    public static function guards(): array
+    {
+        return ['web', 'center', 'trainer'];
+    }
+
+    /**
+     * Coerce a requested guard to one we actually issue roles for.
+     */
+    public static function resolveGuard(?string $guard): string
+    {
+        return in_array($guard, self::guards(), true) ? $guard : 'web';
+    }
+
+    /**
+     * Which model holds a guard's roles, where to link one, and what to call them.
+     *
+     * @return array{0: class-string, 1: string, 2: string}
+     */
+    public static function roleHolderPanel(string $guard): array
+    {
+        return match ($guard) {
+            'center'  => [\Modules\Center\Models\Center::class, 'backend.centers.show', __('Centers')],
+            'trainer' => [\Modules\Trainer\Models\Trainer::class, 'backend.trainers.show', __('Trainers')],
+            default   => [User::class, 'backend.users.show', __('Users')],
+        };
     }
 
     /**
@@ -94,11 +135,22 @@ class RolesController extends Controller
         $module_action = 'Create';
 
         $roles = Role::get();
-        $permissions = Permission::select('name', 'id')->orderBy('id')->get();
+
+        // A permission belongs to exactly one guard, and a role may only hold
+        // permissions of its own guard — mixing them makes syncPermissions()
+        // throw GuardDoesNotMatch. The guard is picked on the form and the page
+        // reloads with ?guard=, so the picker only ever offers valid choices.
+        $guards = self::guards();
+        $guard = self::resolveGuard(request('guard'));
+        $permissions = Permission::query()
+            ->where('guard_name', $guard)
+            ->select('name', 'id')
+            ->orderBy('id')
+            ->get();
 
         logUserAccess($module_title.' '.$module_action);
 
-        return view(view: "backend.{$module_name}.create", data: compact('module_title', 'module_name', 'module_icon', 'module_action', 'roles', 'permissions'));
+        return view(view: "backend.{$module_name}.create", data: compact('module_title', 'module_name', 'module_icon', 'module_action', 'roles', 'permissions', 'guards', 'guard'));
     }
 
     /**
@@ -154,13 +206,18 @@ class RolesController extends Controller
 
         $$module_name_singular = $module_model::findOrFail($id);
 
-        $users = User::role($$module_name_singular->name)->get();
+        // Spatie's role() scope resolves the name against the *querying* model's
+        // guard, so User::role('center') throws RoleDoesNotExist. Ask the
+        // model that actually authorises on this role's guard instead.
+        [$holderModel, $holderRoute, $holderLabel] = self::roleHolderPanel($$module_name_singular->guard_name);
+
+        $users = $holderModel::role($$module_name_singular->name, $$module_name_singular->guard_name)->get();
 
         logUserAccess($module_title.' '.$module_action.' | Id: '.$$module_name_singular->id);
 
         return view(
             view: "backend.{$module_name}.show",
-            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_action', 'module_name_singular', "{$module_name_singular}", 'users')
+            data: compact('module_title', 'module_name', 'module_path', 'module_icon', 'module_action', 'module_name_singular', "{$module_name_singular}", 'users', 'holderRoute', 'holderLabel')
         );
     }
 
@@ -182,9 +239,14 @@ class RolesController extends Controller
 
         $module_action = 'Edit';
 
-        $permissions = Permission::select('name', 'id')->orderBy('id')->get();
-
         $$module_name_singular = $module_model::findOrFail($id);
+
+        // Only this role's own guard — see create() above.
+        $permissions = Permission::query()
+            ->where('guard_name', $$module_name_singular->guard_name)
+            ->select('name', 'id')
+            ->orderBy('id')
+            ->get();
 
         logUserAccess($module_title.' '.$module_action.' | Id: '.$$module_name_singular->id);
 

@@ -71,6 +71,14 @@ class AppServiceProvider extends ServiceProvider
          * ensuring super admin is never locked out after a fresh seed or cache flush.
          */
         Gate::before(function ($user, $ability) {
+            // Super admin is an Admin-panel concept, and everything below is
+            // User-specific (the $useCachedPermissions toggle, clearPermissionCache).
+            // Center and Trainer logins authorise on their own guard, so they fall
+            // straight through to the normal permission check.
+            if (! $user instanceof \App\Models\User) {
+                return null;
+            }
+
             if ($user->hasRole('super admin')) {
                 return true;
             }
@@ -93,7 +101,8 @@ class AppServiceProvider extends ServiceProvider
         // Environment settings (the debug-mode switch) are super-admin only, a step
         // above the `edit_settings` permission the rest of Settings uses: debug mode
         // puts stack traces, env vars and DB credentials on the error page.
-        Gate::define('manageEnvSettings', fn ($user = null) => (bool) $user?->hasRole('super admin'));
+        Gate::define('manageEnvSettings', fn ($user = null) => $user instanceof \App\Models\User
+            && $user->hasRole('super admin'));
 
         // Named rate limiter backing the "api" middleware group (routes/api.php).
         // Individual routes layer their own tighter throttle on top of this.

@@ -88,6 +88,36 @@
 
                     </div>
 
+                    {{-- Panel (guard) --}}
+                    <div class="row mb-3">
+
+                        <div class="col-12 col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label" for="guard_name">{{ __('Panel') }}</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-10">
+                            <div class="form-group">
+                                {{-- A role belongs to exactly one panel and may only hold that
+                                     panel's permissions, so changing this reloads the page to
+                                     swap the picker below rather than mixing guards in one form. --}}
+                                <select name="guard_name" id="guard_name" class="form-select"
+                                        onchange="window.location = '{{ route('backend.roles.create') }}?guard=' + encodeURIComponent(this.value);">
+                                    @foreach ($guards as $g)
+                                        <option value="{{ $g }}" @selected($guard === $g)>
+                                            {{ ['web' => __('Admin'), 'center' => __('Center'), 'trainer' => __('Trainer')][$g] ?? Str::headline($g) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="form-text text-muted">
+                                    {{ __('Which panel this role applies to. It cannot be changed later.') }}
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
                     {{-- Permissions --}}
                     <div class="row mb-3">
 

@@ -13,9 +13,11 @@ use Illuminate\Support\Str;
  * already-filtered tree via SidebarMenu::for($guard) and just renders it.
  *
  * Visibility rules (see {@see self::isVisible()}):
- *   • Admin (web) guard  → Spatie permission check (User has HasRoles).
- *   • student / trainer / center guards → no permission layer in this codebase,
- *     so items are shown to anyone authenticated on that guard.
+ *   • web / center / trainer guards → Spatie permission check on that guard
+ *     (User, Center and Trainer all use HasRoles). See
+ *     docs/ROLES_AND_PERMISSIONS.md for the per-panel permission catalogue.
+ *   • student guard → no permission layer, so items are shown to anyone
+ *     authenticated on that guard.
  *   • Every item is additionally gated by Route::has() — an item whose route is
  *     not registered yet is hidden, so the menu fills in as modules are built.
  *   • A parent submenu is hidden automatically once all its children are hidden.
@@ -26,6 +28,9 @@ use Illuminate\Support\Str;
  */
 class SidebarMenu
 {
+    /** Guards whose users carry Spatie roles, and so get permission-filtered menus. */
+    private const PERMISSIONED_GUARDS = ['web', 'center', 'trainer'];
+
     /** Fallback icon class used when a menu item declares none. */
     public const DEFAULT_ICON = 'ti ti-point';
 
@@ -130,8 +135,9 @@ class SidebarMenu
      *
      * Order of checks:
      *   1. The item's route must be registered (Route::has) when one is given.
-     *   2. For the admin (web) guard, the Spatie permission (if any) must pass.
-     *   3. Other guards have no permission layer → visible once route exists.
+     *   2. For a guard that carries roles (web / center / trainer), the Spatie
+     *      permission (if any) must pass on that guard.
+     *   3. The student guard has no permission layer → visible once route exists.
      */
     public static function isVisible(array $item, string $guard): bool
     {
@@ -154,14 +160,15 @@ class SidebarMenu
             return true;
         }
 
-        // Spatie permissions only exist on the admin (web) User model.
-        if ($guard === 'web') {
-            $user = Auth::guard('web')->user();
+        // web / center / trainer all carry Spatie roles now, each on their own
+        // guard, so the same permission name resolves independently per panel.
+        if (in_array($guard, self::PERMISSIONED_GUARDS, true)) {
+            $user = Auth::guard($guard)->user();
 
             return $user !== null && $user->can($permission);
         }
 
-        // student / trainer / center: no permission system — guard scope is enough.
+        // student: no permission layer — guard scope is enough.
         return true;
     }
 
@@ -400,23 +407,25 @@ class SidebarMenu
             'student' => [],
 
             // ───────────────────────── TRAINER ─────────────────────────
+            // Each 'permission' matches the can: on that route — a hidden item is a
+            // convenience, the route middleware is the actual control.
             'trainer' => [
-                ['title' => 'Dashboard',                  'icon' => 'ti ti-smart-home',       'route' => 'trainer.dashboard'],
-                ['title' => 'My Centers',                 'icon' => 'ti ti-building-community','route' => 'trainer.centers.index'],
-                ['title' => 'Students',                   'icon' => 'ti ti-users',          'route' => 'trainer.students.index'],
-                ['title' => 'Student Journey',            'icon' => 'ti ti-route',          'route' => 'trainer.journey.index'],
-                ['title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event', 'route' => 'trainer.classes.index'],
-                ['title' => 'Evaluation & Certification', 'icon' => 'ti ti-certificate',    'route' => 'trainer.certificates.index'],
-                ['title' => 'Module Unlocks',             'icon' => 'ti ti-lock-open',      'route' => 'trainer.module-unlocks.index'],
-                ['title' => 'Assessment Retakes',         'icon' => 'ti ti-refresh',        'route' => 'trainer.retakes.index'],
-                ['title' => 'Logged In Devices',          'icon' => 'ti ti-devices',        'route' => 'trainer.devices.index'],
+                ['title' => 'Dashboard',                  'icon' => 'ti ti-smart-home',       'route' => 'trainer.dashboard',              'permission' => 'view_dashboard'],
+                ['title' => 'My Centers',                 'icon' => 'ti ti-building-community','route' => 'trainer.centers.index',         'permission' => 'view_centers'],
+                ['title' => 'Students',                   'icon' => 'ti ti-users',          'route' => 'trainer.students.index',           'permission' => 'view_students'],
+                ['title' => 'Student Journey',            'icon' => 'ti ti-route',          'route' => 'trainer.journey.index',            'permission' => 'view_journey'],
+                ['title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event', 'route' => 'trainer.classes.index',            'permission' => 'view_classes'],
+                ['title' => 'Evaluation & Certification', 'icon' => 'ti ti-certificate',    'route' => 'trainer.certificates.index',       'permission' => 'view_certificates'],
+                ['title' => 'Module Unlocks',             'icon' => 'ti ti-lock-open',      'route' => 'trainer.module-unlocks.index',     'permission' => 'view_module_unlocks'],
+                ['title' => 'Assessment Retakes',         'icon' => 'ti ti-refresh',        'route' => 'trainer.retakes.index',            'permission' => 'view_retakes'],
+                ['title' => 'Logged In Devices',          'icon' => 'ti ti-devices',        'route' => 'trainer.devices.index',            'permission' => 'view_devices'],
             ],
 
             // ───────────────────────── CENTER ─────────────────────────
             'center' => [
-                ['title' => 'Dashboard',         'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard'],
-                ['title' => 'Students',          'icon' => 'ti ti-users',      'route' => 'center.students.index'],
-                ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices',    'route' => 'center.devices.index'],
+                ['title' => 'Dashboard',         'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard',      'permission' => 'view_dashboard'],
+                ['title' => 'Students',          'icon' => 'ti ti-users',      'route' => 'center.students.index', 'permission' => 'view_students'],
+                ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices',    'route' => 'center.devices.index',  'permission' => 'view_devices'],
             ],
         ];
     }

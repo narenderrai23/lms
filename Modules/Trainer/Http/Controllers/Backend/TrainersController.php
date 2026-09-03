@@ -4,6 +4,7 @@ namespace Modules\Trainer\Http\Controllers\Backend;
 
 use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
+use App\Http\Controllers\Concerns\SyncsPanelRoles;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,7 @@ use Yajra\DataTables\DataTables;
 class TrainersController extends BackendBaseController
 {
     use Authorizable;
+    use SyncsPanelRoles;
 
     public function __construct()
     {
@@ -105,7 +107,7 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers']);
+        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers', 'roles', 'roles_submitted']);
         $data['password'] = Str::password(12);
 
         // Profile image → stored on the public disk; the path lands in the avatar column.
@@ -119,6 +121,8 @@ class TrainersController extends BackendBaseController
 
             return $trainer;
         });
+
+        $this->syncPanelRoles($request, $trainer, 'trainer', 'trainer');
 
         flash("New '".Str::singular($module_title)."' Added. A random password was generated — use password reset to set credentials.")->success()->important();
 
@@ -138,7 +142,7 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers']);
+        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers', 'roles', 'roles_submitted']);
 
         // Replace the profile image when a new file is uploaded (old file cleaned up).
         if ($request->hasFile('avatar')) {
@@ -156,6 +160,8 @@ class TrainersController extends BackendBaseController
 
             return $record;
         });
+
+        $this->syncPanelRoles($request, $trainer, 'trainer', 'trainer');
 
         flash(Str::singular($module_title).' Updated Successfully')->success()->important();
 

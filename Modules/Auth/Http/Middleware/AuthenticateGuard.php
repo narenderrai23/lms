@@ -25,6 +25,13 @@ class AuthenticateGuard
             return redirect()->guest($this->redirector->loginUrlForGuard($guard));
         }
 
+        // Make $guard the default for the rest of the request. Laravel's own
+        // Authenticate middleware does this; without it `can:`, @can, Gate and
+        // $request->user() all resolve against the *default* (web) guard, so
+        // every permission check on a portal route would fail for a correctly
+        // permissioned user.
+        Auth::shouldUse($guard);
+
         return $next($request);
     }
 }

@@ -43,36 +43,45 @@
 @endsection
 
 @section('content')
-    <div class="card">
-        <x-backend.section-header :title="__($module_title)" :icon="$module_icon">
-            {{-- Filters in card-header right-content (SmartHR list pattern) --}}
-            {{-- Status filter --}}
-            <div class="me-3">
-                <select id="filter_status" class="form-select form-select-sm" style="min-width:9rem;"
-                        aria-label="@lang('student::text.status')">
-                    <option value="">@lang('student::text.status') — @lang('All')</option>
-                    <option value="1">@lang('Active')</option>
-                    <option value="0">@lang('Inactive')</option>
-                    <option value="2">@lang('Pending')</option>
-                </select>
-            </div>
+    @php
+        // One card per panel. Roles are guard-scoped and never mix, so a shared
+        // table only forced the reader to sort them out by eye.
+        $panels = [
+            'web'     => ['label' => __('Admin'),   'icon' => 'ti ti-shield-lock',        'accent' => 'primary',
+                          'hint'  => __('Roles for the admin backend.')],
+            'center'  => ['label' => __('Center'),  'icon' => 'ti ti-building-community', 'accent' => 'info',
+                          'hint'  => __('Roles for center logins in the center portal.')],
+            'trainer' => ['label' => __('Trainer'), 'icon' => 'ti ti-chalkboard',         'accent' => 'success',
+                          'hint'  => __('Roles for trainer logins in the trainer portal.')],
+        ];
+    @endphp
 
-            {{-- Center filter (AJAX) --}}
-            <div class="me-3 dt-filter" style="width:14rem;">
-                <select id="filter_center" class="form-select form-select-sm select2-ajax" style="width:100%;"
-                        data-url="{{ route('backend.students.centers') }}"
-                        data-placeholder="@lang('student::text.center')"></select>
-            </div>
+    @foreach ($guards as $guard)
+        @php
+            $panel = $panels[$guard] ?? ['label' => Str::headline($guard), 'icon' => $module_icon, 'accent' => 'secondary', 'hint' => null];
+            $panelRoles = $$module_name[$guard] ?? collect();
+        @endphp
 
-            {{-- DataTables column-visibility button is relocated here via JS --}}
-            <div id="dt-colvis-slot" class="d-flex align-items-center"></div>
-        </x-backend.section-header>
-        <div class="card-body">
+        <div class="card mb-3">
+            <x-backend.section-header :title="$panel['label'] . ' ' . __($module_title)" :icon="$panel['icon']">
+                <span class="badge bg-{{ $panel['accent'] }}-subtle text-{{ $panel['accent'] }} border">
+                    {{ trans_choice(':count role|:count roles', $panelRoles->count(), ['count' => $panelRoles->count()]) }}
+                </span>
+            </x-backend.section-header>
 
-            <div class="row">
-                <div class="col">
+            <div class="card-body">
+                @if ($panel['hint'])
+                    <p class="text-muted small mb-3">{{ $panel['hint'] }}</p>
+                @endif
+
+                @if ($panelRoles->isEmpty())
+                    <div class="alert alert-light border mb-0">
+                        <i class="ti ti-info-circle me-1"></i>
+                        {{ __('No roles defined for this panel yet.') }}
+                    </div>
+                @else
                     <div class="table-responsive">
-                        <table class="table-hover table-bordered table">
+                        <table class="table-hover table-bordered table mb-0">
                             <thead>
                                 <tr class="text-center">
                                     <th>{{ __("labels.backend.$module_name.fields.name") }}</th>
@@ -82,12 +91,10 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($$module_name as $module_name_singular)
+                                @foreach ($panelRoles as $module_name_singular)
                                     <tr>
                                         <td>
-                                            <strong>
-                                                {{ $module_name_singular->name }}
-                                            </strong>
+                                            <strong>{{ $module_name_singular->name }}</strong>
                                         </td>
                                         <td>
                                             @php
@@ -110,9 +117,14 @@
                                             @endforelse
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-primary">
-                                                {{ $module_name_singular->users_count }}
-                                            </span>
+                                            {{-- Spatie's users() relation is bound to the web-guard
+                                                 User model, so the count is meaningless (always 0)
+                                                 for center / trainer roles. --}}
+                                            @if ($guard === 'web')
+                                                <span class="badge bg-primary">{{ $module_name_singular->users_count }}</span>
+                                            @else
+                                                <span class="text-muted">&mdash;</span>
+                                            @endif
                                         </td>
                                         <td class="text-end">
                                             @can('edit_' . $module_name)
@@ -130,14 +142,8 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
+                @endif
             </div>
         </div>
-        <div class="card-footer">
-            <div class="row">
-                <div class="col-12 mt-2">
-                    {{ $$module_name->links('pagination::bootstrap-5') }}
-                </div>
-            </div>
-        </div>
+    @endforeach
 @endsection

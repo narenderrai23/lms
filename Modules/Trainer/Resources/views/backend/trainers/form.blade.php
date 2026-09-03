@@ -71,7 +71,7 @@
 
     // Eager-load explicitly so this is safe under strict (no-lazy-loading) mode.
     if (!empty($data)) {
-        $data->loadMissing('centers');
+        $data->loadMissing(['centers', 'roles']);
     }
     $selectedCenterIds = collect(old('centers', !empty($data) ? $data->centers->pluck('id')->all() : []))
         ->map(fn ($id) => (string) $id)->all();
@@ -93,6 +93,13 @@
         </div>
     </div>
 </div>
+
+{{-- ── Portal roles ───────────────────────────────────────────── --}}
+@include('backend.includes.panel_roles_field', [
+    'guard'    => 'trainer',
+    'selected' => old('roles', !empty($data) ? $data->roles->pluck('name')->all() : ['trainer']),
+    'help'     => __('What this trainer can do in the trainer portal. Defaults to Trainer.'),
+])
 
 {{-- ── Row 2: Mobile / Gender / Date of Birth ─────────────────── --}}
 <div class="row">

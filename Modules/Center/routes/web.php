@@ -14,16 +14,25 @@ use Modules\Center\Http\Controllers\Portal\StudentsController;
 require __DIR__.'/auth.php';
 
 // ── Authenticated center routes ──────────────────────────────────────
+// Permissions resolve on the `center` guard, which AuthenticateGuard makes the
+// request's default via Auth::shouldUse() — see docs/ROLES_AND_PERMISSIONS.md §5.2.
+// Gated per route rather than per group: that is what makes the read/write split
+// in the role matrix real, and it matches the admin backend's convention.
 Route::prefix('center')->name('center.')->middleware(['web', 'auth.guard:center'])->group(function () {
-    Route::get('dashboard', fn () => view('center::portal.dashboard'))->name('dashboard');
+    Route::get('dashboard', fn () => view('center::portal.dashboard'))
+        ->middleware('can:view_dashboard')->name('dashboard');
 
     // Students assigned to this center (scoped to the logged-in center only)
-    Route::get('students', [StudentsController::class, 'index'])->name('students.index');
+    Route::get('students', [StudentsController::class, 'index'])
+        ->middleware('can:view_students')->name('students.index');
 
     // Logged In Devices (active sessions for the current center user)
-    Route::get('devices', [LoggedInDevicesController::class, 'index'])->name('devices.index');
-    Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->name('devices.logout-others');
-    Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->name('devices.logout-all');
+    Route::get('devices', [LoggedInDevicesController::class, 'index'])
+        ->middleware('can:view_devices')->name('devices.index');
+    Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])
+        ->middleware('can:manage_devices')->name('devices.logout-others');
+    Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])
+        ->middleware('can:manage_devices')->name('devices.logout-all');
 });
 
 /*

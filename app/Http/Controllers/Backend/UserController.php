@@ -202,11 +202,15 @@ class UserController extends Controller
 
         $module_action = 'Create';
 
-        $roles = Cache::rememberForever('roles_with_permissions', function () {
-            return Role::with('permissions')->get();
+        // A User only ever authorises on the `web` guard. Offering another panel's
+        // roles or permissions here just yields RoleDoesNotExist /
+        // PermissionDoesNotExist on save. The cache key is guard-scoped so the
+        // older unfiltered rememberForever entries are bypassed rather than served.
+        $roles = Cache::rememberForever('roles_with_permissions_web', function () {
+            return Role::with('permissions')->where('guard_name', 'web')->get();
         });
-        $permissions = Cache::rememberForever('permissions_list', function () {
-            return Permission::select('name', 'id')->orderBy('id')->get();
+        $permissions = Cache::rememberForever('permissions_list_web', function () {
+            return Permission::where('guard_name', 'web')->select('name', 'id')->orderBy('id')->get();
         });
 
         logUserAccess($module_title.' '.$module_action);
@@ -428,11 +432,15 @@ class UserController extends Controller
         $userRoles = $$module_name_singular->roles->pluck('name')->all();
         $userPermissions = $$module_name_singular->permissions->pluck('name')->all();
 
-        $roles = Cache::rememberForever('roles_with_permissions', function () {
-            return Role::with('permissions')->get();
+        // A User only ever authorises on the `web` guard. Offering another panel's
+        // roles or permissions here just yields RoleDoesNotExist /
+        // PermissionDoesNotExist on save. The cache key is guard-scoped so the
+        // older unfiltered rememberForever entries are bypassed rather than served.
+        $roles = Cache::rememberForever('roles_with_permissions_web', function () {
+            return Role::with('permissions')->where('guard_name', 'web')->get();
         });
-        $permissions = Cache::rememberForever('permissions_list', function () {
-            return Permission::select('name', 'id')->orderBy('id')->get();
+        $permissions = Cache::rememberForever('permissions_list_web', function () {
+            return Permission::where('guard_name', 'web')->select('name', 'id')->orderBy('id')->get();
         });
 
         logUserAccess("{$module_title} {$module_action} {$$module_name_singular->name} ($id)");

@@ -5,29 +5,46 @@ namespace Modules\Center\Models;
 use App\Models\BaseModel;
 use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
 use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
+use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Foundation\Auth\Access\Authorizable as AuthorizableTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
  * A Center is also the authenticatable login for its staff (the former
  * CenterUser was merged in): it uses the `center` guard and the
  * center_password_reset_tokens broker.
+ *
+ * Authorizable is required, not optional: Spatie registers its permission
+ * check as a Gate callback typed against Authorizable, so without it every
+ * `can:` on a center route dies with a TypeError rather than returning false.
+ * Trainer gets this for free from Foundation\Auth\User; Center is assembled
+ * from the individual traits and has to opt in.
  */
-class Center extends BaseModel implements AuthenticatableContract, CanResetPasswordContract
+class Center extends BaseModel implements AuthenticatableContract, AuthorizableContract, CanResetPasswordContract
 {
     use AuthenticatableTrait;
+    use AuthorizableTrait;
     use CanResetPasswordTrait;
     use HasFactory;
+    use HasRoles;
     use Notifiable;
     use SoftDeletes;
 
     // protected $table = 'centers';
+
+    /**
+     * Spatie resolves this model's roles and permissions on the `center`
+     * guard. Distinct from Authenticatable's $guard property.
+     */
+    protected string $guard_name = 'center';
 
     protected $fillable = [
         'code',

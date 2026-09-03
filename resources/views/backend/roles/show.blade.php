@@ -112,21 +112,33 @@
                         <thead>
                             <tr>
                                 <th>
-                                    List of users (
+                                    {{-- A role's holders come from its own guard's model, so this
+                                         is Centers or Trainers for a portal role, not Users. --}}
+                                    {{ __('List of :panel', ['panel' => $holderLabel]) }} (
                                     <small>Total: {{ $users->count() }}</small>
                                     )
                                 </th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($users as $user)
+                            @forelse ($users as $user)
                                 <tr>
                                     <td>
-                                        <a href="{{ route("backend.users.show", $user->id) }}">{{ $user->name }}</a>
+                                        @if (Route::has($holderRoute))
+                                            <a href="{{ route($holderRoute, $user->id) }}">{{ $user->name }}</a>
+                                        @else
+                                            {{ $user->name }}
+                                        @endif
                                         <span class="float-end">{!! $user->status_label !!}</span>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td class="text-muted">
+                                        {{ __('No :panel hold this role yet.', ['panel' => Str::lower($holderLabel)]) }}
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
