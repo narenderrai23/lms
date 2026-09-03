@@ -52,11 +52,6 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
 
         /**
-         * Register Event Listeners.
-         */
-        $this->registerEventListeners();
-
-        /**
          * Register Model Observers.
          * This is where you can register observers for your models.
          */
@@ -109,10 +104,5 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(60)->by(
             $request->user()?->id ?: $request->ip()
         ));
-    }
-
-    public function registerEventListeners(): void
-    {
-        // Register event listeners here when needed
     }
 }

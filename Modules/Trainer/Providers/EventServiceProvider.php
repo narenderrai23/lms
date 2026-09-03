@@ -6,17 +6,6 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 
 class EventServiceProvider extends ServiceProvider
 {
-    protected $listen = [
-
-        /**
-         * Backend
-         */
-        'Modules\Trainer\Events\Backend\NewCreated' => [
-            'Modules\Trainer\Listeners\Backend\NewCreated\UpdateAllOnNewCreated',
-        ],
-        
-        /**
-         * Frontend
-         */
-    ];
+    /** No module events yet — map them here when the module dispatches any. */
+    protected $listen = [];
 }

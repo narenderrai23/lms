@@ -2,7 +2,6 @@
 
 namespace Modules\Auth\Providers;
 
-use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Modules\Auth\Http\Middleware\AuthenticateGuard;
 use App\Http\Middleware\RedirectIfAuthenticated;
@@ -15,6 +14,9 @@ use App\Http\Middleware\RedirectIfAuthenticated;
  *    used by Student, Trainer, and Clinic modules.
  *  - Load the admin dashboard route (web guard).
  *
+ * The module owns no views or translations of its own — the admin dashboard
+ * renders `backend.dashboard` from the application's own view namespace.
+ *
  * Each role portal (Student, Trainer, Clinic) is a separate module with
  * its own model, migration, controller, views, and routes.
  */
@@ -25,9 +27,7 @@ class AuthServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->registerTranslations();
         $this->registerConfig();
-        $this->registerViews();
         $this->loadRoutesFrom(base_path('Modules/Auth/routes/web.php'));
 
         // Register shared guard middleware aliases.
@@ -55,38 +55,8 @@ class AuthServiceProvider extends ServiceProvider
         );
     }
 
-    public function registerViews(): void
-    {
-        $sourcePath = base_path('Modules/Auth/Resources/views');
-
-        $this->publishes([
-            $sourcePath => resource_path('views/modules/' . $this->moduleNameLower),
-        ], ['views', $this->moduleNameLower . '-module-views']);
-
-        $this->loadViewsFrom(
-            array_merge($this->getPublishableViewPaths(), [$sourcePath]),
-            $this->moduleNameLower
-        );
-    }
-
-    protected function registerTranslations(): void
-    {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', $this->moduleNameLower);
-    }
-
     public function provides(): array
     {
         return [];
-    }
-
-    private function getPublishableViewPaths(): array
-    {
-        $paths = [];
-        foreach (Config::get('view.paths') as $path) {
-            if (is_dir($path . '/modules/' . $this->moduleNameLower)) {
-                $paths[] = $path . '/modules/' . $this->moduleNameLower;
-            }
-        }
-        return $paths;
     }
 }

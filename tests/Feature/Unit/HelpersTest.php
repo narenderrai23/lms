@@ -7,37 +7,6 @@ use Tests\TestCase;
 class HelpersTest extends TestCase
 {
     /**
-     * user_registration() returns true when config value is true.
-     */
-    public function test_user_registration_returns_true_when_config_is_true(): void
-    {
-        config(['app.user_registration' => true]);
-
-        $this->assertTrue(user_registration());
-    }
-
-    /**
-     * user_registration() returns false when config value is false.
-     */
-    public function test_user_registration_returns_false_when_config_is_false(): void
-    {
-        config(['app.user_registration' => false]);
-
-        $this->assertFalse(user_registration());
-    }
-
-    /**
-     * user_registration() only reads from config, not from env() directly.
-     */
-    public function test_user_registration_respects_config_not_raw_env(): void
-    {
-        config(['app.user_registration' => false]);
-
-        // Even if the env value would be truthy, config() controls the result
-        $this->assertFalse(user_registration());
-    }
-
-    /**
      * label_case converts underscores and hyphens to spaces and title-cases the result.
      */
     public function test_label_case_converts_to_title_case(): void

@@ -34,19 +34,6 @@ if (! function_exists('app_url')) {
 }
 
 /*
- * Global helpers file with misc functions.
- */
-if (! function_exists('user_registration')) {
-    /**
-     * Helper to check if user registration is enabled.
-     */
-    function user_registration(): bool
-    {
-        return (bool) config('app.user_registration');
-    }
-}
-
-/*
  *
  * label_case
  *
