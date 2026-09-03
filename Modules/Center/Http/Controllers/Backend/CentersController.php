@@ -47,7 +47,7 @@ class CentersController extends BackendBaseController
     {
         // Validation handled by StoreCenterRequest (resolved from the container so
         // we can keep the BackendBaseController-compatible Request signature).
-        // prepareForValidation() uppercases code/gst_no before validation.
+        // prepareForValidation() uppercases the code before validation.
         $data = collect(app(StoreCenterRequest::class)->validated())->except('avatar')->all();
 
         extract($this->moduleContext());
@@ -75,7 +75,7 @@ class CentersController extends BackendBaseController
     {
         // Validation handled by UpdateCenterRequest (resolved from the container so
         // we can keep the BackendBaseController-compatible Request signature).
-        // prepareForValidation() uppercases code/gst_no before validation.
+        // prepareForValidation() uppercases the code before validation.
         $data = collect(app(UpdateCenterRequest::class)->validated())->except('avatar')->all();
 
         extract($this->moduleContext());

@@ -57,10 +57,7 @@
                             <th>@lang('center::text.city')</th>
                             <th>@lang('center::text.name')</th>
                             <th>@lang('center::text.mobile')</th>
-                            <th>@lang('center::text.mobile_alt')</th>
                             <th>@lang('center::text.email')</th>
-                            <th>@lang('center::text.address')</th>
-                            <th>@lang('center::text.gst_no')</th>
                             <th>@lang('center::text.status')</th>
                             <th class="text-end">@lang('center::text.action')</th>
                         </tr>
@@ -94,20 +91,8 @@
                     name: 'mobile'
                 },
                 {
-                    data: 'mobile_alt',
-                    name: 'mobile_alt'
-                },
-                {
                     data: 'email',
                     name: 'email'
-                },
-                {
-                    data: 'address',
-                    name: 'address'
-                },
-                {
-                    data: 'gst_no',
-                    name: 'gst_no'
                 },
                 {
                     data: 'status_label',

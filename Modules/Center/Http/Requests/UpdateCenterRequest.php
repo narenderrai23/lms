@@ -21,13 +21,11 @@ class UpdateCenterRequest extends FormRequest
             'code'        => ['required', 'string', 'max:20', Rule::unique('centers', 'code')->ignore($centerId)],
             'name'        => ['required', 'string', 'max:255'],
             'mobile'      => ['required', 'string', 'max:15'],
-            'mobile_alt'  => ['nullable', 'string', 'max:15'],
             'avatar'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'email'       => ['nullable', 'email', 'max:255'],
             'address'     => ['nullable', 'string', 'max:500'],
             'google_link' => ['nullable', 'url', 'max:500'],
             'city'        => ['nullable', 'string', 'max:100'],
-            'gst_no'      => ['nullable', 'string', 'max:15'],
             'state_id'    => ['required', 'integer', 'exists:states,id'],
             'status'      => ['required', 'integer', 'in:0,1,2'],
         ];
@@ -49,9 +47,6 @@ class UpdateCenterRequest extends FormRequest
     {
         if ($this->code) {
             $this->merge(['code' => strtoupper(trim($this->code))]);
-        }
-        if ($this->gst_no) {
-            $this->merge(['gst_no' => strtoupper(trim($this->gst_no))]);
         }
     }
 }

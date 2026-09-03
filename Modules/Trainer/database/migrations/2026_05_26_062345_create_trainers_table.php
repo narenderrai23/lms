@@ -17,12 +17,10 @@ return new class extends Migration
             $table->string('mobile', 20)->nullable();
             $table->string('gender', 10)->nullable();
             $table->date('date_of_birth')->nullable();
-            $table->text('address')->nullable();
             $table->string('avatar')->nullable()->default('img/default-avatar.jpg');
             $table->string('specialization')->nullable();
             $table->string('qualification')->nullable();
             $table->unsignedSmallInteger('experience_years')->nullable();
-            $table->text('bio')->nullable();
             $table->tinyInteger('status')->default(1)->unsigned()->comment('1=Active 0=Inactive 2=Pending');
             $table->string('last_ip', 45)->nullable();
             $table->timestamp('last_login')->nullable();

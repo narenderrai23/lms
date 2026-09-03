@@ -187,33 +187,6 @@
     </div>
 </div>
 
-{{-- ── Row 4: Address / Bio ───────────────────────────────────── --}}
-<div class="row">
-    <div class="col-12 col-sm-6 mb-3">
-        <div class="form-group">
-            <label for="address" class="form-label">@lang('trainer::text.address')</label>
-
-            <textarea name="address"
-                      id="address"
-                      rows="3"
-                      class="form-control"
-                      placeholder="@lang('trainer::text.address')">{{ old('address', $data->address ?? '') }}</textarea>
-        </div>
-    </div>
-
-    <div class="col-12 col-sm-6 mb-3">
-        <div class="form-group">
-            <label for="bio" class="form-label">@lang('trainer::text.bio')</label>
-
-            <textarea name="bio"
-                      id="bio"
-                      rows="3"
-                      class="form-control"
-                      placeholder="@lang('trainer::text.bio')">{{ old('bio', $data->bio ?? '') }}</textarea>
-        </div>
-    </div>
-</div>
-
 @empty($data)
     <div class="alert alert-info">
         <i class="ti ti-info-circle"></i>

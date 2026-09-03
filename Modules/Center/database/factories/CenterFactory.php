@@ -31,7 +31,6 @@ class CenterFactory extends Factory
             'email'             => $this->faker->safeEmail,
             'address'           => $this->faker->address,
             'city'              => $this->faker->city,
-            'gst_no'            => $this->faker->bothify('??######'),
             'status'            => 1,
             'created_at'        => Carbon::now(),
             'updated_at'        => Carbon::now(),

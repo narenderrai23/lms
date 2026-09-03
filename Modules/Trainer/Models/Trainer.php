@@ -81,13 +81,11 @@ class Trainer extends Authenticatable
         'mobile',
         'gender',
         'date_of_birth',
-        'address',
         'avatar',
         'status',
         'specialization',
         'qualification',
         'experience_years',
-        'bio',
         'last_login',
         'last_ip',
     ];

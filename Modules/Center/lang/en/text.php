@@ -16,11 +16,9 @@ return [
     'code'                => 'Center Code',
     'city'                => 'City',
     'mobile'              => 'Mobile Number',
-    'mobile_alt'          => 'Alternative Mobile No.',
     'email'               => 'Email',
     'address'             => 'Address',
     'google_link'         => 'Google Maps Link',
-    'gst_no'              => 'GST No.',
 
     // Country / State fields
     'country'             => 'Country',

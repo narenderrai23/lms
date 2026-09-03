@@ -22,7 +22,6 @@ return new class extends Migration
             $table->string('name')->comment('Center Name');
 
             $table->string('mobile')->nullable()->comment('Primary mobile number');
-            $table->string('mobile_alt')->nullable()->comment('Alternative mobile number');
 
             // Login identity (a Center is its own authenticatable account).
             $table->string('email')->nullable()->unique();
@@ -36,8 +35,6 @@ return new class extends Migration
             $table->text('address')->nullable();
             $table->string('google_link')->nullable()->comment('Google Maps link');
             $table->string('city')->nullable();
-
-            $table->string('gst_no')->nullable()->comment('GST number');
 
             $table->unsignedBigInteger('state_id')->nullable();
 

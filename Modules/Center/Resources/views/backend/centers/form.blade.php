@@ -65,7 +65,7 @@
     />
 </div>
 
-{{-- ── Row 2: Mobile / Alt Mobile / Email / GST ───────────────── --}}
+{{-- ── Row 2: Mobile / Email ──────────────────────────────────── --}}
 {{-- ── Portal roles ───────────────────────────────────────────── --}}
 @php if (!empty($data)) { $data->loadMissing('roles'); } @endphp
 @include('backend.includes.panel_roles_field', [
@@ -75,7 +75,7 @@
 ])
 
 <div class="row">
-    <div class="col-12 col-sm-3 mb-3">
+    <div class="col-12 col-sm-6 mb-3">
         <div class="form-group">
             <label for="mobile" class="form-label">
                 {{ __('center::text.mobile') }}
@@ -93,23 +93,7 @@
         </div>
     </div>
 
-    <div class="col-12 col-sm-3 mb-3">
-        <div class="form-group">
-            <label for="mobile_alt" class="form-label">
-                {{ __('center::text.mobile_alt') }}
-            </label>
-
-            <input type="text"
-                   name="mobile_alt"
-                   id="mobile_alt"
-                   placeholder="{{ __('center::text.mobile_alt') }}"
-                   class="form-control"
-                   maxlength="15"
-                   value="{{ old('mobile_alt', $center->mobile_alt ?? '') }}">
-        </div>
-    </div>
-
-    <div class="col-12 col-sm-3 mb-3">
+    <div class="col-12 col-sm-6 mb-3">
         <div class="form-group">
             <label for="email" class="form-label">
                 {{ __('center::text.email') }}
@@ -121,23 +105,6 @@
                    placeholder="{{ __('center::text.email') }}"
                    class="form-control"
                    value="{{ old('email', $center->email ?? '') }}">
-        </div>
-    </div>
-
-    <div class="col-12 col-sm-3 mb-3">
-        <div class="form-group">
-            <label for="gst_no" class="form-label">
-                {{ __('center::text.gst_no') }}
-            </label>
-
-            <input type="text"
-                   name="gst_no"
-                   id="gst_no"
-                   placeholder="e.g. 22AAAAA0000A1Z5"
-                   class="form-control"
-                   maxlength="15"
-                   style="text-transform: uppercase"
-                   value="{{ old('gst_no', $center->gst_no ?? '') }}">
         </div>
     </div>
 </div>
