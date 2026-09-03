@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AuthenticateGuard;
+use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackDeviceSession;
 use App\Support\PanelRedirector;
@@ -42,8 +44,13 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request): string => app(PanelRedirector::class)->dashboardUrlForAuthenticatedUser($request)
         );
 
-        // Register Spatie Permission middleware aliases
+        // Route middleware aliases
         $middleware->alias([
+            // Portal guards: `auth.guard:student` authenticates against that
+            // guard and makes it the default for the request; `auth.guest:…`
+            // bounces an already-signed-in user away from its login pages.
+            'auth.guard' => AuthenticateGuard::class,
+            'auth.guest' => RedirectIfAuthenticated::class,
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

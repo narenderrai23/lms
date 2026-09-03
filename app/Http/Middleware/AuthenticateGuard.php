@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Auth\Http\Middleware;
+namespace App\Http\Middleware;
 
 use App\Support\PanelRedirector;
 use Closure;

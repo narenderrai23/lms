@@ -4,8 +4,6 @@ namespace Modules\Trainer\Providers;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
-use Modules\Auth\Http\Middleware\AuthenticateGuard;
-use App\Http\Middleware\RedirectIfAuthenticated;
 
 class TrainerServiceProvider extends ServiceProvider
 {
@@ -19,10 +17,6 @@ class TrainerServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->loadMigrationsFrom(base_path('Modules/Trainer/database/migrations'));
         $this->loadRoutesFrom(base_path('Modules/Trainer/routes/web.php'));
-
-        $router = $this->app['router'];
-        $router->aliasMiddleware('auth.guard', AuthenticateGuard::class);
-        $router->aliasMiddleware('auth.guest', RedirectIfAuthenticated::class);
     }
 
     public function register(): void

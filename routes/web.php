@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Backend\BackendController;
 use App\Http\Controllers\Backend\LoggedInDevicesController;
 use App\Http\Controllers\Backend\MagicLinkController;
 use App\Http\Controllers\Backend\RedisDashboardController;
@@ -75,6 +76,13 @@ Route::post('magic-link/{type}/{id}', [MagicLinkController::class, 'login'])
 | Backend Routes
 |--------------------------------------------------------------------------
 */
+
+// Admin dashboard — where an admin lands after logging in. Named `admin.`
+// rather than `backend.` because that is the name the whole panel links to.
+Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['auth:web']], function () {
+    Route::get('dashboard', [BackendController::class, 'index'])->name('dashboard');
+});
+
 Route::group(['prefix' => 'admin', 'as' => 'backend.', 'middleware' => ['auth:web', 'can:view_backend']], function () {
 
     // Magic Link login generation (student / trainer / center panels)

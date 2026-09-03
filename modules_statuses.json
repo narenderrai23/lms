@@ -3,7 +3,6 @@
     "LogViewer": true,
     "Settings": true,
     "Center": true,
-    "Auth": true,
     "Student": true,
     "Trainer": true,
     "Course": true,

@@ -4,8 +4,6 @@ namespace Modules\Student\Providers;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
-use Modules\Auth\Http\Middleware\AuthenticateGuard;
-use App\Http\Middleware\RedirectIfAuthenticated;
 
 class StudentServiceProvider extends ServiceProvider
 {
@@ -19,11 +17,6 @@ class StudentServiceProvider extends ServiceProvider
         $this->registerViews();
         $this->loadMigrationsFrom(base_path('Modules/Student/database/migrations'));
         $this->loadRoutesFrom(base_path('Modules/Student/routes/web.php'));
-
-        // Register shared guard middleware aliases (safe to call multiple times — router deduplicates)
-        $router = $this->app['router'];
-        $router->aliasMiddleware('auth.guard', AuthenticateGuard::class);
-        $router->aliasMiddleware('auth.guest', RedirectIfAuthenticated::class);
     }
 
     public function register(): void
