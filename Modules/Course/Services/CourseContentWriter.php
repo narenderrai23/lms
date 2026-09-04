@@ -16,6 +16,7 @@ use Modules\Course\Models\CourseModule;
  *
  * HTTP-agnostic: conditional-rule failures throw ValidationException, which the
  * controller renders as a redirect-back-with-errors and Livewire surfaces via
+ *
  * @error — so both entry points behave identically without duplicating logic.
  *
  * The caller is responsible for base-field validation (title/type/source/...):
@@ -23,28 +24,27 @@ use Modules\Course\Models\CourseModule;
  * uses its own rules(). This service handles the *conditional* rules (body /
  * vimeo_url / file) and persistence.
  *
- * Expected $data keys: title, type, source, summary, release_day, language,
- * body, vimeo_url, upload_token.
+ * Expected $data keys: title, type, source, summary, language, body, vimeo_url,
+ * upload_token.
  */
 class CourseContentWriter
 {
-    public function __construct(private ChunkedUploadClaimer $claimer)
-    {
-    }
+    public function __construct(private ChunkedUploadClaimer $claimer) {}
 
+    /**
     /**
      * Create a content row under the given module. Returns the new content.
      */
     public function create(Course $course, CourseModule $module, array $data): CourseContent
     {
-        $type      = $data['type'] ?? null;
-        $source    = $data['source'] ?? null;
-        $isVimeo   = $source === 'vimeo';
+        $type = $data['type'] ?? null;
+        $source = $data['source'] ?? null;
+        $isVimeo = $source === 'vimeo';
         $isMarkmap = $source === 'markmap';
-        $isText    = $source === 'text';
+        $isText = $source === 'text';
 
         $this->guardSourceForType($source, $type);
-        $vimeoId  = $isVimeo ? $this->requireVimeoId($data) : null;
+        $vimeoId = $isVimeo ? $this->requireVimeoId($data) : null;
         if ($isMarkmap || $isText) {
             $this->requireBody($data, $isMarkmap);
         }
@@ -67,24 +67,23 @@ class CourseContentWriter
             $nextPosition = (int) $module->contents()->max('position') + 1;
 
             $attributes = [
-                'title'       => $data['title'],
-                'summary'     => $data['summary'] ?? null,
-                'type'        => $type,
-                'source'      => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : ($isText ? 'text' : 'upload')),
-                'position'    => $nextPosition,
-                'release_day' => (int) (($data['release_day'] ?? null) ?: 1),
-                'language'    => ($data['language'] ?? null) ?: ($course->language_default ?? 'en'),
+                'title' => $data['title'],
+                'summary' => $data['summary'] ?? null,
+                'type' => $type,
+                'source' => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : ($isText ? 'text' : 'upload')),
+                'position' => $nextPosition,
+                'language' => ($data['language'] ?? null) ?: ($course->language_default ?? 'en'),
             ];
 
             if ($isMarkmap || $isText) {
                 $attributes += [
-                    'body'         => $data['body'] ?? null,
+                    'body' => $data['body'] ?? null,
                     'storage_disk' => 'local',
                     'storage_path' => null,
                 ];
             } elseif ($isVimeo) {
                 $attributes += [
-                    'external_id'  => $vimeoId,
+                    'external_id' => $vimeoId,
                     'external_url' => trim($data['vimeo_url']),
                     'storage_disk' => 'local',
                     'storage_path' => null,
@@ -96,8 +95,8 @@ class CourseContentWriter
                 $attributes += [
                     'storage_disk' => 'local',
                     'storage_path' => $path,
-                    'mime'         => $uploaded->getMimeType(),
-                    'size_bytes'   => $uploaded->getSize(),
+                    'mime' => $uploaded->getMimeType(),
+                    'size_bytes' => $uploaded->getSize(),
                 ];
 
                 if ($type === 'pdf') {
@@ -125,14 +124,14 @@ class CourseContentWriter
      */
     public function update(Course $course, CourseContent $content, array $data): CourseContent
     {
-        $type      = $data['type'] ?? null;
-        $source    = $data['source'] ?? null;
-        $isVimeo   = $source === 'vimeo';
+        $type = $data['type'] ?? null;
+        $source = $data['source'] ?? null;
+        $isVimeo = $source === 'vimeo';
         $isMarkmap = $source === 'markmap';
-        $isText    = $source === 'text';
+        $isText = $source === 'text';
 
         $this->guardSourceForType($source, $type);
-        $vimeoId  = $isVimeo ? $this->requireVimeoId($data) : null;
+        $vimeoId = $isVimeo ? $this->requireVimeoId($data) : null;
         if ($isMarkmap || $isText) {
             $this->requireBody($data, $isMarkmap);
         }
@@ -142,7 +141,7 @@ class CourseContentWriter
             // A new chunked file is required only when switching away from a
             // source with no existing file to keep; otherwise it's optional.
             $needsFile = $content->source !== 'upload' || ! $content->storage_path;
-            $uploaded  = $this->claimer->claim($data['upload_token'] ?? null);
+            $uploaded = $this->claimer->claim($data['upload_token'] ?? null);
 
             if ($needsFile && ! $uploaded) {
                 throw ValidationException::withMessages(['file' => 'Please choose a file to upload.']);
@@ -159,12 +158,11 @@ class CourseContentWriter
 
         DB::transaction(function () use ($data, $course, $content, $type, $isVimeo, $isMarkmap, $isText, $vimeoId, $uploaded, &$obsoletePath) {
             $attributes = [
-                'title'       => $data['title'],
-                'summary'     => $data['summary'] ?? null,
-                'type'        => $type,
-                'source'      => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : ($isText ? 'text' : 'upload')),
-                'release_day' => (int) (($data['release_day'] ?? null) ?: 1),
-                'language'    => ($data['language'] ?? null) ?: ($course->language_default ?? 'en'),
+                'title' => $data['title'],
+                'summary' => $data['summary'] ?? null,
+                'type' => $type,
+                'source' => $isVimeo ? 'vimeo' : ($isMarkmap ? 'markmap' : ($isText ? 'text' : 'upload')),
+                'language' => ($data['language'] ?? null) ?: ($course->language_default ?? 'en'),
             ];
 
             if ($isMarkmap || $isText) {
@@ -173,13 +171,13 @@ class CourseContentWriter
                 }
 
                 $attributes += [
-                    'body'         => $data['body'] ?? null,
-                    'external_id'  => null,
+                    'body' => $data['body'] ?? null,
+                    'external_id' => null,
                     'external_url' => null,
                     'storage_disk' => 'local',
                     'storage_path' => null,
-                    'mime'         => null,
-                    'size_bytes'   => null,
+                    'mime' => null,
+                    'size_bytes' => null,
                 ];
             } elseif ($isVimeo) {
                 if ($content->source === 'upload' && $content->storage_path) {
@@ -187,19 +185,19 @@ class CourseContentWriter
                 }
 
                 $attributes += [
-                    'external_id'  => $vimeoId,
+                    'external_id' => $vimeoId,
                     'external_url' => trim($data['vimeo_url']),
-                    'body'         => null,
+                    'body' => null,
                     'storage_disk' => 'local',
                     'storage_path' => null,
-                    'mime'         => null,
-                    'size_bytes'   => null,
+                    'mime' => null,
+                    'size_bytes' => null,
                 ];
             } else {
                 $attributes += [
-                    'external_id'  => null,
+                    'external_id' => null,
                     'external_url' => null,
-                    'body'         => null,
+                    'body' => null,
                 ];
 
                 if ($uploaded) {
@@ -212,8 +210,8 @@ class CourseContentWriter
                     $attributes += [
                         'storage_disk' => 'local',
                         'storage_path' => $path,
-                        'mime'         => $uploaded->getMimeType(),
-                        'size_bytes'   => $uploaded->getSize(),
+                        'mime' => $uploaded->getMimeType(),
+                        'size_bytes' => $uploaded->getSize(),
                     ];
                 }
             }
@@ -242,8 +240,8 @@ class CourseContentWriter
         } elseif ($content->pages_dir || $content->pages_status) {
             Storage::disk('local')->deleteDirectory($content->pages_dir);
             $content->update([
-                'pages_dir'    => null,
-                'page_count'   => null,
+                'pages_dir' => null,
+                'page_count' => null,
                 'pages_status' => null,
             ]);
         }

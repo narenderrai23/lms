@@ -85,10 +85,6 @@
                             placeholder="https://vimeo.com/123456789" disabled>
                         <small class="text-muted">@lang('course::text.vimeo_hint')</small>
                     </div>
-                    <div class="col-6 col-md-3">
-                        <label class="form-label">@lang('course::text.release_day')</label>
-                        <input type="number" name="release_day" class="form-control" min="1" value="1">
-                    </div>
                     <div class="col-12 mt-2">
                         <button type="submit" class="btn btn-primary btn-sm">
                             <i class="ti ti-upload"></i> @lang('course::text.upload_content')
@@ -123,13 +119,11 @@
                                 @endif
                             </div>
                             <small class="text-muted">
-                                <i class="ti ti-calendar-event me-1"></i>@lang('course::text.release_day'):
-                                {{ $content->release_day }}
                                 @if ($content->source === 'vimeo')
-                                    · <a href="{{ $content->external_url }}" target="_blank"
+                                    <a href="{{ $content->external_url }}" target="_blank"
                                         rel="noopener">@lang('course::text.vimeo_url')</a>
                                 @else
-                                    · {{ $humanSize($content->size_bytes) }}
+                                    {{ $humanSize($content->size_bytes) }}
                                 @endif
                             </small>
                         </div>
@@ -248,11 +242,6 @@
                                         placeholder="https://vimeo.com/123456789"
                                         value="{{ old('vimeo_url', $content->external_url) }}" disabled>
                                     <small class="text-muted">@lang('course::text.vimeo_hint')</small>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <label class="form-label">@lang('course::text.release_day')</label>
-                                    <input type="number" name="release_day" class="form-control" min="1"
-                                        value="{{ old('release_day', $content->release_day) }}">
                                 </div>
                                 <div class="col-12 mt-2">
                                     <button type="submit" class="btn btn-primary btn-sm">

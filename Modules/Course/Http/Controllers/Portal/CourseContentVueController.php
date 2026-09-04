@@ -52,8 +52,8 @@ class CourseContentVueController extends Controller
 
     /**
      * Resolve + gate the requested lesson for the authenticated student.
-     * Mirrors CourseContentPage::mount: enrolled (active) → module unlocked →
-     * content released. Returns [enrollment, module, content].
+     * Mirrors CourseContentPage::mount: enrolled (active) → module unlocked.
+     * Returns [enrollment, module, content].
      *
      * @return array{0: CourseEnrollment, 1: CourseModule, 2: CourseContent}
      */
@@ -71,7 +71,6 @@ class CourseContentVueController extends Controller
         abort_unless($enrollment->isModuleUnlocked($mod), 423, 'Module is locked.');
 
         $lesson = $mod->contents->firstWhere('id', $content) ?? abort(404);
-        abort_unless($lesson->isReleasedFor($enrollment), 425, 'Content not yet released.');
 
         return [$enrollment, $mod, $lesson];
     }
@@ -79,8 +78,8 @@ class CourseContentVueController extends Controller
     /**
      * Build the full page state the Vue app renders from: course meta, the
      * current selection, the breadcrumb trail and the outline tree (every module
-     * flagged unlocked, every lesson flagged released) — the same data the Blade
-     * outline component derives, shaped as plain arrays for the client.
+     * flagged unlocked, its lessons listed) — the same data the Blade outline
+     * component derives, shaped as plain arrays for the client.
      */
     private function payload(CourseEnrollment $enrollment, CourseModule $module, CourseContent $content): array
     {
@@ -93,7 +92,7 @@ class CourseContentVueController extends Controller
             $lessons = $unlocked
                 ? $m->contents
                     ->reject(fn (CourseContent $c) => in_array($c->type, ['reel', 'faq'], true))
-                    ->map(function (CourseContent $c) use ($enrollment, $courseId, $m, $content) {
+                    ->map(function (CourseContent $c) use ($courseId, $m, $content) {
                         // Provide the module so the module_title accessor resolves
                         // without a lazy load.
                         $c->setRelation('module', $m);
@@ -104,8 +103,6 @@ class CourseContentVueController extends Controller
                             'type' => $c->type,
                             'icon' => ContentType::iconFor($c->type),
                             'color' => ContentType::colorFor($c->type),
-                            'released' => $c->isReleasedFor($enrollment),
-                            'releaseDay' => $c->release_day,
                             'isCurrent' => $c->id === $content->id,
                             'pageUrl' => route('student.portal.courses.content', [$courseId, $m->id, $c->id]),
                             'dataUrl' => route('student.portal.courses.content.data', [$courseId, $m->id, $c->id]),
@@ -127,15 +124,14 @@ class CourseContentVueController extends Controller
             ];
         })->values();
 
-        // Course FAQ accordion — every released FAQ lesson across the course,
-        // surfaced on every page (same as the Livewire course.faq-card). Typed
+        // Course FAQ accordion — every FAQ lesson in an unlocked module across the
+        // course, surfaced on every page (same as the Livewire course.faq-card). Typed
         // answers expand inline (pre-rendered HTML with auto-linked URLs);
         // uploaded answers (PDF/image) link out to their own lesson page.
         $faqs = $enrollment->course->modules
             ->filter(fn (CourseModule $m) => $enrollment->isModuleUnlocked($m))
             ->flatMap(fn (CourseModule $m) => $m->contents
                 ->where('type', 'faq')
-                ->filter(fn (CourseContent $c) => $c->isReleasedFor($enrollment))
                 ->map(function (CourseContent $c) use ($courseId, $m, $content) {
                     $isText = $c->source === 'text';
 
@@ -159,7 +155,7 @@ class CourseContentVueController extends Controller
         // Media descriptor + (for videos) the watch-tracking hook: the endpoint
         // the player heartbeats to, plus the resume position / current progress
         // read back from any existing content_views row.
-        $viewer = ContentViewerData::for($content, true);
+        $viewer = ContentViewerData::for($content);
         if (isset($viewer['video'])) {
             $view = ContentView::where('course_enrollment_id', $enrollment->id)
                 ->where('course_content_id', $content->id)
@@ -188,10 +184,10 @@ class CourseContentVueController extends Controller
             }
 
             $viewer['video']['track'] = [
-                'url'       => route('student.portal.content.video-progress', $content->id),
-                'position'  => (int) ($hot['position_seconds'] ?? $view->position_seconds ?? 0),
-                'duration'  => max($duration, (int) ($hot['duration_seconds'] ?? 0)),
-                'percent'   => (int) ($hot['watch_percent'] ?? $view->watch_percent ?? 0),
+                'url' => route('student.portal.content.video-progress', $content->id),
+                'position' => (int) ($hot['position_seconds'] ?? $view->position_seconds ?? 0),
+                'duration' => max($duration, (int) ($hot['duration_seconds'] ?? 0)),
+                'percent' => (int) ($hot['watch_percent'] ?? $view->watch_percent ?? 0),
                 'completed' => ! empty($hot['completed_at']) || $view?->completed_at !== null,
             ];
         }
@@ -231,7 +227,7 @@ class CourseContentVueController extends Controller
      * Course-wide reels for the strip + full-screen feed (the Vue counterpart of
      * the old course.reels-strip Livewire component). Reels are kept out of the
      * lesson outline and surfaced here instead — a strip of every reel (locked
-     * ones shown but not playable) plus the released subset as feed slides.
+     * ones shown but not playable) plus the unlocked subset as feed slides.
      *
      * @return array{strip: array, feed: array, watermark: string}
      */
@@ -248,11 +244,10 @@ class CourseContentVueController extends Controller
             $unlocked = $enrollment->isModuleUnlocked($module);
 
             foreach ($module->contents->where('type', 'reel') as $reel) {
-                $released = $unlocked && $reel->isReleasedFor($enrollment);
                 $isVimeo = $reel->source === 'vimeo' && $reel->external_id;
 
                 $feedPos = null;
-                if ($released) {
+                if ($unlocked) {
                     // Signed, TTL'd URL for uploaded reels. Seeded once into the
                     // embedded payload (the strip/feed render with v-once), so use a
                     // generous 1h TTL — long enough that a reel opened later still plays.
@@ -260,23 +255,22 @@ class CourseContentVueController extends Controller
 
                     $feedPos = $feedIndex;
                     $feed[] = [
-                        'index'   => $feedIndex,
-                        'title'   => $reel->title,
-                        'mode'    => $isVimeo ? 'vimeo' : 'file',
+                        'index' => $feedIndex,
+                        'title' => $reel->title,
+                        'mode' => $isVimeo ? 'vimeo' : 'file',
                         'vimeoId' => $isVimeo ? (string) $reel->external_id : null,
-                        'src'     => $src,
+                        'src' => $src,
                     ];
                     $feedIndex++;
                 }
 
                 $strip[] = [
-                    'id'         => $reel->id,
-                    'title'      => $reel->title,
-                    'released'   => $released,
-                    'releaseDay' => $reel->release_day,
-                    'feedIndex'  => $feedPos,
-                    'isVimeo'    => (bool) $isVimeo,
-                    'thumb'      => $released
+                    'id' => $reel->id,
+                    'title' => $reel->title,
+                    'unlocked' => $unlocked,
+                    'feedIndex' => $feedPos,
+                    'isVimeo' => (bool) $isVimeo,
+                    'thumb' => $unlocked
                         ? ($isVimeo
                             ? route('student.portal.reel-thumb', $reel->external_id)
                             : ContentStreamController::signedUrl($reel, 3600))

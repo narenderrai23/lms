@@ -152,7 +152,6 @@ class CourseModulesPayload
             'type' => $content->type,
             'source' => $content->source,
             'summary' => $content->summary,
-            'releaseDay' => (int) ($content->release_day ?: 1),
             'body' => $content->body,
             'vimeoUrl' => $content->external_url,
             'externalUrl' => $content->external_url,

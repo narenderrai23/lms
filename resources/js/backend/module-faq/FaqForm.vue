@@ -47,15 +47,6 @@ function firstError(field) {
                 <div v-if="firstError('answer')" class="invalid-feedback">{{ firstError('answer') }}</div>
             </div>
 
-            <div class="col-6 col-md-3">
-                <label class="form-label">{{ labels.release_day }}</label>
-                <input type="number" min="1" class="form-control"
-                       :class="{ 'is-invalid': firstError('releaseDay') }"
-                       :value="modelValue.releaseDay"
-                       @input="set('releaseDay', $event.target.value)">
-                <div v-if="firstError('releaseDay')" class="invalid-feedback">{{ firstError('releaseDay') }}</div>
-            </div>
-
             <div class="col-12 d-flex gap-2">
                 <button type="submit" class="btn btn-primary btn-sm" :disabled="saving">
                     <i class="ti ti-device-floppy"></i> {{ labels.save_faq }}

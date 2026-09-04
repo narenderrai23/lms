@@ -2,8 +2,8 @@
 
 @section('title', __('Calendar') . ' — ' . $monthLabel)
 
-{{-- Student portal calendar (student.portal.calendar): lesson release days +
-     course access-expiry deadlines on a month grid (desktop) / agenda (mobile). --}}
+{{-- Student portal calendar (student.portal.calendar): course access-expiry
+     deadlines on a month grid (desktop) / agenda (mobile). --}}
 
 @section('content')
 
@@ -25,12 +25,8 @@
             <i class="ti ti-chevron-down ml-auto transition-transform group-open:rotate-180"></i>
         </summary>
         <div class="px-4 pb-4 pt-1 text-sm text-slate-600 space-y-2">
-            <p>{{ __('This calendar shows two things across all your active courses:') }}</p>
+            <p>{{ __('This calendar plots the deadlines across all your active courses:') }}</p>
             <ul class="space-y-1.5">
-                <li class="flex items-start gap-2">
-                    <span class="mt-1 w-2.5 h-2.5 rounded-full bg-brand-500 shrink-0"></span>
-                    <span><strong>{{ __('Lesson release') }}</strong> — {{ __('the day a lesson unlocks. Already-released lessons appear greyed out; tap one to open it in the player.') }}</span>
-                </li>
                 <li class="flex items-start gap-2">
                     <span class="mt-1 w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
                     <span><strong>{{ __('Access expiry') }}</strong> — {{ __('the last day you can access that course. Finish before this date.') }}</span>
@@ -38,7 +34,7 @@
             </ul>
             <ul class="space-y-1.5 pt-1 text-slate-500">
                 <li class="flex items-start gap-2"><i class="ti ti-arrows-horizontal mt-0.5 shrink-0"></i><span>{{ __('Use the arrows to move between months; "Today" jumps back to the current month.') }}</span></li>
-                <li class="flex items-start gap-2"><i class="ti ti-click mt-0.5 shrink-0"></i><span>{{ __('Tap any lesson entry to jump straight to it. Locked or upcoming lessons are shown but not yet clickable.') }}</span></li>
+                <li class="flex items-start gap-2"><i class="ti ti-click mt-0.5 shrink-0"></i><span>{{ __('Tap any entry to open that course.') }}</span></li>
                 <li class="flex items-start gap-2"><i class="ti ti-dots mt-0.5 shrink-0"></i><span>{{ __('A day with many items shows the first few and a "+N more" count.') }}</span></li>
                 <li class="flex items-start gap-2"><i class="ti ti-device-mobile mt-0.5 shrink-0"></i><span>{{ __('On phones the month grid becomes a simple day-by-day agenda list.') }}</span></li>
             </ul>
@@ -61,7 +57,6 @@
             @endunless
         </div>
         <div class="flex items-center gap-4 text-xs text-slate-500">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>{{ __('Lesson release') }}</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>{{ __('Access expiry') }}</span>
         </div>
     </div>
@@ -82,30 +77,10 @@
                         </div>
                         <div class="space-y-1">
                             @foreach ($day['events']->take(3) as $ev)
-                                @php
-                                    $isExpiry = $ev['type'] === 'expiry';
-                                    $tone = $isExpiry
-                                        ? 'bg-rose-50 text-rose-600'
-                                        : ($ev['past'] ? 'bg-slate-100 text-slate-500' : 'bg-brand-50 text-brand-600');
-                                    $ic = $isExpiry ? 'ti-alarm' : 'ti-player-play';
-                                    // Second line: course (+ module) for a lesson, the
-                                    // deadline label for an access-expiry entry.
-                                    $sub = $isExpiry
-                                        ? __('Access expiry')
-                                        : $ev['course'] . ($ev['module'] ? ' · ' . $ev['module'] : '');
-                                    $tip = ($isExpiry ? '' : $sub . ' — ') . $ev['title'];
-                                @endphp
-                                @if ($ev['url'])
-                                    <a href="{{ $ev['url'] }}" class="block text-[11px] px-1.5 py-1 rounded {{ $tone }}" title="{{ $tip }}">
-                                        <span class="flex items-center gap-1 min-w-0"><i class="ti {{ $ic }} text-[10px] shrink-0"></i><span class="truncate font-medium">{{ $ev['title'] }}</span></span>
-                                        <span class="block truncate text-[10px] opacity-80 pl-[15px] leading-tight">{{ $sub }}</span>
-                                    </a>
-                                @else
-                                    <span class="block text-[11px] px-1.5 py-1 rounded {{ $tone }}" title="{{ $tip }}">
-                                        <span class="flex items-center gap-1 min-w-0"><i class="ti {{ $ic }} text-[10px] shrink-0"></i><span class="truncate font-medium">{{ $ev['title'] }}</span></span>
-                                        <span class="block truncate text-[10px] opacity-80 pl-[15px] leading-tight">{{ $sub }}</span>
-                                    </span>
-                                @endif
+                                <a href="{{ $ev['url'] }}" class="block text-[11px] px-1.5 py-1 rounded bg-rose-50 text-rose-600" title="{{ $ev['title'] }}">
+                                    <span class="flex items-center gap-1 min-w-0"><i class="ti ti-alarm text-[10px] shrink-0"></i><span class="truncate font-medium">{{ $ev['title'] }}</span></span>
+                                    <span class="block truncate text-[10px] opacity-80 pl-[15px] leading-tight">{{ __('Access expiry') }}</span>
+                                </a>
                             @endforeach
                             @if ($day['events']->count() > 3)
                                 <span class="block text-[10px] text-slate-400 px-1.5">+{{ $day['events']->count() - 3 }} {{ __('more') }}</span>
@@ -130,29 +105,14 @@
                 </div>
                 <div class="space-y-2">
                     @foreach ($dayEvents as $ev)
-                        @php
-                            $isExpiry = $ev['type'] === 'expiry';
-                            $tone = $isExpiry ? 'bg-rose-50 text-rose-600' : ($ev['past'] ? 'bg-slate-100 text-slate-500' : 'bg-brand-50 text-brand-600');
-                            $ic = $isExpiry ? 'ti-alarm' : 'ti-player-play';
-                        @endphp
-                        @if ($ev['url'])
-                            <a href="{{ $ev['url'] }}" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm">
-                                <span class="grid place-items-center w-9 h-9 rounded-xl shrink-0 {{ $tone }}"><i class="ti {{ $ic }}"></i></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-sm font-semibold truncate">{{ $ev['title'] }}</span>
-                                    <span class="block text-xs text-slate-400 truncate">{{ $isExpiry ? __('Access expiry') : $ev['course'] }}@if (! $isExpiry && $ev['module']) · {{ $ev['module'] }}@endif</span>
-                                </span>
-                                <i class="ti ti-arrow-right text-slate-300 shrink-0"></i>
-                            </a>
-                        @else
-                            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm">
-                                <span class="grid place-items-center w-9 h-9 rounded-xl shrink-0 {{ $tone }}"><i class="ti {{ $ic }}"></i></span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-sm font-semibold truncate">{{ $ev['title'] }}</span>
-                                    <span class="block text-xs text-slate-400 truncate">{{ $isExpiry ? __('Access expiry') : $ev['course'] }}@if (! $isExpiry && $ev['module']) · {{ $ev['module'] }}@endif</span>
-                                </span>
-                            </div>
-                        @endif
+                        <a href="{{ $ev['url'] }}" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm">
+                            <span class="grid place-items-center w-9 h-9 rounded-xl shrink-0 bg-rose-50 text-rose-600"><i class="ti ti-alarm"></i></span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-sm font-semibold truncate">{{ $ev['title'] }}</span>
+                                <span class="block text-xs text-slate-400 truncate">{{ __('Access expiry') }}</span>
+                            </span>
+                            <i class="ti ti-arrow-right text-slate-300 shrink-0"></i>
+                        </a>
                     @endforeach
                 </div>
             </div>

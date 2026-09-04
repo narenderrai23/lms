@@ -15,28 +15,23 @@ use Modules\Course\Models\CourseContent;
  *
  * Signed URLs come from ContentStreamController (the single source of truth), so
  * this never widens the surface for minting them: it only decides which fields a
- * given lesson needs. Callers must have already gated the lesson (released).
+ * given lesson needs. Callers must have already gated the lesson.
  */
 class ContentViewerData
 {
     /**
      * @return array<string, mixed> the viewer descriptor for one lesson
      */
-    public static function for(CourseContent $content, bool $released): array
+    public static function for(CourseContent $content): array
     {
         $student = Auth::guard('student')->user();
         $watermark = ($student->name ?? 'Student').' · '.($student->enrollment_number ?? $student->email);
 
         $viewer = [
             'type' => $content->type,
-            'released' => $released,
             'watermark' => $watermark,
             'title' => $content->title,
         ];
-
-        if (! $released) {
-            return $viewer;
-        }
 
         $streamUrl = ContentStreamController::signedUrl($content, 600);
         $ext = strtolower(pathinfo((string) $content->storage_path, PATHINFO_EXTENSION));

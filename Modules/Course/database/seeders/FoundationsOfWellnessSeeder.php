@@ -55,23 +55,23 @@ class FoundationsOfWellnessSeeder extends Seeder
     private function seedCourse(Carbon $now): Course
     {
         $attributes = [
-            'title'               => 'Foundations of Wellness',
-            'code'                => 'FOW',
-            'summary'             => 'A beginner-friendly introduction to holistic wellness and healthy living.',
-            'description'         => 'This six-week programme covers the core pillars of wellness — nutrition, '
+            'title' => 'Foundations of Wellness',
+            'code' => 'FOW',
+            'summary' => 'A beginner-friendly introduction to holistic wellness and healthy living.',
+            'description' => 'This six-week programme covers the core pillars of wellness — nutrition, '
                 .'movement, sleep, and stress management. Through guided video lessons, downloadable workbooks, '
                 .'and weekly practical assignments, learners build sustainable daily habits they can keep for life. '
                 .'No prior experience or equipment is required; every module is designed to fit into a busy schedule.',
-            'cover_image'         => null,
-            'duration_weeks'      => 6,
-            'fee_min'             => 4999.00,
-            'fee_max'             => 7999.00,
-            'language_default'    => 'en',
+            'cover_image' => null,
+            'duration_weeks' => 6,
+            'fee_min' => 4999.00,
+            'fee_max' => 7999.00,
+            'language_default' => 'en',
             'languages_supported' => ['en', 'hi'],
-            'status'              => 1,
+            'status' => 1,
         ];
 
-        $attributes['slug']       = Str::slug($attributes['title']);
+        $attributes['slug'] = Str::slug($attributes['title']);
         $attributes['created_at'] = $now;
         $attributes['updated_at'] = $now;
 
@@ -90,12 +90,12 @@ class FoundationsOfWellnessSeeder extends Seeder
             $module = CourseModule::query()->updateOrCreate(
                 [
                     'course_id' => $course->id,
-                    'position'  => $position + 1,
+                    'position' => $position + 1,
                 ],
                 [
-                    'title'                     => $moduleData['title'],
-                    'summary'                   => $moduleData['summary'],
-                    'kind'                      => $moduleData['kind'],
+                    'title' => $moduleData['title'],
+                    'summary' => $moduleData['summary'],
+                    'kind' => $moduleData['kind'],
                     'requires_trainer_approval' => $moduleData['requires_trainer_approval'],
                 ]
             );
@@ -104,11 +104,9 @@ class FoundationsOfWellnessSeeder extends Seeder
                 CourseContent::query()->updateOrCreate(
                     [
                         'course_module_id' => $module->id,
-                        'position'         => $contentPosition + 1,
+                        'position' => $contentPosition + 1,
                     ],
-                    array_merge($this->contentDefaults($course), $content, [
-                        'release_day' => $content['release_day'] ?? (($position * 7) + $contentPosition + 1),
-                    ])
+                    array_merge($this->contentDefaults($course), $content)
                 );
             }
         }
@@ -123,17 +121,16 @@ class FoundationsOfWellnessSeeder extends Seeder
     private function contentDefaults(Course $course): array
     {
         return [
-            'summary'      => null,
-            'type'         => 'video',
-            'source'       => 'vimeo',
-            'external_id'  => null,
+            'summary' => null,
+            'type' => 'video',
+            'source' => 'vimeo',
+            'external_id' => null,
             'external_url' => null,
             'storage_disk' => 'course',
             'storage_path' => null,
-            'mime'         => null,
-            'size_bytes'   => null,
-            'release_at'   => null,
-            'language'     => $course->language_default ?? 'en',
+            'mime' => null,
+            'size_bytes' => null,
+            'language' => $course->language_default ?? 'en',
         ];
     }
 
@@ -145,9 +142,9 @@ class FoundationsOfWellnessSeeder extends Seeder
     private function vimeo(string $id): array
     {
         return [
-            'type'         => 'video',
-            'source'       => 'vimeo',
-            'external_id'  => $id,
+            'type' => 'video',
+            'source' => 'vimeo',
+            'external_id' => $id,
             'external_url' => "https://vimeo.com/{$id}",
         ];
     }
@@ -160,12 +157,12 @@ class FoundationsOfWellnessSeeder extends Seeder
     private function doc(string $type, string $path, string $mime, int $sizeBytes): array
     {
         return [
-            'type'         => $type,
-            'source'       => 'upload',
+            'type' => $type,
+            'source' => 'upload',
             'storage_disk' => 'course',
             'storage_path' => $path,
-            'mime'         => $mime,
-            'size_bytes'   => $sizeBytes,
+            'mime' => $mime,
+            'size_bytes' => $sizeBytes,
         ];
     }
 
@@ -184,121 +181,121 @@ class FoundationsOfWellnessSeeder extends Seeder
 
         return [
             [
-                'title'                     => 'Module 1 · Welcome & Wellness Foundations',
-                'summary'                   => 'Orientation to the programme and the four pillars of holistic wellness.',
-                'kind'                      => 'theory',
+                'title' => 'Module 1 · Welcome & Wellness Foundations',
+                'summary' => 'Orientation to the programme and the four pillars of holistic wellness.',
+                'kind' => 'theory',
                 'requires_trainer_approval' => false,
-                'contents'                  => [
+                'contents' => [
                     array_merge($this->vimeo($v[0]), [
-                        'title'   => 'Welcome to Foundations of Wellness',
+                        'title' => 'Welcome to Foundations of Wellness',
                         'summary' => 'Meet your instructor, understand how the course works, and set your intentions.',
                     ]),
                     array_merge($this->vimeo($v[1]), [
-                        'title'   => 'The Four Pillars: Nutrition, Movement, Sleep & Stress',
+                        'title' => 'The Four Pillars: Nutrition, Movement, Sleep & Stress',
                         'summary' => 'An overview of the four pillars we will build on over the next six weeks.',
                     ]),
                     array_merge($this->doc('pdf', 'foundations-of-wellness/m1/course-workbook.pdf', 'application/pdf', 1_280_000), [
-                        'title'   => 'Course Workbook (Download)',
+                        'title' => 'Course Workbook (Download)',
                         'summary' => 'Your printable companion workbook with weekly habit trackers and reflection prompts.',
                     ]),
                 ],
             ],
             [
-                'title'                     => 'Module 2 · Nutrition Basics',
-                'summary'                   => 'Build balanced plates and understand everyday nutrition without dieting.',
-                'kind'                      => 'theory',
+                'title' => 'Module 2 · Nutrition Basics',
+                'summary' => 'Build balanced plates and understand everyday nutrition without dieting.',
+                'kind' => 'theory',
                 'requires_trainer_approval' => false,
-                'contents'                  => [
+                'contents' => [
                     array_merge($this->vimeo($v[2]), [
-                        'title'   => 'Macronutrients Made Simple',
+                        'title' => 'Macronutrients Made Simple',
                         'summary' => 'Carbs, protein, and fat — what they do and how to balance them on a plate.',
                     ]),
                     array_merge($this->vimeo($v[3]), [
-                        'title'   => 'Hydration & Mindful Eating',
+                        'title' => 'Hydration & Mindful Eating',
                         'summary' => 'Practical habits for staying hydrated and eating with attention.',
                     ]),
                     array_merge($this->doc('pdf', 'foundations-of-wellness/m2/balanced-plate-guide.pdf', 'application/pdf', 940_000), [
-                        'title'   => 'Balanced Plate Guide (Download)',
+                        'title' => 'Balanced Plate Guide (Download)',
                         'summary' => 'A one-page visual guide to assembling balanced meals.',
                     ]),
-                    array_merge($this->doc('faq','foundations-of-wellness/m2/grocery-checklist.pdf', 'application/pdf', 220_000), [
-                        'title'   => 'Smart Grocery Checklist',
+                    array_merge($this->doc('faq', 'foundations-of-wellness/m2/grocery-checklist.pdf', 'application/pdf', 220_000), [
+                        'title' => 'Smart Grocery Checklist',
                         'summary' => 'A printable checklist to plan a week of wholesome groceries.',
                     ]),
                 ],
             ],
             [
-                'title'                     => 'Module 3 · Movement & Mobility',
-                'summary'                   => 'Gentle daily movement and mobility routines for every fitness level.',
-                'kind'                      => 'practical',
+                'title' => 'Module 3 · Movement & Mobility',
+                'summary' => 'Gentle daily movement and mobility routines for every fitness level.',
+                'kind' => 'practical',
                 'requires_trainer_approval' => false,
-                'contents'                  => [
+                'contents' => [
                     array_merge($this->vimeo($v[4]), [
-                        'title'   => 'Daily Mobility Routine (Follow Along)',
+                        'title' => 'Daily Mobility Routine (Follow Along)',
                         'summary' => 'A 10-minute guided mobility flow you can do anywhere, no equipment needed.',
                     ]),
                     array_merge($this->vimeo($v[0]), [
-                        'title'   => 'Building a Walking Habit',
+                        'title' => 'Building a Walking Habit',
                         'summary' => 'How to use walking as a foundation for lifelong activity.',
                     ]),
                     array_merge($this->doc('pdf', 'foundations-of-wellness/m3/mobility-routine.pdf', 'application/pdf', 760_000), [
-                        'title'   => 'Printable Mobility Routine',
+                        'title' => 'Printable Mobility Routine',
                         'summary' => 'The follow-along routine as a printable card for your fridge.',
                     ]),
                 ],
             ],
             [
-                'title'                     => 'Module 4 · Sleep & Recovery',
-                'summary'                   => 'Improve sleep quality and understand the role of rest in wellness.',
-                'kind'                      => 'theory',
+                'title' => 'Module 4 · Sleep & Recovery',
+                'summary' => 'Improve sleep quality and understand the role of rest in wellness.',
+                'kind' => 'theory',
                 'requires_trainer_approval' => false,
-                'contents'                  => [
+                'contents' => [
                     array_merge($this->vimeo($v[1]), [
-                        'title'   => 'The Science of Sleep',
+                        'title' => 'The Science of Sleep',
                         'summary' => 'Why sleep matters and what happens when we rest.',
                     ]),
                     array_merge($this->vimeo($v[2]), [
-                        'title'   => 'Designing Your Wind-Down Routine',
+                        'title' => 'Designing Your Wind-Down Routine',
                         'summary' => 'Evening habits that signal your body it is time to rest.',
                     ]),
-                    array_merge($this->doc('faq','foundations-of-wellness/m4/sleep-hygiene-checklist.pdf', 'application/pdf', 180_000), [
-                        'title'   => 'Sleep Hygiene Checklist',
+                    array_merge($this->doc('faq', 'foundations-of-wellness/m4/sleep-hygiene-checklist.pdf', 'application/pdf', 180_000), [
+                        'title' => 'Sleep Hygiene Checklist',
                         'summary' => 'A bedtime checklist to build a consistent wind-down routine.',
                     ]),
                 ],
             ],
             [
-                'title'                     => 'Module 5 · Stress & Mind',
-                'summary'                   => 'Practical breathwork and mindfulness techniques to manage daily stress.',
-                'kind'                      => 'practical',
+                'title' => 'Module 5 · Stress & Mind',
+                'summary' => 'Practical breathwork and mindfulness techniques to manage daily stress.',
+                'kind' => 'practical',
                 'requires_trainer_approval' => false,
-                'contents'                  => [
+                'contents' => [
                     array_merge($this->vimeo($v[3]), [
-                        'title'   => 'Guided Breathing for Calm (Follow Along)',
+                        'title' => 'Guided Breathing for Calm (Follow Along)',
                         'summary' => 'A 5-minute box-breathing practice to reset your nervous system.',
                     ]),
                     array_merge($this->vimeo($v[4]), [
-                        'title'   => 'A Short Mindfulness Meditation',
+                        'title' => 'A Short Mindfulness Meditation',
                         'summary' => 'A beginner-friendly seated meditation to build awareness.',
                     ]),
                     array_merge($this->doc('pdf', 'foundations-of-wellness/m5/stress-toolkit.pdf', 'application/pdf', 540_000), [
-                        'title'   => 'Everyday Stress Toolkit',
+                        'title' => 'Everyday Stress Toolkit',
                         'summary' => 'Quick techniques you can reach for in stressful moments.',
                     ]),
                 ],
             ],
             [
-                'title'                     => 'Module 6 · Putting It Together',
-                'summary'                   => 'Consolidate your habits and complete the final wellness self-assessment.',
-                'kind'                      => 'assessment',
+                'title' => 'Module 6 · Putting It Together',
+                'summary' => 'Consolidate your habits and complete the final wellness self-assessment.',
+                'kind' => 'assessment',
                 'requires_trainer_approval' => true,
-                'contents'                  => [
+                'contents' => [
                     array_merge($this->vimeo($v[0]), [
-                        'title'   => 'Building Your Personal Wellness Plan',
+                        'title' => 'Building Your Personal Wellness Plan',
                         'summary' => 'Combine the four pillars into a realistic plan you can sustain.',
                     ]),
                     array_merge($this->doc('pdf', 'foundations-of-wellness/m6/final-assessment.pdf', 'application/pdf', 320_000), [
-                        'title'   => 'Final Self-Assessment (Download & Submit)',
+                        'title' => 'Final Self-Assessment (Download & Submit)',
                         'summary' => 'Complete the reflection assessment; your trainer reviews it before you finish.',
                     ]),
                 ],

@@ -20,14 +20,12 @@ class CourseContent extends Model
         'storage_disk', 'storage_path', 'mime', 'size_bytes',
         'duration_seconds',
         'page_count', 'pages_status', 'pages_dir',
-        'position', 'release_day', 'release_at', 'language',
+        'position', 'language',
     ];
 
     protected function casts(): array
     {
         return [
-            'release_at' => 'datetime',
-            'release_day' => 'integer',
             'position' => 'integer',
             'page_count' => 'integer',
             'duration_seconds' => 'integer',
@@ -154,31 +152,14 @@ class CourseContent extends Model
         }
 
         $params = http_build_query([
-            'badge'    => 0,
+            'badge' => 0,
             'autopause' => 0,
-            'byline'   => 0,
+            'byline' => 0,
             'portrait' => 0,
-            'title'    => 0,
-            'dnt'      => 1,
+            'title' => 0,
+            'dnt' => 1,
         ]);
 
         return "https://player.vimeo.com/video/{$this->external_id}?{$params}";
-    }
-
-    public function isReleasedFor(CourseEnrollment $enrollment, ?\DateTimeInterface $now = null): bool
-    {
-        $now ??= now();
-
-        if ($this->release_at && $this->release_at->isFuture()) {
-            return false;
-        }
-
-        if (! $enrollment->started_at) {
-            return $this->release_day <= 1;
-        }
-
-        $daysSinceStart = $enrollment->started_at->diffInDays($now) + 1;
-
-        return $daysSinceStart >= $this->release_day;
     }
 }

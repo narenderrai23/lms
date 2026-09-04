@@ -121,11 +121,9 @@ class ModuleFaqManagerController extends Controller
                 'id' => $f->id,
                 'question' => $f->title,
                 'answer' => (string) $f->body,
-                'releaseDay' => (int) ($f->release_day ?: 1),
                 'form' => [
                     'question' => $f->title,
                     'answer' => (string) $f->body,
-                    'releaseDay' => (int) ($f->release_day ?: 1),
                 ],
             ])->values()->all();
 
@@ -164,7 +162,7 @@ class ModuleFaqManagerController extends Controller
             'faq_import_title', 'import_failed_heading', 'import_file', 'import_button',
             'faq_import_help_intro', 'faq_import_help_required', 'faq_import_help_this_module',
             'import_help_atomic', 'import_download_template', 'faq_bank', 'questions',
-            'no_faq_yet', 'edit_faq', 'confirm_delete_faq', 'faq_no_answer_text', 'release_day',
+            'no_faq_yet', 'edit_faq', 'confirm_delete_faq', 'faq_no_answer_text',
             'faq_question', 'faq_question_placeholder', 'faq_answer', 'faq_answer_hint',
             'save_faq', 'manage_faq',
         ];
@@ -193,11 +191,9 @@ class ModuleFaqManagerController extends Controller
         return $request->validate([
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string', 'max:20000'],
-            'releaseDay' => ['nullable', 'integer', 'min:1', 'max:3650'],
         ], [], [
             'question' => __('course::text.faq_question'),
             'answer' => __('course::text.faq_answer'),
-            'releaseDay' => __('course::text.release_day'),
         ]);
     }
 
@@ -214,8 +210,6 @@ class ModuleFaqManagerController extends Controller
             'type' => 'faq',
             'source' => 'text',
             'summary' => null,
-            // validate() omits absent nullable keys, so ?? before the ?: default.
-            'release_day' => ($data['releaseDay'] ?? null) ?: 1,
             'language' => null,
             'body' => $data['answer'],
             'vimeo_url' => null,

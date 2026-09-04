@@ -265,7 +265,7 @@ useSortable(modulesList, {
 
                         <div class="border rounded-3 bg-light p-3 mt-3 small text-muted">
                             <p class="mb-1">Upload an Excel/CSV with <strong>question</strong> and <strong>answer</strong> columns.</p>
-                            <p class="mb-1">Optional columns: <strong>module</strong> (matched by title; blank = first module) and <strong>release_day</strong>.</p>
+                            <p class="mb-1">Optional column: <strong>module</strong> (matched by title; blank = first module).</p>
                             <p class="mb-2">The import is atomic — if any row is invalid, nothing is saved.</p>
                             <a :href="urls.faqTemplate" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
                                 <i class="ti ti-download"></i> Download template

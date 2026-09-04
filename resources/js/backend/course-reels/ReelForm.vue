@@ -1,9 +1,9 @@
 <script setup>
 /**
  * Add/edit reel form (Vue port of the Livewire reel-form-fields partial). Fields:
- * title, target module (dropdown), source (upload | vimeo), the Vimeo URL or the
- * chunked Uppy uploader, and release day. Emits `saved` (with the server's
- * refreshed payload) on success and `cancel` to close.
+ * title, target module (dropdown), source (upload | vimeo), and the Vimeo URL or
+ * the chunked Uppy uploader. Emits `saved` (with the server's refreshed payload)
+ * on success and `cancel` to close.
  */
 import { reactive, ref, computed, watch } from 'vue';
 import { request } from '../lib/api.js';
@@ -21,7 +21,6 @@ const form = reactive({
     module_id: props.reel?.moduleId ?? (props.modules[0]?.id ?? null),
     source: props.reel?.source === 'vimeo' ? 'vimeo' : 'upload',
     vimeo_url: props.reel?.vimeoUrl ?? '',
-    release_day: props.reel?.releaseDay ?? 1,
     upload_token: null,
 });
 
@@ -55,7 +54,6 @@ async function submit() {
                 module_id: form.module_id,
                 source: form.source,
                 vimeo_url: form.vimeo_url,
-                release_day: form.release_day,
                 upload_token: form.upload_token,
             },
         });
@@ -110,12 +108,6 @@ async function submit() {
                 <input type="text" v-model="form.vimeo_url" class="form-control" placeholder="https://vimeo.com/123456789">
                 <small class="text-muted">Paste the Vimeo link or id.</small>
                 <div v-if="errors.vimeo_url" class="text-danger small">{{ errors.vimeo_url[0] }}</div>
-            </div>
-
-            <div class="col-6 col-md-3">
-                <label class="form-label">Release day</label>
-                <input type="number" v-model.number="form.release_day" class="form-control" min="1">
-                <div v-if="errors.release_day" class="text-danger small">{{ errors.release_day[0] }}</div>
             </div>
 
             <div class="col-12 mt-2 d-flex gap-2">

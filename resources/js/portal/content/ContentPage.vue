@@ -139,7 +139,7 @@ function load(dataUrl, push, pageUrl) {
             // OutlineList watches `modules` and re-centres its own active row.
         })
         .catch((e) => {
-            // A gate change (locked/unreleased) or network error: fall back to a
+            // A gate change (module locked) or network error: fall back to a
             // full navigation so the server renders the authoritative result.
             console.warn('[content-vue] lesson load failed, falling back to full navigation', e);
             window.location.href = pageUrl || current.value.pageUrl;
@@ -247,72 +247,69 @@ onBeforeUnmount(() => {
                          @contextmenu.prevent @selectstart.prevent @dragstart.prevent
                          style="overflow:hidden;">
                         <div class="watermark" aria-hidden="true">{{ viewer.watermark }}</div>
-                        <div v-if="!viewer.released" class="p-4 text-light">This lesson is not available.</div>
-                        <template v-else>
-                            <!-- video / reel -->
-                            <template v-if="viewer.video">
-                                <div v-if="viewer.video.mode === 'vimeo'" class="main-vimeo" :data-vimeo-id="viewer.video.vimeoId"
-                                     :data-track-url="viewer.video.track?.url"
-                                     :data-track-pos="viewer.video.track?.position"
-                                     :data-track-duration="viewer.video.track?.duration"></div>
-                                <video v-else class="w-100 d-block main-file-video" :src="viewer.video.src" controls controlslist="nodownload noremoteplayback" disablepictureinpicture playsinline style="max-height:70vh;background:#000;"
-                                       :data-track-url="viewer.video.track?.url"
-                                       :data-track-pos="viewer.video.track?.position"
-                                       :data-track-duration="viewer.video.track?.duration"></video>
-                            </template>
-                            <!-- audio -->
-                            <audio v-else-if="viewer.audio" class="w-100 d-block" :src="viewer.audio.src" controls controlslist="nodownload"></audio>
-                            <!-- pdf flipbook -->
-                            <template v-else-if="viewer.pdf">
-                                <div v-if="viewer.pdf.state === 'ready'" class="dflip-wrap">
-                                    <!-- Progress is driven imperatively by lms-content-viewer.js as the
-                                         page images arrive (see preloadFlipPages) — hence the ids. -->
-                                    <div class="dflip-loader" id="df-loader" role="progressbar" aria-live="polite">
-                                        <div class="df-loader-ring"></div>
-                                        <span id="df-loader-text">Loading document…</span>
-                                        <div class="df-loader-track"><div class="df-loader-fill" id="df-loader-bar"></div></div>
-                                    </div>
-                                    <div id="df_book" class="df-book"></div>
-                                    <div class="js-pdf-pages" hidden>{{ pdfPagesJson }}</div>
-                                </div>
-                                <iframe v-else-if="viewer.pdf.state === 'failed'" :src="viewer.pdf.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
-                                <div v-else class="flipbook-preparing text-light">
-                                    <div class="df-loader-ring" role="status" aria-hidden="true"></div>
-                                    <div>Preparing document…</div>
-                                    <small class="text-slate-400">This page will refresh automatically.</small>
-                                </div>
-                            </template>
-                            <!-- mindmap (interactive markmap / image panzoom / pdf iframe) -->
-                            <template v-else-if="viewer.mindmap">
-                                <div v-if="viewer.mindmap.variant === 'interactive'" class="mindmap-viewer" id="markmapViewer">
-                                    <div class="mindmap-controls">
-                                        <button type="button" class="mindmap-btn" data-mk="out" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mk="fit" title="Fit"><i class="ti ti-maximize"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mk="in" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mk="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
-                                    </div>
-                                    <svg id="markmapSvg" class="markmap-svg"></svg>
-                                    <div id="markmapData" hidden>{{ mindmapTreeJson }}</div>
-                                </div>
-                                <div v-else-if="viewer.mindmap.variant === 'image'" class="mindmap-viewer" id="mindmapViewer">
-                                    <div class="mindmap-controls">
-                                        <button type="button" class="mindmap-btn" data-mm="out" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mm="reset" title="Reset"><i class="ti ti-maximize"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mm="in" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
-                                        <button type="button" class="mindmap-btn" data-mm="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
-                                    </div>
-                                    <div class="mindmap-stage"><img class="mindmap-img" id="mindmapImg" :src="viewer.mindmap.src" :alt="current.title" draggable="false"></div>
-                                </div>
-                                <iframe v-else :src="viewer.mindmap.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
-                            </template>
-                            <!-- faq (typed text / image / pdf iframe) -->
-                            <template v-else-if="viewer.faq">
-                                <div v-if="viewer.faq.variant === 'text'" class="faq-doc" v-html="viewer.faq.html"></div>
-                                <div v-else-if="viewer.faq.variant === 'image'" class="faq-image"><img :src="viewer.faq.src" :alt="current.title" draggable="false"></div>
-                                <iframe v-else :src="viewer.faq.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
-                            </template>
-                            <div v-else class="p-4 text-light">Unsupported content type.</div>
+                        <!-- video / reel -->
+                        <template v-if="viewer.video">
+                            <div v-if="viewer.video.mode === 'vimeo'" class="main-vimeo" :data-vimeo-id="viewer.video.vimeoId"
+                                 :data-track-url="viewer.video.track?.url"
+                                 :data-track-pos="viewer.video.track?.position"
+                                 :data-track-duration="viewer.video.track?.duration"></div>
+                            <video v-else class="w-100 d-block main-file-video" :src="viewer.video.src" controls controlslist="nodownload noremoteplayback" disablepictureinpicture playsinline style="max-height:70vh;background:#000;"
+                                   :data-track-url="viewer.video.track?.url"
+                                   :data-track-pos="viewer.video.track?.position"
+                                   :data-track-duration="viewer.video.track?.duration"></video>
                         </template>
+                        <!-- audio -->
+                        <audio v-else-if="viewer.audio" class="w-100 d-block" :src="viewer.audio.src" controls controlslist="nodownload"></audio>
+                        <!-- pdf flipbook -->
+                        <template v-else-if="viewer.pdf">
+                            <div v-if="viewer.pdf.state === 'ready'" class="dflip-wrap">
+                                <!-- Progress is driven imperatively by lms-content-viewer.js as the
+                                     page images arrive (see preloadFlipPages) — hence the ids. -->
+                                <div class="dflip-loader" id="df-loader" role="progressbar" aria-live="polite">
+                                    <div class="df-loader-ring"></div>
+                                    <span id="df-loader-text">Loading document…</span>
+                                    <div class="df-loader-track"><div class="df-loader-fill" id="df-loader-bar"></div></div>
+                                </div>
+                                <div id="df_book" class="df-book"></div>
+                                <div class="js-pdf-pages" hidden>{{ pdfPagesJson }}</div>
+                            </div>
+                            <iframe v-else-if="viewer.pdf.state === 'failed'" :src="viewer.pdf.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+                            <div v-else class="flipbook-preparing text-light">
+                                <div class="df-loader-ring" role="status" aria-hidden="true"></div>
+                                <div>Preparing document…</div>
+                                <small class="text-slate-400">This page will refresh automatically.</small>
+                            </div>
+                        </template>
+                        <!-- mindmap (interactive markmap / image panzoom / pdf iframe) -->
+                        <template v-else-if="viewer.mindmap">
+                            <div v-if="viewer.mindmap.variant === 'interactive'" class="mindmap-viewer" id="markmapViewer">
+                                <div class="mindmap-controls">
+                                    <button type="button" class="mindmap-btn" data-mk="out" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
+                                    <button type="button" class="mindmap-btn" data-mk="fit" title="Fit"><i class="ti ti-maximize"></i></button>
+                                    <button type="button" class="mindmap-btn" data-mk="in" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
+                                    <button type="button" class="mindmap-btn" data-mk="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
+                                </div>
+                                <svg id="markmapSvg" class="markmap-svg"></svg>
+                                <div id="markmapData" hidden>{{ mindmapTreeJson }}</div>
+                            </div>
+                            <div v-else-if="viewer.mindmap.variant === 'image'" class="mindmap-viewer" id="mindmapViewer">
+                                <div class="mindmap-controls">
+                                    <button type="button" class="mindmap-btn" data-mm="out" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
+                                    <button type="button" class="mindmap-btn" data-mm="reset" title="Reset"><i class="ti ti-maximize"></i></button>
+                                    <button type="button" class="mindmap-btn" data-mm="in" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
+                                    <button type="button" class="mindmap-btn" data-mm="full" title="Fullscreen"><i class="ti ti-arrows-maximize"></i></button>
+                                </div>
+                                <div class="mindmap-stage"><img class="mindmap-img" id="mindmapImg" :src="viewer.mindmap.src" :alt="current.title" draggable="false"></div>
+                            </div>
+                            <iframe v-else :src="viewer.mindmap.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+                        </template>
+                        <!-- faq (typed text / image / pdf iframe) -->
+                        <template v-else-if="viewer.faq">
+                            <div v-if="viewer.faq.variant === 'text'" class="faq-doc" v-html="viewer.faq.html"></div>
+                            <div v-else-if="viewer.faq.variant === 'image'" class="faq-image"><img :src="viewer.faq.src" :alt="current.title" draggable="false"></div>
+                            <iframe v-else :src="viewer.faq.src + '#toolbar=0&navpanes=0&scrollbar=0'" style="width:100%;height:75vh;border:0;background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+                        </template>
+                        <div v-else class="p-4 text-light">Unsupported content type.</div>
                     </div>
                 </div>
 
@@ -328,7 +325,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="lms-reels-strip">
                         <template v-for="r in reels.strip" :key="r.id">
-                            <button v-if="r.released" type="button" class="lms-reel reel-play"
+                            <button v-if="r.unlocked" type="button" class="lms-reel reel-play"
                                     :data-reel-index="r.feedIndex" :title="r.title">
                                 <span class="lms-reel__thumb">
                                     <img v-if="r.isVimeo" class="lms-reel__media" loading="lazy" alt=""
@@ -339,7 +336,7 @@ onBeforeUnmount(() => {
                                 </span>
                                 <span class="lms-reel__title">{{ r.title }}</span>
                             </button>
-                            <span v-else class="lms-reel is-locked" :title="'Day ' + r.releaseDay">
+                            <span v-else class="lms-reel is-locked" title="Locked until this module opens">
                                 <span class="lms-reel__thumb"><span class="lms-reel__play"><i class="ti ti-lock"></i></span></span>
                                 <span class="lms-reel__title">{{ r.title }}</span>
                             </span>
@@ -347,7 +344,7 @@ onBeforeUnmount(() => {
                     </div>
                 </div>
 
-                <!-- Course FAQ — every released FAQ lesson in the course, surfaced
+                <!-- Course FAQ — every FAQ lesson in an unlocked module, surfaced
                      on every page. Typed answers expand inline; uploaded answers
                      link out to their lesson. Styled by the .lms-faqs-card /
                      .lms-faq rules in the portal layout. -->
@@ -405,7 +402,7 @@ onBeforeUnmount(() => {
             </div>
         </transition>
 
-        <!-- Instagram-style full-screen reel feed (released reels only). Driven
+        <!-- Instagram-style full-screen reel feed (unlocked reels only). Driven
              imperatively by lms-content-viewer.js (initReelFeed); v-once so Vue
              never disturbs the injected players. Opened by the .reel-play tiles. -->
         <div v-if="reels.feed.length" v-once class="reel-feed" id="reelFeed" aria-hidden="true">

@@ -1,6 +1,6 @@
 <script setup>
 // Course-outline tree — shared by the desktop aside and the mobile offcanvas.
-// Emits `select` with the clicked (released) lesson; the parent handles nav.
+// Emits `select` with the clicked lesson; the parent handles nav.
 //
 // Styling is Tailwind-only. The portal layout loads the Tailwind browser build,
 // which scans the rendered DOM rather than the source, so composing class
@@ -91,38 +91,30 @@ watch(() => props.modules, () => nextTick(revealActive), { deep: true });
         </div>
 
         <div v-if="m.unlocked" class="px-2 pb-2">
-            <template v-for="c in m.lessons" :key="c.id">
-                <a v-if="c.released"
-                   :ref="(el) => setActive(el, c.isCurrent)"
-                   :href="c.pageUrl"
-                   :class="[ROW, 'no-underline transition-colors duration-150', c.isCurrent
-                       ? 'bg-[image:linear-gradient(135deg,#362F75_0%,#4a3f9e_100%)] text-white font-semibold'
-                       : 'text-[#5b5e72] hover:bg-[#f4f5fb] hover:text-brand-500']"
-                   :aria-busy="c.id === pendingId ? 'true' : null"
-                   @click.prevent="$emit('select', c)">
-                    <!-- Loading fill: water rising left→right behind the row's text
-                         (-z-10 inside the row's own stacking context) while this
-                         lesson is fetched. Anchored left with an animated width —
-                         `inset-0` would pin both edges and leave nothing to fill. -->
-                    <span v-if="c.id === pendingId"
-                          class="absolute inset-y-0 left-0 w-0 -z-10 rounded-lg
-                                 animate-nav-fill bg-water-flow"
-                          aria-hidden="true"></span>
-                    <span :class="ICON" :style="{ background: c.color + '1a', color: c.color }">
-                        <i :class="c.icon" class="text-base"></i>
-                    </span>
-                    <span class="min-w-0 truncate">{{ c.title }}</span>
-                    <i v-if="c.isCurrent" class="ti ti-player-play ms-auto shrink-0 text-base"></i>
-                    <i v-else-if="c.id === pendingId"
-                       class="ti ti-loader-2 ms-auto shrink-0 text-base animate-spin"></i>
-                </a>
-
-                <span v-else :class="[ROW, 'text-[#aaadbe] cursor-default']">
-                    <i class="ti ti-clock shrink-0 text-base"></i>
-                    <span class="min-w-0 truncate">{{ c.title }}</span>
-                    <small class="ms-auto shrink-0 text-[11px]">Day {{ c.releaseDay }}</small>
+            <a v-for="c in m.lessons" :key="c.id"
+               :ref="(el) => setActive(el, c.isCurrent)"
+               :href="c.pageUrl"
+               :class="[ROW, 'no-underline transition-colors duration-150', c.isCurrent
+                   ? 'bg-[image:linear-gradient(135deg,#362F75_0%,#4a3f9e_100%)] text-white font-semibold'
+                   : 'text-[#5b5e72] hover:bg-[#f4f5fb] hover:text-brand-500']"
+               :aria-busy="c.id === pendingId ? 'true' : null"
+               @click.prevent="$emit('select', c)">
+                <!-- Loading fill: water rising left→right behind the row's text
+                     (-z-10 inside the row's own stacking context) while this
+                     lesson is fetched. Anchored left with an animated width —
+                     `inset-0` would pin both edges and leave nothing to fill. -->
+                <span v-if="c.id === pendingId"
+                      class="absolute inset-y-0 left-0 w-0 -z-10 rounded-lg
+                             animate-nav-fill bg-water-flow"
+                      aria-hidden="true"></span>
+                <span :class="ICON" :style="{ background: c.color + '1a', color: c.color }">
+                    <i :class="c.icon" class="text-base"></i>
                 </span>
-            </template>
+                <span class="min-w-0 truncate">{{ c.title }}</span>
+                <i v-if="c.isCurrent" class="ti ti-player-play ms-auto shrink-0 text-base"></i>
+                <i v-else-if="c.id === pendingId"
+                   class="ti ti-loader-2 ms-auto shrink-0 text-base animate-spin"></i>
+            </a>
 
             <a v-if="m.quiz" :href="m.quiz.url"
                :class="[ROW, 'no-underline transition-colors duration-150',

@@ -113,6 +113,27 @@ class StudentsController extends BackendBaseController
                     .'</div>'
                     .'</div>';
             })
+            ->editColumn('email', function ($r) {
+                // Contact cell: email on top, mobile beneath as subtext — the two
+                // used to be separate columns.
+                $email = $r->email
+                    ? '<a href="mailto:'.e($r->email).'">'.e($r->email).'</a>'
+                    : '—';
+
+                return '<p class="text-dark mb-0">'.$email.'</p>'
+                    .($r->mobile
+                        ? '<span class="fs-12"><a href="tel:'.e($r->mobile).'" class="text-muted">'.e($r->mobile).'</a></span>'
+                        : '');
+            })
+            // The merged cell still has to be findable by either value: yajra runs
+            // this callback for the global search box too, not just column search.
+            ->filterColumn('email', function ($query, $keyword) {
+                $like = '%'.$keyword.'%';
+                $query->where(function ($q) use ($like) {
+                    $q->where('students.email', 'like', $like)
+                        ->orWhere('students.mobile', 'like', $like);
+                });
+            })
             ->editColumn('enrollment_number', fn ($r) => $r->enrollment_number
                 ? '<span class="badge bg-secondary">'.e($r->enrollment_number).'</span>'
                 : '—')
@@ -123,7 +144,7 @@ class StudentsController extends BackendBaseController
                     ? $row->updated_at->diffForHumans()
                     : $row->updated_at->isoFormat('llll');
             })
-            ->rawColumns(['name', 'enrollment_number', 'courses', 'status_label', 'action'])
+            ->rawColumns(['name', 'email', 'enrollment_number', 'courses', 'status_label', 'action'])
             ->make(true);
     }
 

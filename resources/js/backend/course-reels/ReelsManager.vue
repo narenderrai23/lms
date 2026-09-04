@@ -88,7 +88,6 @@ async function removeReel(reel) {
                                     </div>
                                     <small class="text-muted">
                                         <i class="ti ti-list-check me-1"></i>{{ reel.moduleTitle || '—' }}
-                                        · <i class="ti ti-calendar-event me-1"></i>Release day: {{ reel.releaseDay }}
                                         <template v-if="reel.source === 'vimeo'">
                                             · <a :href="reel.externalUrl" target="_blank" rel="noopener">Vimeo link</a>
                                         </template>

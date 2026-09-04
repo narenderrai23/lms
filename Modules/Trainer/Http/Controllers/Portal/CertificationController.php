@@ -6,10 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Modules\Assessment\Models\AssessmentAttempt;
-use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Course\Models\Certificate;
 use Modules\Course\Models\CourseEnrollment;
+use Modules\Course\Services\CertificateEligibility;
 use Modules\Trainer\Http\Controllers\Portal\Concerns\ScopesToTrainer;
 
 /**
@@ -32,6 +31,9 @@ class CertificationController extends Controller
                 'student:id,name,enrollment_number,center_id',
                 'course:id,title',
                 'course.modules',
+                // progressPercent() reads this per enrollment; loading it here
+                // keeps the eligibility sweep off the N+1 path.
+                'moduleCompletions',
             ])
             ->whereHas('student', fn ($q) => $q->whereIn('center_id', $centerIds))
             ->where('status', '!=', 0)
@@ -44,13 +46,17 @@ class CertificationController extends Controller
 
         $eligible = collect();
 
+        // One resolver for the whole page: the final exams and passing attempts
+        // are fetched once up front rather than per enrollment.
+        $eligibility = CertificateEligibility::for($enrollments);
+
         foreach ($enrollments as $enrollment) {
             $key = $enrollment->student_id.'-'.$enrollment->course_id;
             if ($issuedKeys->has($key)) {
                 continue; // already certified — shown in the issued list below
             }
 
-            $eval = $this->evaluate($enrollment);
+            $eval = $eligibility->evaluate($enrollment);
             if ($eval['eligible']) {
                 $enrollment->final_percentage = $eval['final_pct'];
                 $enrollment->has_final_exam   = $eval['final_exam'] !== null;
@@ -93,7 +99,7 @@ class CertificationController extends Controller
         }
 
         // Re-verify eligibility server-side — never trust the button alone.
-        $eval = $this->evaluate($enrollment);
+        $eval = CertificateEligibility::for([$enrollment])->evaluate($enrollment);
         if (! $eval['eligible']) {
             flash(__('This student is not yet eligible for a certificate.'))->error();
 
@@ -143,38 +149,5 @@ class CertificationController extends Controller
         flash(__('Certificate revoked.'))->success();
 
         return back();
-    }
-
-    /**
-     * Evaluate a student's eligibility for their course certificate.
-     *
-     * @return array{eligible: bool, progress: int, final_exam: ?ModuleAssessment, final_pct: ?float}
-     */
-    private function evaluate(CourseEnrollment $enrollment): array
-    {
-        $progress = $enrollment->progressPercent();
-
-        $finalExam = ModuleAssessment::where('course_id', $enrollment->course_id)
-            ->whereNull('course_module_id')
-            ->where('is_published', true)
-            ->first();
-
-        $passed = null;
-        if ($finalExam) {
-            $passed = AssessmentAttempt::where('student_id', $enrollment->student_id)
-                ->where('module_assessment_id', $finalExam->id)
-                ->where('passed', true)
-                ->orderByDesc('percentage')
-                ->first();
-        }
-
-        $eligible = $progress >= 100 && ($finalExam === null || $passed !== null);
-
-        return [
-            'eligible'   => $eligible,
-            'progress'   => $progress,
-            'final_exam' => $finalExam,
-            'final_pct'  => $passed?->percentage !== null ? (float) $passed->percentage : null,
-        ];
     }
 }

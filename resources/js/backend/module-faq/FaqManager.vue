@@ -29,7 +29,7 @@ const notice = ref(null);
 const showAddForm = ref(false);
 const editingFaqId = ref(null);
 const saving = ref(false);
-const blankForm = () => ({ question: '', answer: '', releaseDay: 1 });
+const blankForm = () => ({ question: '', answer: '' });
 const form = ref(blankForm());
 const formErrors = reactive({});
 
@@ -281,12 +281,6 @@ async function submitImport() {
                                 <div v-if="faq.answer" class="text-muted small faq-answer">{{ faq.answer }}</div>
                                 <div v-else class="text-muted small fst-italic">
                                     <i class="ti ti-file"></i> {{ L.faq_no_answer_text }}
-                                </div>
-
-                                <div class="mt-2">
-                                    <span class="badge bg-light text-dark border">
-                                        <i class="ti ti-calendar-event"></i> {{ L.release_day }}: {{ faq.releaseDay }}
-                                    </span>
                                 </div>
                             </div>
                         </div>

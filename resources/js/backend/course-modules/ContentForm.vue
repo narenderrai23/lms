@@ -26,7 +26,6 @@ const form = reactive({
     type: props.content?.type ?? 'video',
     source: props.content?.source ?? 'upload',
     summary: props.content?.summary ?? '',
-    release_day: props.content?.releaseDay ?? 1,
     body: props.content?.body ?? '',
     vimeo_url: props.content?.vimeoUrl ?? '',
     upload_token: null,
@@ -95,7 +94,6 @@ async function submit() {
                 type: form.type,
                 source: form.source,
                 summary: form.summary,
-                release_day: form.release_day,
                 body: form.body,
                 vimeo_url: form.vimeo_url,
                 upload_token: form.upload_token,
@@ -184,12 +182,6 @@ async function submit() {
             </div>
 
             <div v-if="errors.body" class="col-12"><div class="text-danger small">{{ errors.body[0] }}</div></div>
-
-            <div class="col-6 col-md-3">
-                <label class="form-label">Release day</label>
-                <input type="number" v-model.number="form.release_day" class="form-control" min="1">
-                <div v-if="errors.release_day" class="text-danger small">{{ errors.release_day[0] }}</div>
-            </div>
 
             <div class="col-12 mt-2 d-flex gap-2">
                 <button type="submit" class="btn btn-primary btn-sm" :disabled="saving || !canSubmit">

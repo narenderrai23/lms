@@ -15,8 +15,8 @@ use Modules\Course\Models\CourseModule;
  * partial upload can never leave the course FAQ half-populated.
  *
  * Each row becomes a typed-text "faq" content item (source = text). Column
- * mapping: question→title, answer→body; optional module (matched by title,
- * defaulting to the course's first module when blank) and release_day.
+ * mapping: question→title, answer→body; plus an optional module (matched by
+ * title, defaulting to the course's first module when blank).
  */
 class FaqImporter
 {
@@ -24,7 +24,7 @@ class FaqImporter
     public const IMPORT_REQUIRED = ['question', 'answer'];
 
     /** @var array<int, string> */
-    public const IMPORT_OPTIONAL = ['module', 'release_day'];
+    public const IMPORT_OPTIONAL = ['module'];
 
     /** Hard cap on rows per upload, to keep the request bounded. */
     public const IMPORT_MAX_ROWS = 1000;
@@ -91,7 +91,7 @@ class FaqImporter
      * upload can never leave a module's FAQ half-populated.
      *
      * @param  callable(string): array{0: int|null, 1: string|null}  $resolveModule
-     *         maps a row's raw module-title column to [moduleId, errorOrNull].
+     *                                                                               maps a row's raw module-title column to [moduleId, errorOrNull].
      * @return array{count: int, errors: array<int, string>}
      */
     private function run(mixed $file, string $language, callable $resolveModule): array
@@ -148,7 +148,6 @@ class FaqImporter
                 'question' => $value('question'),
                 'answer' => $value('answer'),
                 'module' => $value('module'),
-                'release_day' => $value('release_day'),
             ];
 
             $validator = Validator::make($row, $this->rowRules());
@@ -174,7 +173,6 @@ class FaqImporter
                 'module_id' => $moduleId,
                 'title' => $valid['question'],
                 'body' => $valid['answer'],
-                'release_day' => (int) (($valid['release_day'] ?? null) ?: 1),
             ];
         }
 
@@ -206,7 +204,6 @@ class FaqImporter
                     'storage_disk' => 'local',
                     'storage_path' => null,
                     'position' => ++$positions[$moduleId],
-                    'release_day' => $row['release_day'],
                     'language' => $language,
                 ]);
             }
@@ -226,7 +223,6 @@ class FaqImporter
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string', 'max:'.self::ANSWER_MAX],
             'module' => ['nullable', 'string', 'max:255'],
-            'release_day' => ['nullable', 'integer', 'min:1', 'max:3650'],
         ];
     }
 }

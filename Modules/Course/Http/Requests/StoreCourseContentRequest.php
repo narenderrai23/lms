@@ -12,12 +12,12 @@ class StoreCourseContentRequest extends FormRequest
      * the signed-URL streamer (ContentStreamController).
      */
     public const TYPE_FILE_RULES = [
-        'video'   => 'mimetypes:video/mp4,video/webm,video/quicktime',
-        'reel'    => 'mimetypes:video/mp4,video/webm,video/quicktime',
-        'audio'   => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
-        'pdf'     => 'mimes:pdf',
+        'video' => 'mimetypes:video/mp4,video/webm,video/quicktime',
+        'reel' => 'mimetypes:video/mp4,video/webm,video/quicktime',
+        'audio' => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
+        'pdf' => 'mimes:pdf',
         'mindmap' => 'mimes:pdf,png,jpg,jpeg',
-        'faq'     => 'mimes:pdf,png,jpg,jpeg',
+        'faq' => 'mimes:pdf,png,jpg,jpeg',
     ];
 
     public function authorize(): bool
@@ -35,12 +35,11 @@ class StoreCourseContentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'        => ['required', 'string', 'max:255'],
-            'type'         => ['required', 'in:'.implode(',', array_keys(self::TYPE_FILE_RULES))],
-            'source'       => ['required', 'in:upload,vimeo,markmap,text'],
-            'summary'      => ['nullable', 'string', 'max:1000'],
-            'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'language'     => ['nullable', 'string', 'max:10'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'in:'.implode(',', array_keys(self::TYPE_FILE_RULES))],
+            'source' => ['required', 'in:upload,vimeo,markmap,text'],
+            'summary' => ['nullable', 'string', 'max:1000'],
+            'language' => ['nullable', 'string', 'max:10'],
         ];
     }
 
@@ -51,9 +50,9 @@ class StoreCourseContentRequest extends FormRequest
     {
         return [
             'title.required' => 'Content title is required.',
-            'type.required'  => 'Content type is required.',
-            'type.in'        => 'Please select a valid content type.',
-            'source.in'      => 'Please select a valid content source.',
+            'type.required' => 'Content type is required.',
+            'type.in' => 'Please select a valid content type.',
+            'source.in' => 'Please select a valid content source.',
         ];
     }
 }

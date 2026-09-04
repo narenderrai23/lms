@@ -208,7 +208,8 @@
         form._uppy = uppy;
     }
 
-    // ── File ⇄ Vimeo toggle (Vimeo only for video/reel) ───────────────────
+    // ── Type-driven field toggles: Vimeo source (video/reel only), markmap /
+    //    typed-text sources ──────────────────────────────────────────────────
     document.querySelectorAll('form .content-type-select').forEach(function (typeSelect) {
         var form = typeSelect.closest('form');
         var sourceWrap = form.querySelector('.content-source-wrap');

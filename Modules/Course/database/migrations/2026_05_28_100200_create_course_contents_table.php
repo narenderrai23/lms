@@ -19,8 +19,6 @@ return new class extends Migration
             $table->string('mime', 100)->nullable();
             $table->unsignedBigInteger('size_bytes')->nullable();
             $table->unsignedSmallInteger('position')->default(1);
-            $table->unsignedSmallInteger('release_day')->default(1)->comment('Day-wise visibility offset from enrollment start');
-            $table->timestamp('release_at')->nullable()->comment('Optional absolute scheduled release');
             $table->string('language', 10)->default('en');
             $table->timestamps();
             $table->softDeletes();

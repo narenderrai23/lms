@@ -288,7 +288,6 @@ class ContentStreamController extends Controller
             ->firstOrFail();
 
         abort_unless($enrollment->isModuleUnlocked($module), 423);
-        abort_unless($content->isReleasedFor($enrollment), 425);
 
         return [$content, $enrollment];
     }

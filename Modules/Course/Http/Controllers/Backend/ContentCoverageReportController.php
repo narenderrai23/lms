@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  *   carry its own.
  *
  *   Per course — FAQ. FAQs are course-wide Q&A that happen to be stored as
- *   content rows on whichever module came first (see AddFaqToAllCoursesSeeder),
+ *   content rows on whichever module came first,
  *   so checking them per module would report almost every module as "missing"
  *   when nothing is actually wrong. CourseMindmap::tree() excludes FAQ rows from
  *   the content chain for the same reason.
@@ -74,48 +74,48 @@ class ContentCoverageReportController extends Controller
 
                 'options' => [
                     'courses' => Course::orderBy('title')->get(['id', 'title'])->all(),
-                    'kinds'   => ['theory', 'practical', 'live', 'assessment'],
+                    'kinds' => ['theory', 'practical', 'live', 'assessment'],
                 ],
 
                 'urls' => [
-                    'export'     => route('backend.reports.content-coverage.export'),
+                    'export' => route('backend.reports.content-coverage.export'),
                     'courseEdit' => route('backend.courses.edit', ['course' => '__ID__']),
                 ],
 
                 // Translated server-side, matching the other admin islands.
                 'labels' => [
-                    'intro'        => __('Which modules are missing content. A module is counted complete when it has at least one video, one PDF, one mindmap and a published assessment test.'),
-                    'faqNote'      => __('FAQs are course-wide and stored against a single module, so they are checked per course rather than per module.'),
-                    'search'       => __('Search course or module'),
-                    'allCourses'   => __('All courses'),
-                    'allKinds'     => __('All module kinds'),
-                    'onlyGaps'     => __('Only show gaps'),
-                    'reset'        => __('Reset'),
-                    'export'       => __('Export'),
-                    'modules'      => __('Modules'),
-                    'complete'     => __('Complete'),
-                    'withGaps'     => __('With gaps'),
-                    'noVideo'      => __('No video'),
-                    'noPdf'        => __('No PDF'),
-                    'noMindmap'    => __('No mindmap'),
-                    'noTest'       => __('No test'),
-                    'module'       => __('Module'),
-                    'kind'         => __('Kind'),
-                    'video'        => __('Video'),
-                    'pdf'          => __('PDF'),
-                    'mindmap'      => __('Mindmap'),
-                    'test'         => __('Test'),
-                    'other'        => __('Other'),
-                    'missing'      => __('Missing'),
-                    'courseFaq'    => __('Course FAQ'),
-                    'noCourseFaq'  => __('No course FAQ'),
-                    'noModules'    => __('This course has no modules.'),
-                    'noMatches'    => __('No courses match these filters.'),
-                    'noGaps'       => __('No gaps found — every module in this selection is complete.'),
+                    'intro' => __('Which modules are missing content. A module is counted complete when it has at least one video, one PDF, one mindmap and a published assessment test.'),
+                    'faqNote' => __('FAQs are course-wide and stored against a single module, so they are checked per course rather than per module.'),
+                    'search' => __('Search course or module'),
+                    'allCourses' => __('All courses'),
+                    'allKinds' => __('All module kinds'),
+                    'onlyGaps' => __('Only show gaps'),
+                    'reset' => __('Reset'),
+                    'export' => __('Export'),
+                    'modules' => __('Modules'),
+                    'complete' => __('Complete'),
+                    'withGaps' => __('With gaps'),
+                    'noVideo' => __('No video'),
+                    'noPdf' => __('No PDF'),
+                    'noMindmap' => __('No mindmap'),
+                    'noTest' => __('No test'),
+                    'module' => __('Module'),
+                    'kind' => __('Kind'),
+                    'video' => __('Video'),
+                    'pdf' => __('PDF'),
+                    'mindmap' => __('Mindmap'),
+                    'test' => __('Test'),
+                    'other' => __('Other'),
+                    'missing' => __('Missing'),
+                    'courseFaq' => __('Course FAQ'),
+                    'noCourseFaq' => __('No course FAQ'),
+                    'noModules' => __('This course has no modules.'),
+                    'noMatches' => __('No courses match these filters.'),
+                    'noGaps' => __('No gaps found — every module in this selection is complete.'),
                     'noAssessment' => __('No published assessment'),
                     'missingLabel' => __('Missing'),
-                    'collapseAll'  => __('Collapse all'),
-                    'expandAll'    => __('Expand all'),
+                    'collapseAll' => __('Collapse all'),
+                    'expandAll' => __('Expand all'),
                 ],
             ],
         ]);
@@ -167,8 +167,8 @@ class ContentCoverageReportController extends Controller
     {
         return [
             'course' => ($c = $request->query('course')) !== null && $c !== '' ? (int) $c : null,
-            'kind'   => ($k = $request->query('kind')) !== null && $k !== '' ? (string) $k : null,
-            'gaps'   => $request->boolean('gaps'),
+            'kind' => ($k = $request->query('kind')) !== null && $k !== '' ? (string) $k : null,
+            'gaps' => $request->boolean('gaps'),
         ];
     }
 
@@ -237,16 +237,16 @@ class ContentCoverageReportController extends Controller
                 }
 
                 $row = [
-                    'id'             => $module->id,
-                    'title'          => $module->title,
-                    'position'       => $module->position,
-                    'kind'           => $module->kind,
-                    'counts'         => $required,
-                    'other'          => $other,
-                    'other_total'    => array_sum($other),
+                    'id' => $module->id,
+                    'title' => $module->title,
+                    'position' => $module->position,
+                    'kind' => $module->kind,
+                    'counts' => $required,
+                    'other' => $other,
+                    'other_total' => array_sum($other),
                     'has_assessment' => $hasAssessment,
-                    'missing'        => $missing,
-                    'complete'       => $missing === [],
+                    'missing' => $missing,
+                    'complete' => $missing === [],
                 ];
 
                 if ($filters['kind'] !== null && $module->kind !== $filters['kind']) {
@@ -266,15 +266,14 @@ class ContentCoverageReportController extends Controller
             }
 
             $out[] = [
-                'id'        => $course->id,
-                'title'     => $course->title,
-                'modules'   => $modules,
+                'id' => $course->id,
+                'title' => $course->title,
+                'modules' => $modules,
                 'faq_total' => $faqTotal,
-                'has_faq'   => $faqTotal > 0,
+                'has_faq' => $faqTotal > 0,
             ];
         }
 
         return $out;
     }
-
 }

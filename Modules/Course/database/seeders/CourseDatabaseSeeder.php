@@ -40,17 +40,10 @@ class CourseDatabaseSeeder extends Seeder
             $this->command?->info('  ✓ Course module seeded (courses, modules, content, enrollments, completions, views).');
         }
 
-        // Run the remaining Course-module seeders so a fresh --seed builds the
-        // full catalogue. Order matters: course-creating seeders first, then the
-        // "add to every course" seeders which require courses/modules to exist.
+        // Run the additional catalogue seeders after the base courses exist.
         $this->call([
             AdvancedLaserTechnicianSeeder::class,
             FoundationsOfWellnessSeeder::class,
-            AddDocumentsToAllCoursesSeeder::class,
-            AddFaqToAllCoursesSeeder::class,
-            AddReelToAllCoursesSeeder::class,
-            AddPicoLaserMindmapSeeder::class,
-            CourseSlidesPdfSeeder::class,
         ]);
     }
 
@@ -63,76 +56,76 @@ class CourseDatabaseSeeder extends Seeder
     {
         $courses = [
             [
-                'title'               => 'Advanced Laser (Hair Removal) Technician',
-                'code'                => 'ALHT',
-                'summary'             => 'Hands-on training to become a certified laser hair removal technician.',
-                'description'         => 'A focused programme covering laser physics, skin typing, safety protocols, and practical hair-removal procedures. Learners gain the confidence to operate laser equipment and manage client consultations.',
-                'cover_image'         => null,
-                'duration_weeks'      => 4,
-                'fee_min'             => 40000.00,
-                'fee_max'             => 60000.00,
-                'language_default'    => 'en',
+                'title' => 'Advanced Laser (Hair Removal) Technician',
+                'code' => 'ALHT',
+                'summary' => 'Hands-on training to become a certified laser hair removal technician.',
+                'description' => 'A focused programme covering laser physics, skin typing, safety protocols, and practical hair-removal procedures. Learners gain the confidence to operate laser equipment and manage client consultations.',
+                'cover_image' => null,
+                'duration_weeks' => 4,
+                'fee_min' => 40000.00,
+                'fee_max' => 60000.00,
+                'language_default' => 'en',
                 'languages_supported' => ['en', 'hi'],
-                'status'              => 1,
+                'status' => 1,
             ],
             [
-                'title'               => 'Skin & Aesthetic Therapist Certification (Advanced)',
-                'code'                => 'SATC',
-                'summary'             => 'Advanced certification in skin care and aesthetic therapy treatments.',
-                'description'         => 'An in-depth course on skin analysis, advanced facials, chemical peels, and aesthetic treatment planning. Combines theory with extensive practical training for aspiring skin therapists.',
-                'cover_image'         => null,
-                'duration_weeks'      => 8,
-                'fee_min'             => 80000.00,
-                'fee_max'             => 100000.00,
-                'language_default'    => 'en',
+                'title' => 'Skin & Aesthetic Therapist Certification (Advanced)',
+                'code' => 'SATC',
+                'summary' => 'Advanced certification in skin care and aesthetic therapy treatments.',
+                'description' => 'An in-depth course on skin analysis, advanced facials, chemical peels, and aesthetic treatment planning. Combines theory with extensive practical training for aspiring skin therapists.',
+                'cover_image' => null,
+                'duration_weeks' => 8,
+                'fee_min' => 80000.00,
+                'fee_max' => 100000.00,
+                'language_default' => 'en',
                 'languages_supported' => ['en', 'hi'],
-                'status'              => 1,
+                'status' => 1,
             ],
             [
-                'title'               => 'Slimming & Body Contouring Specialist',
-                'code'                => 'SBCS',
-                'summary'             => 'Specialise in modern slimming and body-contouring techniques.',
-                'description'         => 'Covers body analysis, slimming therapies, and non-invasive body-contouring technologies. Learners are trained to design and deliver result-oriented client programmes.',
-                'cover_image'         => null,
-                'duration_weeks'      => 6,
-                'fee_min'             => 60000.00,
-                'fee_max'             => 75000.00,
-                'language_default'    => 'en',
+                'title' => 'Slimming & Body Contouring Specialist',
+                'code' => 'SBCS',
+                'summary' => 'Specialise in modern slimming and body-contouring techniques.',
+                'description' => 'Covers body analysis, slimming therapies, and non-invasive body-contouring technologies. Learners are trained to design and deliver result-oriented client programmes.',
+                'cover_image' => null,
+                'duration_weeks' => 6,
+                'fee_min' => 60000.00,
+                'fee_max' => 75000.00,
+                'language_default' => 'en',
                 'languages_supported' => ['en', 'hi'],
-                'status'              => 1,
+                'status' => 1,
             ],
             [
-                'title'               => 'Clinic Management & Client Counsellor',
-                'code'                => 'CMCC',
-                'summary'             => 'Learn to run an aesthetic clinic and counsel clients effectively.',
-                'description'         => 'Focuses on clinic operations, client counselling, sales, and service workflows. Ideal for front-desk staff and managers looking to deliver a professional client experience.',
-                'cover_image'         => null,
-                'duration_weeks'      => 3,
-                'fee_min'             => 30000.00,
-                'fee_max'             => 45000.00,
-                'language_default'    => 'en',
+                'title' => 'Clinic Management & Client Counsellor',
+                'code' => 'CMCC',
+                'summary' => 'Learn to run an aesthetic clinic and counsel clients effectively.',
+                'description' => 'Focuses on clinic operations, client counselling, sales, and service workflows. Ideal for front-desk staff and managers looking to deliver a professional client experience.',
+                'cover_image' => null,
+                'duration_weeks' => 3,
+                'fee_min' => 30000.00,
+                'fee_max' => 45000.00,
+                'language_default' => 'en',
                 'languages_supported' => ['en', 'hi'],
-                'status'              => 1,
+                'status' => 1,
             ],
             [
-                'title'               => 'Certified Aesthetic & Slimming Expert (Flagship)',
-                'code'                => 'CASE',
-                'summary'             => 'The flagship programme combining aesthetics, slimming, and clinic skills.',
-                'description'         => 'A comprehensive flagship certification covering advanced aesthetics, slimming, laser, and clinic management. Designed to produce well-rounded experts ready to lead in the wellness industry.',
-                'cover_image'         => null,
-                'duration_weeks'      => 12,
-                'fee_min'             => 120000.00,
-                'fee_max'             => 150000.00,
-                'language_default'    => 'en',
+                'title' => 'Certified Aesthetic & Slimming Expert (Flagship)',
+                'code' => 'CASE',
+                'summary' => 'The flagship programme combining aesthetics, slimming, and clinic skills.',
+                'description' => 'A comprehensive flagship certification covering advanced aesthetics, slimming, laser, and clinic management. Designed to produce well-rounded experts ready to lead in the wellness industry.',
+                'cover_image' => null,
+                'duration_weeks' => 12,
+                'fee_min' => 120000.00,
+                'fee_max' => 150000.00,
+                'language_default' => 'en',
                 'languages_supported' => ['en', 'hi'],
-                'status'              => 1,
+                'status' => 1,
             ],
         ];
 
         $persisted = [];
 
         foreach ($courses as $course) {
-            $course['slug']       = Str::slug($course['title']);
+            $course['slug'] = Str::slug($course['title']);
             $course['created_at'] = $now;
             $course['updated_at'] = $now;
 
@@ -153,7 +146,7 @@ class CourseDatabaseSeeder extends Seeder
      * items are skipped here because the protected streamer needs a real file on
      * disk — those are added by admins through the upload form.
      *
-     * @param array<string, Course> $courses
+     * @param  array<string, Course>  $courses
      */
     private function seedModulesAndContent(array $courses): void
     {
@@ -177,12 +170,12 @@ class CourseDatabaseSeeder extends Seeder
                 $module = CourseModule::query()->updateOrCreate(
                     [
                         'course_id' => $course->id,
-                        'position'  => $position + 1,
+                        'position' => $position + 1,
                     ],
                     [
-                        'title'                     => $moduleData['title'],
-                        'summary'                   => $moduleData['title'].' for '.$course->title.'.',
-                        'kind'                      => $moduleData['kind'],
+                        'title' => $moduleData['title'],
+                        'summary' => $moduleData['title'].' for '.$course->title.'.',
+                        'kind' => $moduleData['kind'],
                         'requires_trainer_approval' => $moduleData['requires_trainer_approval'],
                     ]
                 );
@@ -194,21 +187,20 @@ class CourseDatabaseSeeder extends Seeder
                     CourseContent::query()->updateOrCreate(
                         [
                             'course_module_id' => $module->id,
-                            'position'         => $i,
+                            'position' => $i,
                         ],
                         [
-                            'title'        => "Lesson {$i} — {$moduleData['title']}",
-                            'summary'      => 'Sample lesson video for demo purposes.',
-                            'type'         => 'video',
-                            'source'       => 'vimeo',
-                            'external_id'  => $vimeoId,
+                            'title' => "Lesson {$i} — {$moduleData['title']}",
+                            'summary' => 'Sample lesson video for demo purposes.',
+                            'type' => 'video',
+                            'source' => 'vimeo',
+                            'external_id' => $vimeoId,
                             'external_url' => "https://vimeo.com/{$vimeoId}",
                             'storage_disk' => 'local',
                             'storage_path' => null,
-                            'mime'         => null,
-                            'size_bytes'   => null,
-                            'release_day'  => ($position * 7) + $i,
-                            'language'     => $course->language_default ?? 'en',
+                            'mime' => null,
+                            'size_bytes' => null,
+                            'language' => $course->language_default ?? 'en',
                         ]
                     );
                 }
@@ -246,12 +238,12 @@ class CourseDatabaseSeeder extends Seeder
                 $enrollment = CourseEnrollment::query()->updateOrCreate(
                     [
                         'student_id' => $student->id,
-                        'course_id'  => $course->id,
+                        'course_id' => $course->id,
                     ],
                     [
                         'started_at' => $startedAt,
                         'expires_at' => $startedAt->copy()->addWeeks($course->duration_weeks),
-                        'status'     => 1, // Active
+                        'status' => 1, // Active
                     ]
                 );
 
@@ -268,10 +260,10 @@ class CourseDatabaseSeeder extends Seeder
                 ModuleCompletion::query()->updateOrCreate(
                     [
                         'course_enrollment_id' => $enrollment->id,
-                        'course_module_id'     => $firstModule->id,
+                        'course_module_id' => $firstModule->id,
                     ],
                     [
-                        'completed_at'     => $now->copy()->subDays(7),
+                        'completed_at' => $now->copy()->subDays(7),
                         'trainer_approved' => $firstModule->requires_trainer_approval,
                     ]
                 );
@@ -281,12 +273,12 @@ class CourseDatabaseSeeder extends Seeder
                     ContentView::query()->updateOrCreate(
                         [
                             'course_enrollment_id' => $enrollment->id,
-                            'course_content_id'    => $content->id,
+                            'course_content_id' => $content->id,
                         ],
                         [
-                            'watch_percent'   => 100,
+                            'watch_percent' => 100,
                             'first_viewed_at' => $now->copy()->subDays(8),
-                            'last_viewed_at'  => $now->copy()->subDays(7),
+                            'last_viewed_at' => $now->copy()->subDays(7),
                         ]
                     );
                 }
@@ -308,15 +300,15 @@ class CourseDatabaseSeeder extends Seeder
 
         $demos = [
             [
-                'name'              => 'Demo Student One',
-                'email'             => 'student.one@example.com',
-                'mobile'            => '9000000001',
+                'name' => 'Demo Student One',
+                'email' => 'student.one@example.com',
+                'mobile' => '9000000001',
                 'enrollment_number' => 'VIBES-DEMO-0001',
             ],
             [
-                'name'              => 'Demo Student Two',
-                'email'             => 'student.two@example.com',
-                'mobile'            => '9000000002',
+                'name' => 'Demo Student Two',
+                'email' => 'student.two@example.com',
+                'mobile' => '9000000002',
                 'enrollment_number' => 'VIBES-DEMO-0002',
             ],
         ];
@@ -338,12 +330,12 @@ class CourseDatabaseSeeder extends Seeder
                 [
                     // The 'password' attribute is cast to 'hashed', so a plain
                     // value is hashed automatically on save — no double hashing.
-                    'name'              => $demo['name'],
-                    'password'          => 'password',
-                    'mobile'            => $demo['mobile'],
+                    'name' => $demo['name'],
+                    'password' => 'password',
+                    'mobile' => $demo['mobile'],
                     'enrollment_number' => $demo['enrollment_number'],
-                    'center_id'         => $centerId,
-                    'status'            => 1,
+                    'center_id' => $centerId,
+                    'status' => 1,
                 ]
             );
 

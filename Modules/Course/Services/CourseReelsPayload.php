@@ -90,7 +90,6 @@ class CourseReelsPayload
             'moduleId' => $reel->course_module_id,
             'moduleTitle' => $module->title,
             'source' => $reel->source,
-            'releaseDay' => (int) ($reel->release_day ?: 1),
             'vimeoUrl' => $reel->external_url,
             'externalUrl' => $reel->external_url,
             'sizeHuman' => self::humanSize($reel->size_bytes),

@@ -5,9 +5,9 @@
 @use('Modules\Course\Enums\ContentType')
 
 @php
-    $totalContents    = $modules->sum(fn ($m) => $m->contents->count());
-    $releasedContents = $modules->sum(fn ($m) => $m->unlocked ? $m->contents->where('released', true)->count() : 0);
-    $pct = $totalContents > 0 ? round($releasedContents / $totalContents * 100) : 0;
+    $totalContents     = $modules->sum(fn ($m) => $m->contents->count());
+    $availableContents = $modules->sum(fn ($m) => $m->unlocked ? $m->contents->count() : 0);
+    $pct = $totalContents > 0 ? round($availableContents / $totalContents * 100) : 0;
 @endphp
 
 @section('content')
@@ -53,7 +53,7 @@
         <div class="lms-progress"><span style="width: {{ $progressPercent }}%"></span></div>
         <div class="text-muted mt-2 d-flex flex-wrap gap-3" style="font-size:.8rem;">
             <span><i class="ti ti-lock-open"></i>
-                {{ $releasedContents }} / {{ $totalContents }} {{ __('lessons available') }}</span>
+                {{ $availableContents }} / {{ $totalContents }} {{ __('lessons available') }}</span>
             @if ($videoStats['total'] > 0)
                 <span><i class="ti ti-player-play"></i>
                     {{ $videoStats['completed'] }} / {{ $videoStats['total'] }} {{ __('videos watched') }}</span>
@@ -95,21 +95,21 @@
                     <div>
                         <div class="ltitle">{{ $content->title }}</div>
                         <div class="lmeta">
-                            {{ ucfirst($content->type) }} · {{ __('Day') }} {{ $content->release_day }}
+                            {{ ucfirst($content->type) }}
                             @if ($content->summary) · {{ \Illuminate\Support\Str::limit($content->summary, 50) }} @endif
                             @if ($content->watch['tracked'] && $content->watch['watchTime'] !== '0s')
                                 · <i class="ti ti-clock"></i> {{ $content->watch['watchTime'] }} {{ __('watched') }}
                             @endif
                         </div>
                         {{-- Watch progress bar for a started video lesson --}}
-                        @if ($module->unlocked && $content->released && $content->watch['tracked'] && $content->watch['started'] && ! $content->watch['completed'])
+                        @if ($module->unlocked && $content->watch['tracked'] && $content->watch['started'] && ! $content->watch['completed'])
                             <div class="lms-progress mt-2" style="max-width:220px;"><span style="width: {{ $content->watch['percent'] }}%"></span></div>
                         @endif
                     </div>
                     <div class="lright" style="display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
                         @if (! $module->unlocked)
                             <span class="lms-badge lms-badge-locked"><i class="ti ti-lock"></i>{{ __('Locked') }}</span>
-                        @elseif ($content->released)
+                        @else
                             @if ($content->watch['tracked'] && $content->watch['completed'])
                                 <span class="lms-badge" style="background:#dcfce7;color:#166534;"><i class="ti ti-circle-check"></i>{{ __('Watched') }}</span>
                             @elseif ($content->watch['tracked'] && $content->watch['started'])
@@ -125,8 +125,6 @@
                                     {{ __('View') }}
                                 @endif
                             </a>
-                        @else
-                            <span class="lms-badge lms-badge-soon"><i class="ti ti-clock"></i>{{ __('Day') }} {{ $content->release_day }}</span>
                         @endif
                     </div>
                 </div>

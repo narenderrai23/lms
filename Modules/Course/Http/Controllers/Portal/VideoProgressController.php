@@ -27,7 +27,7 @@ use Modules\Course\Services\WatchSync;
  * concurrent viewers cost O(1) Redis ops each. If Redis is unavailable the beat
  * is persisted straight to MySQL (via WatchSync) so nothing is lost.
  *
- * Authorization (enrolled → module unlocked → content released) is resolved once
+ * Authorization (enrolled → module unlocked) is resolved once
  * and cached briefly, so repeated beats for the same lesson don't re-query.
  *
  * CSRF-protected; the JS sends the token as `_token` in the JSON body so
@@ -113,7 +113,7 @@ class VideoProgressController extends Controller
 
     /**
      * Full gate: content is a video → student is actively enrolled → the module
-     * is unlocked → the content is released. Aborts on any failed check.
+     * is unlocked. Aborts on any failed check.
      */
     private function resolve(int $studentId, int $contentId): CourseEnrollment
     {
@@ -128,7 +128,6 @@ class VideoProgressController extends Controller
             ->firstOrFail();
 
         abort_unless($enrollment->isModuleUnlocked($module), 423);
-        abort_unless($content->isReleasedFor($enrollment), 425);
 
         return $enrollment;
     }

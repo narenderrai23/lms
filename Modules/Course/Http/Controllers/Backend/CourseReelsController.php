@@ -21,9 +21,7 @@ use Modules\Course\Services\CourseReelsPayload;
  */
 class CourseReelsController extends Controller
 {
-    public function __construct(private CourseContentWriter $writer)
-    {
-    }
+    public function __construct(private CourseContentWriter $writer) {}
 
     public function store(Request $request, int $course): JsonResponse
     {
@@ -33,7 +31,6 @@ class CourseReelsController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'module_id' => ['required', Rule::exists('course_modules', 'id')->where('course_id', $courseModel->id)],
             'source' => ['required', 'in:upload,vimeo'],
-            'release_day' => ['nullable', 'integer', 'min:1', 'max:3650'],
         ], [
             'title.required' => 'Reel title is required.',
             'module_id.required' => 'Please choose a module.',
@@ -59,7 +56,6 @@ class CourseReelsController extends Controller
         $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'source' => ['required', 'in:upload,vimeo'],
-            'release_day' => ['nullable', 'integer', 'min:1', 'max:3650'],
         ], [
             'title.required' => 'Reel title is required.',
         ]);
@@ -102,7 +98,6 @@ class CourseReelsController extends Controller
             'type' => 'reel',
             'source' => $request->input('source'),
             'summary' => null,
-            'release_day' => $request->input('release_day'),
             'language' => null,
             'body' => null,
             'vimeo_url' => $request->input('vimeo_url'),

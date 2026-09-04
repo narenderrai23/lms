@@ -75,8 +75,7 @@
                         <tr>
                             <th>#</th>
                             <th>@lang('student::text.name')</th>
-                            <th>@lang('student::text.email')</th>
-                            <th>@lang('student::text.mobile')</th>
+                            <th>@lang('student::text.email') / @lang('student::text.mobile')</th>
                             <th>@lang('student::text.preferred_language')</th>
                             {{-- <th>@lang('student::text.enrollment_number')</th> --}}
                             <th>@lang('student::text.center')</th>
@@ -209,15 +208,16 @@
             order: [[0, 'desc']],
             columnDefs: [
                 {
-                    "targets": [4, 6], // Hides the courses + status columns (zero-based index)
+                    "targets": [3, 5], // Hides the language + courses columns (zero-based index)
                     "visible": false,
                 }
             ],
             columns: [
                 { data: 'id', name: 'id' },
                 { data: 'name', name: 'name' },
+                // Email + mobile share one cell; StudentsController::index_data
+                // renders both and its filterColumn searches both.
                 { data: 'email', name: 'email' },
-                { data: 'mobile', name: 'mobile' },
                 { data: 'preferred_language', name: 'preferred_language', orderable: false, searchable: false },
                 // { data: 'enrollment_number', name: 'enrollment_number' },
                 { data: 'center', name: 'center', orderable: false, searchable: false },

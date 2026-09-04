@@ -50,14 +50,12 @@ class CoursesController extends Controller
         $views = $enrollment->contentViews->keyBy('course_content_id');
 
         // Render the full tree on this page: every module with all of its
-        // content. Flag each module as unlocked and each content item as
-        // released so the view can gate links without extra queries.
+        // content. Flag each module as unlocked so the view can gate links
+        // without extra queries.
         $modules = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment, $views) {
             $m->unlocked = $enrollment->isModuleUnlocked($m);
 
-            $m->contents->each(function (CourseContent $c) use ($enrollment, $views) {
-                $c->released = $c->isReleasedFor($enrollment);
-
+            $m->contents->each(function (CourseContent $c) use ($views) {
                 $v = $views->get($c->id);
                 $c->watch = [
                     'tracked'   => $c->type === 'video',
@@ -91,11 +89,7 @@ class CoursesController extends Controller
 
         abort_unless($enrollment->isModuleUnlocked($module), 423, 'Module is locked.');
 
-        $contents = $module->contents->map(function (CourseContent $c) use ($enrollment) {
-            $c->released = $c->isReleasedFor($enrollment);
-
-            return $c;
-        });
+        $contents = $module->contents;
 
         return view('course::portal.courses.module', compact('enrollment', 'module', 'contents'));
     }

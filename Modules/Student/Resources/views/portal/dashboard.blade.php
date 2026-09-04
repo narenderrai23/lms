@@ -47,8 +47,8 @@
                 ?? $enrollments->first();
 
     // Direct deep-link into the Vue content viewer (course::portal.courses.content-vue):
-    // the first released lesson (skipping reels/FAQs, which aren't standalone
-    // viewer pages) in the first unlocked module. Null when nothing is reachable.
+    // the first lesson (skipping reels/FAQs, which aren't standalone viewer
+    // pages) in the first unlocked module. Null when nothing is reachable.
     $firstLessonUrl = function ($enrollment) {
         foreach ($enrollment->course->modules as $m) {
             if (! $enrollment->isModuleUnlocked($m)) {
@@ -56,7 +56,7 @@
             }
             $lesson = $m->contents
                 ->reject(fn ($c) => in_array($c->type, ['reel', 'faq'], true))
-                ->first(fn ($c) => $c->isReleasedFor($enrollment));
+                ->first();
             if ($lesson) {
                 return route('student.portal.courses.content', [$enrollment->course_id, $m->id, $lesson->id]);
             }

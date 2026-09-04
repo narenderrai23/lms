@@ -27,17 +27,15 @@
                 <div class="lic"><i class="{{ ContentType::iconFor($content->type) }}"></i></div>
                 <div>
                     <div class="ltitle">{{ $content->title }}</div>
-                    <div class="lmeta">{{ ucfirst($content->type) }} · {{ __('Day') }} {{ $content->release_day }}</div>
+                    <div class="lmeta">
+                        {{ ucfirst($content->type) }}
+                    </div>
                 </div>
                 <div class="lright">
-                    @if ($content->released)
-                        <a href="{{ route('student.portal.courses.content', [$enrollment->course_id, $module->id, $content->id]) }}"
-                           class="lms-btn lms-btn-primary lms-btn-sm">
-                            <i class="ti ti-player-play"></i>{{ __('View') }}
-                        </a>
-                    @else
-                        <span class="lms-badge lms-badge-soon"><i class="ti ti-clock"></i>{{ __('Releases on day') }} {{ $content->release_day }}</span>
-                    @endif
+                    <a href="{{ route('student.portal.courses.content', [$enrollment->course_id, $module->id, $content->id]) }}"
+                       class="lms-btn lms-btn-primary lms-btn-sm">
+                        <i class="ti ti-player-play"></i>{{ __('View') }}
+                    </a>
                 </div>
             </div>
         @empty

@@ -8,15 +8,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Modules\Course\Enums\ContentType;
-use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseEnrollment;
 
 /**
  * Student portal search (student.portal.search) — powers the topbar search box.
  *
  * Scoped to the logged-in student's active enrollments: it matches course
- * titles and lesson titles the student can actually reach (unlocked module +
- * released content), so results never link to a gated/dead lesson.
+ * titles and lesson titles the student can actually reach (unlocked modules
+ * only), so results never link to a gated/dead lesson.
  */
 class SearchController extends Controller
 {
@@ -56,9 +55,6 @@ class SearchController extends Controller
 
                     foreach ($module->contents as $content) {
                         if (in_array($content->type, ['reel', 'faq'], true)) {
-                            continue;
-                        }
-                        if (! $content->isReleasedFor($enrollment)) {
                             continue;
                         }
                         if (! Str::contains(Str::lower($content->title), $needle)) {

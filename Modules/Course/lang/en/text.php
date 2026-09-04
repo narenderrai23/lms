@@ -74,8 +74,8 @@ return [
     'faq_import_module_unknown' => 'Module ":module" was not found in this course.',
     'faq_import_help_intro' => 'Upload an Excel (.xlsx) or CSV file with one FAQ per row. The first row must be the column headers.',
     'faq_import_help_required' => 'Required columns: question, answer.',
-    'faq_import_help_optional' => 'Optional columns: module (matched by title — leave blank to use the first module), release_day.',
-    'faq_import_help_this_module' => 'Optional column: release_day. Every row is added to this module — any "module" column is ignored.',
+    'faq_import_help_optional' => 'Optional column: module (matched by title — leave blank to use the first module).',
+    'faq_import_help_this_module' => 'Every row is added to this module — any "module" column is ignored.',
     // Per-module FAQ manager (Manage Questions for FAQ)
     'course_faq' => 'Course FAQ',
     'manage_faq' => 'Manage FAQ',
@@ -97,7 +97,6 @@ return [
     'fullscreen' => 'Fullscreen',
     'exit_fullscreen' => 'Exit Fullscreen',
     'processing' => 'Processing…',
-    'release_day' => 'Release Day',
     'no_content' => 'No content in this module yet.',
 
     // Assessment Tests (quizzes)

@@ -22,12 +22,11 @@ class UpdateCourseContentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'        => ['required', 'string', 'max:255'],
-            'type'         => ['required', 'in:'.implode(',', array_keys(StoreCourseContentRequest::TYPE_FILE_RULES))],
-            'source'       => ['required', 'in:upload,vimeo,markmap,text'],
-            'summary'      => ['nullable', 'string', 'max:1000'],
-            'release_day'  => ['nullable', 'integer', 'min:1', 'max:3650'],
-            'language'     => ['nullable', 'string', 'max:10'],
+            'title' => ['required', 'string', 'max:255'],
+            'type' => ['required', 'in:'.implode(',', array_keys(StoreCourseContentRequest::TYPE_FILE_RULES))],
+            'source' => ['required', 'in:upload,vimeo,markmap,text'],
+            'summary' => ['nullable', 'string', 'max:1000'],
+            'language' => ['nullable', 'string', 'max:10'],
         ];
     }
 
@@ -38,9 +37,9 @@ class UpdateCourseContentRequest extends FormRequest
     {
         return [
             'title.required' => 'Content title is required.',
-            'type.required'  => 'Content type is required.',
-            'type.in'        => 'Please select a valid content type.',
-            'source.in'      => 'Please select a valid content source.',
+            'type.required' => 'Content type is required.',
+            'type.in' => 'Please select a valid content type.',
+            'source.in' => 'Please select a valid content source.',
         ];
     }
 }

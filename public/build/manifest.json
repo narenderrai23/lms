@@ -54,7 +54,7 @@
     ]
   },
   "resources/js/backend/course-modules/main.js": {
-    "file": "assets/main-Bp5lqo--.js",
+    "file": "assets/main-BHWQ1oqB.js",
     "name": "main",
     "src": "resources/js/backend/course-modules/main.js",
     "isEntry": true,
@@ -65,7 +65,7 @@
     ]
   },
   "resources/js/backend/course-reels/main.js": {
-    "file": "assets/main-yF-u6yn0.js",
+    "file": "assets/main-Rj9Z4uxN.js",
     "name": "main",
     "src": "resources/js/backend/course-reels/main.js",
     "isEntry": true,
@@ -85,7 +85,7 @@
     ]
   },
   "resources/js/backend/module-faq/main.js": {
-    "file": "assets/main-Cq-RhIcW.js",
+    "file": "assets/main-BuUaVLmt.js",
     "name": "main",
     "src": "resources/js/backend/module-faq/main.js",
     "isEntry": true,
@@ -124,7 +124,7 @@
     ]
   },
   "resources/js/portal/content/main.js": {
-    "file": "assets/main-xfmq8xPO.js",
+    "file": "assets/main-CD4QWpag.js",
     "name": "main",
     "src": "resources/js/portal/content/main.js",
     "isEntry": true,
@@ -132,7 +132,7 @@
       "_runtime-dom.esm-bundler-mh8HdqKN.js"
     ],
     "css": [
-      "assets/main-CK8Ngxw9.css"
+      "assets/main-hM4dIgkG.css"
     ]
   },
   "resources/sass/app-backend.scss": {

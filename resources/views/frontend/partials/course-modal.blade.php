@@ -84,26 +84,6 @@
                                                     <span class="fe-mod-kind">{{ $kinds[$module->kind] ?? ucfirst($module->kind) }}</span>
                                                 </button>
                                             </h4>
-                                            <div id="feModule{{ $module->id }}" class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}" data-bs-parent="#feCurriculum{{ $course->id }}">
-                                                <div class="accordion-body pt-2">
-                                                    @if (filled($module->summary))
-                                                        <p class="text-muted small mb-2">{{ $module->summary }}</p>
-                                                    @endif
-
-                                                    <ul class="fe-lessons">
-                                                        @forelse ($module->contents as $content)
-                                                            <li>
-                                                                <i class="{{ ContentType::iconFor($content->type) }}"
-                                                                   style="color: {{ ContentType::colorFor($content->type) }}; background: {{ ContentType::colorFor($content->type) }}1a;"></i>
-                                                                <span>{{ $content->title }}</span>
-                                                                <i class="ti ti-lock fe-lock" title="{{ __('Available after enrolment') }}" aria-label="{{ __('Available after enrolment') }}"></i>
-                                                            </li>
-                                                        @empty
-                                                            <li class="text-muted">{{ __('Lessons for this module are coming soon.') }}</li>
-                                                        @endforelse
-                                                    </ul>
-                                                </div>
-                                            </div>
                                         </div>
                                     @endforeach
                                 </div>

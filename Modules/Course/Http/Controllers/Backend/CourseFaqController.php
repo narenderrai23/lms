@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Course\Exports\SheetExport;
+use Modules\Course\Livewire\ModulesManager;
 use Modules\Course\Models\Course;
 use Modules\Course\Services\CourseModulesPayload;
 use Modules\Course\Services\FaqImporter;
@@ -16,13 +17,13 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 /**
  * Admin: file-download endpoints for a course's FAQ list (Excel template +
  * export). Adding the FAQ items and importing an uploaded sheet are handled by
- * the "Modules & Content" Livewire manager {@see \Modules\Course\Livewire\ModulesManager};
- * the import parsing itself lives in {@see \Modules\Course\Services\FaqImporter}.
+ * the "Modules & Content" Livewire manager {@see ModulesManager};
+ * the import parsing itself lives in {@see FaqImporter}.
  */
 class CourseFaqController extends Controller
 {
     /** Column order shared by the template and the export (round-trippable). */
-    private const COLUMNS = ['module', 'question', 'answer', 'release_day'];
+    private const COLUMNS = ['module', 'question', 'answer'];
 
     /**
      * Import an uploaded Excel/CSV FAQ list into the course. Backs the "Import
@@ -47,7 +48,7 @@ class CourseFaqController extends Controller
         logUserAccess("Course FAQ Import | Course: {$course->id} | Rows: {$result['count']}");
 
         return response()->json([
-            'notice'  => __('course::text.faq_import_success', ['count' => $result['count']]),
+            'notice' => __('course::text.faq_import_success', ['count' => $result['count']]),
             'modules' => CourseModulesPayload::modules($course),
         ]);
     }
@@ -61,7 +62,6 @@ class CourseFaqController extends Controller
             $course->modules()->orderBy('position')->value('title') ?? 'Module 1',
             'How long do I have access to this course?',
             'Your enrollment stays active for the full duration shown on the course page.',
-            1,
         ]]);
 
         return Excel::download(new SheetExport(self::COLUMNS, $example), 'course-faq-template.xlsx');
@@ -85,7 +85,6 @@ class CourseFaqController extends Controller
                     $module->title,
                     $faq->title,
                     (string) $faq->body,
-                    $faq->release_day,
                 ]);
             }
         }

@@ -1,7 +1,7 @@
 <script setup>
 /**
- * One content row inside a module: type icon, title + badges, release-day / size
- * (or Vimeo link) meta, the flipbook status badge + regenerate button for
+ * One content row inside a module: type icon, title + badges, size (or Vimeo
+ * link) meta, the flipbook status badge + regenerate button for
  * uploaded PDFs, edit/delete actions, and the inline edit form when open.
  */
 import { computed, inject } from 'vue';
@@ -66,11 +66,10 @@ async function regenerate() {
                         </span>
                     </div>
                     <small class="text-muted">
-                        <i class="ti ti-calendar-event me-1"></i>Release day: {{ content.releaseDay }}
                         <template v-if="content.source === 'vimeo'">
-                            · <a :href="content.externalUrl" target="_blank" rel="noopener">Vimeo link</a>
+                            <a :href="content.externalUrl" target="_blank" rel="noopener">Vimeo link</a>
                         </template>
-                        <template v-else>· {{ content.sizeHuman }}</template>
+                        <template v-else>{{ content.sizeHuman }}</template>
                     </small>
                 </div>
             </div>
