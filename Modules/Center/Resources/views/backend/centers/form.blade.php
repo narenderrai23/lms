@@ -6,13 +6,13 @@
             <input type="file" name="avatar" id="avatar" class="form-control" accept="image/*">
             <small class="form-text text-muted">
                 {{ __('JPG, PNG or WEBP. Max 2MB.') }}
-                @if (!empty($center) && !empty($center->avatar)) {{ __('Leave empty to keep the current image.') }} @endif
+                @if (!empty($data) && !empty($data->avatar)) {{ __('Leave empty to keep the current image.') }} @endif
             </small>
         </div>
     </div>
-    @if (!empty($center) && !empty($center->avatar))
+    @if (!empty($data) && !empty($data->avatar))
         <div class="col-auto mb-3">
-            <img src="{{ asset($center->avatar) }}" alt="{{ $center->name ?? '' }}"
+            <img src="{{ asset($data->avatar) }}" alt="{{ $data->name ?? '' }}"
                  class="img-thumbnail rounded" style="height:74px;width:74px;object-fit:cover;">
         </div>
     @endif
@@ -34,7 +34,7 @@
                    class="form-control"
                    style="text-transform: uppercase"
                    required
-                   value="{{ old('code', $center->code ?? '') }}">
+                   value="{{ old('code', $data->code ?? '') }}">
         </div>
     </div>
 
@@ -51,7 +51,7 @@
                    placeholder="{{ __('center::text.name') }}"
                    class="form-control"
                    required
-                   value="{{ old('name', $center->name ?? '') }}">
+                   value="{{ old('name', $data->name ?? '') }}">
         </div>
     </div>
 
@@ -60,7 +60,7 @@
         :label="__('center::text.status')"
         col="col-12 col-sm-3"
         :options="[1 => 'Active', 0 => 'Inactive', 2 => 'Pending']"
-        :selected="$center->status ?? ''"
+        :selected="$data->status ?? ''"
         required
     />
 </div>
@@ -89,7 +89,7 @@
                    class="form-control"
                    maxlength="15"
                    required
-                   value="{{ old('mobile', $center->mobile ?? '') }}">
+                   value="{{ old('mobile', $data->mobile ?? '') }}">
         </div>
     </div>
 
@@ -104,16 +104,23 @@
                    id="email"
                    placeholder="{{ __('center::text.email') }}"
                    class="form-control"
-                   value="{{ old('email', $center->email ?? '') }}">
+                   value="{{ old('email', $data->email ?? '') }}">
         </div>
     </div>
 </div>
 
 {{-- ── Row 3: Country / State ──────────────────────────────────── --}}
+@php
+    // The component does not apply old() itself, so resolve it here: a failed
+    // submit keeps what was picked, otherwise fall back to the saved center.
+    $center = !empty($data) ? $data : null;
+    $selectedStateId   = old('state_id', $center?->state_id);
+    $selectedCountryId = old('country_id', $center?->state?->country_id);
+@endphp
 <div class="row">
     <x-library.country-state
-        :selectedCountryId="$center?->state?->country_id ?? old('country_id')"
-        :selectedStateId="$center?->state_id ?? old('state_id')"
+        :selectedCountryId="$selectedCountryId"
+        :selectedStateId="$selectedStateId"
         :stateRequired="true"
         colCountry="col-12 col-sm-4"
         colState="col-12 col-sm-4"
@@ -134,7 +141,7 @@
                    id="city"
                    placeholder="{{ __('center::text.city') }}"
                    class="form-control"
-                   value="{{ old('city', $center->city ?? '') }}">
+                   value="{{ old('city', $data->city ?? '') }}">
         </div>
     </div>
 
@@ -148,7 +155,7 @@
                       id="address"
                       rows="2"
                       placeholder="{{ __('center::text.address') }}"
-                      class="form-control">{{ old('address', $center->address ?? '') }}</textarea>
+                      class="form-control">{{ old('address', $data->address ?? '') }}</textarea>
         </div>
     </div>
 
@@ -164,10 +171,10 @@
                        id="google_link"
                        placeholder="https://maps.google.com/..."
                        class="form-control"
-                       value="{{ old('google_link', $center->google_link ?? '') }}">
+                       value="{{ old('google_link', $data->google_link ?? '') }}">
 
-                @if(isset($center) && $center->google_link)
-                    <a href="{{ $center->google_link }}"
+                @if(!empty($data) && $data->google_link)
+                    <a href="{{ $data->google_link }}"
                        target="_blank"
                        class="btn btn-outline-secondary"
                        title="Open in Google Maps">

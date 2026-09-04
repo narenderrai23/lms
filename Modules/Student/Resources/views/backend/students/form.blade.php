@@ -396,7 +396,7 @@
     </div>
 
     <div class="col-12 col-sm-4 mb-3">
-        <x-backend.students.document-input type="aadhaar_pan" :document="$docFor('aadhaar_pan')" />
+        <x-student::document-input type="aadhaar_pan" :document="$docFor('aadhaar_pan')" />
     </div>
 </div>
 
@@ -493,19 +493,19 @@
 <p class="text-muted fs-12 mb-3">@lang('student::text.documents_help')</p>
 <div class="row">
     <div class="col-12 col-sm-4 mb-3">
-        <x-backend.students.document-input type="tenth_marksheet" :document="$docFor('tenth_marksheet')" />
+        <x-student::document-input type="tenth_marksheet" :document="$docFor('tenth_marksheet')" />
     </div>
     <div class="col-12 col-sm-4 mb-3">
-        <x-backend.students.document-input type="twelfth_marksheet" :document="$docFor('twelfth_marksheet')" />
+        <x-student::document-input type="twelfth_marksheet" :document="$docFor('twelfth_marksheet')" />
     </div>
     <div class="col-12 col-sm-4 mb-3">
-        <x-backend.students.document-input type="graduation_certificate" :document="$docFor('graduation_certificate')" />
+        <x-student::document-input type="graduation_certificate" :document="$docFor('graduation_certificate')" />
     </div>
     <div class="col-12 col-sm-4 mb-3">
-        <x-backend.students.document-input type="id_proof" :document="$docFor('id_proof')" />
+        <x-student::document-input type="id_proof" :document="$docFor('id_proof')" />
     </div>
     <div class="col-12 col-sm-4 mb-3">
-        <x-backend.students.document-input type="photo" :document="$docFor('photo')" />
+        <x-student::document-input type="photo" :document="$docFor('photo')" />
     </div>
 
     <div class="col-12 col-sm-8 mb-3">

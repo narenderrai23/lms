@@ -2,6 +2,7 @@
 
 namespace Modules\Student\Providers;
 
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 
@@ -46,6 +47,13 @@ class StudentServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(
             array_merge($this->getPublishableViewPaths(), [$sourcePath]),
+            $this->moduleNameLower
+        );
+
+        // Anonymous Blade components owned by this module, so views can use
+        // <x-student::document-input /> instead of an app-level x-backend tag.
+        Blade::anonymousComponentNamespace(
+            $this->moduleNameLower . '::components',
             $this->moduleNameLower
         );
     }
