@@ -85,6 +85,7 @@ class Student extends Authenticatable
         'avatar',
         'status',
         'enrollment_number',
+        'biometric_id',
         'center_id',
         'last_login',
         'last_ip',

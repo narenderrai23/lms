@@ -88,6 +88,23 @@
 
     <div class="col-12 col-sm-4 mb-3">
         <div class="form-group">
+            <label for="biometric_id" class="form-label">@lang('student::text.biometric_id')</label>
+
+            <input type="text"
+                   name="biometric_id"
+                   id="biometric_id"
+                   class="form-control"
+                   maxlength="50"
+                   placeholder="@lang('student::text.biometric_id_help')"
+                   value="{{ old('biometric_id', $data->biometric_id ?? '') }}">
+            <small class="form-text text-muted">@lang('student::text.biometric_id_help')</small>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 col-sm-4 mb-3">
+        <div class="form-group">
             <label for="gender" class="form-label">@lang('student::text.gender')</label>
 
             <select name="gender" id="gender" class="form-select select2">
