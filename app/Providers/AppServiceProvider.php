@@ -7,6 +7,7 @@ use App\Observers\UserObserver;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
@@ -42,6 +43,22 @@ class AppServiceProvider extends ServiceProvider
          * Prevent lazy loading, silently discarding attributes, and accessing missing attributes.
          */
         Model::shouldBeStrict(! app()->isProduction());
+
+        /**
+         * Render paginators as Bootstrap 5.
+         *
+         * Laravel defaults to the Tailwind paginator, and nothing in this app
+         * loads Tailwind — the admin runs on Bootstrap + the SmartHR theme. The
+         * default therefore broke every paginated backend page: `hidden sm:flex`
+         * did nothing so the mobile and desktop blocks both rendered, and the
+         * chevron <svg> carries its size only in a `w-5 h-5` class with no
+         * width/height attributes, so it fell back to the 300x150 default size
+         * for a replaced element and drew a giant arrow under the table.
+         *
+         * The one frontend caller already asks for `pagination::bootstrap-5`
+         * explicitly, so nothing depended on the Tailwind default.
+         */
+        Paginator::useBootstrapFive();
 
         /**
          * Change default string length.
