@@ -4,6 +4,7 @@ namespace Modules\Attendance\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\Finder\Finder;
 
@@ -36,9 +37,24 @@ class AttendanceServiceProvider extends ServiceProvider
         $this->registerCommands('\Modules\Attendance\Console\Commands');
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
-            
-            $schedule->command('attendance:sync')->hourlyAt(10)->withoutOverlapping();
-            $schedule->command('attendance:close-day')->dailyAt('23:55');
+            // per-minute scheduler free while the vendor API burns its timeout.
+            $schedule->command('attendance:sync')
+                ->hourlyAt(10)
+                ->withoutOverlapping()
+                ->onOneServer()
+                ->runInBackground()
+                ->onFailure(function () {
+                    Log::warning('attendance:sync failed — biometric punches were not imported this hour.');
+                });
+
+            $schedule->command('attendance:close-day')
+                ->dailyAt('23:55')
+                ->withoutOverlapping()
+                ->onOneServer()
+                ->runInBackground()
+                ->onFailure(function () {
+                    Log::warning('attendance:close-day failed — daily Present/Absent rows were not computed.');
+                });
         });
     }
 

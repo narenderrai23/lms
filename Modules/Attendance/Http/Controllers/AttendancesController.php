@@ -23,8 +23,6 @@ class AttendancesController extends Controller
         $this->setAbilities([
             'index'       => 'view',
             'show'        => 'view',
-            'edit'        => 'edit',
-            'update'      => 'edit',
             'recalculate' => 'edit',
         ]);
     }
@@ -78,55 +76,12 @@ class AttendancesController extends Controller
         return view('attendance::backend.attendances.show', compact('attendance', 'punches'));
     }
 
-    public function edit(int $id): View
-    {
-        $attendance = StudentAttendance::with('student:id,name')->findOrFail($id);
-
-        return view('attendance::backend.attendances.edit', compact('attendance'));
-    }
-
-    /**
-     * Manual override. The row becomes source=manual so the automatic
-     * recompute (new punches, close-day) leaves it alone.
-     */
-    public function update(Request $request, int $id): RedirectResponse
-    {
-        $attendance = StudentAttendance::findOrFail($id);
-
-        $data = $request->validate([
-            'status'    => ['required', 'in:0,1,2'],
-            'check_in'  => ['nullable', 'date_format:H:i'],
-            'check_out' => ['nullable', 'date_format:H:i', 'required_with:check_in'],
-            'remarks'   => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $checkIn = $data['check_in'] ? $attendance->date->copy()->setTimeFromTimeString($data['check_in']) : null;
-        $checkOut = $data['check_out'] ? $attendance->date->copy()->setTimeFromTimeString($data['check_out']) : null;
-
-        if ($checkIn && $checkOut && $checkOut->lte($checkIn)) {
-            return back()->withInput()->withErrors(['check_out' => __('Check-out must be after check-in.')]);
-        }
-
-        $attendance->update([
-            'status'         => (int) $data['status'],
-            'check_in'       => $checkIn,
-            'check_out'      => $checkOut,
-            'worked_minutes' => ($checkIn && $checkOut) ? $checkIn->diffInMinutes($checkOut) : 0,
-            'remarks'        => $data['remarks'] ?? null,
-            'source'         => 'manual',
-        ]);
-
-        flash(__('Attendance updated (manual override).'))->success();
-
-        return redirect()->route('backend.attendances.show', $attendance->id);
-    }
-
-    /** Drop any manual override and rebuild the day from the raw punches. */
+    /** Rebuild the day from the raw machine punches. */
     public function recalculate(int $id, AttendanceCalculator $calculator): RedirectResponse
     {
         $attendance = StudentAttendance::findOrFail($id);
 
-        $calculator->recompute($attendance->student_id, $attendance->date, force: true);
+        $calculator->recompute($attendance->student_id, $attendance->date);
 
         flash(__('Attendance recalculated from punches.'))->success();
 

@@ -10,8 +10,8 @@ use Modules\Student\Models\Student;
 /**
  * One student's biometric attendance for one day. check_in/check_out come from
  * the first/last punch of the day; worked_minutes decides the status against
- * the thresholds in config/attendance.php. source=manual marks an admin
- * override, which the automatic recompute will not touch.
+ * the thresholds in config/attendance.php. Every row is computed from the
+ * punches — there is no manual admin override.
  *
  * This is daily center presence — unrelated to Modules\Course\Models\ClassAttendance,
  * which records per-session attendance marked by a trainer.
@@ -35,7 +35,6 @@ class StudentAttendance extends Model
         'check_out',
         'worked_minutes',
         'status',
-        'source',
         'remarks',
     ];
 

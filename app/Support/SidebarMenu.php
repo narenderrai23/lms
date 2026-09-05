@@ -34,6 +34,9 @@ class SidebarMenu
     /** Fallback icon class used when a menu item declares none. */
     public const DEFAULT_ICON = 'ti ti-point';
 
+    /** Heading a top-level item falls under when it declares no 'section'. */
+    public const DEFAULT_SECTION = 'Main Menu';
+
     /**
      * Resolve a menu item's icon to a CSS class. Items now carry the full
      * Tabler Icons class directly (e.g. "ti ti-book"); this just guards
@@ -131,6 +134,27 @@ class SidebarMenu
     }
 
     /**
+     * Every route-name pattern under an item, its own included, walking the
+     * submenu to any depth.
+     *
+     * A parent is drawn open when *any* descendant is the current page, so the
+     * view needs the whole subtree's patterns — collecting only the immediate
+     * children would leave a third-level page's grandparent closed.
+     *
+     * @return array<int, string>
+     */
+    public static function activeTree(array $item): array
+    {
+        $patterns = self::activePatterns($item);
+
+        foreach ($item['submenu'] ?? [] as $child) {
+            $patterns = array_merge($patterns, self::activeTree($child));
+        }
+
+        return array_values(array_unique($patterns));
+    }
+
+    /**
      * Decide whether a single menu item is visible to the given guard.
      *
      * Order of checks:
@@ -185,6 +209,33 @@ class SidebarMenu
         $sections = self::menuItems()[$guard] ?? [];
 
         return self::filter($sections, $guard);
+    }
+
+    /**
+     * The same filtered tree as {@see self::for()}, split into the titled
+     * groups the sidebar renders as `menu-title` headings.
+     *
+     * A top-level item names its group with a 'section' key; anything without
+     * one falls under self::DEFAULT_SECTION. Groups come out in the order their
+     * first surviving item appears and items keep their relative order inside a
+     * group, so menuItems() stays the only place ordering is decided. A group
+     * whose every item was filtered away never appears — no empty headings.
+     *
+     * @return array<int, array{title: string, items: array<int, array<string, mixed>>}>
+     */
+    public static function sections(?string $guard = null): array
+    {
+        $grouped = [];
+
+        foreach (self::for($guard) as $item) {
+            $grouped[$item['section'] ?? self::DEFAULT_SECTION][] = $item;
+        }
+
+        return array_map(
+            static fn (string $title, array $items) => ['title' => $title, 'items' => $items],
+            array_keys($grouped),
+            $grouped
+        );
     }
 
     /**
@@ -281,12 +332,14 @@ class SidebarMenu
             'web' => [
                 [
                     'title'      => 'Dashboard',
+                    'section'    => 'Main Menu',
                     'icon'       => 'ti ti-smart-home',
                     'route'      => 'backend.home',
                     'permission' => 'view_backend',
                 ],
                 [
                     'title'      => 'Student Management',
+                    'section'    => 'Learning',
                     'icon'       => 'ti ti-users',
                     'permission' => 'view_backend',
                     'submenu'    => [
@@ -297,6 +350,7 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Trainer Management',
+                    'section'    => 'Learning',
                     'icon'       => 'ti ti-presentation',
                     'permission' => 'view_backend',
                     'submenu'    => [
@@ -306,6 +360,7 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Center Management',
+                    'section'    => 'Learning',
                     'icon'       => 'ti ti-building-community',
                     'permission' => 'view_backend',
                     'submenu'    => [
@@ -316,22 +371,76 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Course Management',
+                    'section'    => 'Learning',
                     'icon'       => 'ti ti-book',
                     'permission' => 'view_courses',
                     'submenu'    => [
-                        ['title' => 'All Courses',     'icon' => 'ti ti-book', 'route' => 'backend.courses.index',  'permission' => 'view_courses'],
-                        ['title' => 'Course Modules',  'icon' => 'ti ti-list-check', 'route' => 'backend.courses.modules.index', 'permission' => 'view_courses'],
-                        ['title' => 'Monitor Students', 'icon' => 'ti ti-route', 'route' => 'backend.journey.index', 'permission' => 'view_courses'],
-                        ['title' => 'Course Completion Report', 'icon' => 'ti ti-report-analytics', 'route' => 'backend.reports.course-completion', 'permission' => 'view_courses'],
-                        ['title' => 'Content Coverage Report', 'icon' => 'ti ti-checklist', 'route' => 'backend.reports.content-coverage', 'permission' => 'view_courses'],
-                        ['title' => 'Assessment Results', 'icon' => 'ti ti-checkup-list', 'route' => 'backend.quiz-results.index', 'permission' => 'view_courses'],
-                        ['title' => 'Assessment Retakes', 'icon' => 'ti ti-refresh', 'route' => 'backend.quiz-retakes.index', 'permission' => 'view_courses'],
-                        ['title' => 'Module Unlocks',  'icon' => 'ti ti-lock-open', 'route' => 'backend.module-unlocks.index', 'permission' => 'view_courses'],
-                        ['title' => 'Create Course',   'icon' => 'ti ti-book', 'route' => 'backend.courses.create', 'permission' => 'create_courses'],
+                        ['title' => 'All Courses',      'icon' => 'ti ti-book',        'route' => 'backend.courses.index',         'permission' => 'view_courses'],
+                        ['title' => 'Course Modules',   'icon' => 'ti ti-list-check',  'route' => 'backend.courses.modules.index', 'permission' => 'view_courses'],
+                        ['title' => 'Monitor Students', 'icon' => 'ti ti-route',       'route' => 'backend.journey.index',         'permission' => 'view_courses'],
+                        ['title' => 'Module Unlocks',   'icon' => 'ti ti-lock-open',   'route' => 'backend.module-unlocks.index',  'permission' => 'view_courses'],
+                        ['title' => 'Assessment Retakes', 'icon' => 'ti ti-refresh',   'route' => 'backend.quiz-retakes.index',    'permission' => 'view_courses'],
+                        ['title' => 'Create Course',    'icon' => 'ti ti-book',        'route' => 'backend.courses.create',        'permission' => 'create_courses'],
                     ],
+                ],
+
+                // ── Reports ──────────────────────────────────────────────
+                // Every read-only analysis screen, gathered under one heading
+                // rather than buried in the submenu of the thing they report on.
+                // Course/content reports need view_courses; the student report is
+                // about people and needs view_students.
+                [
+                    'title'      => 'Course Completion',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-report-analytics',
+                    'route'      => 'backend.reports.course-completion',
+                    'permission' => 'view_courses',
+                ],
+                [
+                    'title'      => 'Module Completion',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-checklist',
+                    'route'      => 'backend.reports.module-completion',
+                    'permission' => 'view_courses',
+                ],
+                [
+                    'title'      => 'Student Tracking',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-user-search',
+                    'route'      => 'backend.reports.student-tracking',
+                    'permission' => 'view_students',
+                ],
+                [
+                    'title'      => 'Assessment Results',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-checkup-list',
+                    'route'      => 'backend.quiz-results.index',
+                    'permission' => 'view_courses',
+                ],
+                [
+                    'title'      => 'Content Coverage',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-checkbox',
+                    'route'      => 'backend.reports.content-coverage',
+                    'permission' => 'view_courses',
+                ],
+                [
+                    'title'      => 'Content Uploads',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-cloud-upload',
+                    'route'      => 'backend.reports.content-uploads',
+                    'permission' => 'view_courses',
+                ],
+                [
+                    'title'      => 'PDF Conversions',
+                    'section'    => 'Reports',
+                    'icon'       => 'ti ti-file-type-pdf',
+                    'route'      => 'backend.reports.pdf-conversions',
+                    'permission' => 'view_courses',
                 ],
                 [
                     'title'      => 'User Management',
+                    'section'    => 'Administration',
                     'icon'       => 'ti ti-users',
                     'permission' => 'view_users',
                     'submenu'    => [
@@ -341,6 +450,7 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Roles & Permissions',
+                    'section'    => 'Administration',
                     'icon'       => 'ti ti-shield-check',
                     'permission' => 'view_roles',
                     'submenu'    => [
@@ -350,6 +460,7 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Mail Management',
+                    'section'    => 'Communication',
                     'icon'       => 'ti ti-mail',
                     'permission' => 'view_backend',
                     'submenu'    => [
@@ -360,12 +471,14 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'SMS API Manager',
+                    'section'    => 'Communication',
                     'icon'       => 'ti ti-message-2',
                     'route'      => 'backend.sms-settings.index',
                     'permission' => 'edit_settings',
                 ],
                 [
                     'title'      => 'Settings',
+                    'section'    => 'System',
                     'icon'       => 'ti ti-settings',
                     'permission' => 'edit_settings',
                     'submenu'    => [
@@ -381,6 +494,7 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Backup & Logs',
+                    'section'    => 'System',
                     'icon'       => 'ti ti-database',
                     'permission' => 'view_backend',
                     'submenu'    => [
@@ -395,6 +509,7 @@ class SidebarMenu
                 ],
                 [
                     'title'      => 'Logged In Devices',
+                    'section'    => 'Administration',
                     'icon'       => 'ti ti-devices',
                     'route'      => 'backend.devices.index',
                     'permission' => 'view_backend',
@@ -411,22 +526,22 @@ class SidebarMenu
             // Each 'permission' matches the can: on that route — a hidden item is a
             // convenience, the route middleware is the actual control.
             'trainer' => [
-                ['title' => 'Dashboard',                  'icon' => 'ti ti-smart-home',       'route' => 'trainer.dashboard',              'permission' => 'view_dashboard'],
-                ['title' => 'My Centers',                 'icon' => 'ti ti-building-community','route' => 'trainer.centers.index',         'permission' => 'view_centers'],
-                ['title' => 'Students',                   'icon' => 'ti ti-users',          'route' => 'trainer.students.index',           'permission' => 'view_students'],
-                ['title' => 'Student Journey',            'icon' => 'ti ti-route',          'route' => 'trainer.journey.index',            'permission' => 'view_journey'],
-                ['title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event', 'route' => 'trainer.classes.index',            'permission' => 'view_classes'],
-                ['title' => 'Evaluation & Certification', 'icon' => 'ti ti-certificate',    'route' => 'trainer.certificates.index',       'permission' => 'view_certificates'],
-                ['title' => 'Module Unlocks',             'icon' => 'ti ti-lock-open',      'route' => 'trainer.module-unlocks.index',     'permission' => 'view_module_unlocks'],
-                ['title' => 'Assessment Retakes',         'icon' => 'ti ti-refresh',        'route' => 'trainer.retakes.index',            'permission' => 'view_retakes'],
-                ['title' => 'Logged In Devices',          'icon' => 'ti ti-devices',        'route' => 'trainer.devices.index',            'permission' => 'view_devices'],
+                ['section' => 'Main Menu',   'title' => 'Dashboard',                  'icon' => 'ti ti-smart-home',        'route' => 'trainer.dashboard',            'permission' => 'view_dashboard'],
+                ['section' => 'Teaching',    'title' => 'My Centers',                 'icon' => 'ti ti-building-community','route' => 'trainer.centers.index',        'permission' => 'view_centers'],
+                ['section' => 'Teaching',    'title' => 'Students',                   'icon' => 'ti ti-users',             'route' => 'trainer.students.index',       'permission' => 'view_students'],
+                ['section' => 'Teaching',    'title' => 'Student Journey',            'icon' => 'ti ti-route',             'route' => 'trainer.journey.index',        'permission' => 'view_journey'],
+                ['section' => 'Teaching',    'title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event',    'route' => 'trainer.classes.index',        'permission' => 'view_classes'],
+                ['section' => 'Assessments', 'title' => 'Evaluation & Certification', 'icon' => 'ti ti-certificate',       'route' => 'trainer.certificates.index',   'permission' => 'view_certificates'],
+                ['section' => 'Assessments', 'title' => 'Module Unlocks',             'icon' => 'ti ti-lock-open',         'route' => 'trainer.module-unlocks.index', 'permission' => 'view_module_unlocks'],
+                ['section' => 'Assessments', 'title' => 'Assessment Retakes',         'icon' => 'ti ti-refresh',           'route' => 'trainer.retakes.index',        'permission' => 'view_retakes'],
+                ['section' => 'Account',     'title' => 'Logged In Devices',          'icon' => 'ti ti-devices',           'route' => 'trainer.devices.index',        'permission' => 'view_devices'],
             ],
 
             // ───────────────────────── CENTER ─────────────────────────
             'center' => [
-                ['title' => 'Dashboard',         'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard',      'permission' => 'view_dashboard'],
-                ['title' => 'Students',          'icon' => 'ti ti-users',      'route' => 'center.students.index', 'permission' => 'view_students'],
-                ['title' => 'Logged In Devices', 'icon' => 'ti ti-devices',    'route' => 'center.devices.index',  'permission' => 'view_devices'],
+                ['section' => 'Main Menu', 'title' => 'Dashboard',         'icon' => 'ti ti-smart-home', 'route' => 'center.dashboard',      'permission' => 'view_dashboard'],
+                ['section' => 'Learning',  'title' => 'Students',          'icon' => 'ti ti-users',      'route' => 'center.students.index', 'permission' => 'view_students'],
+                ['section' => 'Account',   'title' => 'Logged In Devices', 'icon' => 'ti ti-devices',    'route' => 'center.devices.index',  'permission' => 'view_devices'],
             ],
         ];
     }

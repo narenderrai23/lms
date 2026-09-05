@@ -36,4 +36,9 @@ class LoggedInDevicesController extends Controller
     {
         return 'shared.devices';
     }
+
+    protected function devicesSendOtpRoute(): ?string
+    {
+        return 'center.devices.send-otp';
+    }
 }

@@ -19,6 +19,10 @@ use Modules\Course\Http\Controllers\Backend\QuizRetakesController;
 use Modules\Course\Http\Controllers\Backend\StudentJourneyController;
 use Modules\Course\Http\Controllers\Backend\ContentCoverageReportController;
 use Modules\Course\Http\Controllers\Backend\CourseCompletionReportController;
+use Modules\Course\Http\Controllers\Backend\ContentUploadReportController;
+use Modules\Course\Http\Controllers\Backend\ModuleCompletionReportController;
+use Modules\Course\Http\Controllers\Backend\PdfConversionReportController;
+use Modules\Course\Http\Controllers\Backend\StudentTrackingReportController;
 use Modules\Course\Http\Controllers\Portal\CourseCompletionReportController as StudentCompletionReportController;
 use Modules\Course\Http\Controllers\Portal\ContentStreamController;
 use Modules\Course\Http\Controllers\Portal\CalendarController;
@@ -321,6 +325,57 @@ Route::group(['namespace' => '\Modules\Course\Http\Controllers\Backend', 'as' =>
         ->middleware('can:view_courses')->name('reports.content-coverage');
     Route::get('reports/content-coverage/export', [ContentCoverageReportController::class, 'export'])
         ->middleware('can:view_courses')->name('reports.content-coverage.export');
+
+    /*
+     *  Module Completion Report — the sign-off view: which modules staff have
+     *  marked complete per student, matrixed when one course is selected.
+     *  Complements Course Completion, which reports what was watched.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('reports/module-completion', [ModuleCompletionReportController::class, 'index'])
+        ->middleware('can:view_courses')->name('reports.module-completion');
+    Route::get('reports/module-completion/export', [ModuleCompletionReportController::class, 'export'])
+        ->middleware('can:view_courses')->name('reports.module-completion.export');
+
+    /*
+     *  Student Tracking Report — one row per student rather than per
+     *  enrollment: engagement across every course they hold, and how long since
+     *  they last did anything. Gated on view_students, not view_courses; this is
+     *  a report about people.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('reports/student-tracking', [StudentTrackingReportController::class, 'index'])
+        ->middleware('can:view_students')->name('reports.student-tracking');
+    Route::get('reports/student-tracking/export', [StudentTrackingReportController::class, 'export'])
+        ->middleware('can:view_students')->name('reports.student-tracking.export');
+
+    /*
+     *  Content Upload Report — the file inventory: what was uploaded, where it
+     *  lives, how much it weighs and whether it is still on disk.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('reports/content-uploads', [ContentUploadReportController::class, 'index'])
+        ->middleware('can:view_courses')->name('reports.content-uploads');
+    Route::get('reports/content-uploads/export', [ContentUploadReportController::class, 'export'])
+        ->middleware('can:view_courses')->name('reports.content-uploads.export');
+
+    /*
+     *  PDF Conversion Report — flipbook rasterization health, and the screen the
+     *  dashboard's "PDF conversions failed" tile points at. Viewing needs
+     *  view_courses; re-queueing a conversion and clearing a stale status are
+     *  writes and need edit_courses, matching the module-unlock toggle.
+     * ---------------------------------------------------------------------
+     */
+    Route::get('reports/pdf-conversions', [PdfConversionReportController::class, 'index'])
+        ->middleware('can:view_courses')->name('reports.pdf-conversions');
+    Route::get('reports/pdf-conversions/export', [PdfConversionReportController::class, 'export'])
+        ->middleware('can:view_courses')->name('reports.pdf-conversions.export');
+    Route::post('reports/pdf-conversions/retry-all', [PdfConversionReportController::class, 'retryAll'])
+        ->middleware('can:edit_courses')->name('reports.pdf-conversions.retry-all');
+    Route::post('reports/pdf-conversions/clear-stale', [PdfConversionReportController::class, 'clearStale'])
+        ->middleware('can:edit_courses')->name('reports.pdf-conversions.clear-stale');
+    Route::post('reports/pdf-conversions/{content}/retry', [PdfConversionReportController::class, 'retry'])
+        ->whereNumber('content')->middleware('can:edit_courses')->name('reports.pdf-conversions.retry');
 });
 
 /*

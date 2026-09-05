@@ -253,7 +253,7 @@ class BackendController extends Controller
         }
 
         if (class_exists(CourseContent::class)) {
-            $add(__('Lessons'), 'ti ti-file-stack', CourseContent::count(), 'backend.reports.content-coverage');
+            $add(__('Lessons'), 'ti ti-file-stack', CourseContent::count(), 'backend.reports.content-uploads');
         }
 
         if (class_exists(Trainer::class)) {
@@ -311,10 +311,10 @@ class BackendController extends Controller
             // on the host, so a stuck backlog here usually means a dead worker
             // rather than a bad upload — worth surfacing separately.
             $add(__('PDF conversions failed'), CourseContent::where('pages_status', 'failed')->count(),
-                'ti ti-alert-triangle', 'danger', 'backend.reports.content-coverage');
+                'ti ti-alert-triangle', 'danger', 'backend.reports.pdf-conversions');
 
             $add(__('PDF conversions queued'), CourseContent::whereIn('pages_status', ['pending', 'processing'])->count(),
-                'ti ti-clock', 'info', 'backend.reports.content-coverage');
+                'ti ti-clock', 'info', 'backend.reports.pdf-conversions');
         }
 
         if (class_exists(CourseEnrollment::class)) {

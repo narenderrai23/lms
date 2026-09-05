@@ -28,7 +28,6 @@ class CenterLoginSeeder extends Seeder
         $center->forceFill([
             'email'             => 'center@center.com',
             'email_verified_at' => $now,
-            'password'          => 'center', // hashed via the model cast
             'role'              => 'manager',
             'status'            => 1,
         ])->save();

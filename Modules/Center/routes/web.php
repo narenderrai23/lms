@@ -33,6 +33,8 @@ Route::prefix('center')->name('center.')->middleware(['web', 'auth.guard:center'
         ->middleware('can:manage_devices')->name('devices.logout-others');
     Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])
         ->middleware('can:manage_devices')->name('devices.logout-all');
+    Route::post('devices/send-otp', [LoggedInDevicesController::class, 'sendOtp'])
+        ->middleware('can:manage_devices')->name('devices.send-otp');
 });
 
 /*

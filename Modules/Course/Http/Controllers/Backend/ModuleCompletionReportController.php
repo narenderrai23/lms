@@ -5,11 +5,15 @@ namespace Modules\Course\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 use Modules\Center\Models\Center;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\CourseModule;
+use Modules\Course\Exports\SheetExport;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Admin backend: Module Completion Report.
@@ -48,6 +52,18 @@ class ModuleCompletionReportController extends Controller
 
         $enrollments->getCollection()->transform(fn (CourseEnrollment $e) => $this->decorate($e, $modules));
 
+        // Completion state is counted from the decorated rows, not stored, so it
+        // narrows the page after the fact rather than in SQL.
+        if ($filters['state'] !== null) {
+            $enrollments->setCollection(
+                $enrollments->getCollection()
+                    ->filter(fn (CourseEnrollment $e) => $this->stateOf($e) === $filters['state'])
+                    ->values()
+            );
+        }
+
+        logUserAccess('Module Completion Report');
+
         return view('course::backend.reports.module-completion', [
             'enrollments' => $enrollments,
             'modules' => $modules,
@@ -56,6 +72,62 @@ class ModuleCompletionReportController extends Controller
             'centers' => Center::orderBy('name')->get(['id', 'name']),
             'statuses' => CourseEnrollment::statuses(),
         ]);
+    }
+
+    /**
+     * Streaming Excel export of the full (unpaginated) filtered result set.
+     *
+     * The matrix columns only exist when one course is selected, so the sheet
+     * carries the summary figures plus, when a course is picked, one column per
+     * module holding that module's state.
+     */
+    public function export(Request $request): BinaryFileResponse
+    {
+        $filters = $this->filters($request);
+
+        $modules = $filters['course']
+            ? CourseModule::where('course_id', $filters['course'])
+                ->orderBy('position')
+                ->get(['id', 'position', 'title', 'requires_trainer_approval'])
+            : collect();
+
+        $headings = array_merge(
+            ['Student', 'Enrollment No', 'Center', 'Course', 'Modules Complete', 'Modules Total', 'Progress %', 'Status'],
+            $modules->map(fn ($m) => $m->position.'. '.$m->title)->all(),
+        );
+
+        $labels = ['complete' => 'Complete', 'awaiting' => 'Awaiting approval', 'none' => '—'];
+
+        $rows = new Collection;
+
+        $this->query($filters)->orderBy('course_enrollments.id')->chunk(300, function ($chunk) use ($rows, $modules, $filters, $labels) {
+            foreach ($chunk as $enrollment) {
+                $e = $this->decorate($enrollment, $modules);
+
+                if ($filters['state'] !== null && $this->stateOf($e) !== $filters['state']) {
+                    continue;
+                }
+
+                $row = [
+                    $e->student?->name ?? '—',
+                    $e->student?->enrollment_number ?? '',
+                    $e->student?->center?->name ?? '',
+                    $e->course?->title ?? '—',
+                    $e->modules_complete,
+                    $e->modules_total,
+                    $e->module_percent,
+                    CourseEnrollment::statuses()[$e->status] ?? 'Unknown',
+                ];
+
+                foreach ($modules as $module) {
+                    $row[] = $labels[$e->module_states[$module->id] ?? 'none'];
+                }
+
+                $rows->push($row);
+            }
+        });
+
+        return Excel::download(new SheetExport($headings, $rows), 'module-completion-report.xlsx');
     }
 
     /**
@@ -104,6 +176,23 @@ class ModuleCompletionReportController extends Controller
                         ->orWhereHas('course', fn ($c) => $c->where('title', 'like', "%{$term}%"));
                 });
             });
+    }
+
+    /**
+     * Where an enrollment sits overall: none (nothing signed off), complete
+     * (every module signed off) or partial. Modules still awaiting trainer
+     * approval do not count as complete, matching progressPercent().
+     *
+     * An enrollment whose course has no modules reports 'none' — there is
+     * nothing to complete, and calling that "complete" would flatter the report.
+     */
+    private function stateOf(CourseEnrollment $e): string
+    {
+        if ($e->modules_total === 0 || $e->modules_complete === 0) {
+            return 'none';
+        }
+
+        return $e->modules_complete === $e->modules_total ? 'complete' : 'partial';
     }
 
     /**

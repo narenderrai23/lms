@@ -66,7 +66,6 @@ class Student extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password',
         'mobile',
         'preferred_language',
         'gender',
@@ -91,13 +90,12 @@ class Student extends Authenticatable
         'last_ip',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['remember_token'];
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
             'date_of_birth'         => 'date',
             'school_year_of_passing' => 'integer',
             'year_of_passing'       => 'integer',

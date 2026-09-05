@@ -19,8 +19,8 @@ use Spatie\Permission\Traits\HasRoles;
 
 /**
  * A Center is also the authenticatable login for its staff (the former
- * CenterUser was merged in): it uses the `center` guard and the
- * center_password_reset_tokens broker.
+ * CenterUser was merged in): it uses the `center` guard and signs in with a
+ * one-time code — this table carries no password column.
  *
  * Authorizable is required, not optional: Spatie registers its permission
  * check as a Gate callback typed against Authorizable, so without it every
@@ -51,7 +51,6 @@ class Center extends BaseModel implements AuthenticatableContract, AuthorizableC
         'name',
         'mobile',
         'email',
-        'password',
         'role',
         'avatar',
         'address',
@@ -63,14 +62,13 @@ class Center extends BaseModel implements AuthenticatableContract, AuthorizableC
         'last_ip',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['remember_token'];
 
     protected function casts(): array
     {
         return [
             'deleted_at'        => 'datetime',
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
             'last_login'        => 'datetime',
             'status'            => 'integer',
         ];

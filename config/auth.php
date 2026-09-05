@@ -60,6 +60,9 @@ return [
         ],
     ],
 
+    // Only the `web` (admin) guard has a password. Students, trainers and
+    // centers sign in with a one-time code and their tables carry no password
+    // column, so they have no reset broker.
     'passwords' => [
         'users' => [
             'provider' => 'users',
@@ -68,26 +71,8 @@ return [
             'throttle' => 60,
         ],
 
-        'students' => [
-            'provider' => 'students',
-            'table'    => 'student_password_reset_tokens',
-            'expire'   => 60,
-            'throttle' => 60,
-        ],
 
-        'trainers' => [
-            'provider' => 'trainers',
-            'table'    => 'trainer_password_reset_tokens',
-            'expire'   => 60,
-            'throttle' => 60,
-        ],
 
-        'center_users' => [
-            'provider' => 'center_users',
-            'table'    => 'center_password_reset_tokens',
-            'expire'   => 60,
-            'throttle' => 60,
-        ],
     ],
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),

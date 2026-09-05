@@ -13,8 +13,11 @@ $userRoleLabel = ($user && method_exists($user, 'getRoleNames'))
     ? ($user->getRoleNames()->first() ?? __('User'))
     : __(ucfirst($activeGuard ?? 'user'));
 
-// Centralized, permission- and route-filtered menu tree for the active panel.
-$menu = SidebarMenu::for();
+$avatar = $user && ! empty($user->avatar) ? asset($user->avatar) : asset('img/default-avatar.jpg');
+
+// Permission- and route-filtered menu for the active panel, already split into
+// the titled groups this view renders as "menu-title" headings.
+$sections = SidebarMenu::sections();
 ?>
 
 <!-- Sidebar -->
@@ -26,20 +29,19 @@ $menu = SidebarMenu::for();
             <img src="{{ asset('img/logo-with-text-dark.png') }}" alt="{{ app_name() }}" width="200">
         </a>
         <a href="{{ route('backend.home') }}" class="logo-small">
-            <img src="{{ asset('img/favicon.png') }}" alt="{{ app_name() }}" >
+            <img src="{{ asset('img/favicon.png') }}" alt="{{ app_name() }}">
         </a>
         <a href="{{ route('backend.home') }}" class="dark-logo">
-            <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ app_name() }}"  width="200">
+            <img src="{{ asset('img/logo-with-text.png') }}" alt="{{ app_name() }}" width="200">
         </a>
     </div>
     <!-- /Logo -->
 
-    <!-- Modern Profile (shown in modern sidebar mode) -->
+    <!-- Modern Profile (shown by the "modern" layout) -->
     <div class="modern-profile p-3 pb-0">
         <div class="text-center rounded bg-light p-3 mb-4 user-profile">
             <div class="avatar avatar-lg online mb-3">
-                <img src="{{ $user ? asset($user->avatar) : asset('img/default-avatar.jpg') }}"
-                     alt="{{ $user?->name }}" class="img-fluid rounded-circle">
+                <img src="{{ $avatar }}" alt="{{ $user?->name }}" class="img-fluid rounded-circle">
             </div>
             <h6 class="fs-12 fw-normal mb-1">{{ $user?->name }}</h6>
             <p class="fs-10">{{ $userRoleLabel }}</p>
@@ -51,12 +53,11 @@ $menu = SidebarMenu::for();
         </div>
     </div>
 
-    <!-- Sidebar Header (shown in default sidebar mode) -->
+    <!-- Sidebar Header (shown by the "without header" layout) -->
     <div class="sidebar-header p-3 pb-0 pt-2">
         <div class="text-center rounded bg-light p-2 mb-4 sidebar-profile d-flex align-items-center">
             <div class="avatar avatar-md">
-                <img src="{{ $user ? asset($user->avatar) : asset('img/default-avatar.jpg') }}"
-                     alt="{{ $user?->name }}" class="img-fluid rounded-circle">
+                <img src="{{ $avatar }}" alt="{{ $user?->name }}" class="img-fluid rounded-circle">
             </div>
             <div class="text-start sidebar-profile-info ms-2">
                 <h6 class="fs-12 fw-normal mb-1">{{ $user?->name }}</h6>
@@ -82,11 +83,9 @@ $menu = SidebarMenu::for();
     </div>
 
     <!-- Navigation -->
-    <div class="sidebar-inner slimscroll py-4">
+    <div class="sidebar-inner slimscroll">
         <div id="sidebar-menu" class="sidebar-menu">
             <ul>
-
-                <li class="menu-title"><span>{{ __('MAIN MENU') }}</span></li>
 
                 {{--
                     Dynamic menu — rendered from App\Support\SidebarMenu.
@@ -94,57 +93,26 @@ $menu = SidebarMenu::for();
                       • "Does this user have access?"  → Spatie permission gate
                       • "Does this page actually exist?" → Route::has()
                     so the markup below only deals with presentation.
-                --}}
-                <li>
-                    <ul>
-                        @foreach ($menu as $item)
-                            @php
-                                $hasChildren = ! empty($item['submenu']);
-                            @endphp
 
-                            @if ($hasChildren)
-                                @php
-                                    // A parent is open when any one of its children is active.
-                                    $childPatterns = collect($item['submenu'])
-                                        ->flatMap(fn ($child) => SidebarMenu::activePatterns($child))
-                                        ->all();
-                                    $open = SidebarMenu::isActive(...$childPatterns);
-                                @endphp
-                                <li class="submenu {{ $open ? 'active' : '' }}">
-                                    <a href="javascript:void(0);" class="{{ $open ? 'subdrop active' : '' }}">
-                                        <i class="{{ SidebarMenu::icon($item['icon'] ?? null) }}"></i>
-                                        <span>{{ __($item['title']) }}</span>
-                                        <span class="menu-arrow"></span>
-                                    </a>
-                                    <ul @if ($open) style="display: block;" @endif>
-                                        @foreach ($item['submenu'] as $child)
-                                            @php
-                                                $childHref = route($child['route']);
-                                                if (! empty($child['fragment'])) {
-                                                    $childHref .= '#' . $child['fragment'];
-                                                }
-                                                $childActive = SidebarMenu::isActive(...SidebarMenu::activePatterns($child));
-                                            @endphp
-                                            <li class="{{ $childActive ? 'active' : '' }}">
-                                                <a href="{{ $childHref }}" class="{{ $childActive ? 'active' : '' }}">
-                                                    <i class="{{ SidebarMenu::icon($child['icon'] ?? null) }}"></i>{{ __($child['title']) }}
-                                                </a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </li>
-                            @else
-                                @php $itemActive = SidebarMenu::isActive(...SidebarMenu::activePatterns($item)); @endphp
-                                <li class="{{ $itemActive ? 'active' : '' }}">
-                                    <a href="{{ route($item['route']) }}" class="{{ $itemActive ? 'active' : '' }}">
-                                        <i class="{{ SidebarMenu::icon($item['icon'] ?? null) }}"></i>
-                                        <span>{{ __($item['title']) }}</span>
-                                    </a>
-                                </li>
-                            @endif
-                        @endforeach
-                    </ul>
-                </li>
+                    Each group is a "menu-title" heading followed by a bare <li>
+                    wrapping its own <ul>. That wrapper is what SmartHR's script.js
+                    expects: on load it walks an active link's ancestors up to the
+                    outermost <li> and clicks its first <a>, which would toggle an
+                    open submenu shut if the group's items sat at the top level.
+                --}}
+                @foreach ($sections as $section)
+
+                    <li class="menu-title"><span>{{ __($section['title']) }}</span></li>
+
+                    <li>
+                        <ul>
+                            @foreach ($section['items'] as $item)
+                                @include('backend.includes.sidebar_menu_item', ['item' => $item, 'depth' => 0])
+                            @endforeach
+                        </ul>
+                    </li>
+
+                @endforeach
 
             </ul>
         </div>

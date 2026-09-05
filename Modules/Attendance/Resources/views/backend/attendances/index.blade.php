@@ -101,7 +101,6 @@
                             <th>@lang('attendance::text.check_out')</th>
                             <th>@lang('attendance::text.worked')</th>
                             <th>@lang('attendance::text.status')</th>
-                            <th>@lang('attendance::text.source')</th>
                             <th class="text-end">@lang('attendance::text.action')</th>
                         </tr>
                     </thead>
@@ -119,21 +118,13 @@
                                 <td>{{ $row->check_out?->format('h:i A') ?? '—' }}</td>
                                 <td>{{ $row->worked_label }}</td>
                                 <td>{!! $row->status_label !!}</td>
-                                <td>
-                                    @if ($row->source === 'manual')
-                                        <span class="badge bg-info">@lang('attendance::text.manual')</span>
-                                    @else
-                                        <span class="badge bg-light text-dark">@lang('attendance::text.auto')</span>
-                                    @endif
-                                </td>
                                 <td class="text-end">
                                     <a href="{{ route('backend.attendances.show', $row->id) }}" class="btn btn-sm btn-outline-primary" title="@lang('attendance::text.view')"><i class="ti ti-eye"></i></a>
-                                    <a href="{{ route('backend.attendances.edit', $row->id) }}" class="btn btn-sm btn-outline-secondary" title="@lang('attendance::text.edit')"><i class="ti ti-pencil"></i></a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-4">@lang('attendance::text.no_records')</td>
+                                <td colspan="7" class="text-center text-muted py-4">@lang('attendance::text.no_records')</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -77,7 +77,6 @@ class Trainer extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password',
         'mobile',
         'gender',
         'date_of_birth',
@@ -90,13 +89,12 @@ class Trainer extends Authenticatable
         'last_ip',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['remember_token'];
 
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
-            'password'          => 'hashed',
             'date_of_birth'     => 'date',
             'last_login'        => 'datetime',
             'deleted_at'        => 'datetime',

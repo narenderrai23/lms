@@ -190,7 +190,7 @@
 @empty($data)
     <div class="alert alert-info">
         <i class="ti ti-info-circle"></i>
-        A random password is generated automatically. The trainer should use the password-reset flow to set their own.
+        No password is needed — the trainer signs in with a one-time code sent to their email or mobile.
     </div>
 @endempty
 

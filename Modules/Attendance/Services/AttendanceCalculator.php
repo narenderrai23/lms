@@ -16,11 +16,11 @@ use Modules\Attendance\Models\StudentAttendance;
  *  - worked >= attendance.half_day_minutes  → Half Day;
  *  - anything less (or no punches)          → Absent.
  *
- * Days an admin has overridden (source=manual) are left alone unless $force.
+ * Every day is rebuilt from the punches; there is no manual override to protect.
  */
 class AttendanceCalculator
 {
-    public function recompute(int $studentId, Carbon|string $date, bool $force = false): StudentAttendance
+    public function recompute(int $studentId, Carbon|string $date): StudentAttendance
     {
         $day = Carbon::parse($date)->startOfDay();
 
@@ -31,10 +31,6 @@ class AttendanceCalculator
             ->whereDate('date', $day->toDateString())
             ->first();
 
-        if ($row && $row->source === 'manual' && ! $force) {
-            return $row;
-        }
-
         $punches = AttendancePunch::where('student_id', $studentId)
             ->whereBetween('punched_at', [$day, $day->copy()->endOfDay()])
             ->orderBy('punched_at')
@@ -43,7 +39,9 @@ class AttendanceCalculator
         $checkIn  = $punches->first()?->punched_at;
         $checkOut = $punches->count() > 1 ? $punches->last()->punched_at : null;
 
-        $worked = ($checkIn && $checkOut) ? $checkIn->diffInMinutes($checkOut) : 0;
+        // Carbon 3 returns a float here; cast so statusFor(int) and the
+        // worked_minutes column don't take an implicit lossy conversion.
+        $worked = ($checkIn && $checkOut) ? (int) $checkIn->diffInMinutes($checkOut) : 0;
 
         $row ??= new StudentAttendance(['student_id' => $studentId, 'date' => $day->toDateString()]);
 
@@ -52,7 +50,6 @@ class AttendanceCalculator
             'check_out'      => $checkOut,
             'worked_minutes' => $worked,
             'status'         => $this->statusFor($worked),
-            'source'         => 'auto',
         ])->save();
 
         if ($row->trashed()) {

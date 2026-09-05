@@ -10,8 +10,8 @@ return new class extends Migration
      * Timestamp 120000 — runs AFTER countries (112735) and states (112739).
      *
      * A Center is also the authenticatable login for its staff (uses the `center`
-     * guard and the center_password_reset_tokens broker), so the login columns and
-     * the reset-token table live here.
+     * guard), so the login columns live here. Centers sign in with a one-time
+     * code — there is no password column and no reset-token table.
      */
     public function up(): void
     {
@@ -26,7 +26,6 @@ return new class extends Migration
             // Login identity (a Center is its own authenticatable account).
             $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password')->nullable();
             $table->string('role', 50)->default('staff')->comment('manager|receptionist|staff');
             $table->string('avatar')->nullable()->default('img/default-avatar.jpg');
             $table->string('last_ip', 45)->nullable();
@@ -52,17 +51,10 @@ return new class extends Migration
         Schema::table('centers', function (Blueprint $table) {
             $table->foreign('state_id')->references('id')->on('states')->nullOnDelete();
         });
-
-        Schema::create('center_password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('center_password_reset_tokens');
         Schema::table('centers', function (Blueprint $table) {
             $table->dropForeign(['state_id']);
         });

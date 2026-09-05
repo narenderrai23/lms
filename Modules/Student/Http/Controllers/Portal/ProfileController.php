@@ -5,7 +5,6 @@ namespace Modules\Student\Http\Controllers\Portal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Modules\Student\Http\Requests\Portal\UpdateProfileRequest;
@@ -45,11 +44,6 @@ class ProfileController extends Controller
             $data['avatar'] = 'storage/'.$request->file('avatar')->store('avatars/students', 'public');
         }
 
-        // ── Password change (optional) ─────────────────────────────────
-        if (!empty($data['new_password'])) {
-            $data['password'] = Hash::make($data['new_password']);
-        }
-
         // Strip keys that are not Student columns before filling.
         $studentFields = [
             'name', 'mobile', 'gender', 'date_of_birth', 'address',
@@ -57,7 +51,7 @@ class ProfileController extends Controller
             'school_qualification', 'school_board', 'school_year_of_passing', 'school_grade',
             'qualification', 'specialization', 'institution',
             'board_university', 'year_of_passing', 'grade',
-            'avatar', 'password',
+            'avatar',
         ];
 
         $student->fill(array_intersect_key($data, array_flip($studentFields)));

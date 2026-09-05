@@ -307,4 +307,13 @@ return [
     'flipbook_queued' => 'Flipbook page images are being (re)generated. This may take a moment for large PDFs.',
     'flipbook_not_pdf' => 'This content is not an uploaded PDF, so it has no flipbook to regenerate.',
 
+    // PDF Conversion Report (admin backend)
+    'pdf_report_retry_queued' => 'Conversion re-queued for ":title". It will finish once a queue worker picks it up.',
+    'pdf_report_retry_not_pdf' => '":title" is not an uploaded PDF, so there is no conversion to re-run.',
+    'pdf_report_retry_no_file' => 'The source PDF for ":title" is no longer on disk, so conversion cannot be re-run. Upload the file again.',
+    'pdf_report_retry_all_queued' => ':count conversion(s) re-queued. They will finish once a queue worker picks them up.',
+    'pdf_report_retry_none' => 'Nothing to re-queue — no failed, unconverted or half-written conversions.',
+    'pdf_report_stale_cleared' => 'Cleared a leftover conversion status from :count row(s).',
+    'pdf_report_stale_none' => 'No stale conversion statuses to clear.',
+
 ];

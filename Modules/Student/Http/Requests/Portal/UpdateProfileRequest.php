@@ -4,8 +4,6 @@ namespace Modules\Student\Http\Requests\Portal;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -48,21 +46,6 @@ class UpdateProfileRequest extends FormRequest
             'blood_group'             => ['nullable', 'string', 'max:10'],
             'allergies'               => ['nullable', 'string', 'max:500'],
             'medical_notes'           => ['nullable', 'string', 'max:1000'],
-
-            // ── Password change (all three required together) ──────────
-            'current_password' => [
-                'nullable', 'string',
-                // Only validate if new_password is being set.
-                function ($attr, $value, $fail) use ($student) {
-                    if (request()->filled('new_password') && empty($value)) {
-                        $fail(__('Current password is required to set a new one.'));
-                    }
-                    if ($value && !Hash::check($value, $student->getAuthPassword())) {
-                        $fail(__('The current password is incorrect.'));
-                    }
-                },
-            ],
-            'new_password'     => ['nullable', 'string', Password::min(8)->mixedCase()->numbers(), 'confirmed'],
         ];
     }
 
@@ -93,8 +76,6 @@ class UpdateProfileRequest extends FormRequest
             'blood_group'            => __('Blood group'),
             'allergies'              => __('Allergies'),
             'medical_notes'          => __('Medical notes'),
-            'current_password'       => __('Current password'),
-            'new_password'           => __('New password'),
         ];
     }
 }

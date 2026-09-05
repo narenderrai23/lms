@@ -34,8 +34,6 @@ return new class extends Migration
 
             $table->tinyInteger('status')->default(0)->unsigned()
                 ->comment('1=Present 2=Half Day 0=Absent');
-            $table->string('source', 10)->default('auto')
-                ->comment('auto=computed from punches, manual=admin override');
             $table->string('remarks')->nullable();
 
             $table->timestamps();

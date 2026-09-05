@@ -256,8 +256,8 @@ class StudentsController extends BackendBaseController
     }
 
     /**
-     * Store a new student. No password is set here — the student sets one
-     * via the password-reset flow.
+     * Store a new student. No credentials are set here — students sign in with
+     * a one-time code sent to their email or mobile.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -301,7 +301,7 @@ class StudentsController extends BackendBaseController
 
         $this->sendWelcomeEmail($student);
 
-        flash("New '".Str::singular($module_title)."' Added. ".__('The student can use password reset to set a password.'))->success()->important();
+        flash("New '".Str::singular($module_title)."' Added. ".__('The student signs in with a one-time code sent to their email or mobile.'))->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$student->id}");
 
@@ -344,8 +344,8 @@ class StudentsController extends BackendBaseController
     }
 
     /**
-     * Update an existing student. Password is never changed here — password
-     * changes go through the password-reset flow.
+     * Update an existing student. There are no credentials to change — students
+     * sign in with a one-time code.
      */
     public function update(Request $request, $id): RedirectResponse
     {

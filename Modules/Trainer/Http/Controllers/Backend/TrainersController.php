@@ -94,7 +94,8 @@ class TrainersController extends BackendBaseController
     }
 
     /**
-     * Store a new trainer. Password is auto-generated; admin resets later.
+     * Store a new trainer. No credentials are set — trainers sign in with a
+     * one-time code sent to their email or mobile.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -107,8 +108,7 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Store';
 
-        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers', 'roles', 'roles_submitted']);
-        $data['password'] = Str::password(12);
+        $data = $request->except(['_token', '_method', 'avatar', 'centers', 'roles', 'roles_submitted']);
 
         // Profile image → stored on the public disk; the path lands in the avatar column.
         if ($request->hasFile('avatar')) {
@@ -124,7 +124,7 @@ class TrainersController extends BackendBaseController
 
         $this->syncPanelRoles($request, $trainer, 'trainer', 'trainer');
 
-        flash("New '".Str::singular($module_title)."' Added. A random password was generated — use password reset to set credentials.")->success()->important();
+        flash("New '".Str::singular($module_title)."' Added. The trainer signs in with a one-time code sent to their email or mobile.")->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$trainer->id}");
 
@@ -132,7 +132,7 @@ class TrainersController extends BackendBaseController
     }
 
     /**
-     * Update an existing trainer. Password is never changed here.
+     * Update an existing trainer. There are no credentials to change.
      */
     public function update(Request $request, $id): RedirectResponse
     {
@@ -142,7 +142,7 @@ class TrainersController extends BackendBaseController
 
         $module_action = 'Update';
 
-        $data = $request->except(['_token', '_method', 'password', 'avatar', 'centers', 'roles', 'roles_submitted']);
+        $data = $request->except(['_token', '_method', 'avatar', 'centers', 'roles', 'roles_submitted']);
 
         // Replace the profile image when a new file is uploaded (old file cleaned up).
         if ($request->hasFile('avatar')) {

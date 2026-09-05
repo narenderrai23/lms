@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class CourseContent extends Model
 {
@@ -90,6 +91,92 @@ class CourseContent extends Model
     public function pageImagePath(int $page): string
     {
         return rtrim((string) $this->pages_dir, '/')."/page-{$page}.webp";
+    }
+
+    /**
+     * True when this row's uploaded source file is actually present on its disk.
+     *
+     * The upload reports and `course:pdf-status` both need to tell a lost file
+     * from a mislinked disk/path, and a row can outlive its file (a restored
+     * database against an empty storage volume, a botched disk migration). Rows
+     * that were never uploads — Vimeo videos, typed FAQs, markmap mindmaps —
+     * have no file to find and answer false.
+     *
+     * Costs one filesystem stat per call, so callers should page or chunk.
+     */
+    public function fileExists(): bool
+    {
+        if ($this->source !== 'upload' || ! $this->storage_disk || ! $this->storage_path) {
+            return false;
+        }
+
+        try {
+            return Storage::disk($this->storage_disk)->exists($this->storage_path);
+        } catch (\Throwable) {
+            // An unconfigured or unreachable disk is reported as "not found"
+            // rather than blowing up a whole report page.
+            return false;
+        }
+    }
+
+    /**
+     * Upload size as a short human string ("4.2 MB"), or an em dash when the
+     * row carries no size — nothing here is precise enough to warrant more than
+     * one decimal place.
+     */
+    public function sizeForHumans(): string
+    {
+        $bytes = (int) $this->size_bytes;
+
+        if ($bytes <= 0) {
+            return '—';
+        }
+
+        foreach (['B', 'KB', 'MB', 'GB'] as $i => $unit) {
+            $scaled = $bytes / (1024 ** $i);
+
+            if ($scaled < 1024 || $unit === 'GB') {
+                return round($scaled, $i === 0 ? 0 : 1).' '.$unit;
+            }
+        }
+
+        return $bytes.' B';
+    }
+
+    /**
+     * Where this row sits in the PDF flipbook pipeline, as one of:
+     *
+     *   ready      page images generated and complete
+     *   failed     conversion errored (see the ConvertPdfToImages job)
+     *   queued     pending or processing — waiting on a queue worker
+     *   incomplete marked ready but missing its page count or directory
+     *   none       an eligible PDF that has never been converted
+     *   stale      a non-flipbook row still carrying a pages_status from an
+     *              earlier life (legacy ppt uploads); conversion cannot apply
+     *   n/a        not a PDF upload and carrying no status
+     *
+     * Kept here rather than in the report controller so the console commands and
+     * the viewer agree with the report on what each row's state means.
+     */
+    public function flipbookState(): string
+    {
+        if (! $this->usesFlipbook()) {
+            return $this->pages_status ? 'stale' : 'n/a';
+        }
+
+        if ($this->flipbookReady()) {
+            return 'ready';
+        }
+
+        return match ($this->pages_status) {
+            'failed' => 'failed',
+            'pending', 'processing' => 'queued',
+            // Marked ready but flipbookReady() disagrees — the page count or
+            // directory is missing, so the viewer would show nothing. Calling
+            // this "never converted" would hide a half-written conversion.
+            'ready' => 'incomplete',
+            default => 'none',
+        };
     }
 
     public function module(): BelongsTo

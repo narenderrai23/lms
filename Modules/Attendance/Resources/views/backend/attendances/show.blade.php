@@ -21,16 +21,9 @@
                         <span class="text-muted fs-6">({{ $attendance->student->enrollment_number }})</span>
                     @endif
                 </h4>
-                <div class="text-muted">{{ $attendance->date->format('l, j F Y') }} {!! $attendance->status_label !!}
-                    @if ($attendance->source === 'manual')
-                        <span class="badge bg-info">@lang('attendance::text.manual')</span>
-                    @endif
-                </div>
+                <div class="text-muted">{{ $attendance->date->format('l, j F Y') }} {!! $attendance->status_label !!}</div>
             </div>
             <div class="d-flex gap-2">
-                <a href="{{ route('backend.attendances.edit', $attendance->id) }}" class="btn btn-outline-secondary">
-                    <i class="ti ti-pencil"></i> @lang('attendance::text.override')
-                </a>
                 <form action="{{ route('backend.attendances.recalculate', $attendance->id) }}" method="POST"
                       onsubmit="return confirm('@lang('attendance::text.recalculate_confirm')');">
                     @csrf

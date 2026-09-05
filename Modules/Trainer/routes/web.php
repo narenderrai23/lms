@@ -69,6 +69,7 @@ Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:train
     Route::get('devices', [LoggedInDevicesController::class, 'index'])->middleware('can:view_devices')->name('devices.index');
     Route::post('devices/logout-others', [LoggedInDevicesController::class, 'logoutOthers'])->middleware('can:manage_devices')->name('devices.logout-others');
     Route::post('devices/logout-all', [LoggedInDevicesController::class, 'logoutAll'])->middleware('can:manage_devices')->name('devices.logout-all');
+    Route::post('devices/send-otp', [LoggedInDevicesController::class, 'sendOtp'])->middleware('can:manage_devices')->name('devices.send-otp');
 });
 
 // ── Admin backend — manage trainers ──────────────────────────────────────────

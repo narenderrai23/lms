@@ -28,7 +28,6 @@ class StudentFactory extends Factory
             'name'              => $this->faker->name(),
             'email'             => $this->faker->unique()->safeEmail(),
             'email_verified_at' => Carbon::now(),
-            'password'          => 'student',
             'mobile'            => $this->faker->numerify('9#########'),
             'gender'            => $this->faker->randomElement(['male', 'female', 'other']),
             'date_of_birth'     => $this->faker->date('Y-m-d', '-18 years'),

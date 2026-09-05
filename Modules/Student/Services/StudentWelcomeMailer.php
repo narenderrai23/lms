@@ -9,7 +9,7 @@ use Modules\Student\Models\Student;
 
 /**
  * Sends the "welcome" email to a newly created student — the message that lets
- * them set their password via the reset flow. Extracted so the admin create
+ * them sign in with a one-time code. Extracted so the admin create
  * screen and the billing API onboard a student the exact same way.
  *
  * MailManager is an optional module, so this degrades cleanly (returns false)

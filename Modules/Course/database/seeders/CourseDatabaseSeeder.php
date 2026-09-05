@@ -328,10 +328,7 @@ class CourseDatabaseSeeder extends Seeder
             $student = Student::query()->firstOrCreate(
                 ['email' => $demo['email']],
                 [
-                    // The 'password' attribute is cast to 'hashed', so a plain
-                    // value is hashed automatically on save — no double hashing.
                     'name' => $demo['name'],
-                    'password' => 'password',
                     'mobile' => $demo['mobile'],
                     'enrollment_number' => $demo['enrollment_number'],
                     'center_id' => $centerId,

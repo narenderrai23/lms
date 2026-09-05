@@ -103,15 +103,33 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <p class="text-muted small">
-                                    {{ __('Please enter your password to confirm you would like to log out of your other browser sessions across all of your devices.') }}
-                                </p>
-                                <input type="password" name="password" autocomplete="current-password"
-                                       class="form-control @error('password') is-invalid @enderror"
-                                       placeholder="{{ __('Password') }}">
-                                @error('password')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                @if ($confirmsWithPassword)
+                                    <p class="text-muted small">
+                                        {{ __('Please enter your password to confirm you would like to log out of your other browser sessions across all of your devices.') }}
+                                    </p>
+                                    <input type="password" name="password" autocomplete="current-password"
+                                           class="form-control @error('password') is-invalid @enderror"
+                                           placeholder="{{ __('Password') }}">
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                @else
+                                    {{-- No password on this account (OTP-only guard): confirm with an emailed code. --}}
+                                    <p class="text-muted small">
+                                        {{ __('Your account signs in with a one-time code, so confirm this with a code sent to your email.') }}
+                                    </p>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm mb-2 js-send-otp"
+                                            data-url="{{ route($sendOtpRouteName) }}">
+                                        <i class="ti ti-mail"></i> {{ __('Email me a code') }}
+                                    </button>
+                                    <div class="js-otp-status small text-muted mb-2"></div>
+                                    <input type="text" name="otp" inputmode="numeric" autocomplete="one-time-code"
+                                           class="form-control @error('otp') is-invalid @enderror"
+                                           placeholder="{{ __('6-digit code') }}">
+                                    @error('otp')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                @endif
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
@@ -131,15 +149,32 @@
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <p class="text-muted small">
-                                    {{ __('This will sign you out everywhere, including this device. Enter your password to confirm.') }}
-                                </p>
-                                <input type="password" name="password" autocomplete="current-password"
-                                       class="form-control @error('password', 'logoutAll') is-invalid @enderror"
-                                       placeholder="{{ __('Password') }}">
-                                @error('password', 'logoutAll')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
+                                @if ($confirmsWithPassword)
+                                    <p class="text-muted small">
+                                        {{ __('This will sign you out everywhere, including this device. Enter your password to confirm.') }}
+                                    </p>
+                                    <input type="password" name="password" autocomplete="current-password"
+                                           class="form-control @error('password', 'logoutAll') is-invalid @enderror"
+                                           placeholder="{{ __('Password') }}">
+                                    @error('password', 'logoutAll')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                @else
+                                    <p class="text-muted small">
+                                        {{ __('This will sign you out everywhere, including this device. Confirm with a code sent to your email.') }}
+                                    </p>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm mb-2 js-send-otp"
+                                            data-url="{{ route($sendOtpRouteName) }}">
+                                        <i class="ti ti-mail"></i> {{ __('Email me a code') }}
+                                    </button>
+                                    <div class="js-otp-status small text-muted mb-2"></div>
+                                    <input type="text" name="otp" inputmode="numeric" autocomplete="one-time-code"
+                                           class="form-control @error('otp', 'logoutAll') is-invalid @enderror"
+                                           placeholder="{{ __('6-digit code') }}">
+                                    @error('otp', 'logoutAll')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                @endif
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
@@ -149,16 +184,51 @@
                     </div>
                 </div>
 
-                @if ($errors->default->has('password'))
+                @if ($errors->default->has('password') || $errors->default->has('otp'))
                     @push('after-scripts')
                         <script>new bootstrap.Modal(document.getElementById('logoutOthersModal')).show();</script>
                     @endpush
                 @endif
-                @if ($errors->logoutAll->has('password'))
+                @if ($errors->logoutAll->has('password') || $errors->logoutAll->has('otp'))
                     @push('after-scripts')
                         <script>new bootstrap.Modal(document.getElementById('logoutAllModal')).show();</script>
                     @endpush
                 @endif
+
+                @unless ($confirmsWithPassword)
+                    @push('after-scripts')
+                        <script>
+                            // "Email me a code" — posts to the guard's send-otp route and
+                            // reports the masked address (or the failure) inline.
+                            document.querySelectorAll('.js-send-otp').forEach(function (btn) {
+                                btn.addEventListener('click', function () {
+                                    var status = btn.parentElement.querySelector('.js-otp-status');
+                                    btn.disabled = true;
+                                    status.className = 'js-otp-status small text-muted mb-2';
+                                    status.textContent = @json(__('Sending…'));
+
+                                    fetch(btn.dataset.url, {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                            'Accept': 'application/json'
+                                        }
+                                    })
+                                    .then(function (r) { return r.json().then(function (b) { return {ok: r.ok, body: b}; }); })
+                                    .then(function (res) {
+                                        status.textContent = res.body.message || '';
+                                        status.className = 'js-otp-status small mb-2 ' + (res.ok ? 'text-success' : 'text-danger');
+                                    })
+                                    .catch(function () {
+                                        status.textContent = @json(__('Could not send the code right now. Please try again later.'));
+                                        status.className = 'js-otp-status small text-danger mb-2';
+                                    })
+                                    .finally(function () { btn.disabled = false; });
+                                });
+                            });
+                        </script>
+                    @endpush
+                @endunless
             @endif
 
         </div>

@@ -19,9 +19,7 @@ return new class extends Migration
             $table->string('mobile')->nullable()->after('password');
             $table->string('gender')->nullable()->after('mobile');
             $table->date('date_of_birth')->nullable()->after('gender');
-            $table->text('address')->nullable()->after('date_of_birth');
-            $table->text('bio')->nullable()->after('address');
-            $table->string('avatar')->nullable()->after('bio');
+            $table->string('avatar')->nullable()->after('date_of_birth');
 
             $table->string('last_ip')->nullable()->after('avatar');
             $table->integer('login_count')->default(0)->after('last_ip');
@@ -43,7 +41,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn(['username', 'first_name', 'last_name', 'mobile', 'gender', 'date_of_birth', 'address', 'bio', 'avatar', 'status', 'created_by', 'updated_by', 'deleted_by', 'deleted_at']);
+            $table->dropColumn(['username', 'first_name', 'last_name', 'mobile', 'gender', 'date_of_birth', 'avatar', 'status', 'created_by', 'updated_by', 'deleted_by', 'deleted_at']);
         });
     }
 };

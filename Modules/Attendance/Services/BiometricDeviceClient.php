@@ -8,6 +8,9 @@ use RuntimeException;
 
 class BiometricDeviceClient
 {
+    /** Vendor API path, appended to the base URL unless it already ends with it. */
+    private const API_PATH = '/api/v2/WebAPI';
+
     public function __construct(
         private ?string $baseUrl = null,
         private ?string $apiKey = null,
@@ -28,13 +31,13 @@ class BiometricDeviceClient
     public function logs(CarbonInterface $from, CarbonInterface $to): array
     {
         if ($this->baseUrl === '' || $this->apiKey === '') {
-            throw new RuntimeException('Biometric device API is not configured — set ATTENDANCE_DEVICE_API_URL and ATTENDANCE_DEVICE_API_KEY.');
+            throw new RuntimeException('Biometric device API is not configured — set ATTENDANCE_DEVICE_URL and ATTENDANCE_DEVICE_API_KEY.');
         }
 
         $response = Http::timeout($this->timeout)
             ->retry(2, 2000, throw: false)
             ->acceptJson()
-            ->get(rtrim($this->baseUrl, '/').'/api/v2/WebAPI/GetDeviceLogs', [
+            ->get($this->endpoint('GetDeviceLogs'), [
                 'APIKey'   => $this->apiKey,
                 'FromDate' => $from->format('Y-m-d'),
                 'ToDate'   => $to->format('Y-m-d'),
@@ -65,6 +68,21 @@ class BiometricDeviceClient
         }
 
         return $logs;
+    }
+
+    /**
+     * Build an endpoint URL, tolerating a base URL given either as the host root
+     * (http://host:81) or with the vendor path already on it (…/api/v2/WebAPI).
+     */
+    private function endpoint(string $method): string
+    {
+        $base = rtrim($this->baseUrl, '/');
+
+        if (! str_ends_with(strtolower($base), strtolower(self::API_PATH))) {
+            $base .= self::API_PATH;
+        }
+
+        return $base.'/'.$method;
     }
 
     private function normalise($row): ?array

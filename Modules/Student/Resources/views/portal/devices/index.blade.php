@@ -4,12 +4,6 @@
 
 @section('content')
 
-@php
-    // Password confirmation only makes sense when the account has a password.
-    // Students may have a null password (manual/optional), so for them we skip
-    // the confirmation modal and submit the logout action directly.
-    $hasPassword = (bool) (auth('student')->user()?->getAuthPassword());
-@endphp
 
 <div class="max-w-3xl mx-auto space-y-6">
 
@@ -85,18 +79,6 @@
                 {{ __('If needed, you may log out of all of your other browser sessions across all of your devices. Your current session will remain active.') }}
             </p>
             <div class="mt-4 flex flex-wrap gap-3">
-                @if ($hasPassword)
-                    {{-- Account has a password → confirm via modal. --}}
-                    <button type="button" onclick="window.openLogoutOthersModal()"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 text-white font-semibold text-sm shadow-sm hover:bg-rose-700 transition">
-                        <i class="ti ti-logout"></i>{{ __('Log out other browser sessions') }}
-                    </button>
-                    <button type="button" onclick="window.openLogoutAllModal()"
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-200 bg-white text-rose-600 font-semibold text-sm hover:bg-rose-50 transition">
-                        <i class="ti ti-power"></i>{{ __('Log out from all devices') }}
-                    </button>
-                @else
-                    {{-- No password set → confirm with an emailed OTP code. --}}
                     <button type="button" onclick="window.openLogoutOthersOtpModal()"
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 text-white font-semibold text-sm shadow-sm hover:bg-rose-700 transition">
                         <i class="ti ti-logout"></i>{{ __('Log out other browser sessions') }}
@@ -105,82 +87,10 @@
                             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-rose-200 bg-white text-rose-600 font-semibold text-sm hover:bg-rose-50 transition">
                         <i class="ti ti-power"></i>{{ __('Log out from all devices') }}
                     </button>
-                @endif
             </div>
         </div>
 
-        @if ($hasPassword)
-        {{-- Password confirmation modal — log out OTHER devices --}}
-        <div id="logout-others-modal"
-             onclick="if (event.target === this) window.closeLogoutOthersModal()"
-             class="fixed inset-0 z-50 place-items-center bg-slate-900/40 p-4 {{ $errors->default->has('password') ? 'grid' : 'hidden' }}">
-            <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl p-6">
-                <h3 class="text-lg font-bold">{{ __('Log out other browser sessions') }}</h3>
-                <p class="text-sm text-slate-500 mt-1">
-                    {{ __('Please enter your password to confirm you would like to log out of your other browser sessions across all of your devices.') }}
-                </p>
-
-                <form action="{{ route('student.devices.logout-others') }}" method="POST" class="mt-4">
-                    @csrf
-
-                    <input type="password" name="password" autocomplete="current-password"
-                           placeholder="{{ __('Password') }}"
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm
-                                  outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 @error('password') border-rose-400 @enderror">
-                    @error('password')
-                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
-                    @enderror
-
-                    <div class="flex justify-end gap-3 mt-5">
-                        <button type="button" onclick="window.closeLogoutOthersModal()"
-                                class="px-4 py-2.5 rounded-full text-sm font-semibold text-slate-500 hover:bg-slate-50 transition">
-                            {{ __('Cancel') }}
-                        </button>
-                        <button type="submit"
-                                class="px-5 py-2.5 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
-                            {{ __('Log out other sessions') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Password confirmation modal — log out ALL devices (this one too) --}}
-        <div id="logout-all-modal"
-             onclick="if (event.target === this) window.closeLogoutAllModal()"
-             class="fixed inset-0 z-50 place-items-center bg-slate-900/40 p-4 {{ $errors->logoutAll->has('password') ? 'grid' : 'hidden' }}">
-            <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl p-6">
-                <h3 class="text-lg font-bold">{{ __('Log out from all devices') }}</h3>
-                <p class="text-sm text-slate-500 mt-1">
-                    {{ __('This will sign you out everywhere, including this device. Enter your password to confirm.') }}
-                </p>
-
-                <form action="{{ route('student.devices.logout-all') }}" method="POST" class="mt-4">
-                    @csrf
-
-                    <input type="password" name="password" autocomplete="current-password"
-                           placeholder="{{ __('Password') }}"
-                           class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm
-                                  outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 @error('password', 'logoutAll') border-rose-400 @enderror">
-                    @error('password', 'logoutAll')
-                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
-                    @enderror
-
-                    <div class="flex justify-end gap-3 mt-5">
-                        <button type="button" onclick="window.closeLogoutAllModal()"
-                                class="px-4 py-2.5 rounded-full text-sm font-semibold text-slate-500 hover:bg-slate-50 transition">
-                            {{ __('Cancel') }}
-                        </button>
-                        <button type="submit"
-                                class="px-5 py-2.5 rounded-full bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700 transition">
-                            {{ __('Log out everywhere') }}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        @else
-        {{-- ════════ OTP confirmation modals (accounts with no password) ════════ --}}
+        {{-- ════════ OTP confirmation modals ════════ --}}
 
         {{-- OTP modal — log out OTHER devices --}}
         <div id="logout-others-otp-modal"
@@ -263,7 +173,6 @@
                 </form>
             </div>
         </div>
-        @endif
     @endif
 </div>
 
@@ -271,35 +180,7 @@
 <script>
     // Plain-JS modal toggle for "Log out other browser sessions".
     // Deliberately framework-free so it can't be broken by Alpine load timing.
-    window.openLogoutOthersModal = function () {
-        var m = document.getElementById('logout-others-modal');
-        if (!m) return;
-        m.classList.remove('hidden');
-        m.classList.add('grid');
-        var pwd = m.querySelector('input[name="password"]');
-        if (pwd) pwd.focus();
-    };
-    window.closeLogoutOthersModal = function () {
-        var m = document.getElementById('logout-others-modal');
-        if (!m) return;
-        m.classList.add('hidden');
-        m.classList.remove('grid');
-    };
-    window.openLogoutAllModal = function () {
-        var m = document.getElementById('logout-all-modal');
-        if (!m) return;
-        m.classList.remove('hidden');
-        m.classList.add('grid');
-        var pwd = m.querySelector('input[name="password"]');
-        if (pwd) pwd.focus();
-    };
-    window.closeLogoutAllModal = function () {
-        var m = document.getElementById('logout-all-modal');
-        if (!m) return;
-        m.classList.add('hidden');
-        m.classList.remove('grid');
-    };
-    // ── OTP modals (accounts with no password) ──────────────────────────
+    // ── OTP modals — students confirm remote logout with an emailed code ──
     function toggleModal(id, show) {
         var m = document.getElementById(id);
         if (!m) return;
@@ -367,8 +248,6 @@
     // Close any open modal on Escape.
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            window.closeLogoutOthersModal();
-            window.closeLogoutAllModal();
             window.closeLogoutOthersOtpModal();
             window.closeLogoutAllOtpModal();
         }

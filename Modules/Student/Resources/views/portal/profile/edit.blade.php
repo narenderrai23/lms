@@ -258,41 +258,6 @@
         </div>
     </div>
 
-    {{-- ═══════════════ CHANGE PASSWORD ═══════════════ --}}
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center gap-2">
-            <i class="ti ti-lock text-brand-500 text-xl"></i>
-            <h2 class="font-bold text-sm text-brand-500 uppercase tracking-wide">{{ __('Change Password') }}</h2>
-        </div>
-
-        <div class="p-6 grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">{{ __('Current Password') }}</label>
-                <input type="password" name="current_password" autocomplete="current-password"
-                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm
-                              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400
-                              @error('current_password') border-rose-400 @enderror">
-                @error('current_password') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">{{ __('New Password') }}</label>
-                <input type="password" name="new_password" autocomplete="new-password"
-                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm
-                              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400
-                              @error('new_password') border-rose-400 @enderror">
-                @error('new_password') <p class="text-xs text-rose-500 mt-1">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label class="block text-xs font-semibold text-slate-500 mb-1">{{ __('Confirm New Password') }}</label>
-                <input type="password" name="new_password_confirmation" autocomplete="new-password"
-                       class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm
-                              focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-400">
-            </div>
-        </div>
-    </div>
-
     {{-- ═══════════════ SUBMIT ═══════════════ --}}
     <div class="flex items-center gap-3">
         <button type="submit"
