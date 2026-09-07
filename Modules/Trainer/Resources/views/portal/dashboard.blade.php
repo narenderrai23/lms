@@ -14,6 +14,7 @@
     $links = [
         ['title' => __('Monitor Students (Journey)'), 'desc' => __('Track each student\'s module-by-module progress, assessments and attendance.'), 'icon' => 'ti ti-route',          'route' => 'trainer.journey.index'],
         ['title' => __('Theory Classes'),             'desc' => __('Schedule theory classes for your batches and record attendance.'),            'icon' => 'ti ti-calendar-event', 'route' => 'trainer.classes.index'],
+        ['title' => __('Student Attendance'),         'desc' => __('Daily biometric check-in/check-out for the students at your centers.'),        'icon' => 'ti ti-fingerprint',    'route' => 'trainer.attendance.index'],
         ['title' => __('Evaluation & Certification'), 'desc' => __('Review students who completed the course and issue certificates.'),           'icon' => 'ti ti-certificate',    'route' => 'trainer.certificates.index'],
     ];
 @endphp

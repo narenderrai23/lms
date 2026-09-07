@@ -6,6 +6,12 @@ return [
     'subtitle' => 'Daily center presence recorded by the biometric machine. Separate from per-class attendance marked by trainers.',
     'day_detail' => 'Attendance Detail',
 
+    // Trainer portal — the same machine data, scoped to the trainer's own students.
+    'trainer_title' => 'Student Attendance',
+    'trainer_subtitle' => "Daily center presence of the students at your centers, recorded by the biometric machine. Separate from the per-class attendance you mark yourself.",
+    'month_view' => 'Month view',
+    'off_day_note' => 'Sundays and the second Saturday of the month are not counted towards the percentage.',
+
     'date' => 'Date',
     'student' => 'Student',
     'student_search_placeholder' => 'Name, enrolment no. or biometric ID',

@@ -145,6 +145,7 @@ class PermissionTableSeeder extends Seeder
                 'edit_classes',
                 'delete_classes',
                 'mark_attendance',
+                'view_student_attendance',
                 'view_certificates',
                 'issue_certificates',
                 'revoke_certificates',

@@ -531,6 +531,7 @@ class SidebarMenu
                 ['section' => 'Teaching',    'title' => 'Students',                   'icon' => 'ti ti-users',             'route' => 'trainer.students.index',       'permission' => 'view_students'],
                 ['section' => 'Teaching',    'title' => 'Student Journey',            'icon' => 'ti ti-route',             'route' => 'trainer.journey.index',        'permission' => 'view_journey'],
                 ['section' => 'Teaching',    'title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event',    'route' => 'trainer.classes.index',        'permission' => 'view_classes'],
+                ['section' => 'Teaching',    'title' => 'Student Attendance',         'icon' => 'ti ti-fingerprint',       'route' => 'trainer.attendance.index',     'permission' => 'view_student_attendance'],
                 ['section' => 'Assessments', 'title' => 'Evaluation & Certification', 'icon' => 'ti ti-certificate',       'route' => 'trainer.certificates.index',   'permission' => 'view_certificates'],
                 ['section' => 'Assessments', 'title' => 'Module Unlocks',             'icon' => 'ti ti-lock-open',         'route' => 'trainer.module-unlocks.index', 'permission' => 'view_module_unlocks'],
                 ['section' => 'Assessments', 'title' => 'Assessment Retakes',         'icon' => 'ti ti-refresh',           'route' => 'trainer.retakes.index',        'permission' => 'view_retakes'],
