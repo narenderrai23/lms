@@ -3,7 +3,9 @@
 namespace Modules\Attendance\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Modules\Attendance\Models\AttendancePunch;
 use Modules\Attendance\Models\StudentAttendance;
 use Modules\Attendance\Services\BiometricDeviceClient;
@@ -145,6 +147,24 @@ class BiometricSyncTest extends TestCase
 
         $this->artisan('attendance:sync', ['--date' => '2026-04-01'])
             ->expectsOutputToContain('API key is not correct')
+            ->assertFailed();
+
+        $this->assertSame(0, AttendancePunch::count());
+    }
+
+    /** An offline device throws ConnectionException, which is not a RuntimeException. */
+    public function test_unreachable_device_fails_cleanly_instead_of_crashing(): void
+    {
+        Sleep::fake();
+
+        Http::fake([
+            self::BASE.'/api/v2/WebAPI/GetDeviceLogs*' => fn () => throw new ConnectionException(
+                'cURL error 7: Failed to connect to device.example port 81',
+            ),
+        ]);
+
+        $this->artisan('attendance:sync', ['--date' => '2026-04-01'])
+            ->expectsOutputToContain('Biometric API is unreachable')
             ->assertFailed();
 
         $this->assertSame(0, AttendancePunch::count());

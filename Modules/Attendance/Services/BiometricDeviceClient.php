@@ -3,6 +3,7 @@
 namespace Modules\Attendance\Services;
 
 use Carbon\CarbonInterface;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -34,14 +35,22 @@ class BiometricDeviceClient
             throw new RuntimeException('Biometric device API is not configured — set ATTENDANCE_DEVICE_URL and ATTENDANCE_DEVICE_API_KEY.');
         }
 
-        $response = Http::timeout($this->timeout)
-            ->retry(2, 2000, throw: false)
-            ->acceptJson()
-            ->get($this->endpoint('GetDeviceLogs'), [
-                'APIKey'   => $this->apiKey,
-                'FromDate' => $from->format('Y-m-d'),
-                'ToDate'   => $to->format('Y-m-d'),
-            ]);
+        try {
+            $response = Http::timeout($this->timeout)
+                ->retry(2, 2000, throw: false)
+                ->acceptJson()
+                ->get($this->endpoint('GetDeviceLogs'), [
+                    'APIKey'   => $this->apiKey,
+                    'FromDate' => $from->format('Y-m-d'),
+                    'ToDate'   => $to->format('Y-m-d'),
+                ]);
+        } catch (ConnectionException $e) {
+            // An offline device, a DNS/network blip or the timeout elapsing arrives
+            // here instead of as a response, and ConnectionException extends neither
+            // RuntimeException nor anything the caller catches — left alone it kills
+            // the hourly sync with an unhandled exception.
+            throw new RuntimeException('Biometric API is unreachable: '.$e->getMessage(), previous: $e);
+        }
 
         if ($response->failed()) {
             throw new RuntimeException("Biometric API request failed with HTTP {$response->status()}.");
