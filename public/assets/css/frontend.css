@@ -633,12 +633,21 @@ body.fe-body {
     padding: .2rem .45rem;
     flex-shrink: 0;
 }
-.fe-lessons { list-style: none; margin: 0; padding: 0; }
-.fe-lessons li { display: flex; align-items: center; gap: .7rem; padding: .55rem 0; border-top: 1px solid var(--fe-border); font-size: .88rem; }
-.fe-lessons li:first-child { border-top: 0; }
-.fe-lessons li > i:first-child { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: .95rem; flex-shrink: 0; }
-.fe-lessons li span { flex: 1; min-width: 0; }
-.fe-lessons li .fe-lock { margin-left: auto; color: var(--fe-faint); font-size: .9rem; }
+
+/* Curriculum preview rows. Neither opens, so both drop the chevron that would
+   promise something to expand; the locked remainder is greyed to read as such. */
+.fe-curriculum .fe-mod-static,
+.fe-curriculum .fe-mod-locked { cursor: default; }
+.fe-curriculum .fe-mod-static::after,
+.fe-curriculum .fe-mod-locked::after { display: none; }
+.fe-curriculum .fe-mod-locked { color: var(--fe-muted); background: var(--fe-surface-2); }
+.fe-curriculum .fe-mod-locked .fe-mod-num { background: var(--fe-faint); font-size: 1rem; }
+.fe-mod-summary {
+    padding: 0 1rem .85rem;
+    margin: 0;
+    color: var(--fe-muted);
+    font-size: .85rem;
+}
 
 /* The modal itself: a brand-gradient header (course title, summary, pills) over
    a scrollable body that reuses the block / sidebar styles above. */

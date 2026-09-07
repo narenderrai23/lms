@@ -137,12 +137,12 @@ class Student extends Authenticatable
     }
 
     /**
-     * Next sequential enrollment number in the STU###### series.
+     * Next sequential enrollment number in the S##### series.
      *
      * Reads the current maximum, increments it, and skips any value that is
      * already taken (e.g. after manual inserts) so the unique constraint holds.
      */
-    public static function nextEnrollmentNumber(string $prefix = 'STU', int $start = 100001): string
+    public static function nextEnrollmentNumber(string $prefix = 'S', int $start = 20001): string
     {
         $max = static::withTrashed()
             ->where('enrollment_number', 'like', $prefix.'%')

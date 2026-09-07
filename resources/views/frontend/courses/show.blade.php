@@ -10,12 +10,6 @@
 @php
     $languages   = implode(', ', Frontend::languages($course));
     $description = Frontend::richText($course->description);
-    $kinds = [
-        'theory'     => __('Theory'),
-        'practical'  => __('Practical'),
-        'live'       => __('Live class'),
-        'assessment' => __('Assessment'),
-    ];
 @endphp
 
 @section('content')
@@ -73,50 +67,11 @@
                     <div class="fe-block fe-curriculum mb-4 fe-reveal">
                         <h2>{{ __('Curriculum') }}</h2>
 
-                        @if ($course->modules->isEmpty())
-                            <p class="text-muted mb-0">{{ __('The curriculum for this course is being finalised.') }}</p>
-                        @else
-                            <p class="text-muted small">{{ __('Lesson titles are shown for reference. Lessons become available in the student portal after enrolment.') }}</p>
-
-                            <div class="accordion" id="feCurriculum">
-                                @foreach ($course->modules as $module)
-                                    <div class="accordion-item">
-                                        <h3 class="accordion-header">
-                                            <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button"
-                                                    data-bs-toggle="collapse" data-bs-target="#feModule{{ $module->id }}"
-                                                    aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="feModule{{ $module->id }}">
-                                                <span class="fe-mod-num">{{ $module->position }}</span>
-                                                <span class="fe-mod-title">
-                                                    {{ $module->title }}
-                                                    <small>{{ trans_choice(':count lesson|:count lessons', $module->contents->count()) }}</small>
-                                                </span>
-                                                <span class="fe-mod-kind">{{ $kinds[$module->kind] ?? ucfirst($module->kind) }}</span>
-                                            </button>
-                                        </h3>
-                                        <div id="feModule{{ $module->id }}" class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}" data-bs-parent="#feCurriculum">
-                                            <div class="accordion-body pt-2">
-                                                @if (filled($module->summary))
-                                                    <p class="text-muted small mb-2">{{ $module->summary }}</p>
-                                                @endif
-
-                                                <ul class="fe-lessons">
-                                                    @forelse ($module->contents as $content)
-                                                        <li>
-                                                            <i class="{{ ContentType::iconFor($content->type) }}"
-                                                               style="color: {{ ContentType::colorFor($content->type) }}; background: {{ ContentType::colorFor($content->type) }}1a;"></i>
-                                                            <span>{{ $content->title }}</span>
-                                                            <i class="ti ti-lock fe-lock" title="{{ __('Available after enrolment') }}" aria-label="{{ __('Available after enrolment') }}"></i>
-                                                        </li>
-                                                    @empty
-                                                        <li class="text-muted">{{ __('Lessons for this module are coming soon.') }}</li>
-                                                    @endforelse
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
+                        @include('frontend.partials.course-curriculum', [
+                            'course'      => $course,
+                            'accordionId' => 'feCurriculum',
+                            'headingTag'  => 'h3',
+                        ])
                     </div>
 
                     @if ($centers->isNotEmpty())

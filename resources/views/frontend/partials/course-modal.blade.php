@@ -13,12 +13,6 @@
     $description  = Frontend::richText($course->description);
     $lessonCount  = $course->modules->sum(fn ($module) => $module->contents->count());
     $contentTypes = $course->modules->flatMap(fn ($module) => $module->contents)->countBy('type')->sortDesc();
-    $kinds = [
-        'theory'     => __('Theory'),
-        'practical'  => __('Practical'),
-        'live'       => __('Live class'),
-        'assessment' => __('Assessment'),
-    ];
 @endphp
 
 <div class="modal fade fe-modal" id="{{ $id }}" tabindex="-1" aria-labelledby="{{ $id }}-title" aria-hidden="true">
@@ -64,30 +58,11 @@
                         <div class="fe-block fe-curriculum mb-4">
                             <h3>{{ __('Curriculum') }}</h3>
 
-                            @if ($course->modules->isEmpty())
-                                <p class="text-muted mb-0">{{ __('The curriculum for this course is being finalised.') }}</p>
-                            @else
-                                <p class="text-muted small">{{ __('Lesson titles are shown for reference. Lessons become available in the student portal after enrolment.') }}</p>
-
-                                <div class="accordion" id="feCurriculum{{ $course->id }}">
-                                    @foreach ($course->modules as $module)
-                                        <div class="accordion-item">
-                                            <h4 class="accordion-header">
-                                                <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button"
-                                                        data-bs-toggle="collapse" data-bs-target="#feModule{{ $module->id }}"
-                                                        aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="feModule{{ $module->id }}">
-                                                    <span class="fe-mod-num">{{ $module->position }}</span>
-                                                    <span class="fe-mod-title">
-                                                        {{ $module->title }}
-                                                        <small>{{ trans_choice(':count lesson|:count lessons', $module->contents->count()) }}</small>
-                                                    </span>
-                                                    <span class="fe-mod-kind">{{ $kinds[$module->kind] ?? ucfirst($module->kind) }}</span>
-                                                </button>
-                                            </h4>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @endif
+                            @include('frontend.partials.course-curriculum', [
+                                'course'      => $course,
+                                'accordionId' => 'feCurriculum'.$course->id,
+                                'headingTag'  => 'h4',
+                            ])
                         </div>
 
                         @if ($courseCenters->isNotEmpty())
