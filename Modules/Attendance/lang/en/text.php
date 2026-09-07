@@ -31,6 +31,12 @@ return [
 
     'view' => 'View',
 
+    'sync_now' => 'Sync Now',
+    'sync_confirm' => "Fetch today's punches from the biometric machine now?",
+    'sync_done' => 'Sync complete — :new new punches, :dup duplicates, :days student-days recalculated.',
+    'sync_failed' => 'Sync failed.',
+    'sync_running' => 'A sync is already running — try again in a moment.',
+
     'recalculate' => 'Recalculate',
     'recalculate_confirm' => 'Rebuild this day from the machine punches?',
 

@@ -7,10 +7,14 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Modules\Attendance\Models\StudentAttendance;
 use Modules\Attendance\Services\AttendanceCalculator;
+use Modules\Attendance\Services\BiometricDeviceClient;
+use Modules\Attendance\Services\PunchIngestor;
 use Modules\Center\Models\Center;
+use RuntimeException;
 
 
 class AttendancesController extends Controller
@@ -24,6 +28,7 @@ class AttendancesController extends Controller
             'index'       => 'view',
             'show'        => 'view',
             'recalculate' => 'edit',
+            'sync'        => 'edit',
         ]);
     }
 
@@ -74,6 +79,45 @@ class AttendancesController extends Controller
         logUserAccess('Student Attendance Show');
 
         return view('attendance::backend.attendances.show', compact('attendance', 'punches'));
+    }
+
+    /**
+     * Pull today's punches from the biometric machine on demand, instead of
+     * waiting for the hourly attendance:sync run.
+     *
+     * The lock stops an impatient double-click from firing two overlapping
+     * pulls at the vendor API, the way the scheduled run's withoutOverlapping()
+     * does. RuntimeException is the client's contract for every vendor-side
+     * problem — an unreachable machine included — so it becomes a flash
+     * message rather than a 500.
+     */
+    public function sync(BiometricDeviceClient $client, PunchIngestor $ingestor): RedirectResponse
+    {
+        $lock = Cache::lock('attendance:sync', 300);
+
+        if (! $lock->get()) {
+            flash(__('attendance::text.sync_running'))->warning();
+
+            return redirect()->route('backend.attendances.index');
+        }
+
+        try {
+            $result = $ingestor->ingest($client->logsForDay(now()));
+
+            flash(__('attendance::text.sync_done', [
+                'new'  => $result['accepted'],
+                'dup'  => $result['duplicates'],
+                'days' => $result['days_recalculated'],
+            ]))->success();
+        } catch (RuntimeException $e) {
+            flash(__('attendance::text.sync_failed').' '.$e->getMessage())->error()->important();
+        } finally {
+            $lock->release();
+        }
+
+        logUserAccess('Student Attendance Sync');
+
+        return redirect()->route('backend.attendances.index');
     }
 
     /** Rebuild the day from the raw machine punches. */

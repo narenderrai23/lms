@@ -16,6 +16,15 @@
             <h4 class="card-title mb-0">
                 <i class="ti ti-fingerprint"></i> @lang('attendance::text.title')
             </h4>
+            @can('edit_attendances')
+                <form action="{{ route('backend.attendances.sync') }}" method="POST"
+                      onsubmit="return confirm('@lang('attendance::text.sync_confirm')');">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="ti ti-refresh"></i> @lang('attendance::text.sync_now')
+                    </button>
+                </form>
+            @endcan
         </div>
         <p class="text-muted small mt-1 mb-0">@lang('attendance::text.subtitle')</p>
 

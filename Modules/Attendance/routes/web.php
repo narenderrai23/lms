@@ -8,6 +8,7 @@ use Modules\Attendance\Http\Controllers\Portal\AttendanceCalendarController;
 Route::group(['as' => 'backend.', 'middleware' => ['web', 'auth', 'can:view_backend'], 'prefix' => 'admin'], function () {
     Route::get('attendances', [AttendancesController::class, 'index'])->name('attendances.index');
     Route::get('attendances/{id}', [AttendancesController::class, 'show'])->whereNumber('id')->name('attendances.show');
+    Route::post('attendances/sync', [AttendancesController::class, 'sync'])->name('attendances.sync');
     Route::post('attendances/{id}/recalculate', [AttendancesController::class, 'recalculate'])->whereNumber('id')->name('attendances.recalculate');
 });
 
