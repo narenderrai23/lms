@@ -4,6 +4,7 @@ namespace Modules\Course\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Course\Models\ContentView;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseEnrollment;
@@ -70,7 +71,10 @@ class CoursesController extends Controller
             return $m;
         });
 
-        return view('course::portal.courses.show', compact('enrollment', 'modules', 'progressPercent', 'videoStats'));
+        $finalQuiz = ModuleAssessment::finalFor($courseId);
+        $this->placeFinalQuiz($modules, $finalQuiz);
+
+        return view('course::portal.courses.show', compact('enrollment', 'modules', 'progressPercent', 'videoStats', 'finalQuiz'));
     }
 
     public function module(int $courseId, int $moduleId)
@@ -91,7 +95,32 @@ class CoursesController extends Controller
 
         $contents = $module->contents;
 
+        $last = CourseModule::where('course_id', $courseId)->orderByDesc('position')->first();
+        if ($last?->id === $module->id) {
+            $module->setRelation('contents', $contents);
+            $this->placeFinalQuiz(collect([$module]), ModuleAssessment::finalFor($courseId));
+        }
+
         return view('course::portal.courses.module', compact('enrollment', 'module', 'contents'));
+    }
+
+    /**
+     * Surface the Final Assessment on the course's last module — the "Final Exam"
+     * placeholder — when that module has no content and no test of its own, so
+     * the student gets a direct Take Test link there. Sets $module->final_quiz;
+     * if no module qualifies, the view shows it as a standalone card instead.
+     */
+    private function placeFinalQuiz($modules, ?ModuleAssessment $finalQuiz): void
+    {
+        if (! $finalQuiz) {
+            return;
+        }
+
+        $last = $modules->sortByDesc('position')->first();
+
+        if ($last && $last->contents->isEmpty() && ! $last->quiz) {
+            $last->final_quiz = $finalQuiz;
+        }
     }
 
     /**

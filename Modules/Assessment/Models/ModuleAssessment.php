@@ -62,6 +62,18 @@ class ModuleAssessment extends Model
     }
 
     /**
+     * The course-wise Final Assessment (published, no module) for a course, if any.
+     */
+    public static function finalFor(int $courseId): ?self
+    {
+        return static::where('course_id', $courseId)
+            ->whereNull('course_module_id')
+            ->where('is_published', true)
+            ->orderBy('id')
+            ->first();
+    }
+
+    /**
      * A course-level quiz (e.g. Final Exam) isn't tied to a single module.
      */
     public function isCourseLevel(): bool

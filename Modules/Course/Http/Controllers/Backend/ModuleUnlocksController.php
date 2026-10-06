@@ -8,7 +8,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Modules\Center\Models\Center;
+use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
+use Modules\Student\Models\Student;
 use Modules\Course\Models\ModuleCompletion;
 use Yajra\DataTables\DataTables;
 
@@ -29,11 +32,15 @@ class ModuleUnlocksController extends Controller
 {
     /**
      * List every enrollment, newest first, with an optional search over the
-     * student's name / enrollment number and the course title.
+     * student's name / enrollment number and the course title, plus exact
+     * Student / Course / Center filters.
      */
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q', ''));
+        $studentId = $request->integer('student') ?: null;
+        $courseId = $request->integer('course') ?: null;
+        $centerId = $request->integer('center') ?: null;
 
         $enrollments = CourseEnrollment::query()
             ->with(['student:id,name,enrollment_number,center_id', 'student.center:id,name', 'course:id,title'])
@@ -45,13 +52,24 @@ class ModuleUnlocksController extends Controller
                         ->orWhereHas('course', fn ($c) => $c->where('title', 'like', "%{$q}%"));
                 });
             })
+            ->when($studentId, fn ($query, $id) => $query->where('student_id', $id))
+            ->when($courseId, fn ($query, $id) => $query->where('course_id', $id))
+            ->when($centerId, fn ($query, $id) => $query->whereHas('student', fn ($s) => $s->where('center_id', $id)))
             ->latest('id')
             ->paginate(20)
             ->withQueryString();
 
+        $students = Student::whereIn('id', CourseEnrollment::select('student_id'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'enrollment_number']);
+        $courses = Course::orderBy('title')->get(['id', 'title']);
+        $centers = Center::orderBy('name')->get(['id', 'name']);
+
         logUserAccess('Module Unlocks List');
 
-        return view('course::backend.module-unlocks.index', compact('enrollments', 'q'));
+        return view('course::backend.module-unlocks.index', compact(
+            'enrollments', 'q', 'students', 'courses', 'centers', 'studentId', 'courseId', 'centerId'
+        ));
     }
 
     /**

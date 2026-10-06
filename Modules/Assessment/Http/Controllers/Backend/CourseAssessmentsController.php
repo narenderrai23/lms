@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Course\Models\Course;
 use Modules\Course\Services\CourseAssessmentsPayload;
@@ -96,6 +97,20 @@ class CourseAssessmentsController extends Controller
             'shuffle_options' => ['nullable', 'boolean'],
             'is_published' => ['nullable', 'boolean'],
         ]);
+
+        // At most one course-wise (final) assessment per course.
+        if ($data['course_module_id'] === null) {
+            $finalExists = $course->quizzes()
+                ->whereNull('course_module_id')
+                ->when($quiz, fn ($q) => $q->where('id', '!=', $quiz->id))
+                ->exists();
+
+            if ($finalExists) {
+                throw ValidationException::withMessages([
+                    'course_module_id' => __('This course already has a final assessment.'),
+                ]);
+            }
+        }
 
         $data['shuffle_questions'] = $request->boolean('shuffle_questions');
         $data['shuffle_options'] = $request->boolean('shuffle_options');

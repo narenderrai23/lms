@@ -5,6 +5,7 @@ namespace Modules\Course\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Course\Enums\ContentType;
 use Modules\Course\Models\ContentView;
 use Modules\Course\Models\CourseContent;
@@ -85,7 +86,15 @@ class CourseContentVueController extends Controller
     {
         $courseId = $enrollment->course_id;
 
-        $outline = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment, $courseId, $module, $content) {
+        // The course-wise Final Assessment hangs off the last module when that is an
+        // empty "Final Exam" placeholder (no content, no test of its own).
+        $finalQuiz = ModuleAssessment::finalFor($courseId);
+        $lastModule = $enrollment->course->modules->sortByDesc('position')->first();
+        $finalHost = ($finalQuiz && $lastModule && $lastModule->contents->isEmpty() && ! $lastModule->quiz)
+            ? $lastModule->id
+            : null;
+
+        $outline = $enrollment->course->modules->map(function (CourseModule $m) use ($enrollment, $courseId, $module, $content, $finalQuiz, $finalHost) {
             $unlocked = $enrollment->isModuleUnlocked($m);
 
             // Lessons only — reels and FAQs live in their own cards, not the outline.
@@ -118,9 +127,13 @@ class CourseContentVueController extends Controller
                 'unlocked' => $unlocked,
                 'isOpen' => $m->id === $module->id,
                 'lessons' => $lessons,
-                'quiz' => ($unlocked && $m->quiz && $m->quiz->is_published)
-                    ? ['id' => $m->quiz->id, 'url' => route('student.quizzes.show', $m->quiz->id)]
-                    : null,
+                'quiz' => match (true) {
+                    $unlocked && $m->quiz && $m->quiz->is_published
+                        => ['id' => $m->quiz->id, 'url' => route('student.quizzes.show', $m->quiz->id), 'label' => 'Assessment Test'],
+                    $unlocked && $m->id === $finalHost
+                        => ['id' => $finalQuiz->id, 'url' => route('student.quizzes.show', $finalQuiz->id), 'label' => $finalQuiz->title],
+                    default => null,
+                },
             ];
         })->values();
 

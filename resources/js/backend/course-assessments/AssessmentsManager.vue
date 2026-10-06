@@ -49,6 +49,12 @@ const moduleOptions = computed(
     () => modules.filter((m) => !m.hasQuiz || m.id === editingOrigModuleId.value),
 );
 
+// One course-wise (final) assessment per course; it stays selectable while editing it.
+const hasFinal = computed(() => assessments.value.some((a) => a.scope === 'course'));
+const editingIsFinal = computed(
+    () => editingId.value !== null && assessments.value.some((a) => a.id === editingId.value && a.scope === 'course'),
+);
+
 function bsModal() {
     if (!modalInstance && window.bootstrap && modalEl.value) {
         modalInstance = window.bootstrap.Modal.getOrCreateInstance(modalEl.value);
@@ -64,6 +70,12 @@ function openAdd(moduleId = null) {
     editingOrigModuleId.value = null;
     errors.value = {};
     bsModal()?.show();
+}
+
+function openAddFinal() {
+    openAdd();
+    form.title = 'Final Assessment';
+    form.module_id = '';
 }
 
 function openEdit(row) {
@@ -163,7 +175,11 @@ onBeforeUnmount(() => {
         <div class="card mt-3">
             <div class="card-header d-flex flex-wrap align-items-center gap-2">
                 <h5 class="mb-0 d-inline-flex align-items-center gap-2"><i class="ti ti-clipboard-check"></i> Assessment Tests</h5>
-                <div class="ms-auto">
+                <div class="ms-auto d-flex gap-2">
+                    <button v-if="can.edit && !hasFinal" class="btn btn-warning btn-sm" type="button" @click="openAddFinal()"
+                            title="One test covering all modules of this course">
+                        <i class="ti ti-award"></i> Add Final Assessment (all modules)
+                    </button>
                     <button v-if="can.edit" class="btn btn-success btn-sm" type="button" @click="openAdd()">
                         <i class="ti ti-plus"></i> Add Assessment Test
                     </button>
@@ -223,7 +239,7 @@ onBeforeUnmount(() => {
                                         <i class="ti me-1" :class="row.scope === 'course' ? 'ti-award text-warning' : 'ti-clipboard-check text-primary'"></i>{{ row.title }}
                                     </td>
                                     <td>
-                                        <span v-if="row.scope === 'course'" class="badge bg-warning-subtle text-warning">Course-level</span>
+                                        <span v-if="row.scope === 'course'" class="badge bg-warning-subtle text-warning">Final · all modules</span>
                                         <span v-else class="badge bg-light text-dark">{{ row.moduleLabel }}</span>
                                     </td>
                                     <td class="text-center"><span class="badge bg-info">{{ row.questionsCount }}</span></td>
@@ -272,7 +288,7 @@ onBeforeUnmount(() => {
                                 <div class="col-12 col-md-6">
                                     <label class="form-label">Scope</label>
                                     <select v-model="form.module_id" class="form-select form-select-sm" :class="{ 'is-invalid': errors.course_module_id }">
-                                        <option value="">Course-level (final exam)</option>
+                                        <option value="" :disabled="hasFinal && !editingIsFinal">Final Assessment — all modules (course-wise)</option>
                                         <option v-for="m in moduleOptions" :key="m.id" :value="m.id">{{ m.position }}. {{ m.title }}</option>
                                     </select>
                                     <div v-if="errors.course_module_id" class="text-danger small">{{ errors.course_module_id[0] }}</div>

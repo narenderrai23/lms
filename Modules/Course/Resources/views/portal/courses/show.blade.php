@@ -129,8 +129,28 @@
                     </div>
                 </div>
             @empty
-                <div class="lms-lesson text-muted">{{ __('No content in this module yet.') }}</div>
+                @unless ($module->final_quiz ?? null)
+                    <div class="lms-lesson text-muted">{{ __('No content in this module yet.') }}</div>
+                @endunless
             @endforelse
+
+            @if ($module->final_quiz ?? null)
+                <div class="lms-lesson">
+                    <div class="lic"><i class="ti ti-award"></i></div>
+                    <div>
+                        <div class="ltitle">{{ $module->final_quiz->title }}</div>
+                        <div class="lmeta">{{ __('Final Assessment · covers all modules') }} · {{ $module->final_quiz->pass_percentage }}% {{ __('to pass') }}</div>
+                    </div>
+                    <div class="lright">
+                        @if ($module->unlocked)
+                            <a href="{{ route('student.quizzes.show', $module->final_quiz->id) }}"
+                               class="lms-btn lms-btn-ghost lms-btn-sm">{{ __('Take Test') }}</a>
+                        @else
+                            <span class="lms-badge lms-badge-locked"><i class="ti ti-lock"></i>{{ __('Locked') }}</span>
+                        @endif
+                    </div>
+                </div>
+            @endif
 
             @if ($module->quiz && $module->quiz->is_published)
                 <div class="lms-lesson">
@@ -156,5 +176,21 @@
             <h5 class="fw-semibold">{{ __('No content available yet') }}</h5>
         </div>
     @endforelse
+
+    @if ($finalQuiz && ! $modules->contains(fn ($m) => $m->final_quiz ?? null))
+        <div class="lms-module">
+            <div class="lms-lesson">
+                <div class="lic"><i class="ti ti-award"></i></div>
+                <div>
+                    <div class="ltitle">{{ $finalQuiz->title }}</div>
+                    <div class="lmeta">{{ __('Final Assessment · covers all modules') }} · {{ $finalQuiz->pass_percentage }}% {{ __('to pass') }}</div>
+                </div>
+                <div class="lright">
+                    <a href="{{ route('student.quizzes.show', $finalQuiz->id) }}"
+                       class="lms-btn lms-btn-ghost lms-btn-sm">{{ __('Take Test') }}</a>
+                </div>
+            </div>
+        </div>
+    @endif
 
 @endsection

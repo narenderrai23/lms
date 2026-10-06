@@ -122,7 +122,7 @@ watch(() => props.modules, () => nextTick(revealActive), { deep: true });
                 <span :class="ICON" class="bg-brand-500/10 text-brand-500">
                     <i class="ti ti-clipboard-check text-base"></i>
                 </span>
-                <span class="min-w-0 truncate">Assessment Test</span>
+                <span class="min-w-0 truncate">{{ m.quiz.label || 'Assessment Test' }}</span>
                 <i class="ti ti-chevron-right ms-auto shrink-0 text-base text-[#aaadbe]"></i>
             </a>
         </div>

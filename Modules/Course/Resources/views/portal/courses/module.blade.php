@@ -39,8 +39,26 @@
                 </div>
             </div>
         @empty
-            <div class="lms-lesson text-muted">{{ __('No content available yet.') }}</div>
+            @unless ($module->final_quiz ?? null)
+                <div class="lms-lesson text-muted">{{ __('No content available yet.') }}</div>
+            @endunless
         @endforelse
+
+        @if ($module->final_quiz ?? null)
+            <div class="lms-lesson">
+                <div class="lic"><i class="ti ti-award"></i></div>
+                <div>
+                    <div class="ltitle">{{ $module->final_quiz->title }}</div>
+                    <div class="lmeta">{{ __('Final Assessment · covers all modules') }} · {{ $module->final_quiz->pass_percentage }}% {{ __('to pass') }}</div>
+                </div>
+                <div class="lright">
+                    <a href="{{ route('student.quizzes.show', $module->final_quiz->id) }}"
+                       class="lms-btn lms-btn-primary lms-btn-sm">
+                        <i class="ti ti-player-play"></i>{{ __('Take Test') }}
+                    </a>
+                </div>
+            </div>
+        @endif
 
         @if ($module->quiz && $module->quiz->is_published)
             <div class="lms-lesson">
