@@ -35,6 +35,11 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
         // in-progress attempt instead of hitting a 405. Starting a *fresh*
         // attempt still requires POST (see AssessmentsController::start()).
         Route::match(['get', 'post'], '{quiz}/start', [AssessmentsController::class, 'start'])->whereNumber('quiz')->name('start');
+        // Per-question server-side check (instant feedback) — the correct option
+        // is never sent to the browser before the answer is recorded in the
+        // session. block() serialises requests per session so two quick answers
+        // can't overwrite each other's session write.
+        Route::post('{quiz}/attempts/{attempt}/answer', [AssessmentsController::class, 'answer'])->whereNumber(['quiz', 'attempt'])->middleware('throttle:120,1')->block(5, 5)->name('answer');
         Route::post('{quiz}/attempts/{attempt}/submit', [AssessmentsController::class, 'submit'])->whereNumber(['quiz', 'attempt'])->name('submit');
         Route::get('{quiz}/attempts/{attempt}', [AssessmentsController::class, 'result'])->whereNumber(['quiz', 'attempt'])->name('result');
     });

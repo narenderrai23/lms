@@ -2,6 +2,7 @@
 
 namespace Modules\Assessment\Http\Controllers\Portal;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -20,6 +21,9 @@ use Modules\Assessment\Services\RetakePolicy;
  */
 class AssessmentsController extends Controller
 {
+    /** Slack past the time limit for an answer() request already in flight. */
+    private const ANSWER_GRACE_SECONDS = 10;
+
     /**
      * All Assessment Tests across the student's active enrolments.
      */
@@ -210,13 +214,119 @@ class AssessmentsController extends Controller
             ? max(0, $attempt->started_at->copy()->addMinutes($minutes)->timestamp - now()->timestamp)
             : 0;
 
+        // Answers already checked server-side (resume after refresh). They are
+        // locked, so the view shows them revealed instead of re-askable.
+        $recorded = $this->recordedAnswers($attempt);
+        $revealed = $questions
+            ->filter(fn ($q) => isset($recorded[$q->id]))
+            ->mapWithKeys(fn ($q) => [$q->id => $this->revealPayload($q, $locale, $recorded[$q->id])])
+            ->all();
+
         return view('assessment::portal.assessments.take', [
             'quiz'      => $quiz,
             'attempt'   => $attempt,
             'questions' => $questions,
             'locale'    => $locale,
             'remaining' => $remaining,
+            'revealed'  => $revealed,
         ]);
+    }
+
+    /**
+     * Check one answer on the server (AJAX from the take page). The correct
+     * option never reaches the browser before the student commits: the first
+     * answer per question is kept in the student's (server-side) session and
+     * locked, and only then is the verdict, correct letter and explanation
+     * returned for the instant-feedback reveal. Nothing touches the database
+     * until the attempt is graded.
+     */
+    public function answer(Request $request, ModuleAssessment $quiz, AssessmentAttempt $attempt): JsonResponse
+    {
+        $this->authorizeQuiz($quiz);
+        $this->authorizeAttempt($attempt, $quiz);
+
+        $data = $request->validate([
+            'question_id' => ['required', 'integer'],
+            'option'      => ['required', 'string', 'in:A,B,C,D,a,b,c,d'],
+        ]);
+
+        if ($attempt->completed_at !== null) {
+            return response()->json(['message' => __('This attempt has already been submitted.')], 409);
+        }
+
+        $minutes = $quiz->effectiveTimeLimitMinutes();
+        if ($minutes > 0 && now()->greaterThan($attempt->started_at->copy()->addMinutes($minutes)->addSeconds(self::ANSWER_GRACE_SECONDS))) {
+            return response()->json(['message' => __('Time is up.'), 'expired' => true], 409);
+        }
+
+        // Only questions presented in this attempt may be answered.
+        $presented = collect($attempt->presented_question_ids ?? [])->map('intval');
+        abort_if($presented->isNotEmpty() && ! $presented->contains((int) $data['question_id']), 404);
+
+        $locale   = $this->studentLocale(Auth::guard('student')->user());
+        $question = $quiz->questions()
+            ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
+            ->findOrFail($data['question_id']);
+
+        $selected = strtoupper($data['option']);
+
+        // First answer wins; a resend after the reveal can't swap in the
+        // now-known correct letter.
+        $recorded = $this->recordedAnswers($attempt);
+
+        if (! isset($recorded[$question->id])) {
+            $request->session()->put($this->sessionKey($attempt).'.'.$question->id, $selected);
+            $recorded[$question->id] = $selected;
+        }
+
+        return response()->json($this->revealPayload($question, $locale, $recorded[$question->id]));
+    }
+
+    /**
+     * Session key holding an in-progress attempt's answers (question id => letter).
+     */
+    private function sessionKey(AssessmentAttempt $attempt): string
+    {
+        return 'assessment_answers.'.$attempt->id;
+    }
+
+    /**
+     * Answers recorded so far for an attempt: the session copy, plus any rows
+     * already in the database (attempts answered before answers moved to the
+     * session). The first recorded answer wins.
+     *
+     * @return array<int, string>  question id => letter
+     */
+    private function recordedAnswers(AssessmentAttempt $attempt): array
+    {
+        $answers = $attempt->answers()
+            ->whereNotNull('selected_option')
+            ->pluck('selected_option', 'assessment_question_id')
+            ->all();
+
+        foreach ((array) session($this->sessionKey($attempt), []) as $questionId => $letter) {
+            $answers[(int) $questionId] ??= $letter;
+        }
+
+        return $answers;
+    }
+
+    /**
+     * Verdict + correct option + explanation for an answered question — only
+     * ever built for a question whose answer is already recorded.
+     */
+    private function revealPayload($question, string $locale, ?string $selected): array
+    {
+        $source = (string) config('assessment.translation.source', 'en');
+        $loc    = $question->localized($locale);
+
+        return [
+            'selected'       => $selected,
+            'is_correct'     => $question->isCorrect($selected),
+            'correct'        => strtoupper((string) $question->correct_option),
+            'explanation_en' => $question->explanation,
+            'explanation_tr' => ($locale !== $source && $loc->explanation !== $question->explanation) ? $loc->explanation : null,
+        ];
     }
 
     /**
@@ -280,52 +390,9 @@ class AssessmentsController extends Controller
             return redirect()->route('student.quizzes.result', [$quiz->id, $attempt->id]);
         }
 
-        // The authoritative question set is the one persisted at start() time, so
-        // a partial/stale client submission can't shrink the attempt. Fall back to
-        // the posted questions[] only for older attempts saved before that column.
-        $questionIds = collect($attempt->presented_question_ids ?? [])->map('intval')->filter()->unique();
-
-        if ($questionIds->isEmpty()) {
-            $questionIds = collect($request->input('questions', []))->map('intval')->filter()->unique();
-        }
-
-        // answers[<id>] holds the chosen letter, if any (skipped ones stay null).
-        $answers = (array) $request->input('answers', []);
-
-        $questions = $quiz->questions()->whereIn('id', $questionIds)->get()->keyBy('id');
-
-        $score = 0;
-
-        DB::transaction(function () use ($questions, $answers, $attempt, &$score) {
-            foreach ($questions as $question) {
-                $selected = $answers[$question->id] ?? null;
-                $selected = $selected ? strtoupper((string) $selected) : null;
-                $correct  = $question->isCorrect($selected);
-
-                if ($correct) {
-                    $score++;
-                }
-
-                $attempt->answers()->updateOrCreate(
-                    ['assessment_question_id' => $question->id],
-                    [
-                        'selected_option' => in_array($selected, ['A', 'B', 'C', 'D'], true) ? $selected : null,
-                        'is_correct'      => $correct,
-                    ]
-                );
-            }
-
-            $total      = max($questions->count(), 1);
-            $percentage = round($score / $total * 100, 2);
-
-            $attempt->update([
-                'score'           => $score,
-                'total_questions' => $questions->count(),
-                'percentage'      => $percentage,
-                'passed'          => $percentage >= $attempt->quiz->pass_percentage,
-                'completed_at'    => now(),
-            ]);
-        });
+        // Answers were checked one by one via answer() and kept in the session;
+        // the posted form carries no answers, so the client can't alter the grade.
+        $this->gradeAttempt($attempt, $request->input('questions', []));
 
         flash(__('Assessment Test submitted.'))->success();
 
@@ -409,16 +476,63 @@ class AssessmentsController extends Controller
     }
 
     /**
-     * Grade an expired attempt with no answers (everything unanswered → 0).
+     * Grade an expired attempt from whatever answers were recorded in time.
      */
     private function autoSubmitExpired(AssessmentAttempt $attempt): void
     {
-        $attempt->update([
-            'score'        => 0,
-            'percentage'   => 0,
-            'passed'       => false,
-            'completed_at' => now(),
-        ]);
+        $this->gradeAttempt($attempt);
+    }
+
+    /**
+     * Grade an attempt purely from the answers recorded server-side (session),
+     * write them to the database in one go, then drop the session copy.
+     * Presented questions with no recorded answer are saved as skipped (wrong).
+     *
+     * @param  array  $fallbackQuestionIds  posted questions[] — used only for old
+     *                                       attempts saved before presented_question_ids existed
+     */
+    private function gradeAttempt(AssessmentAttempt $attempt, array $fallbackQuestionIds = []): void
+    {
+        $questionIds = collect($attempt->presented_question_ids ?? [])->map('intval')->filter()->unique();
+
+        if ($questionIds->isEmpty()) {
+            $questionIds = collect($fallbackQuestionIds)->map('intval')->filter()->unique();
+        }
+
+        DB::transaction(function () use ($attempt, $questionIds) {
+            $quiz      = $attempt->quiz;
+            $questions = $quiz->questions()->whereIn('id', $questionIds)->get()->keyBy('id');
+            $recorded  = $this->recordedAnswers($attempt);
+
+            $score = 0;
+
+            foreach ($questions as $question) {
+                $selected = $recorded[$question->id] ?? null;
+                $correct  = $question->isCorrect($selected);
+
+                if ($correct) {
+                    $score++;
+                }
+
+                $attempt->answers()->updateOrCreate(
+                    ['assessment_question_id' => $question->id],
+                    ['selected_option' => $selected, 'is_correct' => $correct]
+                );
+            }
+
+            $total      = max($questions->count(), 1);
+            $percentage = round($score / $total * 100, 2);
+
+            $attempt->update([
+                'score'           => $score,
+                'total_questions' => $questions->count(),
+                'percentage'      => $percentage,
+                'passed'          => $percentage >= $quiz->pass_percentage,
+                'completed_at'    => now(),
+            ]);
+        });
+
+        session()->forget($this->sessionKey($attempt));
     }
 
     private function authorizeAttempt(AssessmentAttempt $attempt, ModuleAssessment $quiz): void
