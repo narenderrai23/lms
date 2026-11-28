@@ -8,6 +8,39 @@ use Tests\TestCase;
 
 class StarterInstallCommandTest extends TestCase
 {
+    /** A throwaway folder holding the .env the command reads and rewrites. */
+    private string $envDir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The command edits .env (DB_CONNECTION, DB_DATABASE) and makes
+        // .env.backup. Never the developer's real ones: these tests used to
+        // switch the project's .env to SQLite on every run.
+        $this->envDir = sys_get_temp_dir().'/lms-starter-install-'.bin2hex(random_bytes(6));
+        File::makeDirectory($this->envDir);
+        File::copy(base_path('.env.example'), $this->envPath());
+        $this->app->useEnvironmentPath($this->envDir);
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->envDir);
+
+        parent::tearDown();
+    }
+
+    private function envPath(): string
+    {
+        return $this->envDir.'/.env';
+    }
+
+    private function envBackupPath(): string
+    {
+        return $this->envPath().'.backup';
+    }
+
     public function test_starter_install_is_registered_as_an_artisan_command(): void
     {
         $commands = Artisan::all();
@@ -17,14 +50,9 @@ class StarterInstallCommandTest extends TestCase
 
     public function test_command_aborts_gracefully_when_user_declines_existing_env_confirmation(): void
     {
-        // Ensure .env exists so the confirmation prompt fires
-        if (! File::exists(base_path('.env'))) {
-            File::copy(base_path('.env.example'), base_path('.env'));
-        }
-
         // Remove backup so the "existing .env" branch triggers
-        if (File::exists(base_path('.env.backup'))) {
-            File::delete(base_path('.env.backup'));
+        if (File::exists($this->envBackupPath())) {
+            File::delete($this->envBackupPath());
         }
 
         $this->artisan('starter:install')
@@ -37,8 +65,8 @@ class StarterInstallCommandTest extends TestCase
         // Ensure .env.backup exists so the existing-env confirmation is skipped
         $createdBackup = false;
 
-        if (! File::exists(base_path('.env.backup'))) {
-            File::copy(base_path('.env'), base_path('.env.backup'));
+        if (! File::exists($this->envBackupPath())) {
+            File::copy($this->envPath(), $this->envBackupPath());
             $createdBackup = true;
         }
 
@@ -52,7 +80,7 @@ class StarterInstallCommandTest extends TestCase
             ->assertSuccessful();
 
         if ($createdBackup) {
-            File::delete(base_path('.env.backup'));
+            File::delete($this->envBackupPath());
         }
     }
 
@@ -60,8 +88,8 @@ class StarterInstallCommandTest extends TestCase
     {
         $createdBackup = false;
 
-        if (! File::exists(base_path('.env.backup'))) {
-            File::copy(base_path('.env'), base_path('.env.backup'));
+        if (! File::exists($this->envBackupPath())) {
+            File::copy($this->envPath(), $this->envBackupPath());
             $createdBackup = true;
         }
 
@@ -86,7 +114,7 @@ class StarterInstallCommandTest extends TestCase
             ->assertFailed(); // skipping migrations means the inner block is not entered
 
         if ($createdBackup) {
-            File::delete(base_path('.env.backup'));
+            File::delete($this->envBackupPath());
         }
     }
 }

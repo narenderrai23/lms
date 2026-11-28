@@ -111,15 +111,18 @@ class ModuleCheckMigrationsCommand extends Command
      */
     protected function getNewMigrations(string $module): array
     {
-        // Prefer the locally published copy; fall back to the vendor package path.
-        $localPath = base_path("Modules/{$module}/Database/Migrations");
-        $vendorPath = base_path("vendor/nasirkhan/module-manager/src/Modules/{$module}/Database/Migrations");
+        // Prefer the locally published copy; fall back to the vendor package
+        // path. Both spellings of the folder: this app's modules use
+        // database/migrations, the package's Database/Migrations, and on Linux
+        // the two are different folders.
+        $packagePath = collect([
+            base_path("Modules/{$module}/database/migrations"),
+            base_path("Modules/{$module}/Database/Migrations"),
+            base_path("vendor/nasirkhan/module-manager/src/Modules/{$module}/database/migrations"),
+            base_path("vendor/nasirkhan/module-manager/src/Modules/{$module}/Database/Migrations"),
+        ])->first(fn (string $path) => File::isDirectory($path));
 
-        if (File::exists($localPath)) {
-            $packagePath = $localPath;
-        } elseif (File::exists($vendorPath)) {
-            $packagePath = $vendorPath;
-        } else {
+        if ($packagePath === null) {
             return [];
         }
 

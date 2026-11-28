@@ -1,0 +1,62 @@
+# The web server in the image: FrankenPHP (Caddy with PHP built in) serving
+# public/ on :80. Plain PHP mode, one request per script run, like Apache or
+# php-fpm: this app is not written for Laravel Octane's long-lived workers.
+# HTTPS is Traefik's, in front (Dokploy); this only ever speaks HTTP.
+{
+	# No admin API: nothing reloads this server, a deploy replaces the container.
+	admin off
+
+	# On stop, requests in flight get this long to finish; under the
+	# stop_grace_period (30s) in docker-compose.prod.yml, so Docker never has to kill it.
+	grace_period 20s
+
+	frankenphp
+}
+
+:80 {
+	# Matches post_max_size in docker/php.ini.
+	request_body {
+		max_size 520MiB
+	}
+
+	@hidden {
+		path */.*
+		not path /.well-known/*
+	}
+
+	# *.php/* catches /index.php/login, which PHP would also run as index.php.
+	@otherPhp {
+		path *.php *.php/*
+		not path /index.php
+	}
+
+	# On every response, static files included: no guessing a file's type from
+	# its content, no full URLs leaked onward. HSTS belongs to whatever
+	# terminates HTTPS in front (Traefik in production).
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# Vite file names carry a content hash, so they can be cached for good.
+	header /build/* Cache-Control "public, max-age=31536000, immutable"
+
+	# route keeps the order written here; outside it Caddy would run php_server
+	# before respond, and the refusals would never be reached.
+	route {
+		# Hidden files (.env, .htaccess, .git) are never served.
+		respond @hidden 404
+
+		# Only index.php runs. Any other .php under public/ (an avatar uploaded
+		# to public/uploads, say) is refused rather than executed.
+		respond @otherPhp 404
+
+		root * /var/www/html/public
+		encode zstd br gzip
+
+		php_server {
+			# Required for the public/storage symlink.
+			resolve_root_symlink
+		}
+	}
+}

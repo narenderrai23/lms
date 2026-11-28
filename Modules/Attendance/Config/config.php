@@ -3,7 +3,7 @@
 return [
     'name' => 'Attendance',
 
-    'full_day_minutes' => (int) env('ATTENDANCE_FULL_DAY_MINUTES', 540), // 9 hours
+    'full_day_minutes' => (int) env('ATTENDANCE_FULL_DAY_MINUTES', 480), // 9 hours
     'half_day_minutes' => (int) env('ATTENDANCE_HALF_DAY_MINUTES', 270), // 4.5 hours
 
     'device_api' => [

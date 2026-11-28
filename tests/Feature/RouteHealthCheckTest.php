@@ -34,9 +34,8 @@ class RouteHealthCheckTest extends TestCase
     {
         $publicRoutes = [
             '/',
-            '/login',
-            '/register',
-            '/forgot-password',
+            '/admin/login',
+            '/admin/forgot-password',
         ];
 
         foreach ($publicRoutes as $route) {
@@ -58,8 +57,7 @@ class RouteHealthCheckTest extends TestCase
         $this->actingAs($this->user);
 
         $authenticatedRoutes = [
-            '/dashboard',
-            '/profile',
+            '/admin/dashboard',
         ];
 
         foreach ($authenticatedRoutes as $route) {
@@ -82,13 +80,14 @@ class RouteHealthCheckTest extends TestCase
         $response = $this->get('/admin/dashboard');
         $this->assertEquals(302, $response->status(), 'Admin route should redirect guests');
 
-        // Test as regular user - should be forbidden or redirected
+        // A signed-in account without view_backend may open its dashboard
+        // (auth:web only), but none of the admin pages behind can:view_backend.
         $this->actingAs($this->user);
-        $response = $this->get('/admin/dashboard');
+        $response = $this->get('/admin/users');
         $this->assertContains(
             $response->status(),
             [302, 403],
-            'Admin route should block regular users'
+            'Admin pages should block users without view_backend'
         );
     }
 

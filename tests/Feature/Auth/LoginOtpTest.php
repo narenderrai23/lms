@@ -33,7 +33,8 @@ class LoginOtpTest extends TestCase
 
         $response->assertRedirect(route('admin.login.otp.verify'));
 
-        Mail::assertSent(LoginOtpMail::class, function (LoginOtpMail $mail) use ($user) {
+        // Queued, not sent: HandlesOtpLogin hands the mail to the queue.
+        Mail::assertQueued(LoginOtpMail::class, function (LoginOtpMail $mail) use ($user) {
             return $mail->hasTo($user->email) && ! empty($mail->code);
         });
 
@@ -43,7 +44,7 @@ class LoginOtpTest extends TestCase
         $this->assertNotNull($code);
 
         $this->post(route('admin.login.otp.authenticate'), [
-            'email' => $user->email,
+            'identifier' => $user->email,
             'method' => 'email',
             'otp_code' => $code,
         ])->assertRedirect(route('admin.dashboard'));

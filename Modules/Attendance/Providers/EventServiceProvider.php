@@ -6,17 +6,10 @@ use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvi
 
 class EventServiceProvider extends ServiceProvider
 {
-    protected $listen = [
-
-        /**
-         * Backend
-         */
-        'Modules\Attendance\Events\Backend\NewCreated' => [
-            'Modules\Attendance\Listeners\Backend\NewCreated\UpdateAllOnNewCreated',
-        ],
-        
-        /**
-         * Frontend
-         */
-    ];
+    /**
+     * The module has no events yet. The generator's placeholder entry named an
+     * event and a listener that were never written, and `event:list` crashed
+     * on the missing class.
+     */
+    protected $listen = [];
 }

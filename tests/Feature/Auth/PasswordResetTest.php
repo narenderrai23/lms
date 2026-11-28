@@ -11,7 +11,7 @@ class PasswordResetTest extends TestCase
 
     public function test_reset_password_link_screen_can_be_rendered(): void
     {
-        $response = $this->get('/forgot-password');
+        $response = $this->get('/admin/forgot-password');
 
         $response->assertStatus(200);
     }

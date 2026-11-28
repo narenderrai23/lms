@@ -152,8 +152,9 @@ class BillingStudentApiTest extends TestCase
             'course_id'  => $course->id,
         ]);
 
-        // No password is set by the API — the student sets one via reset.
-        $this->assertNull($student->password);
+        // Students have no password at all: the column was dropped, they sign
+        // in with a one-time code.
+        $this->assertArrayNotHasKey('password', $student->getAttributes());
     }
 
     public function test_email_is_optional(): void

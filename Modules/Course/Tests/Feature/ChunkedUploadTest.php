@@ -3,19 +3,30 @@
 namespace Modules\Course\Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
  * Exercises the Uppy S3-multipart chunk receiver end to end through the real
- * HTTP kernel (routing + middleware + controller). Touches only the filesystem,
- * not the DB, so it runs safely against the dev database.
+ * HTTP kernel (routing + middleware + controller). The uploads themselves only
+ * touch the filesystem; the database is the test one, seeded for its users
+ * (#1 is the super admin), like the other backend tests.
  */
 class ChunkedUploadTest extends TestCase
 {
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed();
+    }
+
     public function test_create_put_parts_and_complete_assembles_the_file(): void
     {
-        $admin = User::query()->firstOrFail();
+        $admin = User::findOrFail(1);
         $this->actingAs($admin);
 
         // 1. Create the multipart upload.
@@ -67,7 +78,7 @@ class ChunkedUploadTest extends TestCase
 
     public function test_uploads_are_scoped_to_the_owner(): void
     {
-        $admin = User::query()->firstOrFail();
+        $admin = User::findOrFail(1);
         $this->actingAs($admin);
 
         $uploadId = $this->postJson(route('backend.chunk-upload.create'), [
@@ -75,12 +86,10 @@ class ChunkedUploadTest extends TestCase
         ])->json('uploadId');
 
         // A different user id cannot see this upload (404 — dir is per-user).
-        $other = User::query()->where('id', '!=', $admin->id)->first();
-        if ($other) {
-            $this->actingAs($other);
-            $this->getJson(route('backend.chunk-upload.list', $uploadId))->assertNotFound();
-            $this->actingAs($admin);
-        }
+        // #2 is the seeded administrator: allowed into the backend, but not
+        // the owner of this upload.
+        $this->actingAs(User::findOrFail(2));
+        $this->getJson(route('backend.chunk-upload.list', $uploadId))->assertNotFound();
 
         Storage::disk('local')->deleteDirectory('chunk-uploads/'.$admin->id.'/'.$uploadId);
     }

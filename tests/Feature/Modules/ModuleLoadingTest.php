@@ -7,8 +7,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Smoke tests confirming that all 8 modules load correctly from the
- * nasirkhan/module-manager vendor package in a clean install.
+ * Smoke tests confirming that the nasirkhan/module-manager modules this app
+ * uses load correctly. The package also ships FileManager, Menu, Post,
+ * Category and Tag; they are not enabled here (modules_statuses.json).
  *
  * ModuleManagerServiceProvider::registerModules() reads modules_statuses.json
  * on every boot and registers whichever ServiceProvider it finds — preferring a
@@ -16,17 +17,15 @@ use Tests\TestCase;
  */
 class ModuleLoadingTest extends TestCase
 {
-    /** The canonical list of modules that ship with the package. */
+    /** The package modules this app enables. */
     private const MODULES = [
         'Backup',
-        'FileManager',
         'LogViewer',
-        'Menu',
         'Settings',
     ];
 
     /**
-     * modules_statuses.json must exist in the application root and list all 8
+     * modules_statuses.json must exist in the application root and list these
      * modules with a boolean true value so they are loaded on boot.
      */
     public function test_modules_statuses_json_exists_and_is_correct(): void
@@ -46,7 +45,7 @@ class ModuleLoadingTest extends TestCase
     }
 
     /**
-     * Each of the 8 vendor ServiceProvider classes must exist on disk so that
+     * Each module's ServiceProvider class must exist on disk so that
      * registerModules() can resolve and boot them.
      */
     #[DataProvider('moduleProvider')]
@@ -123,13 +122,13 @@ class ModuleLoadingTest extends TestCase
     }
 
     /**
-     * Verifies that the application boots without errors when all 8 modules are
+     * Verifies that the application boots without errors when these modules are
      * enabled — the highest-risk integration check.
      */
     public function test_application_boots_successfully_with_all_modules_enabled(): void
     {
         // If we got here the app booted; assert basic health indicators
-        $this->assertTrue(true, 'Application booted successfully with all 8 modules enabled');
+        $this->assertTrue(true, 'Application booted successfully with the modules enabled');
 
         // Verify each module's config is loaded
         foreach (self::MODULES as $module) {
@@ -150,7 +149,7 @@ class ModuleLoadingTest extends TestCase
     }
 
     /**
-     * Data provider supplying each of the 8 module names.
+     * Data provider supplying each module name.
      *
      * @return array<int, array{0: string}>
      */

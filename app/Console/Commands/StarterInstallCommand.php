@@ -88,7 +88,7 @@ class StarterInstallCommand extends Command
      */
     protected function confirmInstallation(): bool
     {
-        if (File::exists(base_path('.env')) && ! File::exists(base_path('.env.backup'))) {
+        if (File::exists($this->envPath()) && ! File::exists($this->envBackupPath())) {
             $this->components->warn('Existing .env file detected.');
 
             if (! $this->confirm('Do you want to continue? (A backup will be created)', true)) {
@@ -107,16 +107,16 @@ class StarterInstallCommand extends Command
     protected function setupEnvironment(): bool
     {
         $this->components->task('Setting up environment', function () {
-            if (! File::exists(base_path('.env'))) {
-                File::copy(base_path('.env.example'), base_path('.env'));
+            if (! File::exists($this->envPath())) {
+                File::copy(base_path('.env.example'), $this->envPath());
                 Artisan::call('key:generate', [], $this->output);
 
                 return true;
             }
 
             // Backup existing .env
-            if (! File::exists(base_path('.env.backup'))) {
-                File::copy(base_path('.env'), base_path('.env.backup'));
+            if (! File::exists($this->envBackupPath())) {
+                File::copy($this->envPath(), $this->envBackupPath());
                 $this->line('  <fg=gray>✓ Existing .env backed up to .env.backup</>');
             }
 
@@ -366,11 +366,26 @@ class StarterInstallCommand extends Command
     }
 
     /**
+     * The .env file this install works on. The application's own, so a test
+     * can point it at a temporary folder (useEnvironmentPath) instead of
+     * rewriting the developer's real .env.
+     */
+    protected function envPath(): string
+    {
+        return app()->environmentFilePath();
+    }
+
+    protected function envBackupPath(): string
+    {
+        return $this->envPath().'.backup';
+    }
+
+    /**
      * Update environment file.
      */
     protected function updateEnvFile(string $key, string $value): void
     {
-        $envFile = base_path('.env');
+        $envFile = $this->envPath();
 
         if (! File::exists($envFile)) {
             return;

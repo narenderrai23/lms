@@ -43,7 +43,7 @@ class SidebarMenuTest extends TestCase
         $this->assertNotContains('Queue Manager', $titles, 'Queue Manager should be removed');
     }
 
-    public function test_quizzes_menu_item_is_visible_for_student(): void
+    public function test_assessment_tests_menu_item_is_visible_for_student(): void
     {
         $student = \Modules\Student\Models\Student::factory()->create();
 
@@ -55,7 +55,7 @@ class SidebarMenuTest extends TestCase
 
         $titles = collect($menu)->pluck('title')->all();
 
-        $this->assertContains('Quizzes', $titles);
+        $this->assertContains('Assessment Tests', $titles);
     }
 }
 

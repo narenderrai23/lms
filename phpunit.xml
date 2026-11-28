@@ -11,10 +11,12 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <!-- Every module's own tests. Only this app's Modules/: the
+             module-manager package also ships tests for its Post, Category and
+             Tag modules, which are not installed here, and for Backup and
+             Settings, whose published copies under Modules/ replace them. -->
         <testsuite name="Module">
-            <directory>vendor/nasirkhan/module-manager/src/Modules/*/Tests</directory>
-            <directory>Modules/Attendance/Tests</directory>
-            <directory>Modules/Trainer/Tests</directory>
+            <directory>Modules/*/Tests</directory>
         </testsuite>
     </testsuites>
     <source>

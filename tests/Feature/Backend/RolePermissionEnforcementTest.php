@@ -43,12 +43,14 @@ class RolePermissionEnforcementTest extends TestCase
         return User::findOrFail(5);
     }
 
-    public function test_user_without_view_backend_is_denied_everywhere(): void
+    public function test_user_without_view_backend_is_denied_every_admin_page(): void
     {
         $this->actingAs($this->plainUser());
 
-        // Note: /admin itself is an unconditional redirect to /admin/dashboard.
-        $this->get('/admin/dashboard')->assertStatus(403);
+        // /admin itself is an unconditional redirect to /admin/dashboard, and
+        // the dashboard is open to any signed-in web account (auth:web only,
+        // routes/web.php). Everything behind it needs view_backend.
+        $this->get('/admin/dashboard')->assertStatus(200);
         $this->get('/admin/users')->assertStatus(403);
         $this->get('/admin/roles')->assertStatus(403);
     }
@@ -95,6 +97,7 @@ class RolePermissionEnforcementTest extends TestCase
 
         $this->post('/admin/roles', [
             'name'        => 'support',
+            'guard_name'  => 'web',
             'permissions' => ['view_backend', 'view_users'],
         ])->assertStatus(302);
 
@@ -120,6 +123,7 @@ class RolePermissionEnforcementTest extends TestCase
         $this->actingAs($this->superAdmin());
         $this->post('/admin/roles', [
             'name'        => 'helpdesk',
+            'guard_name'  => 'web',
             'permissions' => ['view_backend'],
         ]);
 
@@ -137,6 +141,7 @@ class RolePermissionEnforcementTest extends TestCase
         $this->actingAs($this->superAdmin());
         $this->put("/admin/roles/{$role->id}", [
             'name'        => 'helpdesk',
+            'guard_name'  => 'web',
             'permissions' => ['view_backend', 'view_users'],
         ])->assertStatus(302);
 

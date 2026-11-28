@@ -1,0 +1,32 @@
+.git
+.github
+.idea
+.vscode
+.zed
+.claude
+npm-debug.log
+.phpunit.result.cache
+
+# Secrets. Baked into the image they would travel with it to wherever it is
+# pushed or saved; the containers get their environment from Dokploy instead.
+.env
+.env.*
+!.env.example
+
+# Installed inside the image by docker/Dockerfile.
+node_modules
+vendor
+
+# The dev server's marker.
+public/hot
+
+# Uploads, media, logs, backups and caches: mounted in production
+# (docker-compose.prod.yml), never part of the image.
+storage
+public/uploads
+public/storage
+
+# Local database dumps and scratch files.
+db-dumps
+*.sql
+*.sql.gz

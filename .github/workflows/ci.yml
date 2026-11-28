@@ -1,0 +1,155 @@
+# Tests every push and pull request and, once the suite passes on main, tells
+# Dokploy to deploy. Dokploy does the deploy itself (docker-compose.prod.yml):
+# it clones main, builds the image on the server and restarts the stack.
+# Nothing goes through a registry and this workflow never touches the server.
+#
+# One-time setup:
+#   1. Dokploy → new Compose service from this repository, branch main,
+#      Compose Path ./docker-compose.prod.yml, the Environment tab filled in as
+#      the header of that file describes, and a domain on the lms service,
+#      port 80.
+#   2. Dokploy → the compose service → Provider: turn Autodeploy OFF, so a
+#      push to main whose tests fail is never deployed. Only this workflow
+#      triggers deploys.
+#   3. Dokploy → the compose service → Deployments: copy the Webhook URL into
+#      the repository secret DOKPLOY_WEBHOOK_URL (Settings → Secrets and
+#      variables → Actions). Putting it in the "production" environment
+#      instead, with required reviewers, adds a manual approval step.
+#
+# The webhook deploys whatever main points at when Dokploy picks it up, not
+# the exact commit that was tested. The deploy concurrency group keeps deploys
+# serialized, so that can only ever be a newer push that also passed.
+
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Pinned: ubuntu-latest moves to a new Ubuntu on GitHub's schedule, not ours.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # A newer push to the same branch or PR cancels the run it supersedes.
+    concurrency:
+      group: test-${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # Same PHP as docker/Dockerfile. The suite runs on in-memory SQLite with
+      # array cache and sessions (phpunit.xml), so there is no MySQL or Redis here.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, ctype, fileinfo, pdo_sqlite, sqlite3, pdo_mysql, gd, intl, zip, exif, pcntl
+          coverage: none
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      # composer.local.json is a developer's own file (gitignored); the merge
+      # plugin reads it when present.
+      - name: Install PHP packages
+        run: |
+          echo '{}' > composer.local.json
+          composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare .env
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # The same build docker/Dockerfile runs on deploy: a broken one stops
+      # here rather than in Dokploy.
+      - name: Build frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run tests
+        run: php artisan test
+
+  # Code style. Reported, but not something test or deploy waits for: the
+  # codebase has files Pint has never been run on. Drop continue-on-error once
+  # `composer pint` has been run and committed.
+  pint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    concurrency:
+      group: pint-${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, ctype, fileinfo, tokenizer
+          coverage: none
+
+      - name: Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      # --no-scripts: Pint only needs vendor/, not a booted app.
+      - name: Install PHP packages
+        run: |
+          echo '{}' > composer.local.json
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Run Laravel Pint
+        run: ./vendor/bin/pint --test
+
+  deploy:
+    needs: test
+    # Only a push to main deploys. A manual run or a PR is tested, never shipped.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Pinned: ubuntu-latest moves to a new Ubuntu on GitHub's schedule, not ours.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    # One deploy at a time, and a queued one is never cancelled: Dokploy is
+    # mid-migration by then.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
+    steps:
+      - name: Trigger the Dokploy deploy
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
+            echo "::error::The DOKPLOY_WEBHOOK_URL secret is not set; see the header of this file."
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "$DOKPLOY_WEBHOOK_URL"
+          echo "Deploy of $GITHUB_SHA handed to Dokploy; progress is in its Deployments tab."

@@ -33,7 +33,7 @@ class TestTest extends TestCase
     public function test_super_admin_user_can_view_backend(): void
     {
         $response = $this->get('/admin');
-        $response->assertStatus(200);
+        $response->assertRedirect('/admin/dashboard');
 
         $response = $this->get('/admin/dashboard');
         $response->assertStatus(200);

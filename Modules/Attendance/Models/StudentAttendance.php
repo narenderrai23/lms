@@ -2,6 +2,7 @@
 
 namespace Modules\Attendance\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -47,6 +48,20 @@ class StudentAttendance extends Model
             'worked_minutes' => 'integer',
             'status'         => 'integer',
         ];
+    }
+
+    /**
+     * Saved as a bare Y-m-d, never with a time part. The date cast alone writes
+     * "2026-09-17 00:00:00": MySQL's DATE column drops the time, but SQLite
+     * keeps the string, and whereBetween('date', [from, to]) then misses the
+     * last day of the range ("2026-09-17 00:00:00" sorts after "2026-09-17").
+     * Reading still goes through the date cast.
+     */
+    protected function date(): Attribute
+    {
+        return Attribute::make(
+            set: fn ($value) => $value === null ? null : $this->asDateTime($value)->toDateString(),
+        );
     }
 
     public function student(): BelongsTo

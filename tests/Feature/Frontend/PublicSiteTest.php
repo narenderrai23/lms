@@ -131,7 +131,10 @@ class PublicSiteTest extends TestCase
             ->assertSeeText('Slimming Specialist Programme')
             ->assertSeeText('Become a certified slimming consultant.')
             ->assertSeeText('Body composition basics')
-            ->assertSeeText('Introduction to body composition')
+            // The curriculum preview names the first module and counts its
+            // lessons; lesson titles are never rendered (course-curriculum.blade.php).
+            ->assertSeeText('1 lesson')
+            ->assertDontSeeText('Introduction to body composition')
             ->assertSeeText('Available at these centers')
             ->assertSeeText('Hauz Khas Center')
             // Fees are never shown on the public site.

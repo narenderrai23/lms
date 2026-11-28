@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Process;
 
 class StarterUpdateCommand extends Command
 {
@@ -58,11 +59,11 @@ class StarterUpdateCommand extends Command
     protected function updateComposerPackages(): void
     {
         $this->components->task('Updating Composer packages', function () {
-            $output = [];
-            $exitCode = 0;
-            exec('composer update --no-interaction --no-ansi 2>&1', $output, $exitCode);
+            // Through the Process facade, so tests can fake it: run for real
+            // from a test, this rewrote composer.lock and vendor/.
+            $result = Process::path(base_path())->forever()->run('composer update --no-interaction --no-ansi');
 
-            if ($exitCode !== 0) {
+            if ($result->failed()) {
                 $this->newLine();
                 $this->components->warn('composer update returned a non-zero exit code. Check output above.');
             }

@@ -61,9 +61,12 @@ class PortalRoleAssignmentSeeder extends Seeder
         // Iterate every record and test inside the loop: filtering on
         // doesntHave('roles') while assigning changes the result set mid-chunk,
         // which makes chunkById skip rows.
-        $model::query()->withoutGlobalScopes()->chunkById(200, function ($records) use ($role, &$assigned) {
+        //
+        // roles is eager loaded: assignRole() reads $record->roles, and outside
+        // production lazy loading throws (Model::shouldBeStrict).
+        $model::query()->withoutGlobalScopes()->with('roles')->chunkById(200, function ($records) use ($role, &$assigned) {
             foreach ($records as $record) {
-                if ($record->roles()->exists()) {
+                if ($record->roles->isNotEmpty()) {
                     continue;
                 }
 

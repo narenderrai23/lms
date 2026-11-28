@@ -228,7 +228,9 @@ class BackendViewSuperAdminTest extends TestCase
 
     public function test_super_admin_user_can_view_roles_count(): void
     {
-        $this->assertDatabaseCount('roles', 5);
+        // Five admin roles (web guard) and one each for the center and
+        // trainer panels: PermissionRoleTableSeeder.
+        $this->assertDatabaseCount('roles', 7);
     }
 
     public function test_super_admin_user_can_create_role(): void

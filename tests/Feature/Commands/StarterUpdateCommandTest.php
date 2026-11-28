@@ -2,10 +2,28 @@
 
 namespace Tests\Feature\Commands;
 
+use Illuminate\Support\Facades\Process;
 use Tests\TestCase;
 
 class StarterUpdateCommandTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The command runs `composer update`. Faked: for real it rewrote
+        // composer.lock and vendor/ on every test run.
+        Process::fake();
+    }
+
+    public function test_it_updates_composer_packages(): void
+    {
+        $this->artisan('starter:update', ['--skip-migrate' => true])
+            ->assertSuccessful();
+
+        Process::assertRan('composer update --no-interaction --no-ansi');
+    }
+
     /**
      * The command exists under the correct signature.
      */
