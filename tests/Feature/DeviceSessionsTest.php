@@ -13,8 +13,8 @@ use Tests\TestCase;
  * off-by-one fix: the current browser must always appear in its own list, even
  * before Laravel flushes its session key to Redis at end of request.
  *
- * Requires a reachable Redis server; skipped otherwise so it never breaks CI
- * environments that have none.
+ * Requires a reachable Redis server; skipped otherwise, so a machine without
+ * one still gets a green run. CI has one (.github/workflows/ci.yml).
  */
 class DeviceSessionsTest extends TestCase
 {
@@ -23,6 +23,9 @@ class DeviceSessionsTest extends TestCase
     protected int $userId = 777999;
 
     protected DeviceSessions $devices;
+
+    /** Set once setUp has reached Redis; tearDown must not touch it otherwise. */
+    protected bool $redisAvailable = false;
 
     protected function setUp(): void
     {
@@ -39,13 +42,19 @@ class DeviceSessionsTest extends TestCase
             $this->markTestSkipped('Redis not available: '.$e->getMessage());
         }
 
+        $this->redisAvailable = true;
+
         $this->devices = new DeviceSessions;
         $this->clearIndex();
     }
 
     protected function tearDown(): void
     {
-        $this->clearIndex();
+        // A skipped test still runs tearDown: without Redis, clearing the index
+        // here threw "Connection refused" and turned the skip into a failure.
+        if ($this->redisAvailable) {
+            $this->clearIndex();
+        }
 
         parent::tearDown();
     }

@@ -41,11 +41,25 @@ jobs:
       group: test-${{ github.ref }}
       cancel-in-progress: true
 
+    # The suite runs with array cache and sessions (phpunit.xml), but
+    # DeviceSessionsTest talks to Redis directly and is skipped without one.
+    # .env.example already points at 127.0.0.1:6379.
+    services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
       - uses: actions/checkout@v5
 
-      # Same PHP as docker/Dockerfile. The suite runs on in-memory SQLite with
-      # array cache and sessions (phpunit.xml), so there is no MySQL or Redis here.
+      # Same PHP as docker/Dockerfile. The suite runs on in-memory SQLite
+      # (phpunit.xml), so there is no MySQL here.
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
