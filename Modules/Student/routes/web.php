@@ -1,12 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Assessment\Http\Controllers\Portal\AssessmentsController;
 use Modules\Student\Http\Controllers\Backend\StudentsController;
 use Modules\Student\Http\Controllers\Portal\DashboardController;
 use Modules\Student\Http\Controllers\Portal\DashboardV2Controller;
 use Modules\Student\Http\Controllers\Portal\LoggedInDevicesController;
 use Modules\Student\Http\Controllers\Portal\ProfileController;
-use Modules\Assessment\Http\Controllers\Portal\AssessmentsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,17 +52,17 @@ Route::prefix('student')->name('student.')->middleware(['web', 'auth.guard:stude
 
     // ── Profile ───────────────────────────────────────────────────────
     Route::get('profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('profile',      [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 // ── Admin backend — manage students (web guard + view_backend) ────────────────
 Route::prefix('admin')->name('backend.')->middleware(['web', 'auth', 'can:view_backend'])->group(function () {
     $module = 'students';
-    Route::get("{$module}/centers",     [StudentsController::class, 'centersAjax'])->name("{$module}.centers");
-    Route::get("{$module}/courses",     [StudentsController::class, 'coursesAjax'])->name("{$module}.courses");
-    Route::get("{$module}/index_data",  [StudentsController::class, 'index_data'])->name("{$module}.index_data");
-    Route::get("{$module}/index_list",  [StudentsController::class, 'index_list'])->name("{$module}.index_list");
-    Route::get("{$module}/trashed",     [StudentsController::class, 'trashed'])->name("{$module}.trashed");
+    Route::get("{$module}/centers", [StudentsController::class, 'centersAjax'])->name("{$module}.centers");
+    Route::get("{$module}/courses", [StudentsController::class, 'coursesAjax'])->name("{$module}.courses");
+    Route::get("{$module}/index_data", [StudentsController::class, 'index_data'])->name("{$module}.index_data");
+    Route::get("{$module}/index_list", [StudentsController::class, 'index_list'])->name("{$module}.index_list");
+    Route::get("{$module}/trashed", [StudentsController::class, 'trashed'])->name("{$module}.trashed");
     Route::patch("{$module}/bulk-restore", [StudentsController::class, 'bulkRestore'])->name("{$module}.bulk-restore");
     Route::delete("{$module}/bulk-force-delete", [StudentsController::class, 'bulkForceDelete'])->name("{$module}.bulk-force-delete");
     Route::patch("{$module}/{id}/restore", [StudentsController::class, 'restore'])->name("{$module}.restore");

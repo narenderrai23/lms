@@ -18,13 +18,12 @@ class BiometricDeviceClient
         private ?int $timeout = null,
     ) {
         $this->baseUrl ??= (string) config('attendance.device_api.base_url');
-        $this->apiKey  ??= (string) config('attendance.device_api.key');
+        $this->apiKey ??= (string) config('attendance.device_api.key');
         $this->timeout ??= (int) config('attendance.device_api.timeout', 120);
     }
 
     public function logsForDay(CarbonInterface $date): array
     {
-        
 
         return $this->logs($date, $date);
     }
@@ -40,9 +39,9 @@ class BiometricDeviceClient
                 ->retry(2, 2000, throw: false)
                 ->acceptJson()
                 ->get($this->endpoint('GetDeviceLogs'), [
-                    'APIKey'   => $this->apiKey,
+                    'APIKey' => $this->apiKey,
                     'FromDate' => $from->format('Y-m-d'),
-                    'ToDate'   => $to->format('Y-m-d'),
+                    'ToDate' => $to->format('Y-m-d'),
                 ]);
         } catch (ConnectionException $e) {
             // An offline device, a DNS/network blip or the timeout elapsing arrives
@@ -109,9 +108,9 @@ class BiometricDeviceClient
 
         return [
             'biometric_id' => $code,
-            'punched_at'   => $logDate,
-            'device_id'    => trim((string) ($row['SerialNumber'] ?? '')) ?: null,
-            'direction'    => trim((string) ($row['PunchDirection'] ?? '')) ?: null,
+            'punched_at' => $logDate,
+            'device_id' => trim((string) ($row['SerialNumber'] ?? '')) ?: null,
+            'direction' => trim((string) ($row['PunchDirection'] ?? '')) ?: null,
         ];
     }
 }

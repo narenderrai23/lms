@@ -25,8 +25,8 @@ class ModuleUnlocksController extends Controller
      */
     public function index(): View
     {
-        $trainer    = Auth::guard('trainer')->user();
-        $centerIds  = $trainer->centers()->pluck('centers.id')->all();
+        $trainer = Auth::guard('trainer')->user();
+        $centerIds = $trainer->centers()->pluck('centers.id')->all();
 
         $enrollments = CourseEnrollment::with(['student:id,name,enrollment_number,center_id', 'course:id,title'])
             ->whereHas('student', fn ($q) => $q->whereIn('center_id', $centerIds))
@@ -41,7 +41,7 @@ class ModuleUnlocksController extends Controller
      */
     public function show(int $enrollment): View
     {
-        $trainer    = Auth::guard('trainer')->user();
+        $trainer = Auth::guard('trainer')->user();
         $enrollment = $this->resolveEnrollment($enrollment, $trainer);
 
         $completions = $enrollment->moduleCompletions()->get()->keyBy('course_module_id');
@@ -49,7 +49,7 @@ class ModuleUnlocksController extends Controller
         $modules = ($enrollment->course?->modules ?? collect())->map(function ($m) use ($enrollment, $completions) {
             $completion = $completions->get($m->id);
             $m->manually_unlocked = (bool) ($completion?->manually_unlocked);
-            $m->is_completed       = (bool) ($completion?->completed_at);
+            $m->is_completed = (bool) ($completion?->completed_at);
             // Effective access state (sequential rule + any manual override).
             $m->unlocked = $enrollment->isModuleUnlocked($m);
 
@@ -64,12 +64,12 @@ class ModuleUnlocksController extends Controller
      */
     public function toggle(Request $request, int $enrollment): RedirectResponse
     {
-        $trainer    = Auth::guard('trainer')->user();
+        $trainer = Auth::guard('trainer')->user();
         $enrollment = $this->resolveEnrollment($enrollment, $trainer);
 
         $data = $request->validate([
             'course_module_id' => ['required', 'integer', 'exists:course_modules,id'],
-            'unlock'           => ['required', 'in:0,1'],
+            'unlock' => ['required', 'in:0,1'],
         ]);
 
         // The module must belong to this enrollment's course.
@@ -79,17 +79,17 @@ class ModuleUnlocksController extends Controller
 
         $completion = ModuleCompletion::firstOrNew([
             'course_enrollment_id' => $enrollment->id,
-            'course_module_id'     => (int) $data['course_module_id'],
+            'course_module_id' => (int) $data['course_module_id'],
         ]);
 
         if ($data['unlock'] === '1') {
             $completion->manually_unlocked = true;
-            $completion->unlocked_by       = $trainer->id;
-            $completion->unlocked_at       = Carbon::now();
+            $completion->unlocked_by = $trainer->id;
+            $completion->unlocked_at = Carbon::now();
         } else {
             $completion->manually_unlocked = false;
-            $completion->unlocked_by       = null;
-            $completion->unlocked_at       = null;
+            $completion->unlocked_by = null;
+            $completion->unlocked_at = null;
         }
 
         $completion->save();

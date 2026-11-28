@@ -96,8 +96,8 @@ class RolePermissionEnforcementTest extends TestCase
         $this->actingAs($this->superAdmin());
 
         $this->post('/admin/roles', [
-            'name'        => 'support',
-            'guard_name'  => 'web',
+            'name' => 'support',
+            'guard_name' => 'web',
             'permissions' => ['view_backend', 'view_users'],
         ])->assertStatus(302);
 
@@ -122,8 +122,8 @@ class RolePermissionEnforcementTest extends TestCase
         // warm (they have already browsed the backend).
         $this->actingAs($this->superAdmin());
         $this->post('/admin/roles', [
-            'name'        => 'helpdesk',
-            'guard_name'  => 'web',
+            'name' => 'helpdesk',
+            'guard_name' => 'web',
             'permissions' => ['view_backend'],
         ]);
 
@@ -140,8 +140,8 @@ class RolePermissionEnforcementTest extends TestCase
         // timestamp so members pick the change up on their next request.
         $this->actingAs($this->superAdmin());
         $this->put("/admin/roles/{$role->id}", [
-            'name'        => 'helpdesk',
-            'guard_name'  => 'web',
+            'name' => 'helpdesk',
+            'guard_name' => 'web',
             'permissions' => ['view_backend', 'view_users'],
         ])->assertStatus(302);
 

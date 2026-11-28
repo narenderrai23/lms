@@ -26,7 +26,7 @@ class PortalRoleAssignmentSeeder extends Seeder
 {
     /** Guard => the role an account on it gets when it has none. */
     private const DEFAULTS = [
-        'center'  => ['model' => Center::class,  'role' => 'center'],
+        'center' => ['model' => Center::class,  'role' => 'center'],
         'trainer' => ['model' => Trainer::class, 'role' => 'trainer'],
     ];
 

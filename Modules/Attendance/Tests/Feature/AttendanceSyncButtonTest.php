@@ -30,10 +30,10 @@ class AttendanceSyncButtonTest extends TestCase
 
         config([
             'attendance.device_api.base_url' => self::BASE,
-            'attendance.device_api.key'      => 'device-key',
-            'attendance.full_day_minutes'    => 540,
-            'attendance.half_day_minutes'    => 270,
-            'attendance.device_offsets'      => [],
+            'attendance.device_api.key' => 'device-key',
+            'attendance.full_day_minutes' => 540,
+            'attendance.half_day_minutes' => 270,
+            'attendance.device_offsets' => [],
         ]);
 
         foreach (['view_backend', 'view_attendances', 'edit_attendances'] as $name) {
@@ -47,11 +47,11 @@ class AttendanceSyncButtonTest extends TestCase
     private function log(string $code, string $at): array
     {
         return [
-            'EmployeeCode'     => $code,
-            'LogDate'          => $at,
-            'SerialNumber'     => 'DEV-1',
-            'PunchDirection'   => ' ',
-            'Temperature'      => 0.0,
+            'EmployeeCode' => $code,
+            'LogDate' => $at,
+            'SerialNumber' => 'DEV-1',
+            'PunchDirection' => ' ',
+            'Temperature' => 0.0,
             'TemperatureState' => 'Not Measured',
         ];
     }

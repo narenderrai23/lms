@@ -20,8 +20,8 @@ trait ProvidesSelect2Feed
     protected function select2Feed($query, string $textColumn, Request $request, ?string $idColumn = null, int $perPage = 20): JsonResponse
     {
         $idColumn = $idColumn ?? $textColumn;
-        $search   = trim((string) $request->get('q', ''));
-        $page     = max(1, (int) $request->get('page', 1));
+        $search = trim((string) $request->get('q', ''));
+        $page = max(1, (int) $request->get('page', 1));
 
         if ($search !== '') {
             $query->where($textColumn, 'like', "%{$search}%");
@@ -32,7 +32,7 @@ trait ProvidesSelect2Feed
 
         return response()->json([
             'results' => $items->map(fn ($row) => [
-                'id'   => $row->{$idColumn},
+                'id' => $row->{$idColumn},
                 'text' => $row->{$textColumn},
             ])->values(),
             'pagination' => ['more' => ($page * $perPage) < $total],

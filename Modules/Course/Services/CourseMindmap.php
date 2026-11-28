@@ -22,7 +22,7 @@ class CourseMindmap
     {
         // Explicit eager load (safe under preventLazyLoading), in display order.
         $course->loadMissing([
-            'modules'          => fn ($q) => $q->orderBy('position'),
+            'modules' => fn ($q) => $q->orderBy('position'),
             'modules.contents' => fn ($q) => $q->orderBy('position'),
         ]);
 

@@ -3,6 +3,7 @@
 namespace Modules\Course\Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\AuthTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
@@ -20,7 +21,7 @@ class EnrollmentBackendTest extends TestCase
         parent::setUp();
 
         // Roles/permissions + super-admin user (id = 1), mirroring CourseBackendTest.
-        $this->seed(\Database\Seeders\AuthTableSeeder::class);
+        $this->seed(AuthTableSeeder::class);
 
         $this->actingAs(User::whereId(1)->first());
     }

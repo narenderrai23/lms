@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Center\Models\Center;
 use Modules\Course\Models\Course;
+use Modules\Language\Models\Language;
 use Modules\MailManager\Models\EmailTemplate;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
@@ -66,9 +67,9 @@ class StudentsController extends BackendBaseController
             ->addColumn('status_label', function ($r) {
                 // Demo (SmartHR) status badge: soft colour + leading dot icon.
                 [$label, $class] = match ((int) $r->status) {
-                    1       => [__('Active'),   'badge-success'],
-                    0       => [__('Inactive'), 'badge-danger'],
-                    2       => [__('Pending'),  'badge-warning'],
+                    1 => [__('Active'),   'badge-success'],
+                    0 => [__('Inactive'), 'badge-danger'],
+                    2 => [__('Pending'),  'badge-warning'],
                     default => [__('Unknown'),  'badge-secondary'],
                 };
 
@@ -76,7 +77,7 @@ class StudentsController extends BackendBaseController
                     .'<i class="ti ti-point me-1"></i>'.e($label).'</span>';
             })
             ->addColumn('preferred_language', fn ($r) => $r->preferred_language
-                ? (\Modules\Language\Models\Language::nameFor($r->preferred_language) ?? $r->preferred_language)
+                ? (Language::nameFor($r->preferred_language) ?? $r->preferred_language)
                 : '—')
             ->addColumn('center', fn ($r) => $r->center?->name ?? '—')
             ->addColumn('courses', function ($r) {
@@ -100,7 +101,7 @@ class StudentsController extends BackendBaseController
             })
             ->editColumn('name', function ($r) {
                 // Demo (SmartHR) name cell: avatar + linked name + small subtext.
-                $avatar  = $r->avatar ? asset($r->avatar) : asset('img/default-avatar.jpg');
+                $avatar = $r->avatar ? asset($r->avatar) : asset('img/default-avatar.jpg');
                 $showUrl = route('backend.students.show', $r->id);
                 $subtext = $r->enrollment_number ?: ($r->center?->name ?? '');
 
@@ -235,9 +236,9 @@ class StudentsController extends BackendBaseController
     private function select2Feed($query, string $textColumn, Request $request, ?string $idColumn = null): JsonResponse
     {
         $idColumn = $idColumn ?? $textColumn;
-        $search   = trim((string) $request->get('q', ''));
-        $page     = max(1, (int) $request->get('page', 1));
-        $perPage  = 20;
+        $search = trim((string) $request->get('q', ''));
+        $page = max(1, (int) $request->get('page', 1));
+        $perPage = 20;
 
         if ($search !== '') {
             $query->where($textColumn, 'like', "%{$search}%");
@@ -248,7 +249,7 @@ class StudentsController extends BackendBaseController
 
         return response()->json([
             'results' => $items->map(fn ($row) => [
-                'id'   => $row->{$idColumn},
+                'id' => $row->{$idColumn},
                 'text' => $row->{$textColumn},
             ])->values(),
             'pagination' => ['more' => ($page * $perPage) < $total],
@@ -285,9 +286,9 @@ class StudentsController extends BackendBaseController
 
             foreach ($courseIds as $courseId) {
                 $student->enrollments()->create([
-                    'course_id'  => $courseId,
+                    'course_id' => $courseId,
                     'started_at' => now(),
-                    'status'     => 1, // Active
+                    'status' => 1, // Active
                 ]);
             }
 
@@ -327,10 +328,10 @@ class StudentsController extends BackendBaseController
         }
 
         $rendered = $template->render([
-            'name'      => $student->name,
-            'email'     => $student->email,
-            'mobile'    => $student->mobile,
-            'app_name'  => config('app.name'),
+            'name' => $student->name,
+            'email' => $student->email,
+            'mobile' => $student->mobile,
+            'app_name' => config('app.name'),
             'reset_url' => route('student.login'),
         ]);
 
@@ -431,8 +432,8 @@ class StudentsController extends BackendBaseController
             $student->documents()->where('type', $type)->get()->each->delete();
 
             $student->documents()->create([
-                'type'          => $type,
-                'file_path'     => 'storage/'.$file->store($dir, 'public'),
+                'type' => $type,
+                'file_path' => 'storage/'.$file->store($dir, 'public'),
                 'original_name' => $file->getClientOriginalName(),
             ]);
         }
@@ -443,8 +444,8 @@ class StudentsController extends BackendBaseController
             }
 
             $student->documents()->create([
-                'type'          => 'other',
-                'file_path'     => 'storage/'.$file->store($dir, 'public'),
+                'type' => 'other',
+                'file_path' => 'storage/'.$file->store($dir, 'public'),
                 'original_name' => $file->getClientOriginalName(),
             ]);
         }

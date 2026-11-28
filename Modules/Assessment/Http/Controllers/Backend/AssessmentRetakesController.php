@@ -7,10 +7,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
-use Modules\Course\Models\Course;
-use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Assessment\Models\AssessmentRetakeGrant;
 use Modules\Assessment\Services\RetakePolicy;
+use Modules\Course\Models\Course;
 
 /**
  * Admin: grant / revoke Assessment Test retakes for enrolled students.

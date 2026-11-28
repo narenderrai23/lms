@@ -6,6 +6,7 @@ use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
 use App\Http\Controllers\Concerns\SyncsPanelRoles;
 use Carbon\Carbon;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class TrainersController extends BackendBaseController
     /**
      * Overview page: every trainer with the centers assigned to them, in a table.
      */
-    public function centerAssignments(): \Illuminate\Contracts\View\View
+    public function centerAssignments(): View
     {
         extract($this->moduleContext());
 

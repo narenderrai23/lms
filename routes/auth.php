@@ -20,7 +20,6 @@ Route::prefix('admin')->name('admin.')->middleware('web')->group(function () {
         Route::get('login/otp/verify', [LoginController::class, 'showOtpVerifyForm'])->name('login.otp.verify');
         Route::post('login/otp/verify', [LoginController::class, 'verifyOtp'])->name('login.otp.authenticate');
 
-
         Route::get('forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
         Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
 

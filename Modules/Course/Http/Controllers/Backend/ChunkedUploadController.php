@@ -32,7 +32,7 @@ class ChunkedUploadController extends Controller
     {
         $validated = $request->validate([
             'filename' => ['required', 'string', 'max:255'],
-            'type'     => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'string', 'max:100'],
         ]);
 
         $uploadId = (string) Str::uuid();
@@ -40,9 +40,9 @@ class ChunkedUploadController extends Controller
 
         Storage::disk('local')->makeDirectory($dir);
         Storage::disk('local')->put($dir.'/meta.json', json_encode([
-            'filename'     => $validated['filename'],
+            'filename' => $validated['filename'],
             'content_type' => $validated['type'] ?? null,
-            'created_at'   => now()->toIso8601String(),
+            'created_at' => now()->toIso8601String(),
         ]));
 
         $this->pruneStaleUploads();
@@ -62,8 +62,8 @@ class ChunkedUploadController extends Controller
         // The part PUT also goes through the web group's CSRF check, so hand
         // Uppy the token to send as a header on each part request.
         return response()->json([
-            'url'     => route('backend.chunk-upload.part', ['uploadId' => $uploadId, 'partNumber' => $partNumber]),
-            'method'  => 'PUT',
+            'url' => route('backend.chunk-upload.part', ['uploadId' => $uploadId, 'partNumber' => $partNumber]),
+            'method' => 'PUT',
             'headers' => ['X-CSRF-TOKEN' => csrf_token()],
         ]);
     }
@@ -79,7 +79,7 @@ class ChunkedUploadController extends Controller
 
         // Stream the raw request body to disk so a large part never sits fully
         // in memory. getContent(true) yields a resource over php://input.
-        $in  = $request->getContent(true);
+        $in = $request->getContent(true);
         $out = fopen($partPath, 'wb');
         abort_unless(is_resource($in) && $out, 500, 'Cannot open part streams.');
         stream_copy_to_stream($in, $out);
@@ -111,8 +111,8 @@ class ChunkedUploadController extends Controller
             if (preg_match('~/part-(\d+)$~', $file, $m)) {
                 $parts[] = [
                     'PartNumber' => (int) $m[1],
-                    'Size'       => Storage::disk('local')->size($file),
-                    'ETag'       => '"'.md5_file(Storage::disk('local')->path($file)).'"',
+                    'Size' => Storage::disk('local')->size($file),
+                    'ETag' => '"'.md5_file(Storage::disk('local')->path($file)).'"',
                 ];
             }
         }
@@ -162,7 +162,7 @@ class ChunkedUploadController extends Controller
         // Uppy expects a "location"; the uploadId is the token the form submits.
         return response()->json([
             'location' => route('backend.chunk-upload.create'),
-            'token'    => $uploadId,
+            'token' => $uploadId,
         ]);
     }
 

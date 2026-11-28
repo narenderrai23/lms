@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Modules\Attendance\Services\MonthlyAttendance;
 
-
 class AttendanceCalendarController extends Controller
 {
     public function index(Request $request, MonthlyAttendance $month): View

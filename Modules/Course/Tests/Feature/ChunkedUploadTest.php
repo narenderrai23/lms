@@ -32,7 +32,7 @@ class ChunkedUploadTest extends TestCase
         // 1. Create the multipart upload.
         $create = $this->postJson(route('backend.chunk-upload.create'), [
             'filename' => 'lecture.pdf',
-            'type'     => 'application/pdf',
+            'type' => 'application/pdf',
         ]);
         $create->assertOk()->assertJsonStructure(['uploadId', 'key']);
         $uploadId = $create->json('uploadId');

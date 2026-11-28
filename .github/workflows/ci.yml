@@ -89,13 +89,11 @@ jobs:
       - name: Run tests
         run: php artisan test
 
-  # Code style. Reported, but not something test or deploy waits for: the
-  # codebase has files Pint has never been run on. Drop continue-on-error once
-  # `composer pint` has been run and committed.
+  # Code style: fails when a file is not formatted the way `composer pint`
+  # leaves it. Run that locally before pushing.
   pint:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    continue-on-error: true
     concurrency:
       group: pint-${{ github.ref }}
       cancel-in-progress: true
@@ -129,7 +127,7 @@ jobs:
         run: ./vendor/bin/pint --test
 
   deploy:
-    needs: test
+    needs: [test, pint]
     # Only a push to main deploys. A manual run or a PR is tested, never shipped.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # Pinned: ubuntu-latest moves to a new Ubuntu on GitHub's schedule, not ours.

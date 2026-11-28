@@ -3,7 +3,9 @@
 namespace Modules\Course\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\Course\Models\CourseContent;
 
 /**
@@ -29,8 +31,8 @@ class PdfContentStatus extends Command
             ->where('type', 'pdf')
             ->get();
 
-        $missing  = collect();
-        $ready    = collect();
+        $missing = collect();
+        $ready = collect();
         $notReady = collect();
 
         foreach ($pdfs as $content) {
@@ -38,7 +40,7 @@ class PdfContentStatus extends Command
                 continue;
             }
 
-            $disk   = Storage::disk($content->storage_disk);
+            $disk = Storage::disk($content->storage_disk);
             $exists = $content->storage_path && $disk->exists($content->storage_path);
 
             if (! $exists) {
@@ -72,7 +74,7 @@ class PdfContentStatus extends Command
      * whether anything at all exists at that absolute path — so you can tell a
      * truly-lost file from a mislinked disk/path.
      *
-     * @param  \Illuminate\Support\Collection<int, CourseContent>  $rows
+     * @param  Collection<int, CourseContent>  $rows
      */
     private function renderDetails($rows): void
     {
@@ -93,11 +95,11 @@ class PdfContentStatus extends Command
                 // Resolve the absolute path only for local-style disks; a cloud
                 // disk (s3) has no local path to stat.
                 $absolute = '—';
-                $onDisk   = 'no';
+                $onDisk = 'no';
                 try {
                     if ($c->storage_path) {
                         $absolute = $disk->path($c->storage_path);
-                        $onDisk   = is_file($absolute) ? 'YES (file present!)' : 'no';
+                        $onDisk = is_file($absolute) ? 'YES (file present!)' : 'no';
                     }
                 } catch (\Throwable $e) {
                     $absolute = '(no local path: '.$c->storage_disk.')';
@@ -105,7 +107,7 @@ class PdfContentStatus extends Command
 
                 return [
                     $c->id,
-                    \Illuminate\Support\Str::limit($c->title, 32),
+                    Str::limit($c->title, 32),
                     $c->storage_disk ?: 'null',
                     $c->storage_path ?: 'null',
                     $c->size_bytes ? round($c->size_bytes / 1024, 1).' KB' : 'null',
@@ -116,7 +118,7 @@ class PdfContentStatus extends Command
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, CourseContent>  $rows
+     * @param  Collection<int, CourseContent>  $rows
      */
     private function renderList(string $heading, $rows, bool $showStatus = false): void
     {

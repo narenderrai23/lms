@@ -64,12 +64,12 @@ class RetakePolicy
         }
 
         return AssessmentRetakeGrant::create([
-            'module_assessment_id'  => $quizId,
-            'student_id'      => $studentId,
+            'module_assessment_id' => $quizId,
+            'student_id' => $studentId,
             'granted_by_type' => $byType,
-            'granted_by_id'   => $byId,
+            'granted_by_id' => $byId,
             'granted_by_name' => $byName,
-            'note'            => $note,
+            'note' => $note,
         ]);
     }
 }

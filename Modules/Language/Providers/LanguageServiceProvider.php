@@ -22,8 +22,6 @@ class LanguageServiceProvider extends ServiceProvider
 
     /**
      * Boot the application events.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -65,8 +63,6 @@ class LanguageServiceProvider extends ServiceProvider
 
     /**
      * Register the service provider.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -114,7 +110,7 @@ class LanguageServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'language');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'language');
     }
 
     /**
@@ -151,7 +147,7 @@ class LanguageServiceProvider extends ServiceProvider
             return;
         }
 
-        $finder = new Finder(); // from Symfony\Component\Finder;
+        $finder = new Finder; // from Symfony\Component\Finder;
         $finder->files()->name('*.php')->in($consolePath);
 
         $classes = [];

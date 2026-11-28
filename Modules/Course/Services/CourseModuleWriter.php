@@ -23,10 +23,10 @@ class CourseModuleWriter
             $nextPosition = (int) $course->modules()->max('position') + 1;
 
             return $course->modules()->create([
-                'title'                     => $data['title'],
-                'summary'                   => $data['summary'] ?? null,
-                'position'                  => $nextPosition,
-                'kind'                      => $data['kind'],
+                'title' => $data['title'],
+                'summary' => $data['summary'] ?? null,
+                'position' => $nextPosition,
+                'kind' => $data['kind'],
                 'requires_trainer_approval' => (bool) ($data['requires_trainer_approval'] ?? false),
             ]);
         });
@@ -38,9 +38,9 @@ class CourseModuleWriter
     public function update(CourseModule $module, array $data): CourseModule
     {
         $module->update([
-            'title'                     => $data['title'],
-            'summary'                   => $data['summary'] ?? null,
-            'kind'                      => $data['kind'],
+            'title' => $data['title'],
+            'summary' => $data['summary'] ?? null,
+            'kind' => $data['kind'],
             'requires_trainer_approval' => (bool) ($data['requires_trainer_approval'] ?? false),
         ]);
 

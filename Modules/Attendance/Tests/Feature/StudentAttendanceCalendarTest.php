@@ -30,12 +30,12 @@ class StudentAttendanceCalendarTest extends TestCase
     {
         foreach ($dates as $date) {
             StudentAttendance::create([
-                'student_id'     => $student->id,
-                'date'           => $date,
-                'check_in'       => $date.' 09:00:00',
-                'check_out'      => $date.' 18:30:00',
+                'student_id' => $student->id,
+                'date' => $date,
+                'check_in' => $date.' 09:00:00',
+                'check_out' => $date.' 18:30:00',
                 'worked_minutes' => 570,
-                'status'         => $status,
+                'status' => $status,
             ]);
         }
     }

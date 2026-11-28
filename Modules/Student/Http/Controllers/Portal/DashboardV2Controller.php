@@ -34,10 +34,10 @@ class DashboardV2Controller extends Controller
         );
 
         return view('student::portal.dashboard-v2', [
-            'engagement'  => $metrics->engagement(),
-            'progress'    => $metrics->progress(),
+            'engagement' => $metrics->engagement(),
+            'progress' => $metrics->progress(),
             'assessments' => $metrics->assessments(),
-            'attendance'  => $metrics->attendance(),
+            'attendance' => $metrics->attendance(),
         ]);
     }
 }

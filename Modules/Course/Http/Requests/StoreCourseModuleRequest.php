@@ -17,9 +17,9 @@ class StoreCourseModuleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'                     => ['required', 'string', 'max:255'],
-            'summary'                   => ['nullable', 'string', 'max:1000'],
-            'kind'                      => ['required', 'in:theory,practical,live,assessment'],
+            'title' => ['required', 'string', 'max:255'],
+            'summary' => ['nullable', 'string', 'max:1000'],
+            'kind' => ['required', 'in:theory,practical,live,assessment'],
             'requires_trainer_approval' => ['nullable', 'boolean'],
         ];
     }
@@ -31,7 +31,7 @@ class StoreCourseModuleRequest extends FormRequest
     {
         return [
             'title.required' => 'Module title is required.',
-            'kind.in'        => 'Please select a valid module kind.',
+            'kind.in' => 'Please select a valid module kind.',
         ];
     }
 }

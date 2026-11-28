@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laracasts\Flash\Flash;
+use Modules\Center\Models\Center;
+use Modules\Trainer\Models\Trainer;
 
 class RolesController extends Controller
 {
@@ -112,9 +114,9 @@ class RolesController extends Controller
     public static function roleHolderPanel(string $guard): array
     {
         return match ($guard) {
-            'center'  => [\Modules\Center\Models\Center::class, 'backend.centers.show', __('Centers')],
-            'trainer' => [\Modules\Trainer\Models\Trainer::class, 'backend.trainers.show', __('Trainers')],
-            default   => [User::class, 'backend.users.show', __('Users')],
+            'center' => [Center::class, 'backend.centers.show', __('Centers')],
+            'trainer' => [Trainer::class, 'backend.trainers.show', __('Trainers')],
+            default => [User::class, 'backend.users.show', __('Users')],
         };
     }
 

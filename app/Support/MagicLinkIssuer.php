@@ -45,17 +45,17 @@ final class MagicLinkIssuer
 
         Cache::put(self::tokenKey($token), [
             'type' => $type,
-            'id'   => $id,
+            'id' => $id,
         ], $expiresAt);
 
         return [
             'url' => URL::temporarySignedRoute('magic-link.login', $expiresAt, [
-                'type'  => $type,
-                'id'    => $id,
+                'type' => $type,
+                'id' => $id,
                 'token' => $token,
             ]),
-            'name'       => $name,
-            'label'      => $label,
+            'name' => $name,
+            'label' => $label,
             'expires_at' => $expiresAt->toIso8601String(),
             'expires_in' => __(':minutes minutes', ['minutes' => self::TTL_MINUTES]),
         ];

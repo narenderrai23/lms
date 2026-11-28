@@ -59,7 +59,7 @@ class StateSeeder extends Seeder
         foreach ($indiaStates as $state) {
             DB::table('states')->insert([
                 'country_id' => $indiaId,
-                'name'       => $state['name'],
+                'name' => $state['name'],
                 'state_code' => $state['state_code'],
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -83,7 +83,7 @@ class StateSeeder extends Seeder
         foreach ($bangladeshStates as $state) {
             DB::table('states')->insert([
                 'country_id' => $bangladeshId,
-                'name'       => $state['name'],
+                'name' => $state['name'],
                 'state_code' => $state['state_code'],
                 'created_at' => now(),
                 'updated_at' => now(),

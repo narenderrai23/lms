@@ -36,7 +36,7 @@ class MagicLinkController extends Controller
     private const PANELS = [
         'student' => ['guard' => 'student', 'label' => 'Student'],
         'trainer' => ['guard' => 'trainer', 'label' => 'Trainer'],
-        'center'  => ['guard' => 'center',  'label' => 'Center'],
+        'center' => ['guard' => 'center',  'label' => 'Center'],
     ];
 
     public function show(Request $request, string $type, int $id)
@@ -49,20 +49,20 @@ class MagicLinkController extends Controller
 
         if (! $cached ||
             ($cached['type'] ?? null) !== $type ||
-            (int)($cached['id'] ?? 0) !== $id) {
+            (int) ($cached['id'] ?? 0) !== $id) {
             abort(403, 'This login link has already been used or has expired.');
         }
 
         $user = $this->resolveUser($panel['guard'], $id);
 
-        if (! $user || (int)($user->status ?? 1) !== 1) {
+        if (! $user || (int) ($user->status ?? 1) !== 1) {
             abort(403, 'This login link is no longer valid.');
         }
 
         return view('student::auth.magic-link', [
-            'user'  => $user,
-            'type'  => $type,
-            'id'    => $id,
+            'user' => $user,
+            'type' => $type,
+            'id' => $id,
             'token' => $token,
         ]);
     }
@@ -105,13 +105,13 @@ class MagicLinkController extends Controller
 
         if (! $cached ||
             ($cached['type'] ?? null) !== $type ||
-            (int)($cached['id'] ?? 0) !== $id) {
+            (int) ($cached['id'] ?? 0) !== $id) {
             abort(403, 'This login link has already been used or has expired.');
         }
 
         $user = $this->resolveUser($panel['guard'], $id);
 
-        if (! $user || (int)($user->status ?? 1) !== 1) {
+        if (! $user || (int) ($user->status ?? 1) !== 1) {
             abort(403, 'This login link is no longer valid.');
         }
 

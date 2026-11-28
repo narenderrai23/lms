@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Modules\Trainer\Models\Trainer;
 
 /**
@@ -38,8 +39,8 @@ class ClassSession extends Model
         return [
             'scheduled_at' => 'datetime',
             'duration_min' => 'integer',
-            'status'       => 'integer',
-            'deleted_at'   => 'datetime',
+            'status' => 'integer',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -64,7 +65,7 @@ class ClassSession extends Model
     }
 
     /** End time derived from the start + duration. */
-    public function endsAt(): \Illuminate\Support\Carbon
+    public function endsAt(): Carbon
     {
         return $this->scheduled_at->copy()->addMinutes((int) $this->duration_min);
     }
@@ -82,9 +83,9 @@ class ClassSession extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            1       => '<span class="badge bg-info">Scheduled</span>',
-            2       => '<span class="badge bg-success">Completed</span>',
-            0       => '<span class="badge bg-secondary">Cancelled</span>',
+            1 => '<span class="badge bg-info">Scheduled</span>',
+            2 => '<span class="badge bg-success">Completed</span>',
+            0 => '<span class="badge bg-secondary">Cancelled</span>',
             default => '<span class="badge bg-secondary">Unknown</span>',
         };
     }

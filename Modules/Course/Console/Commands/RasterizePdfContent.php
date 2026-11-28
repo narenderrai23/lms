@@ -3,6 +3,7 @@
 namespace Modules\Course\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Services\PdfPageRasterizer;
 
@@ -39,9 +40,9 @@ class RasterizePdfContent extends Command
             return self::SUCCESS;
         }
 
-        $force    = (bool) $this->option('force');
+        $force = (bool) $this->option('force');
         $failures = 0;
-        $skipped  = 0;
+        $skipped = 0;
 
         foreach ($contents as $content) {
             // Already rasterized into page images — skip so re-runs don't redo
@@ -73,7 +74,7 @@ class RasterizePdfContent extends Command
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, CourseContent>
+     * @return Collection<int, CourseContent>
      */
     private function resolveContents()
     {

@@ -3,6 +3,7 @@
 namespace Modules\Trainer\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 use Modules\Attendance\Models\StudentAttendance;
@@ -33,14 +34,14 @@ class DashboardController extends Controller
 
     public function index(MonthlyAttendance $monthly): View
     {
-        $trainer   = $this->trainer();
+        $trainer = $this->trainer();
         $trainer->loadMissing('centers');
 
         $centerIds = $this->centerIds($trainer);
-        $batchIds  = $this->batchIds($trainer);
+        $batchIds = $this->batchIds($trainer);
 
         $studentCount = Student::whereIn('center_id', $centerIds)->count();
-        $rosterCount  = Student::whereIn('center_id', $centerIds)->where('status', 1)->count();
+        $rosterCount = Student::whereIn('center_id', $centerIds)->where('status', 1)->count();
 
         $upcomingCount = ClassSession::whereIn('batch_id', $batchIds)->upcoming()->count();
 
@@ -64,23 +65,23 @@ class DashboardController extends Controller
         [$attendanceToday, $lowAttendance] = $this->attendanceSignals($centerIds, $rosterCount, $monthly);
 
         return view('trainer::portal.dashboard', [
-            'trainer'            => $trainer,
+            'trainer' => $trainer,
             // getRawOriginal, not ->avatar: the signed-in model is not always
             // hydrated with every column, and strict mode turns a missing one
             // into a 500 rather than a null.
-            'avatarUrl'          => asset($trainer->getRawOriginal('avatar') ?: 'img/default-avatar.jpg'),
-            'batchCount'         => count($batchIds),
-            'studentCount'       => $studentCount,
-            'rosterCount'        => $rosterCount,
-            'upcomingCount'      => $upcomingCount,
-            'certificateCount'   => $certificateCount,
-            'todaysClasses'      => $todaysClasses,
+            'avatarUrl' => asset($trainer->getRawOriginal('avatar') ?: 'img/default-avatar.jpg'),
+            'batchCount' => count($batchIds),
+            'studentCount' => $studentCount,
+            'rosterCount' => $rosterCount,
+            'upcomingCount' => $upcomingCount,
+            'certificateCount' => $certificateCount,
+            'todaysClasses' => $todaysClasses,
             'recentCertificates' => $recentCertificates,
-            'attendanceToday'    => $attendanceToday,
-            'lowAttendance'      => $lowAttendance,
-            'lowAttendanceMark'  => self::LOW_ATTENDANCE_PERCENT,
-            'openPastClasses'    => $this->openPastClasses($batchIds),
-            'unmarkedToday'      => $this->unmarkedClassesToday($batchIds),
+            'attendanceToday' => $attendanceToday,
+            'lowAttendance' => $lowAttendance,
+            'lowAttendanceMark' => self::LOW_ATTENDANCE_PERCENT,
+            'openPastClasses' => $this->openPastClasses($batchIds),
+            'unmarkedToday' => $this->unmarkedClassesToday($batchIds),
         ]);
     }
 
@@ -92,7 +93,7 @@ class DashboardController extends Controller
      * the route check detects without touching its tables.
      *
      * @param  array<int, int>  $centerIds
-     * @return array{0: ?array<string, int>, 1: \Illuminate\Support\Collection}
+     * @return array{0: ?array<string, int>, 1: Collection}
      */
     private function attendanceSignals(array $centerIds, int $rosterCount, MonthlyAttendance $monthly): array
     {
@@ -107,18 +108,18 @@ class DashboardController extends Controller
         $todayRows = $rows->filter(fn ($r) => $r->date->isToday());
 
         $present = $todayRows->where('status', StudentAttendance::STATUS_PRESENT)->count();
-        $half    = $todayRows->where('status', StudentAttendance::STATUS_HALF_DAY)->count();
-        $absent  = $todayRows->where('status', StudentAttendance::STATUS_ABSENT)->count();
+        $half = $todayRows->where('status', StudentAttendance::STATUS_HALF_DAY)->count();
+        $absent = $todayRows->where('status', StudentAttendance::STATUS_ABSENT)->count();
 
         $attendanceToday = [
-            'present'  => $present,
-            'half'     => $half,
-            'absent'   => $absent,
+            'present' => $present,
+            'half' => $half,
+            'absent' => $absent,
             'recorded' => $present + $half + $absent,
-            'roster'   => $rosterCount,
+            'roster' => $rosterCount,
             // Nobody has punched yet at 9am, so "pending" is the honest label for
             // the rest of the roster rather than counting them absent.
-            'pending'  => max(0, $rosterCount - ($present + $half + $absent)),
+            'pending' => max(0, $rosterCount - ($present + $half + $absent)),
         ];
 
         return [$attendanceToday, $this->lowAttendance($rows, $monthly)];
@@ -128,20 +129,20 @@ class DashboardController extends Controller
      * Students whose month-to-date attendance has fallen below the mark, worst
      * first. Off days are dropped through the same rule the calendars use.
      *
-     * @param  \Illuminate\Support\Collection<int, StudentAttendance>  $rows
+     * @param  Collection<int, StudentAttendance>  $rows
      */
-    private function lowAttendance($rows, MonthlyAttendance $monthly): \Illuminate\Support\Collection
+    private function lowAttendance($rows, MonthlyAttendance $monthly): Collection
     {
         $summaries = $rows
             ->reject(fn ($r) => $monthly->isOffDay($r->date))
             ->groupBy('student_id')
             ->map(function ($days) {
                 $tracked = $days->count();
-                $score   = $days->where('status', StudentAttendance::STATUS_PRESENT)->count()
+                $score = $days->where('status', StudentAttendance::STATUS_PRESENT)->count()
                     + 0.5 * $days->where('status', StudentAttendance::STATUS_HALF_DAY)->count();
 
                 return [
-                    'tracked'    => $tracked,
+                    'tracked' => $tracked,
                     'percentage' => round($score / $tracked * 100, 1),
                 ];
             })
@@ -157,7 +158,7 @@ class DashboardController extends Controller
         $names = Student::whereIn('id', $summaries->keys())->pluck('name', 'id');
 
         return $summaries->map(fn ($m, $id) => $m + [
-            'id'   => $id,
+            'id' => $id,
             'name' => $names[$id] ?? '—',
         ])->values();
     }

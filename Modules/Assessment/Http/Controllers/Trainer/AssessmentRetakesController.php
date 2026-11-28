@@ -7,10 +7,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Modules\Course\Models\CourseEnrollment;
-use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Assessment\Models\AssessmentRetakeGrant;
+use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Assessment\Services\RetakePolicy;
+use Modules\Course\Models\CourseEnrollment;
 use Modules\Student\Models\Student;
 
 /**
@@ -53,29 +53,29 @@ class AssessmentRetakesController extends Controller
                     ->sortBy(fn ($q) => ($q->course?->title ?? '').' '.$q->title)
                     ->values()
                     ->map(fn ($q) => [
-                        'id'    => $q->id,
+                        'id' => $q->id,
                         'label' => trim(($q->course?->title ? $q->course->title.' — ' : '').$q->title),
                     ]);
 
                 $grants = ($grantsByStudent->get($student->id) ?? collect())
                     ->map(fn ($g) => [
-                        'id'              => $g->id,
-                        'quiz'            => $g->quiz?->title ?? '—',
-                        'course'          => $g->quiz?->course?->title ?? '',
+                        'id' => $g->id,
+                        'quiz' => $g->quiz?->title ?? '—',
+                        'course' => $g->quiz?->course?->title ?? '',
                         'granted_by_type' => $g->granted_by_type,
-                        'granted_by'      => $g->granted_by_name,
-                        'granted_on'      => $g->created_at?->format('d M Y, g:i A'),
-                        'note'            => $g->note,
-                        'revoke_url'      => route('trainer.retakes.destroy', $g->id),
+                        'granted_by' => $g->granted_by_name,
+                        'granted_on' => $g->created_at?->format('d M Y, g:i A'),
+                        'note' => $g->note,
+                        'revoke_url' => route('trainer.retakes.destroy', $g->id),
                     ])
                     ->values();
 
                 return [
-                    'id'                => $student->id,
-                    'name'              => $student->name,
+                    'id' => $student->id,
+                    'name' => $student->name,
                     'enrollment_number' => $student->enrollment_number,
-                    'quizzes'           => $quizzes,
-                    'grants'            => $grants,
+                    'quizzes' => $quizzes,
+                    'grants' => $grants,
                 ];
             })
             // Only students who have at least one Assessment Test they could retake.
@@ -89,8 +89,8 @@ class AssessmentRetakesController extends Controller
     {
         $data = $request->validate([
             'module_assessment_id' => ['required', 'exists:module_assessments,id'],
-            'student_id'     => ['required', 'exists:students,id'],
-            'note'           => ['nullable', 'string', 'max:255'],
+            'student_id' => ['required', 'exists:students,id'],
+            'note' => ['nullable', 'string', 'max:255'],
         ]);
 
         $quiz = ModuleAssessment::findOrFail($data['module_assessment_id']);

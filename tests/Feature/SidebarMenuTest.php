@@ -2,10 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Support\SidebarMenu;
 use App\Models\User;
+use App\Support\SidebarMenu;
 use Database\Seeders\Auth\PermissionRoleTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Student\Models\Student;
 use Tests\TestCase;
 
 class SidebarMenuTest extends TestCase
@@ -45,7 +46,7 @@ class SidebarMenuTest extends TestCase
 
     public function test_assessment_tests_menu_item_is_visible_for_student(): void
     {
-        $student = \Modules\Student\Models\Student::factory()->create();
+        $student = Student::factory()->create();
 
         $this->actingAs($student, 'student');
 
@@ -58,5 +59,3 @@ class SidebarMenuTest extends TestCase
         $this->assertContains('Assessment Tests', $titles);
     }
 }
-
-

@@ -33,7 +33,7 @@ return new class extends Migration
                     DB::table('center_trainer')->insert(
                         $rows->map(fn ($r) => [
                             'trainer_id' => $r->id,
-                            'center_id'  => $r->center_id,
+                            'center_id' => $r->center_id,
                             'created_at' => $now,
                             'updated_at' => $now,
                         ])->all()

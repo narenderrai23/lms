@@ -172,7 +172,7 @@ class StudentTrackingReportController extends Controller
      * on their already-loaded fast path. Assessment attempts and the last watch
      * timestamp are two grouped queries over the same student ids.
      *
-     * @param  \Illuminate\Support\Collection<int, Student>  $students
+     * @param  Collection<int, Student>  $students
      */
     private function attachStats(Collection $students): void
     {

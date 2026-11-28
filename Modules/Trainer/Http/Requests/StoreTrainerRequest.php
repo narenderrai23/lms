@@ -17,18 +17,18 @@ class StoreTrainerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'centers'          => ['nullable', 'array'],
-            'centers.*'        => ['integer', 'exists:centers,id'],
-            'name'             => ['required', 'string', 'max:255'],
-            'email'            => ['required', 'email', 'max:255', 'unique:trainers,email'],
-            'mobile'           => ['nullable', 'string', 'max:20'],
-            'avatar'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'gender'           => ['nullable', 'in:male,female,other'],
-            'date_of_birth'    => ['nullable', 'date'],
-            'specialization'   => ['nullable', 'string', 'max:255'],
-            'qualification'    => ['nullable', 'string', 'max:255'],
+            'centers' => ['nullable', 'array'],
+            'centers.*' => ['integer', 'exists:centers,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:trainers,email'],
+            'mobile' => ['nullable', 'string', 'max:20'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'gender' => ['nullable', 'in:male,female,other'],
+            'date_of_birth' => ['nullable', 'date'],
+            'specialization' => ['nullable', 'string', 'max:255'],
+            'qualification' => ['nullable', 'string', 'max:255'],
             'experience_years' => ['nullable', 'integer', 'min:0', 'max:80'],
-            'status'           => ['required', 'integer', 'in:0,1,2'],
+            'status' => ['required', 'integer', 'in:0,1,2'],
         ];
     }
 }

@@ -126,8 +126,8 @@ class SidebarMenu
 
         if (Str::endsWith($route, '.index')) {
             $base = Str::beforeLast($route, '.index');
-            $patterns[] = $base . '.show';
-            $patterns[] = $base . '.edit';
+            $patterns[] = $base.'.show';
+            $patterns[] = $base.'.edit';
         }
 
         return $patterns;
@@ -331,50 +331,50 @@ class SidebarMenu
             // ───────────────────────── ADMIN (web guard) ─────────────────────────
             'web' => [
                 [
-                    'title'      => 'Dashboard',
-                    'section'    => 'Main Menu',
-                    'icon'       => 'ti ti-smart-home',
-                    'route'      => 'backend.home',
+                    'title' => 'Dashboard',
+                    'section' => 'Main Menu',
+                    'icon' => 'ti ti-smart-home',
+                    'route' => 'backend.home',
                     'permission' => 'view_backend',
                 ],
                 [
-                    'title'      => 'Student Management',
-                    'section'    => 'Learning',
-                    'icon'       => 'ti ti-users',
+                    'title' => 'Student Management',
+                    'section' => 'Learning',
+                    'icon' => 'ti ti-users',
                     'permission' => 'view_backend',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'All Students',   'icon' => 'ti ti-user',      'route' => 'backend.students.index',  'permission' => 'view_backend'],
                         ['title' => 'Add Student',    'icon' => 'ti ti-user-plus', 'route' => 'backend.students.create', 'permission' => 'view_backend'],
                         ['title' => 'Attendance',     'icon' => 'ti ti-fingerprint', 'route' => 'backend.attendances.index', 'permission' => 'view_attendances'],
                     ],
                 ],
                 [
-                    'title'      => 'Trainer Management',
-                    'section'    => 'Learning',
-                    'icon'       => 'ti ti-presentation',
+                    'title' => 'Trainer Management',
+                    'section' => 'Learning',
+                    'icon' => 'ti ti-presentation',
                     'permission' => 'view_backend',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'All Trainers', 'icon' => 'ti ti-presentation', 'route' => 'backend.trainers.index',  'permission' => 'view_backend'],
                         ['title' => 'Add Trainer',  'icon' => 'ti ti-presentation', 'route' => 'backend.trainers.create', 'permission' => 'view_backend'],
                     ],
                 ],
                 [
-                    'title'      => 'Center Management',
-                    'section'    => 'Learning',
-                    'icon'       => 'ti ti-building-community',
+                    'title' => 'Center Management',
+                    'section' => 'Learning',
+                    'icon' => 'ti ti-building-community',
                     'permission' => 'view_backend',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'Centers',   'icon' => 'ti ti-building', 'route' => 'backend.centers.index',   'permission' => 'view_backend'],
                         ['title' => 'Countries', 'icon' => 'ti ti-building', 'route' => 'backend.countries.index', 'permission' => 'view_backend'],
                         ['title' => 'States',    'icon' => 'ti ti-building', 'route' => 'backend.states.index',    'permission' => 'view_backend'],
                     ],
                 ],
                 [
-                    'title'      => 'Course Management',
-                    'section'    => 'Learning',
-                    'icon'       => 'ti ti-book',
+                    'title' => 'Course Management',
+                    'section' => 'Learning',
+                    'icon' => 'ti ti-book',
                     'permission' => 'view_courses',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'All Courses',      'icon' => 'ti ti-book',        'route' => 'backend.courses.index',         'permission' => 'view_courses'],
                         ['title' => 'Course Modules',   'icon' => 'ti ti-list-check',  'route' => 'backend.courses.modules.index', 'permission' => 'view_courses'],
                         ['title' => 'Monitor Students', 'icon' => 'ti ti-route',       'route' => 'backend.journey.index',         'permission' => 'view_courses'],
@@ -390,98 +390,98 @@ class SidebarMenu
                 // Course/content reports need view_courses; the student report is
                 // about people and needs view_students.
                 [
-                    'title'      => 'Course Completion',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-report-analytics',
-                    'route'      => 'backend.reports.course-completion',
+                    'title' => 'Course Completion',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-report-analytics',
+                    'route' => 'backend.reports.course-completion',
                     'permission' => 'view_courses',
                 ],
                 [
-                    'title'      => 'Module Completion',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-checklist',
-                    'route'      => 'backend.reports.module-completion',
+                    'title' => 'Module Completion',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-checklist',
+                    'route' => 'backend.reports.module-completion',
                     'permission' => 'view_courses',
                 ],
                 [
-                    'title'      => 'Student Tracking',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-user-search',
-                    'route'      => 'backend.reports.student-tracking',
+                    'title' => 'Student Tracking',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-user-search',
+                    'route' => 'backend.reports.student-tracking',
                     'permission' => 'view_students',
                 ],
                 [
-                    'title'      => 'Assessment Results',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-checkup-list',
-                    'route'      => 'backend.quiz-results.index',
+                    'title' => 'Assessment Results',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-checkup-list',
+                    'route' => 'backend.quiz-results.index',
                     'permission' => 'view_courses',
                 ],
                 [
-                    'title'      => 'Content Coverage',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-checkbox',
-                    'route'      => 'backend.reports.content-coverage',
+                    'title' => 'Content Coverage',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-checkbox',
+                    'route' => 'backend.reports.content-coverage',
                     'permission' => 'view_courses',
                 ],
                 [
-                    'title'      => 'Content Uploads',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-cloud-upload',
-                    'route'      => 'backend.reports.content-uploads',
+                    'title' => 'Content Uploads',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-cloud-upload',
+                    'route' => 'backend.reports.content-uploads',
                     'permission' => 'view_courses',
                 ],
                 [
-                    'title'      => 'PDF Conversions',
-                    'section'    => 'Reports',
-                    'icon'       => 'ti ti-file-type-pdf',
-                    'route'      => 'backend.reports.pdf-conversions',
+                    'title' => 'PDF Conversions',
+                    'section' => 'Reports',
+                    'icon' => 'ti ti-file-type-pdf',
+                    'route' => 'backend.reports.pdf-conversions',
                     'permission' => 'view_courses',
                 ],
                 [
-                    'title'      => 'User Management',
-                    'section'    => 'Administration',
-                    'icon'       => 'ti ti-users',
+                    'title' => 'User Management',
+                    'section' => 'Administration',
+                    'icon' => 'ti ti-users',
                     'permission' => 'view_users',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'Users',     'icon' => 'ti ti-users', 'route' => 'backend.users.index',  'permission' => 'view_users'],
                         ['title' => 'Add User',  'icon' => 'ti ti-users', 'route' => 'backend.users.create', 'permission' => 'add_users'],
                     ],
                 ],
                 [
-                    'title'      => 'Roles & Permissions',
-                    'section'    => 'Administration',
-                    'icon'       => 'ti ti-shield-check',
+                    'title' => 'Roles & Permissions',
+                    'section' => 'Administration',
+                    'icon' => 'ti ti-shield-check',
                     'permission' => 'view_roles',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'Roles',    'icon' => 'ti ti-shield-check', 'route' => 'backend.roles.index',  'permission' => 'view_roles'],
                         ['title' => 'Add Role', 'icon' => 'ti ti-shield-check', 'route' => 'backend.roles.create', 'permission' => 'add_roles'],
                     ],
                 ],
                 [
-                    'title'      => 'Mail Management',
-                    'section'    => 'Communication',
-                    'icon'       => 'ti ti-mail',
+                    'title' => 'Mail Management',
+                    'section' => 'Communication',
+                    'icon' => 'ti ti-mail',
                     'permission' => 'view_backend',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'Email Templates', 'icon' => 'ti ti-mail',      'route' => 'backend.email_templates.index',  'permission' => 'view_email_templates'],
                         ['title' => 'Add Template',    'icon' => 'ti ti-mail-plus', 'route' => 'backend.email_templates.create', 'permission' => 'add_email_templates'],
                         ['title' => 'Mail Settings',   'icon' => 'ti ti-settings',  'route' => 'backend.mail-settings.index',    'permission' => 'edit_settings'],
                     ],
                 ],
                 [
-                    'title'      => 'SMS API Manager',
-                    'section'    => 'Communication',
-                    'icon'       => 'ti ti-message-2',
-                    'route'      => 'backend.sms-settings.index',
+                    'title' => 'SMS API Manager',
+                    'section' => 'Communication',
+                    'icon' => 'ti ti-message-2',
+                    'route' => 'backend.sms-settings.index',
                     'permission' => 'edit_settings',
                 ],
                 [
-                    'title'      => 'Settings',
-                    'section'    => 'System',
-                    'icon'       => 'ti ti-settings',
+                    'title' => 'Settings',
+                    'section' => 'System',
+                    'icon' => 'ti ti-settings',
                     'permission' => 'edit_settings',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'General Settings', 'icon' => 'ti ti-settings',    'route' => 'backend.settings.index',       'permission' => 'edit_settings'],
                         ['title' => 'Login Methods',    'icon' => 'ti ti-shield-lock', 'route' => 'backend.login-methods.index',  'permission' => 'edit_settings'],
                         // Debug-mode toggle. Super-admin only, matching the
@@ -493,11 +493,11 @@ class SidebarMenu
                     ],
                 ],
                 [
-                    'title'      => 'Backup & Logs',
-                    'section'    => 'System',
-                    'icon'       => 'ti ti-database',
+                    'title' => 'Backup & Logs',
+                    'section' => 'System',
+                    'icon' => 'ti ti-database',
                     'permission' => 'view_backend',
-                    'submenu'    => [
+                    'submenu' => [
                         ['title' => 'Backups',       'icon' => 'ti ti-database',  'route' => 'backend.backups.index', 'permission' => 'view_backups'],
                         ['title' => 'Log Viewer',    'icon' => 'ti ti-file-text', 'route' => 'backend.log-viewer',    'permission' => 'view_logs'],
                         ['title' => 'Redis',         'icon' => 'ti ti-database', 'route' => 'backend.redis.index', 'permission' => 'view_backend'],
@@ -508,10 +508,10 @@ class SidebarMenu
                     ],
                 ],
                 [
-                    'title'      => 'Logged In Devices',
-                    'section'    => 'Administration',
-                    'icon'       => 'ti ti-devices',
-                    'route'      => 'backend.devices.index',
+                    'title' => 'Logged In Devices',
+                    'section' => 'Administration',
+                    'icon' => 'ti ti-devices',
+                    'route' => 'backend.devices.index',
                     'permission' => 'view_backend',
                 ],
             ],
@@ -527,7 +527,7 @@ class SidebarMenu
             // convenience, the route middleware is the actual control.
             'trainer' => [
                 ['section' => 'Main Menu',   'title' => 'Dashboard',                  'icon' => 'ti ti-smart-home',        'route' => 'trainer.dashboard',            'permission' => 'view_dashboard'],
-                ['section' => 'Teaching',    'title' => 'My Centers',                 'icon' => 'ti ti-building-community','route' => 'trainer.centers.index',        'permission' => 'view_centers'],
+                ['section' => 'Teaching',    'title' => 'My Centers',                 'icon' => 'ti ti-building-community', 'route' => 'trainer.centers.index',        'permission' => 'view_centers'],
                 ['section' => 'Teaching',    'title' => 'Students',                   'icon' => 'ti ti-users',             'route' => 'trainer.students.index',       'permission' => 'view_students'],
                 ['section' => 'Teaching',    'title' => 'Student Journey',            'icon' => 'ti ti-route',             'route' => 'trainer.journey.index',        'permission' => 'view_journey'],
                 ['section' => 'Teaching',    'title' => 'Theory Classes',             'icon' => 'ti ti-calendar-event',    'route' => 'trainer.classes.index',        'permission' => 'view_classes'],

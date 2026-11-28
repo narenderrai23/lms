@@ -68,11 +68,11 @@ class VimeoMetadata
                 }
 
                 return array_filter([
-                    'duration'  => (int) $res->json('duration'),
-                    'title'     => $res->json('title'),
+                    'duration' => (int) $res->json('duration'),
+                    'title' => $res->json('title'),
                     'thumbnail' => $res->json('thumbnail_url'),
-                    'width'     => (int) $res->json('width'),
-                    'height'    => (int) $res->json('height'),
+                    'width' => (int) $res->json('width'),
+                    'height' => (int) $res->json('height'),
                 ]);
             } catch (\Throwable $e) {
                 return [];

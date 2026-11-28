@@ -5,6 +5,7 @@ namespace Modules\Course\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
+use Modules\Trainer\Models\Trainer;
 
 class ModuleCompletion extends Model
 {
@@ -51,6 +52,6 @@ class ModuleCompletion extends Model
      */
     public function unlockedBy(): BelongsTo
     {
-        return $this->belongsTo(\Modules\Trainer\Models\Trainer::class, 'unlocked_by');
+        return $this->belongsTo(Trainer::class, 'unlocked_by');
     }
 }

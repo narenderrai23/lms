@@ -37,21 +37,21 @@ class WatchSync
         $ts = fn ($d) => $d ? $d->getTimestamp() : null;
 
         return [
-            'enrollment_id'       => $enrollmentId,
-            'content_id'          => $contentId,
-            'duration_seconds'    => (int) $v->duration_seconds,
-            'intervals'           => (array) ($v->intervals ?? []),
-            'watched_seconds'     => (int) $v->watched_seconds,
+            'enrollment_id' => $enrollmentId,
+            'content_id' => $contentId,
+            'duration_seconds' => (int) $v->duration_seconds,
+            'intervals' => (array) ($v->intervals ?? []),
+            'watched_seconds' => (int) $v->watched_seconds,
             'total_watch_seconds' => (int) $v->total_watch_seconds,
-            'position_seconds'    => (int) $v->position_seconds,
-            'max_playback_rate'   => (float) $v->max_playback_rate,
-            'watch_percent'       => (int) $v->watch_percent,
-            'play_count'          => (int) $v->play_count,
-            'first_viewed_at'     => $ts($v->first_viewed_at),
-            'first_played_at'     => $ts($v->first_played_at),
-            'last_viewed_at'      => $ts($v->last_viewed_at),
-            'completed_at'        => $ts($v->completed_at),
-            'sessions'            => [],
+            'position_seconds' => (int) $v->position_seconds,
+            'max_playback_rate' => (float) $v->max_playback_rate,
+            'watch_percent' => (int) $v->watch_percent,
+            'play_count' => (int) $v->play_count,
+            'first_viewed_at' => $ts($v->first_viewed_at),
+            'first_played_at' => $ts($v->first_played_at),
+            'last_viewed_at' => $ts($v->last_viewed_at),
+            'completed_at' => $ts($v->completed_at),
+            'sessions' => [],
         ];
     }
 
@@ -73,7 +73,7 @@ class WatchSync
         ContentView::upsert($viewRows, ['course_enrollment_id', 'course_content_id'], WatchAggregator::viewUpdateColumns());
 
         // 2) resolve the (now-existing) content_views ids for the session FK
-        $enrollIds  = array_values(array_unique(array_map(fn ($s) => (int) $s['enrollment_id'], $states)));
+        $enrollIds = array_values(array_unique(array_map(fn ($s) => (int) $s['enrollment_id'], $states)));
         $contentIds = array_values(array_unique(array_map(fn ($s) => (int) $s['content_id'], $states)));
 
         $ids = ContentView::whereIn('course_enrollment_id', $enrollIds)

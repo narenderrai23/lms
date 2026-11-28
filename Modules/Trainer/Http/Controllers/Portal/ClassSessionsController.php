@@ -30,7 +30,7 @@ class ClassSessionsController extends Controller
             ->get();
 
         $upcoming = $sessions->filter(fn ($s) => $s->status === 1 && $s->scheduled_at->gte(now()->startOfDay()))->values();
-        $past     = $sessions->reject(fn ($s) => $s->status === 1 && $s->scheduled_at->gte(now()->startOfDay()))->values();
+        $past = $sessions->reject(fn ($s) => $s->status === 1 && $s->scheduled_at->gte(now()->startOfDay()))->values();
 
         return view('trainer::portal.classes.index', compact('upcoming', 'past'));
     }
@@ -55,15 +55,15 @@ class ClassSessionsController extends Controller
         $batchIds = $this->batchIds();
 
         $data = $request->validate([
-            'batch_id'         => ['required', 'integer', 'in:'.implode(',', $batchIds ?: [0])],
+            'batch_id' => ['required', 'integer', 'in:'.implode(',', $batchIds ?: [0])],
             'course_module_id' => ['nullable', 'integer', 'exists:course_modules,id'],
-            'topic'            => ['required', 'string', 'max:200'],
-            'scheduled_at'     => ['required', 'date'],
-            'duration_min'     => ['required', 'integer', 'min:5', 'max:600'],
-            'mode'             => ['required', 'in:online,offline'],
-            'meeting_link'     => ['nullable', 'url', 'max:500', 'required_if:mode,online'],
-            'room'             => ['nullable', 'string', 'max:100'],
-            'notes'            => ['nullable', 'string', 'max:1000'],
+            'topic' => ['required', 'string', 'max:200'],
+            'scheduled_at' => ['required', 'date'],
+            'duration_min' => ['required', 'integer', 'min:5', 'max:600'],
+            'mode' => ['required', 'in:online,offline'],
+            'meeting_link' => ['nullable', 'url', 'max:500', 'required_if:mode,online'],
+            'room' => ['nullable', 'string', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         // A chosen module must belong to the batch's course.
@@ -76,7 +76,7 @@ class ClassSessionsController extends Controller
         ClassSession::create([
             ...$data,
             'trainer_id' => $this->trainer()->id,
-            'status'     => 1,
+            'status' => 1,
         ]);
 
         flash(__('Theory class scheduled.'))->success();
@@ -106,11 +106,11 @@ class ClassSessionsController extends Controller
         $session = $this->resolveSession($session);
 
         $data = $request->validate([
-            'attendance'            => ['required', 'array'],
-            'attendance.*'          => ['in:0,1,2'],
-            'remarks'               => ['nullable', 'array'],
-            'remarks.*'             => ['nullable', 'string', 'max:255'],
-            'mark_completed'        => ['nullable', 'boolean'],
+            'attendance' => ['required', 'array'],
+            'attendance.*' => ['in:0,1,2'],
+            'remarks' => ['nullable', 'array'],
+            'remarks.*' => ['nullable', 'string', 'max:255'],
+            'mark_completed' => ['nullable', 'boolean'],
         ]);
 
         // Only students on this session's roster may be marked.
@@ -130,8 +130,8 @@ class ClassSessionsController extends Controller
             ClassAttendance::updateOrCreate(
                 ['class_session_id' => $session->id, 'student_id' => (int) $studentId],
                 [
-                    'status'    => (int) $status,
-                    'remarks'   => $data['remarks'][$studentId] ?? null,
+                    'status' => (int) $status,
+                    'remarks' => $data['remarks'][$studentId] ?? null,
                     'marked_by' => $trainerId,
                 ],
             );

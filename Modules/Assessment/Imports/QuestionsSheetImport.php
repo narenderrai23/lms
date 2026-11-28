@@ -10,6 +10,4 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
  * "question_text"), which lines the columns up with the importer's keys. The
  * controller does the per-row validation and atomic insert itself.
  */
-class QuestionsSheetImport implements WithHeadingRow
-{
-}
+class QuestionsSheetImport implements WithHeadingRow {}

@@ -11,8 +11,8 @@ return [
         // in /api/v2/WebAPI; ATTENDANCE_DEVICE_API_URL is the older host-only
         // name. BiometricDeviceClient accepts either form.
         'base_url' => env('ATTENDANCE_DEVICE_URL', env('ATTENDANCE_DEVICE_API_URL')),
-        'key'      => env('ATTENDANCE_DEVICE_API_KEY'),
-        'timeout'  => (int) env('ATTENDANCE_DEVICE_API_TIMEOUT', 120),
+        'key' => env('ATTENDANCE_DEVICE_API_KEY'),
+        'timeout' => (int) env('ATTENDANCE_DEVICE_API_TIMEOUT', 120),
     ],
 
     'device_offsets' => [],

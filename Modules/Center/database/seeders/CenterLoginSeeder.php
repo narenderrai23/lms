@@ -26,10 +26,10 @@ class CenterLoginSeeder extends Seeder
         }
 
         $center->forceFill([
-            'email'             => 'center@center.com',
+            'email' => 'center@center.com',
             'email_verified_at' => $now,
-            'role'              => 'manager',
-            'status'            => 1,
+            'role' => 'manager',
+            'status' => 1,
         ])->save();
 
         if (! app()->runningUnitTests()) {

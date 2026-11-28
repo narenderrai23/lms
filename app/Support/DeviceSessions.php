@@ -67,9 +67,9 @@ class DeviceSessions
         }
 
         $payload = json_encode([
-            'ip'          => $request->ip(),
-            'user_agent'  => (string) $request->userAgent(),
-            'login_at'    => Carbon::now()->getTimestamp(),
+            'ip' => $request->ip(),
+            'user_agent' => (string) $request->userAgent(),
+            'login_at' => Carbon::now()->getTimestamp(),
             'last_active' => Carbon::now()->getTimestamp(),
         ]);
 
@@ -150,7 +150,7 @@ class DeviceSessions
      * or expired), so the returned list is always truthful.
      *
      * @return Collection<int, object> id, ip_address, is_current_device,
-     *   last_active (Carbon), agent (raw UA), device (parsed UA array)
+     *                                 last_active (Carbon), agent (raw UA), device (parsed UA array)
      */
     public function forUser(string $guard, int|string $userId, Request $request): Collection
     {
@@ -186,12 +186,12 @@ class DeviceSessions
             $agent = $data['user_agent'] ?? '';
 
             return (object) [
-                'id'                => $sessionId,
-                'ip_address'        => $data['ip'] ?? null,
+                'id' => $sessionId,
+                'ip_address' => $data['ip'] ?? null,
                 'is_current_device' => $sessionId === $currentId,
-                'last_active'       => Carbon::createFromTimestamp($data['last_active'] ?? $data['login_at'] ?? Carbon::now()->getTimestamp()),
-                'agent'             => $agent,
-                'device'            => $this->parseAgent($agent),
+                'last_active' => Carbon::createFromTimestamp($data['last_active'] ?? $data['login_at'] ?? Carbon::now()->getTimestamp()),
+                'agent' => $agent,
+                'device' => $this->parseAgent($agent),
             ];
         })->filter()->values();
 
@@ -283,13 +283,13 @@ class DeviceSessions
     {
         $browser = 'Unknown browser';
         foreach ([
-            'Edg'     => 'Edge',
-            'OPR'     => 'Opera',
-            'Opera'   => 'Opera',
-            'Chrome'  => 'Chrome',
+            'Edg' => 'Edge',
+            'OPR' => 'Opera',
+            'Opera' => 'Opera',
+            'Chrome' => 'Chrome',
             'Firefox' => 'Firefox',
-            'Safari'  => 'Safari',
-            'MSIE'    => 'Internet Explorer',
+            'Safari' => 'Safari',
+            'MSIE' => 'Internet Explorer',
             'Trident' => 'Internet Explorer',
         ] as $needle => $label) {
             if (stripos($ua, $needle) !== false) {
@@ -301,13 +301,13 @@ class DeviceSessions
         $platform = 'Unknown OS';
         foreach ([
             'Windows NT 10' => 'Windows 10/11',
-            'Windows'       => 'Windows',
-            'iPhone'        => 'iOS',
-            'iPad'          => 'iPadOS',
-            'Macintosh'     => 'macOS',
-            'Mac OS X'      => 'macOS',
-            'Android'       => 'Android',
-            'Linux'         => 'Linux',
+            'Windows' => 'Windows',
+            'iPhone' => 'iOS',
+            'iPad' => 'iPadOS',
+            'Macintosh' => 'macOS',
+            'Mac OS X' => 'macOS',
+            'Android' => 'Android',
+            'Linux' => 'Linux',
         ] as $needle => $label) {
             if (stripos($ua, $needle) !== false) {
                 $platform = $label;
@@ -318,10 +318,10 @@ class DeviceSessions
         $isMobile = (bool) preg_match('/Mobile|Android|iPhone|iPad|iPod/i', $ua);
 
         return [
-            'browser'   => $browser,
-            'platform'  => $platform,
+            'browser' => $browser,
+            'platform' => $platform,
             'is_mobile' => $isMobile,
-            'icon'      => $isMobile ? 'ti ti-device-mobile' : 'ti ti-device-desktop',
+            'icon' => $isMobile ? 'ti ti-device-mobile' : 'ti ti-device-desktop',
         ];
     }
 }

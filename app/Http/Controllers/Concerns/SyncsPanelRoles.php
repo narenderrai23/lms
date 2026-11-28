@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Models\Role;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
@@ -15,7 +16,7 @@ use Illuminate\Http\Request;
 trait SyncsPanelRoles
 {
     /**
-     * @param  \Illuminate\Database\Eloquent\Model  $model  a model using Spatie's HasRoles
+     * @param  Model  $model  a model using Spatie's HasRoles
      * @param  string  $guard  the guard whose roles may be assigned
      * @param  string|null  $default  role to fall back to when the account would end up with none
      */

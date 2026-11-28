@@ -26,9 +26,7 @@ class TrackDeviceSession
     /** Guards checked. A session may be authenticated on more than one. */
     protected array $guards = ['web', 'student', 'trainer', 'center'];
 
-    public function __construct(protected DeviceSessions $devices)
-    {
-    }
+    public function __construct(protected DeviceSessions $devices) {}
 
     public function handle(Request $request, Closure $next): Response
     {

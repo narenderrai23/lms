@@ -2,11 +2,13 @@
 
 namespace Modules\Trainer\database\factories;
 
+use App\Models\Model;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Trainer\Models\Trainer;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<Model>
  */
 class TrainerFactory extends Factory
 {
@@ -15,7 +17,7 @@ class TrainerFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Trainer\Models\Trainer::class;
+    protected $model = Trainer::class;
 
     /**
      * Define the model's default state.
@@ -25,18 +27,18 @@ class TrainerFactory extends Factory
     public function definition()
     {
         return [
-            'name'              => $this->faker->name(),
-            'email'             => $this->faker->unique()->safeEmail(),
+            'name' => $this->faker->name(),
+            'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => Carbon::now(),
-            'mobile'            => $this->faker->numerify('9#########'),
-            'gender'            => $this->faker->randomElement(['male', 'female', 'other']),
-            'date_of_birth'     => $this->faker->date('Y-m-d', '-25 years'),
-            'specialization'    => $this->faker->randomElement(['Wellness Coaching', 'Fitness Training', 'Nutrition Coaching']),
-            'qualification'     => $this->faker->randomElement(['Certified Trainer', 'Diploma in Fitness', 'Wellness Coach']),
-            'experience_years'  => $this->faker->numberBetween(1, 15),
-            'status'            => 1,
-            'created_at'        => Carbon::now(),
-            'updated_at'        => Carbon::now(),
+            'mobile' => $this->faker->numerify('9#########'),
+            'gender' => $this->faker->randomElement(['male', 'female', 'other']),
+            'date_of_birth' => $this->faker->date('Y-m-d', '-25 years'),
+            'specialization' => $this->faker->randomElement(['Wellness Coaching', 'Fitness Training', 'Nutrition Coaching']),
+            'qualification' => $this->faker->randomElement(['Certified Trainer', 'Diploma in Fitness', 'Wellness Coach']),
+            'experience_years' => $this->faker->numberBetween(1, 15),
+            'status' => 1,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
         ];
     }
 }

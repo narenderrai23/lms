@@ -5,8 +5,8 @@ namespace Modules\Assessment\Http\Controllers\Backend;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
-use Modules\Assessment\Models\ModuleAssessment;
 use Modules\Assessment\Models\AssessmentAttempt;
+use Modules\Assessment\Models\ModuleAssessment;
 
 /**
  * Admin read-only view of every student's Assessment Test results
@@ -20,9 +20,9 @@ class AssessmentResultsController extends Controller
     public function index(Request $request): View
     {
         $filters = [
-            'quiz'   => $request->integer('quiz') ?: null,
+            'quiz' => $request->integer('quiz') ?: null,
             'status' => in_array($request->query('status'), ['pass', 'fail'], true) ? $request->query('status') : null,
-            'q'      => trim((string) $request->query('q')) ?: null,
+            'q' => trim((string) $request->query('q')) ?: null,
         ];
 
         $attempts = AssessmentAttempt::query()

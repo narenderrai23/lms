@@ -45,7 +45,7 @@ class FiftyQuestionsPerModuleSeeder extends Seeder
     private function topUp(ModuleAssessment $quiz): void
     {
         $existing = (int) $quiz->questions()->count();
-        $need     = self::TARGET - $existing;
+        $need = self::TARGET - $existing;
 
         // Each attempt presents PER_ATTEMPT questions, drawn at random from the bank.
         if ($quiz->question_count !== self::PER_ATTEMPT) {
@@ -59,38 +59,38 @@ class FiftyQuestionsPerModuleSeeder extends Seeder
         $position = (int) ($quiz->questions()->max('position') ?? 0);
 
         $rows = [];
-        $now  = now();
+        $now = now();
 
         for ($i = 1; $i <= $need; $i++) {
-            $n        = $existing + $i;          // sequential label within the quiz
+            $n = $existing + $i;          // sequential label within the quiz
             $position++;
 
-            $a   = ($n % 9) + 1;                 // 1..9
-            $b   = ($n % 7) + 1;                 // 1..7
+            $a = ($n % 9) + 1;                 // 1..9
+            $b = ($n % 7) + 1;                 // 1..7
             $sum = $a + $b;
 
             // Rotate the correct slot so the answer key isn't always "A".
-            $letters  = ['A', 'B', 'C', 'D'];
-            $correct  = $letters[$n % 4];
-            $opts     = $this->buildOptions($sum, $correct);
+            $letters = ['A', 'B', 'C', 'D'];
+            $correct = $letters[$n % 4];
+            $opts = $this->buildOptions($sum, $correct);
 
             $rows[] = [
                 'module_assessment_id' => $quiz->id,
-                'external_id'    => 'SEED-'.str_pad((string) $n, 3, '0', STR_PAD_LEFT),
-                'module_no'      => null,
-                'topic'          => 'Practice',
-                'difficulty'     => 'E',
-                'bloom'          => 'R',
-                'question'       => "Practice item {$n}: What is {$a} + {$b}?",
-                'option_a'       => (string) $opts['A'],
-                'option_b'       => (string) $opts['B'],
-                'option_c'       => (string) $opts['C'],
-                'option_d'       => (string) $opts['D'],
+                'external_id' => 'SEED-'.str_pad((string) $n, 3, '0', STR_PAD_LEFT),
+                'module_no' => null,
+                'topic' => 'Practice',
+                'difficulty' => 'E',
+                'bloom' => 'R',
+                'question' => "Practice item {$n}: What is {$a} + {$b}?",
+                'option_a' => (string) $opts['A'],
+                'option_b' => (string) $opts['B'],
+                'option_c' => (string) $opts['C'],
+                'option_d' => (string) $opts['D'],
                 'correct_option' => $correct,
-                'explanation'    => "{$a} + {$b} = {$sum}.",
-                'position'       => $position,
-                'created_at'     => $now,
-                'updated_at'     => $now,
+                'explanation' => "{$a} + {$b} = {$sum}.",
+                'position' => $position,
+                'created_at' => $now,
+                'updated_at' => $now,
             ];
         }
 
@@ -111,7 +111,7 @@ class FiftyQuestionsPerModuleSeeder extends Seeder
         $distractors = [$sum + 1, $sum + 2, $sum > 1 ? $sum - 1 : $sum + 3];
 
         $options = [];
-        $d       = 0;
+        $d = 0;
         foreach (['A', 'B', 'C', 'D'] as $letter) {
             $options[$letter] = $letter === $correct ? $sum : $distractors[$d++];
         }

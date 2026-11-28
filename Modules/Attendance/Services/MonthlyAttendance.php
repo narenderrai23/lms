@@ -22,7 +22,7 @@ class MonthlyAttendance
     public function for(int $studentId, ?string $month = null): array
     {
         $monthStart = $this->parseMonth((string) $month);
-        $monthEnd   = $monthStart->copy()->endOfMonth();
+        $monthEnd = $monthStart->copy()->endOfMonth();
 
         $records = StudentAttendance::where('student_id', $studentId)
             ->whereBetween('date', [$monthStart->toDateString(), $monthEnd->toDateString()])
@@ -33,25 +33,25 @@ class MonthlyAttendance
         $trackable = $records->reject(fn ($r) => $this->isOffDay($r->date));
 
         $present = $trackable->where('status', StudentAttendance::STATUS_PRESENT)->count();
-        $half    = $trackable->where('status', StudentAttendance::STATUS_HALF_DAY)->count();
-        $absent  = $trackable->where('status', StudentAttendance::STATUS_ABSENT)->count();
+        $half = $trackable->where('status', StudentAttendance::STATUS_HALF_DAY)->count();
+        $absent = $trackable->where('status', StudentAttendance::STATUS_ABSENT)->count();
         $tracked = $present + $half + $absent;
 
         $percentage = $tracked > 0 ? round(($present + 0.5 * $half) / $tracked * 100, 1) : null;
 
         $gridStart = $monthStart->copy()->startOfWeek(Carbon::SUNDAY);
-        $gridEnd   = $monthEnd->copy()->endOfWeek(Carbon::SATURDAY);
+        $gridEnd = $monthEnd->copy()->endOfWeek(Carbon::SATURDAY);
 
         $weeks = [];
-        $week  = [];
+        $week = [];
         for ($day = $gridStart->copy(); $day->lte($gridEnd); $day->addDay()) {
             $week[] = [
-                'date'     => $day->copy(),
-                'inMonth'  => $day->isSameMonth($monthStart),
-                'isToday'  => $day->isToday(),
+                'date' => $day->copy(),
+                'inMonth' => $day->isSameMonth($monthStart),
+                'isToday' => $day->isToday(),
                 'isFuture' => $day->isFuture(),
-                'isOff'    => $this->isOffDay($day),
-                'record'   => $byDate->get($day->toDateString()),
+                'isOff' => $this->isOffDay($day),
+                'record' => $byDate->get($day->toDateString()),
             ];
             if (count($week) === 7) {
                 $weeks[] = $week;
@@ -60,16 +60,16 @@ class MonthlyAttendance
         }
 
         return [
-            'monthLabel'     => $monthStart->format('F Y'),
-            'prevMonth'      => $monthStart->copy()->subMonthNoOverflow()->format('Y-m'),
-            'nextMonth'      => $monthStart->copy()->addMonthNoOverflow()->format('Y-m'),
+            'monthLabel' => $monthStart->format('F Y'),
+            'prevMonth' => $monthStart->copy()->subMonthNoOverflow()->format('Y-m'),
+            'nextMonth' => $monthStart->copy()->addMonthNoOverflow()->format('Y-m'),
             'isCurrentMonth' => $monthStart->isSameMonth(now()),
-            'weeks'          => $weeks,
-            'present'        => $present,
-            'half'           => $half,
-            'absent'         => $absent,
-            'tracked'        => $tracked,
-            'percentage'     => $percentage,
+            'weeks' => $weeks,
+            'present' => $present,
+            'half' => $half,
+            'absent' => $absent,
+            'tracked' => $tracked,
+            'percentage' => $percentage,
         ];
     }
 

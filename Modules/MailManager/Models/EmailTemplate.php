@@ -6,6 +6,7 @@ use App\Models\Traits\HasTableColumns;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\MailManager\database\factories\EmailTemplateFactory;
 
 class EmailTemplate extends Model
 {
@@ -48,7 +49,7 @@ class EmailTemplate extends Model
     {
         return [
             'subject' => $this->replaceTokens((string) $this->subject, $data),
-            'body'    => $this->replaceTokens((string) $this->body, $data),
+            'body' => $this->replaceTokens((string) $this->body, $data),
         ];
     }
 
@@ -80,6 +81,6 @@ class EmailTemplate extends Model
 
     protected static function newFactory()
     {
-        return \Modules\MailManager\database\factories\EmailTemplateFactory::new();
+        return EmailTemplateFactory::new();
     }
 }

@@ -33,14 +33,12 @@ class LoggedInDevicesController extends Controller
         return $this->guard;
     }
 
-    public function __construct(protected DeviceSessions $devices)
-    {
-    }
+    public function __construct(protected DeviceSessions $devices) {}
 
     public function index(Request $request): View
     {
         return view('student::portal.devices.index', [
-            'sessions'      => $this->devices->forCurrentUser($request, $this->guard),
+            'sessions' => $this->devices->forCurrentUser($request, $this->guard),
             'sessionDriver' => config('session.driver'),
         ]);
     }

@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands\ModuleManager;
 
+use App\Services\ModuleVersion;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use App\Services\ModuleVersion;
 
 class ModuleDiffCommand extends Command
 {

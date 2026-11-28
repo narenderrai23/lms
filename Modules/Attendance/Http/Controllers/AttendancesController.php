@@ -16,26 +16,25 @@ use Modules\Attendance\Services\PunchIngestor;
 use Modules\Center\Models\Center;
 use RuntimeException;
 
-
 class AttendancesController extends Controller
 {
     use Authorizable;
 
     public function __construct()
     {
-        
+
         $this->setAbilities([
-            'index'       => 'view',
-            'show'        => 'view',
+            'index' => 'view',
+            'show' => 'view',
             'recalculate' => 'edit',
-            'sync'        => 'edit',
+            'sync' => 'edit',
         ]);
     }
 
     public function index(Request $request): View
     {
         $from = $request->filled('from') ? Carbon::parse($request->input('from')) : now()->startOfMonth();
-        $to   = $request->filled('to') ? Carbon::parse($request->input('to')) : now();
+        $to = $request->filled('to') ? Carbon::parse($request->input('to')) : now();
 
         $query = StudentAttendance::with('student:id,name,enrollment_number,biometric_id,center_id')
             ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
@@ -105,8 +104,8 @@ class AttendancesController extends Controller
             $result = $ingestor->ingest($client->logsForDay(now()));
 
             flash(__('attendance::text.sync_done', [
-                'new'  => $result['accepted'],
-                'dup'  => $result['duplicates'],
+                'new' => $result['accepted'],
+                'dup' => $result['duplicates'],
                 'days' => $result['days_recalculated'],
             ]))->success();
         } catch (RuntimeException $e) {

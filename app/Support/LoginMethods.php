@@ -29,23 +29,23 @@ class LoginMethods
      * without a password from the backend forms).
      */
     public const GUARD_METHODS = [
-        'web'     => ['password', 'email_otp', 'phone_otp'],
+        'web' => ['password', 'email_otp', 'phone_otp'],
         'student' => ['email_otp', 'phone_otp'],
         'trainer' => ['email_otp', 'phone_otp'],
-        'center'  => ['email_otp', 'phone_otp'],
+        'center' => ['email_otp', 'phone_otp'],
     ];
 
     /** Human friendly guard labels for the settings UI. */
     public const GUARD_LABELS = [
-        'web'     => 'Admin',
+        'web' => 'Admin',
         'student' => 'Student',
         'trainer' => 'Trainer',
-        'center'  => 'Center',
+        'center' => 'Center',
     ];
 
     /** Human friendly method labels for the settings UI. */
     public const METHOD_LABELS = [
-        'password'  => 'Password Login',
+        'password' => 'Password Login',
         'email_otp' => 'Email OTP Login',
         'phone_otp' => 'Phone OTP Login',
     ];

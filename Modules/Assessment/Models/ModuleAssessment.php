@@ -27,12 +27,12 @@ class ModuleAssessment extends Model
     protected function casts(): array
     {
         return [
-            'pass_percentage'    => 'integer',
+            'pass_percentage' => 'integer',
             'time_limit_minutes' => 'integer',
-            'question_count'     => 'integer',
-            'shuffle_questions'  => 'boolean',
-            'shuffle_options'    => 'boolean',
-            'is_published'       => 'boolean',
+            'question_count' => 'integer',
+            'shuffle_questions' => 'boolean',
+            'shuffle_options' => 'boolean',
+            'is_published' => 'boolean',
         ];
     }
 

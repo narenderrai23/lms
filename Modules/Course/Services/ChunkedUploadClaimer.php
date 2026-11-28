@@ -28,12 +28,12 @@ class ChunkedUploadClaimer
      * the signed-URL streamer (ContentStreamController).
      */
     public const TYPE_FILE_RULES = [
-        'video'   => 'mimetypes:video/mp4,video/webm,video/quicktime',
-        'reel'    => 'mimetypes:video/mp4,video/webm,video/quicktime',
-        'audio'   => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
-        'pdf'     => 'mimes:pdf',
+        'video' => 'mimetypes:video/mp4,video/webm,video/quicktime',
+        'reel' => 'mimetypes:video/mp4,video/webm,video/quicktime',
+        'audio' => 'mimetypes:audio/mpeg,audio/mp4,audio/wav,audio/x-wav',
+        'pdf' => 'mimes:pdf',
         'mindmap' => 'mimes:pdf,png,jpg,jpeg',
-        'faq'     => 'mimes:pdf,png,jpg,jpeg',
+        'faq' => 'mimes:pdf,png,jpg,jpeg',
     ];
 
     /**
@@ -48,14 +48,14 @@ class ChunkedUploadClaimer
             return null;
         }
 
-        $dir  = 'chunk-uploads/'.Auth::id().'/'.$token;
+        $dir = 'chunk-uploads/'.Auth::id().'/'.$token;
         $disk = Storage::disk('local');
 
         if (! $disk->exists($dir.'/assembled.bin')) {
             return null;
         }
 
-        $meta     = json_decode((string) $disk->get($dir.'/meta.json'), true) ?: [];
+        $meta = json_decode((string) $disk->get($dir.'/meta.json'), true) ?: [];
         $original = $meta['filename'] ?? 'upload.bin';
 
         // test mode (last arg true): skip is_uploaded_file()/move() checks — the
@@ -73,9 +73,9 @@ class ChunkedUploadClaimer
             ['file' => $file],
             ['file' => ['required', 'file', 'max:512000', self::TYPE_FILE_RULES[$type]]],
             [
-                'file.max'       => 'The file may not be larger than 500 MB.',
+                'file.max' => 'The file may not be larger than 500 MB.',
                 'file.mimetypes' => 'The uploaded file type does not match the selected content type.',
-                'file.mimes'     => 'The uploaded file type does not match the selected content type.',
+                'file.mimes' => 'The uploaded file type does not match the selected content type.',
             ]
         );
 

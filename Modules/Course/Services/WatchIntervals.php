@@ -35,14 +35,14 @@ class WatchIntervals
             }
 
             $start = (int) floor((float) $seg[0]);
-            $end   = (int) ceil((float) $seg[1]);
+            $end = (int) ceil((float) $seg[1]);
 
             if ($duration > 0) {
                 $start = max(0, min($start, $duration));
-                $end   = max(0, min($end, $duration));
+                $end = max(0, min($end, $duration));
             } else {
                 $start = max(0, $start);
-                $end   = max(0, $end);
+                $end = max(0, $end);
             }
 
             if ($end - $start < 1) {

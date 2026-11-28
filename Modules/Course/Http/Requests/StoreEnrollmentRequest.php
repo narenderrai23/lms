@@ -27,10 +27,10 @@ class StoreEnrollmentRequest extends FormRequest
                     fn ($q) => $q->where('course_id', $this->input('course_id'))
                 ),
             ],
-            'course_id'  => ['required', 'integer', 'exists:courses,id'],
+            'course_id' => ['required', 'integer', 'exists:courses,id'],
             'started_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after_or_equal:started_at'],
-            'status'     => ['required', 'integer', 'in:0,1,2,3'],
+            'status' => ['required', 'integer', 'in:0,1,2,3'],
         ];
     }
 

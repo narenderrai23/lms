@@ -12,8 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Modules\Center\Models\Center;
+use Modules\Course\Models\Batch;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
+use Modules\Student\database\factories\StudentFactory;
 
 class Student extends Authenticatable
 {
@@ -96,12 +98,12 @@ class Student extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'date_of_birth'         => 'date',
+            'date_of_birth' => 'date',
             'school_year_of_passing' => 'integer',
-            'year_of_passing'       => 'integer',
-            'last_login'        => 'datetime',
-            'deleted_at'        => 'datetime',
-            'status'            => 'integer',
+            'year_of_passing' => 'integer',
+            'last_login' => 'datetime',
+            'deleted_at' => 'datetime',
+            'status' => 'integer',
         ];
     }
 
@@ -111,16 +113,16 @@ class Student extends Authenticatable
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            0       => '<span class="badge bg-danger">Inactive</span>',
-            1       => '<span class="badge bg-success">Active</span>',
-            2       => '<span class="badge bg-warning text-dark">Pending</span>',
+            0 => '<span class="badge bg-danger">Inactive</span>',
+            1 => '<span class="badge bg-success">Active</span>',
+            2 => '<span class="badge bg-warning text-dark">Pending</span>',
             default => '<span class="badge bg-secondary">Unknown</span>',
         };
     }
 
     protected static function newFactory()
     {
-        return \Modules\Student\database\factories\StudentFactory::new();
+        return StudentFactory::new();
     }
 
     /**
@@ -204,7 +206,7 @@ class Student extends Authenticatable
      */
     public function batches(): BelongsToMany
     {
-        return $this->belongsToMany(\Modules\Course\Models\Batch::class, 'course_enrollments')
+        return $this->belongsToMany(Batch::class, 'course_enrollments')
             ->distinct();
     }
 

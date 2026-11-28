@@ -2,10 +2,10 @@
 
 namespace Modules\Center\Http\Controllers\Backend;
 
-use App\Http\Controllers\Concerns\SyncsPanelRoles;
 use App\Authorizable;
 use App\Http\Controllers\Backend\BackendBaseController;
 use App\Http\Controllers\Concerns\ProvidesSelect2Feed;
+use App\Http\Controllers\Concerns\SyncsPanelRoles;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -28,9 +28,9 @@ class CentersController extends BackendBaseController
     public function __construct()
     {
         $this->module_title = 'Centers';
-        $this->module_name  = 'centers';
-        $this->module_path  = 'center::backend';
-        $this->module_icon  = 'ph-light ph-buildings';
+        $this->module_name = 'centers';
+        $this->module_path = 'center::backend';
+        $this->module_icon = 'ph-light ph-buildings';
         $this->module_model = Center::class;
     }
 
@@ -100,7 +100,7 @@ class CentersController extends BackendBaseController
 
         $this->syncPanelRoles($request, $center, 'center', 'center');
 
-        flash(Str::singular($module_title)." Updated Successfully")->success()->important();
+        flash(Str::singular($module_title).' Updated Successfully')->success()->important();
 
         logUserAccess("{$module_title} {$module_action} | Id: {$center->id}");
 
@@ -129,20 +129,22 @@ class CentersController extends BackendBaseController
             ->select('centers.*');
 
         return DataTables::of($data)
-            ->addColumn('state',        fn ($r) => $r->state?->name    ?? '—')
+            ->addColumn('state', fn ($r) => $r->state?->name ?? '—')
             ->addColumn('status_label', fn ($r) => $r->status_label)
             ->addColumn('action', function ($row) {
                 $module_name = $this->module_name;
+
                 return view('backend.includes.action_column', compact('module_name'))
                     ->with('data', $row)
                     ->with('magicLinkType', 'center');
             })
-            ->editColumn('name', fn ($r) => '<strong>' . e($r->name) . '</strong>')
+            ->editColumn('name', fn ($r) => '<strong>'.e($r->name).'</strong>')
             ->editColumn('code', fn ($r) => $r->code
-                ? '<span class="badge bg-secondary">' . e($r->code) . '</span>'
+                ? '<span class="badge bg-secondary">'.e($r->code).'</span>'
                 : '—')
             ->editColumn('updated_at', function ($row) {
                 $diff = Carbon::now()->diffInHours($row->updated_at);
+
                 return $diff < 25
                     ? $row->updated_at->diffForHumans()
                     : $row->updated_at->isoFormat('llll');

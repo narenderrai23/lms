@@ -33,31 +33,31 @@ class AssessmentServerSideGradingTest extends TestCase
 
         CourseEnrollment::create([
             'student_id' => $this->student->id,
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
             'started_at' => now(),
-            'status'     => 1,
+            'status' => 1,
         ]);
 
         $this->quiz = ModuleAssessment::create([
-            'course_id'          => $course->id,
-            'title'              => 'Assessment Test',
-            'pass_percentage'    => 50,
+            'course_id' => $course->id,
+            'title' => 'Assessment Test',
+            'pass_percentage' => 50,
             'time_limit_minutes' => 30,
-            'shuffle_questions'  => false,
-            'shuffle_options'    => false,
-            'is_published'       => true,
+            'shuffle_questions' => false,
+            'shuffle_options' => false,
+            'is_published' => true,
         ]);
 
         foreach (['B', 'C'] as $i => $correct) {
             $this->quiz->questions()->create([
-                'question'       => "Question {$i}",
-                'option_a'       => 'Alpha',
-                'option_b'       => 'Bravo',
-                'option_c'       => 'Charlie',
-                'option_d'       => 'Delta',
+                'question' => "Question {$i}",
+                'option_a' => 'Alpha',
+                'option_b' => 'Bravo',
+                'option_c' => 'Charlie',
+                'option_d' => 'Delta',
                 'correct_option' => $correct,
-                'explanation'    => "SECRET-EXPLANATION-{$i}",
-                'position'       => $i + 1,
+                'explanation' => "SECRET-EXPLANATION-{$i}",
+                'position' => $i + 1,
             ]);
         }
     }

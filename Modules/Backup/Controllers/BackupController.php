@@ -27,38 +27,38 @@ class BackupController extends Controller
         Gate::authorize('view_backups');
 
         $initial = [
-            'backups'     => $this->backupList(),
-            'running'     => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
+            'backups' => $this->backupList(),
+            'running' => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
             'runningType' => Cache::get(RunBackupJob::RUNNING_TYPE_KEY),
-            'lastResult'  => Cache::get(RunBackupJob::RESULT_KEY),
-            'types'       => $this->backupTypes(),
+            'lastResult' => Cache::get(RunBackupJob::RESULT_KEY),
+            'types' => $this->backupTypes(),
             'defaultType' => RunBackupJob::TYPE_FULL,
-            'canCreate'  => auth()->user()?->can('add_backups') ?? false,
-            'canDelete'  => auth()->user()?->can('delete_backups') ?? false,
-            'demoMode'   => demo_mode(),
-            'urls'       => [
-                'status'   => route('backend.backups.status'),
-                'store'    => route('backend.backups.store'),
-                'destroy'  => route('backend.backups.destroy', '__FILE__'),
+            'canCreate' => auth()->user()?->can('add_backups') ?? false,
+            'canDelete' => auth()->user()?->can('delete_backups') ?? false,
+            'demoMode' => demo_mode(),
+            'urls' => [
+                'status' => route('backend.backups.status'),
+                'store' => route('backend.backups.store'),
+                'destroy' => route('backend.backups.destroy', '__FILE__'),
                 'download' => route('backend.backups.download', '__FILE__'),
             ],
             'labels' => [
-                'title'           => __('Backup'),
-                'create'          => __('Create Backup'),
-                'queuing'         => __('Queuing…'),
-                'file'            => __('File'),
-                'size'            => __('Size'),
-                'date'            => __('Date'),
-                'age'             => __('Age'),
-                'action'          => __('Action'),
-                'download'        => __('Download'),
-                'delete'          => __('Delete'),
-                'no_backups'      => __('No backup has been created yet!'),
-                'confirm_delete'  => __('Delete this backup file?'),
-                'in_progress'     => __('Backup in progress… this page updates automatically when it finishes.'),
+                'title' => __('Backup'),
+                'create' => __('Create Backup'),
+                'queuing' => __('Queuing…'),
+                'file' => __('File'),
+                'size' => __('Size'),
+                'date' => __('Date'),
+                'age' => __('Age'),
+                'action' => __('Action'),
+                'download' => __('Download'),
+                'delete' => __('Delete'),
+                'no_backups' => __('No backup has been created yet!'),
+                'confirm_delete' => __('Delete this backup file?'),
+                'in_progress' => __('Backup in progress… this page updates automatically when it finishes.'),
                 'in_progress_typed' => __(':type in progress… this page updates automatically when it finishes.'),
-                'demo_disabled'   => __('Backup creation is disabled in demo mode.'),
-                'type'            => __('Backup type'),
+                'demo_disabled' => __('Backup creation is disabled in demo mode.'),
+                'type' => __('Backup type'),
             ],
         ];
 
@@ -79,10 +79,10 @@ class BackupController extends Controller
         Gate::authorize('view_backups');
 
         return response()->json([
-            'running'     => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
+            'running' => (bool) Cache::get(RunBackupJob::RUNNING_KEY),
             'runningType' => Cache::get(RunBackupJob::RUNNING_TYPE_KEY),
-            'lastResult'  => Cache::get(RunBackupJob::RESULT_KEY),
-            'backups'     => $this->backupList(),
+            'lastResult' => Cache::get(RunBackupJob::RESULT_KEY),
+            'backups' => $this->backupList(),
         ]);
     }
 
@@ -154,7 +154,7 @@ class BackupController extends Controller
         logUserAccess('Backup Delete | '.$file_name);
 
         return response()->json([
-            'notice'  => __(':file deleted successfully.', ['file' => $file_name]),
+            'notice' => __(':file deleted successfully.', ['file' => $file_name]),
             'backups' => $this->backupList(),
         ]);
     }
@@ -202,7 +202,7 @@ class BackupController extends Controller
     /** Build the backup-file list array (newest first). */
     private function backupList(): array
     {
-        $disk  = Storage::disk('local');
+        $disk = Storage::disk('local');
         $items = [];
 
         foreach ($disk->files(config('backup.backup.name')) as $f) {
@@ -211,10 +211,10 @@ class BackupController extends Controller
             }
 
             $items[] = [
-                'file_name'    => str_replace(config('backup.backup.name').'/', '', $f),
-                'file_size'    => humanFilesize($disk->size($f)),
+                'file_name' => str_replace(config('backup.backup.name').'/', '', $f),
+                'file_size' => humanFilesize($disk->size($f)),
                 'date_created' => Carbon::createFromTimestamp($disk->lastModified($f))->isoFormat('llll'),
-                'date_ago'     => Carbon::createFromTimestamp($disk->lastModified($f))->diffForHumans(Carbon::now()),
+                'date_ago' => Carbon::createFromTimestamp($disk->lastModified($f))->diffForHumans(Carbon::now()),
             ];
         }
 

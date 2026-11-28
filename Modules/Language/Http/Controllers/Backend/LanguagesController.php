@@ -27,9 +27,9 @@ class LanguagesController extends BackendBaseController
     public function __construct()
     {
         $this->module_title = 'Languages';
-        $this->module_name  = 'languages';
-        $this->module_path  = 'language::backend';
-        $this->module_icon  = 'ti ti-language';
+        $this->module_name = 'languages';
+        $this->module_path = 'language::backend';
+        $this->module_icon = 'ti ti-language';
         $this->module_model = Language::class;
     }
 
@@ -119,21 +119,21 @@ class LanguagesController extends BackendBaseController
     private function validateData(Request $request, ?int $ignoreId = null): array
     {
         $validated = $request->validate([
-            'code'        => ['required', 'string', 'max:10', 'alpha_dash', Rule::unique('languages', 'code')->ignore($ignoreId)],
-            'name'        => ['required', 'string', 'max:191'],
+            'code' => ['required', 'string', 'max:10', 'alpha_dash', Rule::unique('languages', 'code')->ignore($ignoreId)],
+            'name' => ['required', 'string', 'max:191'],
             'native_name' => ['nullable', 'string', 'max:191'],
-            'sort_order'  => ['nullable', 'integer', 'min:0'],
-            'status'      => ['required', 'in:0,1'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'status' => ['required', 'in:0,1'],
         ]);
 
         return [
-            'code'                  => strtolower(trim($validated['code'])),
-            'name'                  => $validated['name'],
-            'native_name'           => $validated['native_name'] ?? null,
-            'sort_order'            => (int) ($validated['sort_order'] ?? 0),
-            'status'                => (int) $validated['status'],
+            'code' => strtolower(trim($validated['code'])),
+            'name' => $validated['name'],
+            'native_name' => $validated['native_name'] ?? null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'status' => (int) $validated['status'],
             'is_translation_target' => $request->boolean('is_translation_target'),
-            'is_source'             => $request->boolean('is_source'),
+            'is_source' => $request->boolean('is_source'),
         ];
     }
 

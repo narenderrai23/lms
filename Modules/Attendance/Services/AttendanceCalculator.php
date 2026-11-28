@@ -36,7 +36,7 @@ class AttendanceCalculator
             ->orderBy('punched_at')
             ->get();
 
-        $checkIn  = $punches->first()?->punched_at;
+        $checkIn = $punches->first()?->punched_at;
         $checkOut = $punches->count() > 1 ? $punches->last()->punched_at : null;
 
         // Carbon 3 returns a float here; cast so statusFor(int) and the
@@ -46,10 +46,10 @@ class AttendanceCalculator
         $row ??= new StudentAttendance(['student_id' => $studentId, 'date' => $day->toDateString()]);
 
         $row->fill([
-            'check_in'       => $checkIn,
-            'check_out'      => $checkOut,
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
             'worked_minutes' => $worked,
-            'status'         => $this->statusFor($worked),
+            'status' => $this->statusFor($worked),
         ])->save();
 
         if ($row->trashed()) {

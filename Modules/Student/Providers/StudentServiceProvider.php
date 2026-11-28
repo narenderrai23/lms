@@ -8,7 +8,8 @@ use Illuminate\Support\ServiceProvider;
 
 class StudentServiceProvider extends ServiceProvider
 {
-    protected string $moduleName      = 'Student';
+    protected string $moduleName = 'Student';
+
     protected string $moduleNameLower = 'student';
 
     public function boot(): void
@@ -28,7 +29,7 @@ class StudentServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->publishes([
-            base_path('Modules/Student/Config/config.php') => config_path($this->moduleNameLower . '.php'),
+            base_path('Modules/Student/Config/config.php') => config_path($this->moduleNameLower.'.php'),
         ], 'config');
 
         $this->mergeConfigFrom(
@@ -42,8 +43,8 @@ class StudentServiceProvider extends ServiceProvider
         $sourcePath = base_path('Modules/Student/Resources/views');
 
         $this->publishes([
-            $sourcePath => resource_path('views/modules/' . $this->moduleNameLower),
-        ], ['views', $this->moduleNameLower . '-module-views']);
+            $sourcePath => resource_path('views/modules/'.$this->moduleNameLower),
+        ], ['views', $this->moduleNameLower.'-module-views']);
 
         $this->loadViewsFrom(
             array_merge($this->getPublishableViewPaths(), [$sourcePath]),
@@ -53,14 +54,14 @@ class StudentServiceProvider extends ServiceProvider
         // Anonymous Blade components owned by this module, so views can use
         // <x-student::document-input /> instead of an app-level x-backend tag.
         Blade::anonymousComponentNamespace(
-            $this->moduleNameLower . '::components',
+            $this->moduleNameLower.'::components',
             $this->moduleNameLower
         );
     }
 
     protected function registerTranslations(): void
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', $this->moduleNameLower);
+        $this->loadTranslationsFrom(__DIR__.'/../lang', $this->moduleNameLower);
     }
 
     public function provides(): array
@@ -72,10 +73,11 @@ class StudentServiceProvider extends ServiceProvider
     {
         $paths = [];
         foreach (Config::get('view.paths') as $path) {
-            if (is_dir($path . '/modules/' . $this->moduleNameLower)) {
-                $paths[] = $path . '/modules/' . $this->moduleNameLower;
+            if (is_dir($path.'/modules/'.$this->moduleNameLower)) {
+                $paths[] = $path.'/modules/'.$this->moduleNameLower;
             }
         }
+
         return $paths;
     }
 }

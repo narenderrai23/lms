@@ -7,7 +7,8 @@ use Illuminate\Support\ServiceProvider;
 
 class TrainerServiceProvider extends ServiceProvider
 {
-    protected string $moduleName      = 'Trainer';
+    protected string $moduleName = 'Trainer';
+
     protected string $moduleNameLower = 'trainer';
 
     public function boot(): void
@@ -27,7 +28,7 @@ class TrainerServiceProvider extends ServiceProvider
     protected function registerConfig(): void
     {
         $this->publishes([
-            base_path('Modules/Trainer/Config/config.php') => config_path($this->moduleNameLower . '.php'),
+            base_path('Modules/Trainer/Config/config.php') => config_path($this->moduleNameLower.'.php'),
         ], 'config');
 
         $this->mergeConfigFrom(
@@ -41,8 +42,8 @@ class TrainerServiceProvider extends ServiceProvider
         $sourcePath = base_path('Modules/Trainer/Resources/views');
 
         $this->publishes([
-            $sourcePath => resource_path('views/modules/' . $this->moduleNameLower),
-        ], ['views', $this->moduleNameLower . '-module-views']);
+            $sourcePath => resource_path('views/modules/'.$this->moduleNameLower),
+        ], ['views', $this->moduleNameLower.'-module-views']);
 
         $this->loadViewsFrom(
             array_merge($this->getPublishableViewPaths(), [$sourcePath]),
@@ -52,7 +53,7 @@ class TrainerServiceProvider extends ServiceProvider
 
     protected function registerTranslations(): void
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', $this->moduleNameLower);
+        $this->loadTranslationsFrom(__DIR__.'/../lang', $this->moduleNameLower);
     }
 
     public function provides(): array
@@ -64,10 +65,11 @@ class TrainerServiceProvider extends ServiceProvider
     {
         $paths = [];
         foreach (Config::get('view.paths') as $path) {
-            if (is_dir($path . '/modules/' . $this->moduleNameLower)) {
-                $paths[] = $path . '/modules/' . $this->moduleNameLower;
+            if (is_dir($path.'/modules/'.$this->moduleNameLower)) {
+                $paths[] = $path.'/modules/'.$this->moduleNameLower;
             }
         }
+
         return $paths;
     }
 }

@@ -15,8 +15,8 @@ class RedisDashboardController extends Controller
      * dashboard, with a human label and the role each one plays in the app.
      */
     private const CONNECTIONS = [
-        'default'  => ['label' => 'Default', 'role' => 'App / Queue / Locks'],
-        'cache'    => ['label' => 'Cache', 'role' => 'Application cache, rate limiting, OTP'],
+        'default' => ['label' => 'Default', 'role' => 'App / Queue / Locks'],
+        'cache' => ['label' => 'Cache', 'role' => 'Application cache, rate limiting, OTP'],
         'sessions' => ['label' => 'Sessions', 'role' => 'User session store'],
     ];
 
@@ -41,13 +41,13 @@ class RedisDashboardController extends Controller
         $connections = $this->connectionStats();
 
         return view('backend.redis.index', [
-            'server'        => $server,
-            'connections'   => $connections,
-            'error'         => $error,
-            'redisClient'   => config('database.redis.client'),
-            'module_title'  => 'Redis Dashboard',
-            'module_name'   => 'redis',
-            'module_icon'   => 'ti ti-database',
+            'server' => $server,
+            'connections' => $connections,
+            'error' => $error,
+            'redisClient' => config('database.redis.client'),
+            'module_title' => 'Redis Dashboard',
+            'module_name' => 'redis',
+            'module_icon' => 'ti ti-database',
             'module_action' => 'Manage',
         ]);
     }
@@ -119,11 +119,11 @@ class RedisDashboardController extends Controller
 
         foreach (self::CONNECTIONS as $name => $meta) {
             $row = [
-                'name'      => $name,
-                'label'     => $meta['label'],
-                'role'      => $meta['role'],
-                'database'  => config("database.redis.{$name}.database"),
-                'keys'      => null,
+                'name' => $name,
+                'label' => $meta['label'],
+                'role' => $meta['role'],
+                'database' => config("database.redis.{$name}.database"),
+                'keys' => null,
                 'reachable' => false,
             ];
 
@@ -167,18 +167,18 @@ class RedisDashboardController extends Controller
         $uptimeSeconds = (int) ($flat['uptime_in_seconds'] ?? 0);
 
         return [
-            'version'          => $flat['redis_version'] ?? 'unknown',
-            'mode'             => $flat['redis_mode'] ?? 'standalone',
-            'uptime'           => $this->humanUptime($uptimeSeconds),
+            'version' => $flat['redis_version'] ?? 'unknown',
+            'mode' => $flat['redis_mode'] ?? 'standalone',
+            'uptime' => $this->humanUptime($uptimeSeconds),
             'connected_clients' => (int) ($flat['connected_clients'] ?? 0),
             'used_memory_human' => $flat['used_memory_human'] ?? '—',
             'used_memory_peak_human' => $flat['used_memory_peak_human'] ?? '—',
-            'ops_per_sec'      => (int) ($flat['instantaneous_ops_per_sec'] ?? 0),
-            'total_commands'   => (int) ($flat['total_commands_processed'] ?? 0),
-            'hits'             => $hits,
-            'misses'           => $misses,
-            'hit_rate'         => $hitRate,
-            'evicted_keys'     => (int) ($flat['evicted_keys'] ?? 0),
+            'ops_per_sec' => (int) ($flat['instantaneous_ops_per_sec'] ?? 0),
+            'total_commands' => (int) ($flat['total_commands_processed'] ?? 0),
+            'hits' => $hits,
+            'misses' => $misses,
+            'hit_rate' => $hitRate,
+            'evicted_keys' => (int) ($flat['evicted_keys'] ?? 0),
             'maxmemory_policy' => $flat['maxmemory_policy'] ?? '—',
         ];
     }

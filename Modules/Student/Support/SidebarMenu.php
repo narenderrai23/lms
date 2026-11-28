@@ -7,7 +7,7 @@ use App\Support\SidebarMenu as BaseSidebarMenu;
 /**
  * Sidebar menu for the Student portal/dashboard.
  *
- * Split out of the shared {@see \App\Support\SidebarMenu} so the student panel
+ * Split out of the shared {@see BaseSidebarMenu} so the student panel
  * owns its own navigation in one place. Only the item list lives here; the
  * filtering, route gating, active-state and icon helpers are inherited from the
  * base class (every item is still hidden until its route is registered).

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Register the `generate_magic_link` permission on existing installs so it can
@@ -17,7 +18,7 @@ return new class extends Migration
             ['created_at' => now(), 'updated_at' => now()],
         );
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
     public function down(): void
@@ -27,6 +28,6 @@ return new class extends Migration
             ->where('guard_name', 'web')
             ->delete();
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 };

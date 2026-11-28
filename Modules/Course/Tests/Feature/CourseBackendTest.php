@@ -3,6 +3,7 @@
 namespace Modules\Course\Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\AuthTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,7 +22,7 @@ class CourseBackendTest extends TestCase
         // The full DatabaseSeeder pulls in module seeders that run MySQL-only
         // raw SQL (SET FOREIGN_KEY_CHECKS), which breaks the in-memory SQLite
         // test database — AuthTableSeeder is all the controller needs.
-        $this->seed(\Database\Seeders\AuthTableSeeder::class);
+        $this->seed(AuthTableSeeder::class);
 
         $this->actingAs(User::whereId(1)->first());
     }

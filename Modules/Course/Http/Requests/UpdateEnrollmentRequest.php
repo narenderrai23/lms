@@ -21,7 +21,7 @@ class UpdateEnrollmentRequest extends FormRequest
         return [
             'started_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date', 'after_or_equal:started_at'],
-            'status'     => ['required', 'integer', 'in:0,1,2,3'],
+            'status' => ['required', 'integer', 'in:0,1,2,3'],
         ];
     }
 }

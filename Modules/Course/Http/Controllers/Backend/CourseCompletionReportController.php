@@ -42,10 +42,10 @@ class CourseCompletionReportController extends Controller
 
         return view('course::backend.reports.course-completion', [
             'enrollments' => $enrollments,
-            'filters'     => $filters,
-            'courses'     => Course::orderBy('title')->get(['id', 'title']),
-            'centers'     => Center::orderBy('name')->get(['id', 'name']),
-            'statuses'    => CourseEnrollment::statuses(),
+            'filters' => $filters,
+            'courses' => Course::orderBy('title')->get(['id', 'title']),
+            'centers' => Center::orderBy('name')->get(['id', 'name']),
+            'statuses' => CourseEnrollment::statuses(),
         ]);
     }
 
@@ -108,34 +108,34 @@ class CourseCompletionReportController extends Controller
                         $view = $views->get($content->id);
 
                         return [
-                            'module'    => $module->title,
-                            'title'     => $content->title,
-                            'percent'   => (int) ($view->watch_percent ?? 0),
-                            'watched'   => (int) ($view->watched_seconds ?? 0),
-                            'duration'  => (int) ($view->duration_seconds ?? 0),
-                            'watchTime'  => ContentView::secondsForHumans((int) ($view->total_watch_seconds ?? 0)),
-                            'rate'       => (float) ($view->max_playback_rate ?? 0),
-                            'playCount'  => (int) ($view->play_count ?? 0),
+                            'module' => $module->title,
+                            'title' => $content->title,
+                            'percent' => (int) ($view->watch_percent ?? 0),
+                            'watched' => (int) ($view->watched_seconds ?? 0),
+                            'duration' => (int) ($view->duration_seconds ?? 0),
+                            'watchTime' => ContentView::secondsForHumans((int) ($view->total_watch_seconds ?? 0)),
+                            'rate' => (float) ($view->max_playback_rate ?? 0),
+                            'playCount' => (int) ($view->play_count ?? 0),
                             'firstPlayed' => $view?->first_played_at,
-                            'sessions'   => $view
+                            'sessions' => $view
                                 ? $view->sessions->sortBy('started_at')->map(fn ($s) => [
                                     'startPercent' => (int) $s->start_percent,
-                                    'endPercent'   => (int) $s->end_percent,
-                                    'spent'        => $s->spentForHumans(),
-                                    'startedAt'    => $s->started_at,
+                                    'endPercent' => (int) $s->end_percent,
+                                    'spent' => $s->spentForHumans(),
+                                    'startedAt' => $s->started_at,
                                 ])->values()
                                 : collect(),
                             'completed' => $view?->completed_at !== null,
-                            'lastSeen'  => $view?->last_viewed_at,
+                            'lastSeen' => $view?->last_viewed_at,
                         ];
                     });
             })->values();
 
         return view('course::backend.reports.course-completion-show', [
             'enrollment' => $enrollment,
-            'lessons'    => $lessons,
-            'progress'   => $enrollment->contentProgressPercent(),
-            'stats'      => $enrollment->videoWatchStats(),
+            'lessons' => $lessons,
+            'progress' => $enrollment->contentProgressPercent(),
+            'stats' => $enrollment->videoWatchStats(),
         ]);
     }
 
@@ -147,7 +147,7 @@ class CourseCompletionReportController extends Controller
     private function filters(Request $request): array
     {
         return [
-            'q'      => trim((string) $request->query('q', '')),
+            'q' => trim((string) $request->query('q', '')),
             'course' => ($c = $request->query('course')) !== null && $c !== '' ? (int) $c : null,
             'center' => ($c = $request->query('center')) !== null && $c !== '' ? (int) $c : null,
             'status' => ($s = $request->query('status')) !== null && $s !== '' ? (int) $s : null,
@@ -177,8 +177,8 @@ class CourseCompletionReportController extends Controller
                 $term = $filters['q'];
                 $q->where(function ($sub) use ($term) {
                     $sub->whereHas('student', fn ($s) => $s
-                            ->where('name', 'like', "%{$term}%")
-                            ->orWhere('enrollment_number', 'like', "%{$term}%"))
+                        ->where('name', 'like', "%{$term}%")
+                        ->orWhere('enrollment_number', 'like', "%{$term}%"))
                         ->orWhereHas('course', fn ($c) => $c->where('title', 'like', "%{$term}%"));
                 });
             });
@@ -188,7 +188,7 @@ class CourseCompletionReportController extends Controller
     private function decorate(CourseEnrollment $e): CourseEnrollment
     {
         $e->progress_percent = $e->contentProgressPercent();
-        $e->video_stats      = $e->videoWatchStats();
+        $e->video_stats = $e->videoWatchStats();
 
         return $e;
     }

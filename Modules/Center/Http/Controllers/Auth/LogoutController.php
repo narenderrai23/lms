@@ -2,8 +2,8 @@
 
 namespace Modules\Center\Http\Controllers\Auth;
 
-use App\Support\PanelRedirector;
 use App\Http\Controllers\Concerns\EndsPanelSession;
+use App\Support\PanelRedirector;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;

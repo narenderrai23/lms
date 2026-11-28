@@ -26,15 +26,15 @@ class ModuleAssessmentsSeeder extends Seeder
             $assessment = ModuleAssessment::firstOrCreate(
                 ['course_module_id' => $module->id],
                 [
-                    'course_id'          => $module->course_id,
-                    'title'              => 'Assessment Test — '.$module->title,
-                    'instructions'       => 'Answer all questions. One mark each; no negative marking.',
-                    'pass_percentage'    => 70,
+                    'course_id' => $module->course_id,
+                    'title' => 'Assessment Test — '.$module->title,
+                    'instructions' => 'Answer all questions. One mark each; no negative marking.',
+                    'pass_percentage' => 70,
                     'time_limit_minutes' => 30,
-                    'question_count'     => 20,
-                    'shuffle_questions'  => true,
-                    'shuffle_options'    => true,
-                    'is_published'       => true,
+                    'question_count' => 20,
+                    'shuffle_questions' => true,
+                    'shuffle_options' => true,
+                    'is_published' => true,
                 ]
             );
 

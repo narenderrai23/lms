@@ -109,13 +109,13 @@ class DemoActivitySeeder extends Seeder
             // Each learner gets their own rhythm: how often they show up, how
             // long they sit down for, and how far through the course they get.
             $diligence = mt_rand(35, 80) / 100;   // chance of studying on a weekday
-            $stamina   = mt_rand(8, 40);          // typical minutes per sitting
+            $stamina = mt_rand(8, 40);          // typical minutes per sitting
 
             // Learners work a frontier: they finish a lesson before moving on,
             // and they stop somewhere short of the end. Without this the seeder
             // completes every lesson and the composition chart degenerates into
             // one solid "Completed" segment.
-            $reach  = max(1, (int) ceil($lessons->count() * mt_rand(30, 85) / 100));
+            $reach = max(1, (int) ceil($lessons->count() * mt_rand(30, 85) / 100));
             $cursor = 0;
 
             for ($day = $from->copy(); $day->lte(now()); $day->addDay()) {
@@ -143,13 +143,13 @@ class DemoActivitySeeder extends Seeder
 
                     ContentWatchSession::create([
                         'content_view_id' => $view->id,
-                        'session_token'   => 'demo-'.$view->id.'-'.$startedAt->timestamp.'-'.$s,
-                        'started_at'      => $startedAt,
-                        'start_seconds'   => 0,
-                        'end_seconds'     => $spent,
-                        'start_percent'   => 0,
-                        'end_percent'     => min(100, (int) round($spent / max(1, $view->duration_seconds) * 100)),
-                        'spent_seconds'   => $spent,
+                        'session_token' => 'demo-'.$view->id.'-'.$startedAt->timestamp.'-'.$s,
+                        'started_at' => $startedAt,
+                        'start_seconds' => 0,
+                        'end_seconds' => $spent,
+                        'start_percent' => 0,
+                        'end_percent' => min(100, (int) round($spent / max(1, $view->duration_seconds) * 100)),
+                        'spent_seconds' => $spent,
                     ]);
                     $created++;
 
@@ -194,14 +194,14 @@ class DemoActivitySeeder extends Seeder
         return ContentView::firstOrCreate(
             [
                 'course_enrollment_id' => $enrollment->id,
-                'course_content_id'    => $lesson->id,
+                'course_content_id' => $lesson->id,
             ],
             [
                 // Lessons rarely carry a stored duration yet; assume 6–18 min so
                 // the percent maths has something sane to divide by.
                 'duration_seconds' => mt_rand(360, 1080),
-                'watched_seconds'  => 0,
-                'watch_percent'    => 0,
+                'watched_seconds' => 0,
+                'watch_percent' => 0,
             ]
         );
     }
@@ -223,7 +223,7 @@ class DemoActivitySeeder extends Seeder
 
             foreach ($quizzes as $quiz) {
                 $tries = mt_rand(1, 3);
-                $base  = mt_rand(35, 65);
+                $base = mt_rand(35, 65);
 
                 for ($i = 0; $i < $tries; $i++) {
                     // Each retake gains ground, with some noise.
@@ -236,13 +236,13 @@ class DemoActivitySeeder extends Seeder
 
                     AssessmentAttempt::create([
                         'module_assessment_id' => $quiz->id,
-                        'student_id'           => $enrollment->student_id,
-                        'score'                => $score,
-                        'total_questions'      => $total,
-                        'percentage'           => $pct,
-                        'passed'               => $pct >= (int) ($quiz->pass_percentage ?: 70),
-                        'started_at'           => $completedAt->copy()->subMinutes(mt_rand(4, 25)),
-                        'completed_at'         => $completedAt,
+                        'student_id' => $enrollment->student_id,
+                        'score' => $score,
+                        'total_questions' => $total,
+                        'percentage' => $pct,
+                        'passed' => $pct >= (int) ($quiz->pass_percentage ?: 70),
+                        'started_at' => $completedAt->copy()->subMinutes(mt_rand(4, 25)),
+                        'completed_at' => $completedAt,
                     ]);
                     $created++;
                 }

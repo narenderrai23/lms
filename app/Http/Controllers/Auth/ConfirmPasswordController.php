@@ -23,7 +23,7 @@ class ConfirmPasswordController extends Controller
         ]);
 
         if (! Auth::guard('web')->validate([
-            'email'    => Auth::user()->email,
+            'email' => Auth::user()->email,
             'password' => $request->password,
         ])) {
             throw ValidationException::withMessages([

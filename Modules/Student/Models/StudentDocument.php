@@ -21,13 +21,13 @@ class StudentDocument extends Model
      * previous file of that type). Add a type here, no migration needed.
      */
     public const TYPES = [
-        'aadhaar_pan'           => 'Aadhaar / PAN',
-        'tenth_marksheet'       => '10th Marksheet',
-        'twelfth_marksheet'     => '12th Marksheet',
+        'aadhaar_pan' => 'Aadhaar / PAN',
+        'tenth_marksheet' => '10th Marksheet',
+        'twelfth_marksheet' => '12th Marksheet',
         'graduation_certificate' => 'Graduation Certificate',
-        'id_proof'              => 'ID Proof',
-        'photo'                 => 'Passport Size Photo',
-        'other'                 => 'Other Certificate',
+        'id_proof' => 'ID Proof',
+        'photo' => 'Passport Size Photo',
+        'other' => 'Other Certificate',
     ];
 
     /**

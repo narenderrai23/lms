@@ -34,10 +34,10 @@ class Certificate extends Model
     protected function casts(): array
     {
         return [
-            'issued_at'        => 'datetime',
+            'issued_at' => 'datetime',
             'final_percentage' => 'decimal:2',
-            'status'           => 'integer',
-            'deleted_at'       => 'datetime',
+            'status' => 'integer',
+            'deleted_at' => 'datetime',
         ];
     }
 
@@ -64,8 +64,8 @@ class Certificate extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            1       => '<span class="badge bg-success">Issued</span>',
-            0       => '<span class="badge bg-danger">Revoked</span>',
+            1 => '<span class="badge bg-success">Issued</span>',
+            0 => '<span class="badge bg-danger">Revoked</span>',
             default => '<span class="badge bg-secondary">Unknown</span>',
         };
     }

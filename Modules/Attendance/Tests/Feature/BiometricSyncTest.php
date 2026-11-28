@@ -30,21 +30,21 @@ class BiometricSyncTest extends TestCase
 
         config([
             'attendance.device_api.base_url' => self::BASE,
-            'attendance.device_api.key'      => 'device-key',
-            'attendance.full_day_minutes'    => 540,
-            'attendance.half_day_minutes'    => 270,
-            'attendance.device_offsets'      => [],
+            'attendance.device_api.key' => 'device-key',
+            'attendance.full_day_minutes' => 540,
+            'attendance.half_day_minutes' => 270,
+            'attendance.device_offsets' => [],
         ]);
     }
 
     private function log(string $code, string $at, string $serial = 'DEV-1', string $direction = ' '): array
     {
         return [
-            'EmployeeCode'     => $code,
-            'LogDate'          => $at,
-            'SerialNumber'     => $serial,
-            'PunchDirection'   => $direction,
-            'Temperature'      => 0.0,
+            'EmployeeCode' => $code,
+            'LogDate' => $at,
+            'SerialNumber' => $serial,
+            'PunchDirection' => $direction,
+            'Temperature' => 0.0,
             'TemperatureState' => 'Not Measured',
         ];
     }
@@ -184,7 +184,7 @@ class BiometricSyncTest extends TestCase
         config(['attendance.device_offsets' => ['UTC-DEV' => 330]]);
 
         $shifted = Student::factory()->create(['biometric_id' => '111']);
-        $normal  = Student::factory()->create(['biometric_id' => '222']);
+        $normal = Student::factory()->create(['biometric_id' => '222']);
 
         $this->fakeLogs([
             // Device on UTC: 03:30 and 13:00 become 09:00 and 18:30 IST.

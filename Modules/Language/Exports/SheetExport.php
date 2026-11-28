@@ -19,8 +19,7 @@ class SheetExport implements FromCollection, WithHeadings
     public function __construct(
         private readonly array $headings,
         private readonly Collection $rows,
-    ) {
-    }
+    ) {}
 
     public function headings(): array
     {

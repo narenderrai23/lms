@@ -128,9 +128,9 @@ class EmailTemplatesController extends BackendBaseController
     public function sampleData(): array
     {
         return [
-            'name'      => 'John Doe',
-            'email'     => 'john@example.com',
-            'app_name'  => config('app.name'),
+            'name' => 'John Doe',
+            'email' => 'john@example.com',
+            'app_name' => config('app.name'),
             'reset_url' => url('/password/reset/sample-token'),
         ];
     }

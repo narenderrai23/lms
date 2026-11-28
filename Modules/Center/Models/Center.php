@@ -8,13 +8,18 @@ use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
-use Illuminate\Foundation\Auth\Access\Authorizable as AuthorizableTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\Access\Authorizable as AuthorizableTrait;
 use Illuminate\Notifications\Notifiable;
+use Modules\Center\database\factories\CenterFactory;
+use Modules\Course\Models\Batch;
+use Modules\Course\Models\Course;
+use Modules\Student\Models\Student;
+use Modules\Trainer\Models\Trainer;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -67,10 +72,10 @@ class Center extends BaseModel implements AuthenticatableContract, AuthorizableC
     protected function casts(): array
     {
         return [
-            'deleted_at'        => 'datetime',
+            'deleted_at' => 'datetime',
             'email_verified_at' => 'datetime',
-            'last_login'        => 'datetime',
-            'status'            => 'integer',
+            'last_login' => 'datetime',
+            'status' => 'integer',
         ];
     }
 
@@ -87,12 +92,12 @@ class Center extends BaseModel implements AuthenticatableContract, AuthorizableC
 
     public function students(): HasMany
     {
-        return $this->hasMany(\Modules\Student\Models\Student::class);
+        return $this->hasMany(Student::class);
     }
 
     public function trainers(): BelongsToMany
     {
-        return $this->belongsToMany(\Modules\Trainer\Models\Trainer::class, 'center_trainer')->withTimestamps();
+        return $this->belongsToMany(Trainer::class, 'center_trainer')->withTimestamps();
     }
 
     /**
@@ -100,7 +105,7 @@ class Center extends BaseModel implements AuthenticatableContract, AuthorizableC
      */
     public function batches(): HasMany
     {
-        return $this->hasMany(\Modules\Course\Models\Batch::class);
+        return $this->hasMany(Batch::class);
     }
 
     /**
@@ -108,12 +113,12 @@ class Center extends BaseModel implements AuthenticatableContract, AuthorizableC
      */
     public function courses(): BelongsToMany
     {
-        return $this->belongsToMany(\Modules\Course\Models\Course::class, 'batches')
+        return $this->belongsToMany(Course::class, 'batches')
             ->distinct();
     }
 
     protected static function newFactory()
     {
-        return \Modules\Center\database\factories\CenterFactory::new();
+        return CenterFactory::new();
     }
 }

@@ -87,7 +87,7 @@ class AppServiceProvider extends ServiceProvider
             // User-specific (the $useCachedPermissions toggle, clearPermissionCache).
             // Center and Trainer logins authorise on their own guard, so they fall
             // straight through to the normal permission check.
-            if (! $user instanceof \App\Models\User) {
+            if (! $user instanceof User) {
                 return null;
             }
 
@@ -96,9 +96,9 @@ class AppServiceProvider extends ServiceProvider
             }
 
             // Fallback: bypass cache and query DB directly (guards against stale cache)
-            \App\Models\User::$useCachedPermissions = false;
+            User::$useCachedPermissions = false;
             $isSuperAdmin = $user->hasRole('super admin');
-            \App\Models\User::$useCachedPermissions = true;
+            User::$useCachedPermissions = true;
 
             if ($isSuperAdmin) {
                 // Cache was stale — bust it so subsequent requests use fresh data
@@ -113,7 +113,7 @@ class AppServiceProvider extends ServiceProvider
         // Environment settings (the debug-mode switch) are super-admin only, a step
         // above the `edit_settings` permission the rest of Settings uses: debug mode
         // puts stack traces, env vars and DB credentials on the error page.
-        Gate::define('manageEnvSettings', fn ($user = null) => $user instanceof \App\Models\User
+        Gate::define('manageEnvSettings', fn ($user = null) => $user instanceof User
             && $user->hasRole('super admin'));
 
         // Named rate limiter backing the "api" middleware group (routes/api.php).

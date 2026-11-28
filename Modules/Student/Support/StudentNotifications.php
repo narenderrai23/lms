@@ -40,13 +40,13 @@ class StudentNotifications
                 ->each(function ($e) use ($items, $courseUrl) {
                     $days = (int) ceil(now()->diffInDays($e->expires_at, false));
                     $items->push([
-                        'icon'  => 'ti ti-alarm',
-                        'tone'  => $days <= 3 ? 'rose' : 'amber',
+                        'icon' => 'ti ti-alarm',
+                        'tone' => $days <= 3 ? 'rose' : 'amber',
                         'title' => __('Access ending soon'),
-                        'text'  => ($e->course?->title ?? __('A course')).' — '
+                        'text' => ($e->course?->title ?? __('A course')).' — '
                                    .($days <= 0 ? __('expires today') : trans_choice('{1}:n day left|[2,*]:n days left', $days, ['n' => $days])),
-                        'url'   => $courseUrl($e->course_id),
-                        'at'    => $e->expires_at,
+                        'url' => $courseUrl($e->course_id),
+                        'at' => $e->expires_at,
                     ]);
                 });
 
@@ -64,12 +64,12 @@ class StudentNotifications
                 ->get()
                 ->each(function ($c) use ($items, $certUrl) {
                     $items->push([
-                        'icon'  => 'ti ti-certificate',
-                        'tone'  => 'emerald',
+                        'icon' => 'ti ti-certificate',
+                        'tone' => 'emerald',
                         'title' => __('Certificate issued'),
-                        'text'  => $c->course?->title ?? __('Course completed'),
-                        'url'   => $certUrl,
-                        'at'    => $c->issued_at,
+                        'text' => $c->course?->title ?? __('Course completed'),
+                        'url' => $certUrl,
+                        'at' => $c->issued_at,
                     ]);
                 });
 

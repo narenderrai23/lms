@@ -20,19 +20,23 @@ class StatesController extends Controller
     use Authorizable;
 
     public string $module_title = 'States';
-    public string $module_name  = 'states';
-    public string $module_path  = 'center::backend';
-    public string $module_icon  = 'ph-light ph-map-pin';
+
+    public string $module_name = 'states';
+
+    public string $module_path = 'center::backend';
+
+    public string $module_icon = 'ph-light ph-map-pin';
+
     public string $module_model = State::class;
 
     protected function moduleContext(): array
     {
         return [
-            'module_title'         => $this->module_title,
-            'module_name'          => $this->module_name,
-            'module_path'          => $this->module_path,
-            'module_icon'          => $this->module_icon,
-            'module_model'         => $this->module_model,
+            'module_title' => $this->module_title,
+            'module_name' => $this->module_name,
+            'module_path' => $this->module_path,
+            'module_icon' => $this->module_icon,
+            'module_model' => $this->module_model,
             'module_name_singular' => Str::singular($this->module_name),
         ];
     }
@@ -57,6 +61,7 @@ class StatesController extends Controller
             ->addColumn('country', fn ($row) => $row->country?->name ?? '—')
             ->addColumn('action', function ($row) {
                 $module_name = $this->module_name;
+
                 return view('backend.includes.action_column', compact('module_name', 'row'))
                     ->with('data', $row);
             })
@@ -65,6 +70,7 @@ class StatesController extends Controller
             ->editColumn('name', fn ($row) => $row->name)
             ->editColumn('updated_at', function ($row) {
                 $diff = Carbon::now()->diffInHours($row->updated_at);
+
                 return $diff < 25 ? $row->updated_at->diffForHumans() : $row->updated_at->isoFormat('llll');
             })
             ->rawColumns(['action'])

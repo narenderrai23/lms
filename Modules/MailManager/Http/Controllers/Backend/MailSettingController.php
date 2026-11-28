@@ -27,14 +27,14 @@ class MailSettingController extends Controller
      * @var array<string, string>
      */
     protected array $fields = [
-        'mail.mailer'       => 'mail.default',
-        'mail.host'         => 'mail.mailers.smtp.host',
-        'mail.port'         => 'mail.mailers.smtp.port',
-        'mail.username'     => 'mail.mailers.smtp.username',
-        'mail.password'     => 'mail.mailers.smtp.password',
-        'mail.encryption'   => 'mail.mailers.smtp.encryption',
+        'mail.mailer' => 'mail.default',
+        'mail.host' => 'mail.mailers.smtp.host',
+        'mail.port' => 'mail.mailers.smtp.port',
+        'mail.username' => 'mail.mailers.smtp.username',
+        'mail.password' => 'mail.mailers.smtp.password',
+        'mail.encryption' => 'mail.mailers.smtp.encryption',
         'mail.from_address' => 'mail.from.address',
-        'mail.from_name'    => 'mail.from.name',
+        'mail.from_name' => 'mail.from.name',
     ];
 
     public function index(): View

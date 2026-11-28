@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Horizon\Horizon;
 use Laravel\Horizon\HorizonApplicationServiceProvider;
+use Laravel\Sentinel\Sentinel;
 
 class HorizonServiceProvider extends HorizonApplicationServiceProvider
 {
@@ -20,10 +22,10 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
         // ngrok tunnel), returns 401 BEFORE Horizon's own gate runs — which is why
         // even a super admin was blocked. Register an always-allow Sentinel driver for
         // the "horizon" tool so the dashboard is reachable. No-op if Sentinel is absent.
-        if (class_exists(\Laravel\Sentinel\Sentinel::class)) {
-            \Laravel\Sentinel\Sentinel::extend('horizon', fn () => new class
+        if (class_exists(Sentinel::class)) {
+            Sentinel::extend('horizon', fn () => new class
             {
-                public function authorize(\Illuminate\Http\Request $request): bool
+                public function authorize(Request $request): bool
                 {
                     return true;
                 }

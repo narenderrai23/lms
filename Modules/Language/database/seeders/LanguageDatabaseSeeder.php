@@ -43,16 +43,16 @@ class LanguageDatabaseSeeder extends Seeder
             Language::updateOrCreate(
                 ['code' => $code],
                 [
-                    'name'                  => $name,
-                    'native_name'           => $nativeName,
-                    'is_source'             => $code === 'en',
+                    'name' => $name,
+                    'native_name' => $nativeName,
+                    'is_source' => $code === 'en',
                     'is_translation_target' => in_array($code, $targets, true),
-                    'status'                => 1,
-                    'sort_order'            => $sort += 10,
+                    'status' => 1,
+                    'sort_order' => $sort += 10,
                 ]
             );
         }
 
-        echo " Insert: languages (" . count($languages) . ") \n\n";
+        echo ' Insert: languages ('.count($languages).") \n\n";
     }
 }

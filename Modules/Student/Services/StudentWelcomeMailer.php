@@ -31,10 +31,10 @@ class StudentWelcomeMailer
         }
 
         $rendered = $template->render([
-            'name'      => $student->name,
-            'email'     => $student->email,
-            'mobile'    => $student->mobile,
-            'app_name'  => config('app.name'),
+            'name' => $student->name,
+            'email' => $student->email,
+            'mobile' => $student->mobile,
+            'app_name' => config('app.name'),
             'reset_url' => route('student.login'),
         ]);
 

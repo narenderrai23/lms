@@ -44,7 +44,7 @@ class SearchController extends Controller
                 if (Str::contains(Str::lower($course->title), $needle)) {
                     $courses->push([
                         'title' => $course->title,
-                        'url'   => route('student.portal.courses.show', $course->id),
+                        'url' => route('student.portal.courses.show', $course->id),
                     ]);
                 }
 
@@ -62,12 +62,12 @@ class SearchController extends Controller
                         }
 
                         $lessons->push([
-                            'title'  => $content->title,
+                            'title' => $content->title,
                             'course' => $course->title,
                             'module' => $module->title,
-                            'icon'   => ContentType::iconFor($content->type),
-                            'type'   => ucfirst((string) $content->type),
-                            'url'    => route('student.portal.courses.content', [$course->id, $module->id, $content->id]),
+                            'icon' => ContentType::iconFor($content->type),
+                            'type' => ucfirst((string) $content->type),
+                            'url' => route('student.portal.courses.content', [$course->id, $module->id, $content->id]),
                         ]);
                     }
                 }
@@ -75,7 +75,7 @@ class SearchController extends Controller
         }
 
         return view('course::portal.search', [
-            'q'       => $q,
+            'q' => $q,
             'courses' => $courses->values(),
             'lessons' => $lessons->values(),
         ]);

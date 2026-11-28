@@ -3,6 +3,7 @@
 namespace Modules\Trainer\Models;
 
 use App\Models\Traits\HasTableColumns;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,11 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
 use Modules\Center\Models\Center;
 use Modules\Course\Models\Batch;
 use Modules\Course\Models\Course;
+use Modules\Course\Models\CourseEnrollment;
 use Modules\Student\Models\Student;
+use Modules\Trainer\database\factories\TrainerFactory;
+use Spatie\Permission\Traits\HasRoles;
 
 class Trainer extends Authenticatable
 {
@@ -51,7 +54,7 @@ class Trainer extends Authenticatable
     public function enrollments(): HasManyThrough
     {
         return $this->hasManyThrough(
-            \Modules\Course\Models\CourseEnrollment::class,
+            CourseEnrollment::class,
             Batch::class,
             'trainer_id', // FK on batches -> trainers
             'batch_id',   // FK on course_enrollments -> batches
@@ -67,7 +70,7 @@ class Trainer extends Authenticatable
      * reaches a batch through two hops — enrollments then batch. Use
      * {@see $trainer->students()->get()}.
      */
-    public function students(): \Illuminate\Database\Eloquent\Builder
+    public function students(): Builder
     {
         return Student::whereHas('enrollments.batch', function ($q) {
             $q->where('trainer_id', $this->getKey());
@@ -95,11 +98,11 @@ class Trainer extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'date_of_birth'     => 'date',
-            'last_login'        => 'datetime',
-            'deleted_at'        => 'datetime',
-            'status'            => 'integer',
-            'experience_years'  => 'integer',
+            'date_of_birth' => 'date',
+            'last_login' => 'datetime',
+            'deleted_at' => 'datetime',
+            'status' => 'integer',
+            'experience_years' => 'integer',
         ];
     }
 
@@ -109,15 +112,15 @@ class Trainer extends Authenticatable
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            0       => '<span class="badge bg-danger">Inactive</span>',
-            1       => '<span class="badge bg-success">Active</span>',
-            2       => '<span class="badge bg-warning text-dark">Pending</span>',
+            0 => '<span class="badge bg-danger">Inactive</span>',
+            1 => '<span class="badge bg-success">Active</span>',
+            2 => '<span class="badge bg-warning text-dark">Pending</span>',
             default => '<span class="badge bg-secondary">Unknown</span>',
         };
     }
 
     protected static function newFactory()
     {
-        return \Modules\Trainer\database\factories\TrainerFactory::new();
+        return TrainerFactory::new();
     }
 }

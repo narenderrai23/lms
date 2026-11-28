@@ -92,7 +92,7 @@ trait UserPresenter
         // If relation is loaded (via eager loading), cache it and return
         if ($this->relationLoaded('roles')) {
             $roles = $this->getRelation('roles');
-            if ($roles instanceof \Illuminate\Database\Eloquent\Collection) {
+            if ($roles instanceof Collection) {
                 $roles->loadMissing('permissions');
             }
             Cache::forever($cacheKey, $roles);
@@ -123,5 +123,4 @@ trait UserPresenter
         $this->attributes['first_name'] = $name_parts[0];
         $this->attributes['last_name'] = $name_parts[1];
     }
-
 }

@@ -2,9 +2,6 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\ServiceProvider;
 use App\Console\Commands\ModuleManager\AuthPermissionsCommand;
 use App\Console\Commands\ModuleManager\ClearAllCommand;
 use App\Console\Commands\ModuleManager\InsertDemoDataCommand;
@@ -13,17 +10,20 @@ use App\Console\Commands\ModuleManager\ModuleCheckMigrationsCommand;
 use App\Console\Commands\ModuleManager\ModuleDependenciesCommand;
 use App\Console\Commands\ModuleManager\ModuleDetectUpdatesCommand;
 use App\Console\Commands\ModuleManager\ModuleDiffCommand;
+use App\Console\Commands\ModuleManager\ModuleDisableCommand;
+use App\Console\Commands\ModuleManager\ModuleEnableCommand;
 use App\Console\Commands\ModuleManager\ModuleGenerateTestCommand;
 use App\Console\Commands\ModuleManager\ModuleHelpCommand;
 use App\Console\Commands\ModuleManager\ModulePublishCommand;
 use App\Console\Commands\ModuleManager\ModuleRemoveCommand;
-use App\Console\Commands\ModuleManager\ModuleDisableCommand;
-use App\Console\Commands\ModuleManager\ModuleEnableCommand;
 use App\Console\Commands\ModuleManager\ModuleStatusCommand;
 use App\Console\Commands\ModuleManager\ModuleTrackMigrationsCommand;
 use App\ModuleManager;
 use App\Services\MigrationTracker;
 use App\Services\ModuleVersion;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\ServiceProvider;
 
 class ModuleManagerServiceProvider extends ServiceProvider
 {

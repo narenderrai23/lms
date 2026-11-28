@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateGuard;
+use App\Http\Middleware\EnsureBillingApiKey;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackDeviceSession;
@@ -55,7 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             // Static shared-key auth for the billing → LMS API (routes/api.php).
-            'billing.key' => \App\Http\Middleware\EnsureBillingApiKey::class,
+            'billing.key' => EnsureBillingApiKey::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -63,6 +64,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // regardless of the client's Accept header, so billing never gets an HTML
         // page or a redirect back to a login screen.
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request, \Throwable $e): bool => $request->is('api/*') || $request->expectsJson()
+            fn (Request $request, Throwable $e): bool => $request->is('api/*') || $request->expectsJson()
         );
     })->create();

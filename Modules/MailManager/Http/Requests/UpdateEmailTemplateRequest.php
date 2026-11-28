@@ -21,11 +21,11 @@ class UpdateEmailTemplateRequest extends FormRequest
         $templateId = $this->route('email_template');
 
         return [
-            'name'    => ['required', 'string', 'max:255'],
-            'key'     => ['required', 'string', 'max:255', 'regex:/^[a-z0-9_]+$/', Rule::unique('email_templates', 'key')->ignore($templateId)],
+            'name' => ['required', 'string', 'max:255'],
+            'key' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9_]+$/', Rule::unique('email_templates', 'key')->ignore($templateId)],
             'subject' => ['required', 'string', 'max:255'],
-            'body'    => ['required', 'string'],
-            'status'  => ['required', 'integer', 'in:0,1'],
+            'body' => ['required', 'string'],
+            'status' => ['required', 'integer', 'in:0,1'],
         ];
     }
 }

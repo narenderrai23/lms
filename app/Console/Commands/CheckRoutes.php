@@ -8,7 +8,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
-
 #[Signature('routes:check')]
 #[Description('Check all routes')]
 class CheckRoutes extends Command
@@ -22,7 +21,7 @@ class CheckRoutes extends Command
 
             $methods = $route->methods();
 
-            if (!in_array('GET', $methods)) {
+            if (! in_array('GET', $methods)) {
                 continue;
             }
 

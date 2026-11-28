@@ -27,9 +27,7 @@ class ConvertPdfToImages implements ShouldQueue
     /** Generous ceiling for big multi-hundred-page documents. */
     public int $timeout = 1800;
 
-    public function __construct(public int $contentId)
-    {
-    }
+    public function __construct(public int $contentId) {}
 
     public function handle(PdfPageRasterizer $rasterizer): void
     {

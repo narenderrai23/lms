@@ -11,9 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateGuard
 {
-    public function __construct(private readonly PanelRedirector $redirector)
-    {
-    }
+    public function __construct(private readonly PanelRedirector $redirector) {}
 
     public function handle(Request $request, Closure $next, string $guard): Response
     {

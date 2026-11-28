@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Modules\Student\Models\Student;
 
@@ -66,7 +67,7 @@ class CourseEnrollment extends Model
      * eager-loaded the content tree, e.g. the lightweight My Courses list that
      * only loads course.media. Only runs on a progressSummary() cache miss.
      */
-    private function courseModules(): \Illuminate\Support\Collection
+    private function courseModules(): Collection
     {
         $course = $this->relationLoaded('course') ? $this->course : $this->course()->first();
         if (! $course) {
@@ -105,10 +106,10 @@ class CourseEnrollment extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            1       => '<span class="badge bg-success">Active</span>',
-            0       => '<span class="badge bg-secondary">Inactive</span>',
-            2       => '<span class="badge bg-warning text-dark">Pending</span>',
-            3       => '<span class="badge bg-info">Completed</span>',
+            1 => '<span class="badge bg-success">Active</span>',
+            0 => '<span class="badge bg-secondary">Inactive</span>',
+            2 => '<span class="badge bg-warning text-dark">Pending</span>',
+            3 => '<span class="badge bg-info">Completed</span>',
             default => '<span class="badge bg-secondary">Unknown</span>',
         };
     }
@@ -245,11 +246,11 @@ class CourseEnrollment extends Model
 
         $videoViews = $views->whereIn('course_content_id', $videoIds);
 
-        $started      = $videoViews->where('watched_seconds', '>', 0)->count();
-        $completed    = $videoViews->whereNotNull('completed_at')->count();
-        $sumWatched   = (int) $videoViews->sum('watched_seconds');
-        $sumDuration  = (int) $videoViews->sum('duration_seconds');
-        $watchTime    = (int) $videoViews->sum('total_watch_seconds');
+        $started = $videoViews->where('watched_seconds', '>', 0)->count();
+        $completed = $videoViews->whereNotNull('completed_at')->count();
+        $sumWatched = (int) $videoViews->sum('watched_seconds');
+        $sumDuration = (int) $videoViews->sum('duration_seconds');
+        $watchTime = (int) $videoViews->sum('total_watch_seconds');
 
         $percent = $sumDuration > 0
             ? min(100, (int) round($sumWatched / $sumDuration * 100))
@@ -296,8 +297,8 @@ class CourseEnrollment extends Model
         return Cache::remember($this->progressCacheKey(), now()->addDay(), function () {
             return [
                 'content_percent' => $this->contentProgressPercent(),
-                'module_percent'  => $this->progressPercent(),
-                'video'           => $this->videoWatchStats(),
+                'module_percent' => $this->progressPercent(),
+                'video' => $this->videoWatchStats(),
             ];
         });
     }

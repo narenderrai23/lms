@@ -65,6 +65,7 @@ class DemoDeadlinesSeeder extends Seeder
         foreach ($enrollments as $enrollment) {
             if ($enrollment->expires_at && $enrollment->expires_at->isFuture()) {
                 $skipped++;
+
                 continue;
             }
 

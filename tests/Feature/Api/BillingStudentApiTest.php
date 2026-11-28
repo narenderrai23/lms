@@ -41,7 +41,7 @@ class BillingStudentApiTest extends TestCase
     {
         return array_merge([
             'Authorization' => 'Bearer '.self::KEY,
-            'Accept'        => 'application/json',
+            'Accept' => 'application/json',
         ], $override);
     }
 
@@ -82,8 +82,8 @@ class BillingStudentApiTest extends TestCase
     public function test_invalid_center_code_is_rejected(): void
     {
         $this->postJson(self::URL, [
-            'name'        => 'X',
-            'mobile'      => '+919800000010',
+            'name' => 'X',
+            'mobile' => '+919800000010',
             'center_code' => 'NO-SUCH-CENTER',
         ], $this->headers())
             ->assertStatus(422)
@@ -95,9 +95,9 @@ class BillingStudentApiTest extends TestCase
         $this->makeCenter('CTR1');
 
         $this->postJson(self::URL, [
-            'name'         => 'X',
-            'mobile'       => '+919800000011',
-            'center_code'  => 'CTR1',
+            'name' => 'X',
+            'mobile' => '+919800000011',
+            'center_code' => 'CTR1',
             'course_codes' => ['NOPE'],
         ], $this->headers())
             ->assertStatus(422)
@@ -110,8 +110,8 @@ class BillingStudentApiTest extends TestCase
         Student::factory()->create(['mobile' => '+919800000012', 'center_id' => $center->id]);
 
         $this->postJson(self::URL, [
-            'name'        => 'Dup',
-            'mobile'      => '+919800000012',
+            'name' => 'Dup',
+            'mobile' => '+919800000012',
             'center_code' => 'CTR1',
         ], $this->headers())
             ->assertStatus(422)
@@ -127,10 +127,10 @@ class BillingStudentApiTest extends TestCase
         $course = $this->makeCourse('CRS1');
 
         $response = $this->postJson(self::URL, [
-            'name'         => 'Jane Doe',
-            'email'        => 'jane@example.com',
-            'mobile'       => '+919800000013',
-            'center_code'  => 'CTR1',
+            'name' => 'Jane Doe',
+            'email' => 'jane@example.com',
+            'mobile' => '+919800000013',
+            'center_code' => 'CTR1',
             'course_codes' => ['CRS1'],
             'external_ref' => 'BILL-1',
         ], $this->headers());
@@ -149,7 +149,7 @@ class BillingStudentApiTest extends TestCase
         // Enrolled in the resolved course.
         $this->assertDatabaseHas('course_enrollments', [
             'student_id' => $student->id,
-            'course_id'  => $course->id,
+            'course_id' => $course->id,
         ]);
 
         // Students have no password at all: the column was dropped, they sign
@@ -163,8 +163,8 @@ class BillingStudentApiTest extends TestCase
         $this->makeCenter('CTR1');
 
         $this->postJson(self::URL, [
-            'name'        => 'No Email Student',
-            'mobile'      => '+919800000014',
+            'name' => 'No Email Student',
+            'mobile' => '+919800000014',
             'center_code' => 'CTR1',
         ], $this->headers())
             ->assertCreated()
@@ -173,7 +173,7 @@ class BillingStudentApiTest extends TestCase
 
         $this->assertDatabaseHas('students', [
             'mobile' => '+919800000014',
-            'email'  => null,
+            'email' => null,
         ]);
     }
 }

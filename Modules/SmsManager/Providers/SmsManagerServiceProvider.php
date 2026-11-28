@@ -44,14 +44,14 @@ class SmsManagerServiceProvider extends ServiceProvider
             }
 
             $map = [
-                'sms.url'      => 'services.sms.url',
+                'sms.url' => 'services.sms.url',
                 'sms.username' => 'services.sms.username',
                 'sms.password' => 'services.sms.password',
-                'sms.sender'   => 'services.sms.sender',
+                'sms.sender' => 'services.sms.sender',
                 'sms.accusage' => 'services.sms.accusage',
 
-                'interakt.api_key'              => 'services.interakt.api_key',
-                'interakt.login_otp_template'   => 'services.interakt.login_otp_template',
+                'interakt.api_key' => 'services.interakt.api_key',
+                'interakt.login_otp_template' => 'services.interakt.login_otp_template',
                 'interakt.default_country_code' => 'services.interakt.default_country_code',
             ];
 

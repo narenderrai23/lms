@@ -128,10 +128,8 @@ class CourseContentVueController extends Controller
                 'isOpen' => $m->id === $module->id,
                 'lessons' => $lessons,
                 'quiz' => match (true) {
-                    $unlocked && $m->quiz && $m->quiz->is_published
-                        => ['id' => $m->quiz->id, 'url' => route('student.quizzes.show', $m->quiz->id), 'label' => 'Assessment Test'],
-                    $unlocked && $m->id === $finalHost
-                        => ['id' => $finalQuiz->id, 'url' => route('student.quizzes.show', $finalQuiz->id), 'label' => $finalQuiz->title],
+                    $unlocked && $m->quiz && $m->quiz->is_published => ['id' => $m->quiz->id, 'url' => route('student.quizzes.show', $m->quiz->id), 'label' => 'Assessment Test'],
+                    $unlocked && $m->id === $finalHost => ['id' => $finalQuiz->id, 'url' => route('student.quizzes.show', $finalQuiz->id), 'label' => $finalQuiz->title],
                     default => null,
                 },
             ];

@@ -18,9 +18,7 @@ use Modules\Course\Services\CourseModuleWriter;
 
 class CourseModulesController extends Controller
 {
-    public function __construct(private CourseModuleWriter $moduleWriter)
-    {
-    }
+    public function __construct(private CourseModuleWriter $moduleWriter) {}
 
     /**
      * Standalone listing of every course module across all courses.
@@ -31,9 +29,9 @@ class CourseModulesController extends Controller
      */
     public function index(Request $request): View
     {
-        $module_title  = 'Course Modules';
-        $module_name   = 'courses';
-        $module_icon   = 'ti ti-list-check';
+        $module_title = 'Course Modules';
+        $module_name = 'courses';
+        $module_icon = 'ti ti-list-check';
         $module_action = 'List';
 
         $modules = CourseModule::query()
@@ -73,11 +71,11 @@ class CourseModulesController extends Controller
         logUserAccess("Course Module Show | Course: {$courseModel->id} | Module: {$courseModule->id}");
 
         return view('course::backend.courses.modules.show', [
-            'course'        => $courseModel,
-            'courseModule'  => $courseModule,
-            'module_title'  => 'Course Modules',
-            'module_name'   => 'courses',
-            'module_icon'   => 'ti ti-sun',
+            'course' => $courseModel,
+            'courseModule' => $courseModule,
+            'module_title' => 'Course Modules',
+            'module_name' => 'courses',
+            'module_icon' => 'ti ti-sun',
             'module_action' => 'Show',
         ]);
     }
@@ -99,11 +97,11 @@ class CourseModulesController extends Controller
         logUserAccess("Course Module Edit | Course: {$courseModel->id} | Module: {$courseModule->id}");
 
         return view('course::backend.courses.modules.edit', [
-            'course'        => $courseModel,
-            'courseModule'  => $courseModule,
-            'module_title'  => 'Course Modules',
-            'module_name'   => 'courses',
-            'module_icon'   => 'ti ti-list-check',
+            'course' => $courseModel,
+            'courseModule' => $courseModule,
+            'module_title' => 'Course Modules',
+            'module_name' => 'courses',
+            'module_icon' => 'ti ti-list-check',
             'module_action' => 'Edit',
         ]);
     }
@@ -116,9 +114,9 @@ class CourseModulesController extends Controller
         $courseModel = Course::findOrFail($course);
 
         $module = $this->moduleWriter->create($courseModel, [
-            'title'                     => $request->input('title'),
-            'summary'                   => $request->input('summary'),
-            'kind'                      => $request->input('kind'),
+            'title' => $request->input('title'),
+            'summary' => $request->input('summary'),
+            'kind' => $request->input('kind'),
             'requires_trainer_approval' => $request->boolean('requires_trainer_approval'),
         ]);
 
@@ -126,7 +124,7 @@ class CourseModulesController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'notice'  => 'Module added to course.',
+                'notice' => 'Module added to course.',
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }
@@ -149,9 +147,9 @@ class CourseModulesController extends Controller
         $validated = $request->validated();
 
         $this->moduleWriter->update($courseModule, [
-            'title'                     => $validated['title'],
-            'summary'                   => $validated['summary'] ?? null,
-            'kind'                      => $validated['kind'],
+            'title' => $validated['title'],
+            'summary' => $validated['summary'] ?? null,
+            'kind' => $validated['kind'],
             'requires_trainer_approval' => $request->boolean('requires_trainer_approval'),
         ]);
 
@@ -159,7 +157,7 @@ class CourseModulesController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'notice'  => 'Module updated.',
+                'notice' => 'Module updated.',
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }
@@ -216,7 +214,7 @@ class CourseModulesController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'notice'  => 'Module removed.',
+                'notice' => 'Module removed.',
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }

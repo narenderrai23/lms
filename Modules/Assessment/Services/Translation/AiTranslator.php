@@ -2,6 +2,7 @@
 
 namespace Modules\Assessment\Services\Translation;
 
+use Modules\Language\Models\Language;
 use RuntimeException;
 
 use function Laravel\Ai\agent;
@@ -28,7 +29,7 @@ class AiTranslator implements Translator
 
     /**
      * @param  string|null  $provider  A Laravel AI SDK provider name (null = SDK default).
-     * @param  string|null  $model     A model id for that provider (null = provider default).
+     * @param  string|null  $model  A model id for that provider (null = provider default).
      */
     public function __construct(
         private readonly ?string $provider = null,
@@ -76,9 +77,9 @@ class AiTranslator implements Translator
      */
     protected function languageName(string $code): string
     {
-        if (class_exists(\Modules\Language\Models\Language::class)) {
+        if (class_exists(Language::class)) {
             try {
-                if ($name = \Modules\Language\Models\Language::nameFor($code)) {
+                if ($name = Language::nameFor($code)) {
                     return $name;
                 }
             } catch (\Throwable) {

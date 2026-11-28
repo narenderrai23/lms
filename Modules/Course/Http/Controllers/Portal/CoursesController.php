@@ -9,6 +9,7 @@ use Modules\Course\Models\ContentView;
 use Modules\Course\Models\CourseContent;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\CourseModule;
+use Modules\Course\Services\CourseMindmap;
 
 class CoursesController extends Controller
 {
@@ -42,9 +43,9 @@ class CoursesController extends Controller
         // Real learning progress: lessons this student has actually opened/watched
         // (reflects the video-watch tracking), not merely how much is unlocked.
         // Read from the cached summary (shared with the dashboard / course list).
-        $summary         = $enrollment->progressSummary();
+        $summary = $enrollment->progressSummary();
         $progressPercent = $summary['content_percent'];
-        $videoStats      = $summary['video'];
+        $videoStats = $summary['video'];
 
         // This student's watch rows, keyed by content, to surface per-lesson
         // watching details (% watched, completed, time spent) in the outline.
@@ -59,11 +60,11 @@ class CoursesController extends Controller
             $m->contents->each(function (CourseContent $c) use ($views) {
                 $v = $views->get($c->id);
                 $c->watch = [
-                    'tracked'   => $c->type === 'video',
-                    'percent'   => (int) ($v->watch_percent ?? 0),
+                    'tracked' => $c->type === 'video',
+                    'percent' => (int) ($v->watch_percent ?? 0),
                     'completed' => $v?->completed_at !== null,
-                    'started'   => (int) ($v->watched_seconds ?? 0) > 0,
-                    'viewed'    => $v?->first_viewed_at !== null,
+                    'started' => (int) ($v->watched_seconds ?? 0) > 0,
+                    'viewed' => $v?->first_viewed_at !== null,
                     'watchTime' => ContentView::secondsForHumans((int) ($v->total_watch_seconds ?? 0)),
                 ];
             });
@@ -139,7 +140,7 @@ class CoursesController extends Controller
             ->firstOrFail();
 
         $course = $enrollment->course;
-        $tree = \Modules\Course\Services\CourseMindmap::tree($course);
+        $tree = CourseMindmap::tree($course);
 
         return view('course::portal.courses.mindmap', compact('course', 'tree'));
     }

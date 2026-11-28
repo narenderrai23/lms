@@ -26,7 +26,7 @@ trait HandlesOtpLogin
     {
         $this->ensureOtpLoginEnabled();
 
-        return view($this->getAuthViewPrefix() . 'otp-request', [
+        return view($this->getAuthViewPrefix().'otp-request', [
             'sendOtpRoute' => $this->getOtpSendRouteName(),
             'loginRoute' => $this->getLoginRouteName(),
             'title' => __('OTP Login'),
@@ -45,7 +45,7 @@ trait HandlesOtpLogin
 
         $rules = $method === 'sms'
             ? ['mobile' => ['required', 'string', 'min:7', 'max:20']]
-            : ['email'  => ['required', 'string', 'email']];
+            : ['email' => ['required', 'string', 'email']];
 
         $request->validate($rules);
 
@@ -54,7 +54,7 @@ trait HandlesOtpLogin
             : Str::lower($request->string('email'));
 
         $field = $method === 'sms' ? 'mobile' : 'email';
-        $user  = $method === 'sms'
+        $user = $method === 'sms'
             ? $this->findUserByMobile($identifier)
             : $this->findUserByEmail($identifier);
 
@@ -79,7 +79,7 @@ trait HandlesOtpLogin
         // page and the "invalid code" error is lost with it.
         $request->session()->put([
             'otp_identifier' => $identifier,
-            'otp_method'     => $method,
+            'otp_method' => $method,
         ]);
 
         return redirect()->route($this->getOtpVerifyRouteName())
@@ -95,17 +95,17 @@ trait HandlesOtpLogin
         $this->ensureOtpLoginEnabled();
 
         $identifier = session('otp_identifier');
-        $method     = session('otp_method');
+        $method = session('otp_method');
 
         if (! $identifier || ! $method) {
             return redirect()->route($this->getOtpRequestRouteName());
         }
 
-        return view($this->getAuthViewPrefix() . 'otp-verify', [
-            'loginRoute'           => $this->getLoginRouteName(),
+        return view($this->getAuthViewPrefix().'otp-verify', [
+            'loginRoute' => $this->getLoginRouteName(),
             'authenticateOtpRoute' => $this->getOtpAuthenticateRouteName(),
-            'identifier'           => $identifier,
-            'method'               => $method,
+            'identifier' => $identifier,
+            'method' => $method,
         ]);
     }
 
@@ -157,7 +157,7 @@ trait HandlesOtpLogin
 
         $request->validate([
             'identifier' => ['required', 'string'],
-            'otp_code'   => ['required', 'string', 'size:4'],
+            'otp_code' => ['required', 'string', 'size:4'],
         ]);
 
         $identifier = $method === 'sms'
@@ -219,27 +219,27 @@ trait HandlesOtpLogin
 
     protected function getLoginRouteName(): string
     {
-        return $this->getRouteNamePrefix() . '.login';
+        return $this->getRouteNamePrefix().'.login';
     }
 
     protected function getOtpRequestRouteName(): string
     {
-        return $this->getRouteNamePrefix() . '.login.otp.request';
+        return $this->getRouteNamePrefix().'.login.otp.request';
     }
 
     protected function getOtpSendRouteName(): string
     {
-        return $this->getRouteNamePrefix() . '.login.otp.send';
+        return $this->getRouteNamePrefix().'.login.otp.send';
     }
 
     protected function getOtpVerifyRouteName(): string
     {
-        return $this->getRouteNamePrefix() . '.login.otp.verify';
+        return $this->getRouteNamePrefix().'.login.otp.verify';
     }
 
     protected function getOtpAuthenticateRouteName(): string
     {
-        return $this->getRouteNamePrefix() . '.login.otp.authenticate';
+        return $this->getRouteNamePrefix().'.login.otp.authenticate';
     }
 
     protected function getOtpCacheKey(string $identifier, string $method): string
@@ -327,7 +327,10 @@ trait HandlesOtpLogin
     }
 
     abstract protected function getRouteNamePrefix(): string;
+
     abstract protected function getAuthViewPrefix(): string;
+
     abstract protected function findUserByEmail(string $email): ?object;
+
     abstract protected function throttleKey(Request $request): string;
 }

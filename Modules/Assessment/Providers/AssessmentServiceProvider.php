@@ -27,8 +27,6 @@ class AssessmentServiceProvider extends ServiceProvider
 
     /**
      * Boot the application events.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -69,8 +67,8 @@ class AssessmentServiceProvider extends ServiceProvider
 
             // setting key => config key (skipped unless the admin saved a value).
             $map = [
-                'assessment_translation_driver'     => 'assessment.translation.driver',
-                'assessment_translation_model'      => 'assessment.translation.model',
+                'assessment_translation_driver' => 'assessment.translation.driver',
+                'assessment_translation_model' => 'assessment.translation.model',
                 'assessment_translation_ollama_url' => 'ai.providers.ollama.url',
             ];
 
@@ -115,8 +113,6 @@ class AssessmentServiceProvider extends ServiceProvider
 
     /**
      * Register the service provider.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -167,7 +163,7 @@ class AssessmentServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'assessment');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'assessment');
     }
 
     /**
@@ -204,7 +200,7 @@ class AssessmentServiceProvider extends ServiceProvider
             return;
         }
 
-        $finder = new Finder(); // from Symfony\Component\Finder;
+        $finder = new Finder; // from Symfony\Component\Finder;
         $finder->files()->name('*.php')->in($consolePath);
 
         $classes = [];

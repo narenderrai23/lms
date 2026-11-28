@@ -44,22 +44,22 @@ class VideoProgressController extends Controller
 
     public function store(Request $request, int $content): JsonResponse
     {
-        $studentId    = (int) Auth::guard('student')->id();
+        $studentId = (int) Auth::guard('student')->id();
         $enrollmentId = $this->authorizeWatch($content);
 
         $data = $request->validate([
-            'duration'      => ['nullable', 'numeric', 'min:0', 'max:86400'],
-            'position'      => ['nullable', 'numeric', 'min:0', 'max:86400'],
-            'spent'         => ['nullable', 'numeric', 'min:0'],
-            'rate'          => ['nullable', 'numeric', 'min:0', 'max:16'],
-            'segments'      => ['nullable', 'array', 'max:500'],
-            'segments.*'    => ['array', 'size:2'],
+            'duration' => ['nullable', 'numeric', 'min:0', 'max:86400'],
+            'position' => ['nullable', 'numeric', 'min:0', 'max:86400'],
+            'spent' => ['nullable', 'numeric', 'min:0'],
+            'rate' => ['nullable', 'numeric', 'min:0', 'max:16'],
+            'segments' => ['nullable', 'array', 'max:500'],
+            'segments.*' => ['array', 'size:2'],
             // One viewing session (play→pause span), tagged with a stable token so
             // its heartbeats fold into the same record.
-            'session'       => ['nullable', 'array'],
+            'session' => ['nullable', 'array'],
             'session.token' => ['required_with:session', 'string', 'max:40'],
             'session.start' => ['nullable', 'numeric', 'min:0', 'max:86400'],
-            'session.end'   => ['nullable', 'numeric', 'min:0', 'max:86400'],
+            'session.end' => ['nullable', 'numeric', 'min:0', 'max:86400'],
             'session.spent' => ['nullable', 'numeric', 'min:0', 'max:86400'],
         ]);
 
@@ -81,12 +81,12 @@ class VideoProgressController extends Controller
         }
 
         return response()->json([
-            'ok'         => true,
-            'percent'    => (int) $state['watch_percent'],
-            'watched'    => (int) $state['watched_seconds'],
-            'duration'   => (int) $state['duration_seconds'],
+            'ok' => true,
+            'percent' => (int) $state['watch_percent'],
+            'watched' => (int) $state['watched_seconds'],
+            'duration' => (int) $state['duration_seconds'],
             'play_count' => (int) $state['play_count'],
-            'completed'  => ! empty($state['completed_at']),
+            'completed' => ! empty($state['completed_at']),
         ]);
     }
 

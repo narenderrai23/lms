@@ -6,6 +6,7 @@ use App\Authorizable;
 use App\Http\Controllers\Concerns\ProvidesSelect2Feed;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,9 +23,13 @@ class CountriesController extends Controller
     use ProvidesSelect2Feed;
 
     public string $module_title = 'Countries';
-    public string $module_name  = 'countries';
-    public string $module_path  = 'center::backend';
-    public string $module_icon  = 'ph-light ph-globe';
+
+    public string $module_name = 'countries';
+
+    public string $module_path = 'center::backend';
+
+    public string $module_icon = 'ph-light ph-globe';
+
     public string $module_model = Country::class;
 
     /**
@@ -38,11 +43,11 @@ class CountriesController extends Controller
     protected function moduleContext(): array
     {
         return [
-            'module_title'        => $this->module_title,
-            'module_name'         => $this->module_name,
-            'module_path'         => $this->module_path,
-            'module_icon'         => $this->module_icon,
-            'module_model'        => $this->module_model,
+            'module_title' => $this->module_title,
+            'module_name' => $this->module_name,
+            'module_path' => $this->module_path,
+            'module_icon' => $this->module_icon,
+            'module_model' => $this->module_model,
             'module_name_singular' => Str::singular($this->module_name),
         ];
     }
@@ -66,6 +71,7 @@ class CountriesController extends Controller
         return DataTables::of($data)
             ->addColumn('action', function ($row) {
                 $module_name = $this->module_name;
+
                 return view('backend.includes.action_column', compact('module_name', 'row'))
                     ->with('data', $row);
             })
@@ -74,6 +80,7 @@ class CountriesController extends Controller
             ->editColumn('name', fn ($row) => $row->name)
             ->editColumn('updated_at', function ($row) {
                 $diff = Carbon::now()->diffInHours($row->updated_at);
+
                 return $diff < 25 ? $row->updated_at->diffForHumans() : $row->updated_at->isoFormat('llll');
             })
             ->rawColumns(['action'])
@@ -182,7 +189,7 @@ class CountriesController extends Controller
         $module_action = 'Trashed';
 
         // If model uses SoftDeletes, show trashed records; otherwise, return empty collection
-        $usesSoftDeletes = in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses($this->module_model));
+        $usesSoftDeletes = in_array(SoftDeletes::class, class_uses($this->module_model));
         $data = $usesSoftDeletes ? ($this->module_model)::onlyTrashed()->get() : collect();
 
         logUserAccess("{$module_title} {$module_action}");
@@ -197,15 +204,17 @@ class CountriesController extends Controller
     {
         extract($this->moduleContext());
 
-        $usesSoftDeletes = in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses($this->module_model));
+        $usesSoftDeletes = in_array(SoftDeletes::class, class_uses($this->module_model));
         if (! $usesSoftDeletes) {
             flash('Restore not supported for this model.')->warning()->important();
+
             return redirect("admin/{$module_name}");
         }
 
         $item = ($this->module_model)::onlyTrashed()->find($id);
         if (! $item) {
             flash('Item not found.')->warning()->important();
+
             return redirect("admin/{$module_name}");
         }
 

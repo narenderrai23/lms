@@ -38,7 +38,7 @@ class LoginOtpTest extends TestCase
             return $mail->hasTo($user->email) && ! empty($mail->code);
         });
 
-        $cacheKey = 'login_otp:admin:' . strtolower($user->email) . ':email';
+        $cacheKey = 'login_otp:admin:'.strtolower($user->email).':email';
         $code = Cache::get($cacheKey);
 
         $this->assertNotNull($code);
@@ -71,7 +71,7 @@ class LoginOtpTest extends TestCase
 
         $response->assertRedirect(route('student.login.otp.verify'));
 
-        $cacheKey = 'login_otp:student:' . strtolower($student->mobile) . ':sms';
+        $cacheKey = 'login_otp:student:'.strtolower($student->mobile).':sms';
         $code = Cache::get($cacheKey);
 
         $this->assertNotNull($code);

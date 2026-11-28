@@ -28,21 +28,21 @@ class CenterMasterSeeder extends Seeder
     /** City → State name (from CSV cities) */
     private const CITY_STATE_MAP = [
         // India
-        'Agra'        => 'Uttar Pradesh',
-        'Bangalore'   => 'Karnataka',
+        'Agra' => 'Uttar Pradesh',
+        'Bangalore' => 'Karnataka',
         'Bhubaneswar' => 'Odisha',
         'Delhi / NCR' => 'Delhi',
-        'Hyderabad'   => 'Telangana',
-        'Jaipur'      => 'Rajasthan',
-        'Kanpur'      => 'Uttar Pradesh',
-        'Kolkata'     => 'West Bengal',
-        'Lucknow'     => 'Uttar Pradesh',
-        'Patna'       => 'Bihar',
-        'Pune'        => 'Maharashtra',
-        'Ranchi'      => 'Jharkhand',
-        'Siliguri'    => 'West Bengal',
+        'Hyderabad' => 'Telangana',
+        'Jaipur' => 'Rajasthan',
+        'Kanpur' => 'Uttar Pradesh',
+        'Kolkata' => 'West Bengal',
+        'Lucknow' => 'Uttar Pradesh',
+        'Patna' => 'Bihar',
+        'Pune' => 'Maharashtra',
+        'Ranchi' => 'Jharkhand',
+        'Siliguri' => 'West Bengal',
         // Bangladesh
-        'Dhaka'       => 'Dhaka',
+        'Dhaka' => 'Dhaka',
     ];
 
     public function run(): void
@@ -51,6 +51,7 @@ class CenterMasterSeeder extends Seeder
 
         if (! is_readable($path)) {
             $this->command?->error("CSV not found at: {$path}");
+
             return;
         }
 
@@ -58,17 +59,18 @@ class CenterMasterSeeder extends Seeder
 
         // Pre-load lookups
         $countries = Country::pluck('id', 'name')->toArray();
-        $states    = State::pluck('id', 'name')->toArray();
+        $states = State::pluck('id', 'name')->toArray();
 
         $handle = fopen($path, 'rb');
         if ($handle === false) {
-            $this->command?->error("Cannot open CSV.");
+            $this->command?->error('Cannot open CSV.');
+
             return;
         }
 
-        $headers  = fgetcsv($handle);
+        $headers = fgetcsv($handle);
         $imported = 0;
-        $skipped  = 0;
+        $skipped = 0;
         $usedCodes = [];   // track generated codes for uniqueness
 
         while (($row = fgetcsv($handle)) !== false) {
@@ -81,29 +83,30 @@ class CenterMasterSeeder extends Seeder
             $centerName = $this->clean($data['center'] ?? '');
             if (empty($centerName)) {
                 $skipped++;
+
                 continue;
             }
 
-            $city        = $this->clean($data['city'] ?? null);
-            $stateName   = self::CITY_STATE_MAP[$city] ?? null;
+            $city = $this->clean($data['city'] ?? null);
+            $stateName = self::CITY_STATE_MAP[$city] ?? null;
             $countryName = ($city === 'Dhaka') ? 'Bangladesh' : 'India';
 
             $countryId = $countries[$countryName] ?? null;
-            $stateId   = $stateName ? ($states[$stateName] ?? null) : null;
+            $stateId = $stateName ? ($states[$stateName] ?? null) : null;
 
-            $code   = $this->generateCode($countryName, $stateName ?? $city, $centerName, $usedCodes);
+            $code = $this->generateCode($countryName, $stateName ?? $city, $centerName, $usedCodes);
             $mobile = $this->clean($data['mobile_no'] ?? null);
 
             Center::query()->updateOrCreate(
                 ['city' => $city, 'name' => $centerName],
                 [
-                    'code'        => $code,
-                    'mobile'      => $mobile,
-                    'email'       => $this->clean($data['email']               ?? null),
-                    'address'     => $this->clean($data['address']             ?? null),
+                    'code' => $code,
+                    'mobile' => $mobile,
+                    'email' => $this->clean($data['email'] ?? null),
+                    'address' => $this->clean($data['address'] ?? null),
                     'google_link' => $this->clean($data['address_google_link'] ?? null),
-                    'state_id'    => $stateId,
-                    'status'      => $this->status($data['Active']             ?? null),
+                    'state_id' => $stateId,
+                    'status' => $this->status($data['Active'] ?? null),
                 ]
             );
 
@@ -130,24 +133,27 @@ class CenterMasterSeeder extends Seeder
     private function generateCode(string $country, string $state, string $center, array &$used): string
     {
         $c = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $country), 0, 1));
-        $s = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $state),   0, 2));
-        $n = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $center),  0, 2));
+        $s = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $state), 0, 2));
+        $n = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $center), 0, 2));
 
-        $base = str_pad($c, 1, 'X') . str_pad($s, 2, 'X') . str_pad($n, 2, 'X');
+        $base = str_pad($c, 1, 'X').str_pad($s, 2, 'X').str_pad($n, 2, 'X');
 
         if (! isset($used[$base])) {
             $used[$base] = 1;
+
             return $base;
         }
 
         $used[$base]++;
-        return $base . $used[$base];
+
+        return $base.$used[$base];
     }
 
     /** Trim, collapse whitespace, return null for empty / NULL strings. */
     private function clean(?string $value): ?string
     {
         $v = trim(preg_replace('/\s+/', ' ', (string) $value));
+
         return ($v === '' || strtoupper($v) === 'NULL') ? null : $v;
     }
 

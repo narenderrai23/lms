@@ -7,7 +7,6 @@ use Illuminate\Console\Command;
 use Modules\Attendance\Services\AttendanceCalculator;
 use Modules\Student\Models\Student;
 
-
 class CloseAttendanceDayCommand extends Command
 {
     protected $signature = 'attendance:close-day
@@ -22,7 +21,6 @@ class CloseAttendanceDayCommand extends Command
 
         $counts = [];
 
-        
         Student::where('status', 1)
             ->whereNotNull('biometric_id')
             ->when($this->option('center'), fn ($q) => $q->where('center_id', (int) $this->option('center')))

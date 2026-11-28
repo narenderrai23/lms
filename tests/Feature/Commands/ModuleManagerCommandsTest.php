@@ -388,9 +388,7 @@ class FakePermission
 
 class FakePermissionQuery
 {
-    public function __construct(private readonly array $values)
-    {
-    }
+    public function __construct(private readonly array $values) {}
 
     public function delete(): int
     {

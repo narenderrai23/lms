@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Modules\Student\Http\Requests\Portal\UpdateProfileRequest;
+use Modules\Student\Models\Student;
+use Modules\Student\Models\StudentProfile;
 
 class ProfileController extends Controller
 {
@@ -29,7 +31,7 @@ class ProfileController extends Controller
      */
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        /** @var \Modules\Student\Models\Student $student */
+        /** @var Student $student */
         $student = Auth::guard($this->guard)->user();
 
         $data = $request->validated();
@@ -37,7 +39,7 @@ class ProfileController extends Controller
         // ── Avatar upload ──────────────────────────────────────────────
         if ($request->hasFile('avatar')) {
             // Remove the old avatar when it is a local file.
-            if ($student->avatar && !str_starts_with($student->avatar, 'http')) {
+            if ($student->avatar && ! str_starts_with($student->avatar, 'http')) {
                 Storage::disk('public')->delete($student->avatar);
             }
 
@@ -58,10 +60,10 @@ class ProfileController extends Controller
         $student->save();
 
         // ── Extended profile (student_profiles) ───────────────────────
-        $profileFields = \Modules\Student\Models\StudentProfile::editableFields();
-        $profileData   = array_intersect_key($data, array_flip($profileFields));
+        $profileFields = StudentProfile::editableFields();
+        $profileData = array_intersect_key($data, array_flip($profileFields));
 
-        if (!empty($profileData)) {
+        if (! empty($profileData)) {
             $student->profile()->updateOrCreate(
                 ['student_id' => $student->id],
                 $profileData,

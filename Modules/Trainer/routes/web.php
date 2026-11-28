@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Assessment\Http\Controllers\Trainer\AssessmentRetakesController;
 use Modules\Trainer\Http\Controllers\Backend\TrainersController;
 use Modules\Trainer\Http\Controllers\Portal\CertificationController;
 use Modules\Trainer\Http\Controllers\Portal\ClassSessionsController;
@@ -11,7 +12,6 @@ use Modules\Trainer\Http\Controllers\Portal\MyCentersController;
 use Modules\Trainer\Http\Controllers\Portal\StudentJourneyController;
 use Modules\Trainer\Http\Controllers\Portal\StudentLoginController;
 use Modules\Trainer\Http\Controllers\Portal\StudentsController;
-use Modules\Assessment\Http\Controllers\Trainer\AssessmentRetakesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -76,9 +76,9 @@ Route::prefix('trainer')->name('trainer.')->middleware(['web', 'auth.guard:train
 Route::prefix('admin')->name('backend.')->middleware(['web', 'auth', 'can:view_backend'])->group(function () {
     $module = 'trainers';
     Route::get("{$module}/center-assignments", [TrainersController::class, 'centerAssignments'])->name("{$module}.center-assignments");
-    Route::get("{$module}/index_data",  [TrainersController::class, 'index_data'])->name("{$module}.index_data");
-    Route::get("{$module}/index_list",  [TrainersController::class, 'index_list'])->name("{$module}.index_list");
-    Route::get("{$module}/trashed",     [TrainersController::class, 'trashed'])->name("{$module}.trashed");
+    Route::get("{$module}/index_data", [TrainersController::class, 'index_data'])->name("{$module}.index_data");
+    Route::get("{$module}/index_list", [TrainersController::class, 'index_list'])->name("{$module}.index_list");
+    Route::get("{$module}/trashed", [TrainersController::class, 'trashed'])->name("{$module}.trashed");
     Route::patch("{$module}/bulk-restore", [TrainersController::class, 'bulkRestore'])->name("{$module}.bulk-restore");
     Route::delete("{$module}/bulk-force-delete", [TrainersController::class, 'bulkForceDelete'])->name("{$module}.bulk-force-delete");
     Route::patch("{$module}/{id}/restore", [TrainersController::class, 'restore'])->name("{$module}.restore");

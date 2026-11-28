@@ -1,13 +1,14 @@
 <?php
 
 use Illuminate\Support\Str;
+use Pdo\Mysql;
 
 // PHP 8.5 deprecated the PDO::MYSQL_ATTR_SSL_CA constant in favour of the
 // dedicated Pdo\Mysql::ATTR_SSL_CA (available since PHP 8.4). Prefer the new
 // constant when present and fall back to the old one on older runtimes — the
 // deprecated constant is only evaluated when the new one does not exist.
 $mysqlSslCa = defined('Pdo\Mysql::ATTR_SSL_CA')
-    ? \Pdo\Mysql::ATTR_SSL_CA
+    ? Mysql::ATTR_SSL_CA
     : constant('PDO::MYSQL_ATTR_SSL_CA');
 
 return [

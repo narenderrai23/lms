@@ -26,18 +26,19 @@ enum ContentType: string
 
     /** Fallbacks used when a raw type value doesn't map to a known case. */
     public const FALLBACK_ICON = 'ti ti-file';
+
     public const FALLBACK_COLOR = '#64748b';
 
     /** Full Tabler icon class (base `ti` + glyph). */
     public function icon(): string
     {
         return match ($this) {
-            self::Video   => 'ti ti-player-play',
-            self::Reel    => 'ti ti-movie',
-            self::Audio   => 'ti ti-volume',
-            self::Pdf     => 'ti ti-file-text',
+            self::Video => 'ti ti-player-play',
+            self::Reel => 'ti ti-movie',
+            self::Audio => 'ti ti-volume',
+            self::Pdf => 'ti ti-file-text',
             self::Mindmap => 'ti ti-sitemap',
-            self::Faq     => 'ti ti-help',
+            self::Faq => 'ti ti-help',
         };
     }
 
@@ -45,12 +46,12 @@ enum ContentType: string
     public function color(): string
     {
         return match ($this) {
-            self::Video   => '#6366f1',
-            self::Reel    => '#ec4899',
-            self::Audio   => '#f59e0b',
-            self::Pdf     => '#ef4444',
+            self::Video => '#6366f1',
+            self::Reel => '#ec4899',
+            self::Audio => '#f59e0b',
+            self::Pdf => '#ef4444',
             self::Mindmap => '#10b981',
-            self::Faq     => '#0ea5e9',
+            self::Faq => '#0ea5e9',
         };
     }
 

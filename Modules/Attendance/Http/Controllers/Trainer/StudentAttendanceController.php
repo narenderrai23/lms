@@ -28,7 +28,7 @@ class StudentAttendanceController extends Controller
         $centerIds = $this->centerIds();
 
         $from = $request->filled('from') ? Carbon::parse($request->input('from')) : now()->startOfMonth();
-        $to   = $request->filled('to') ? Carbon::parse($request->input('to')) : now();
+        $to = $request->filled('to') ? Carbon::parse($request->input('to')) : now();
 
         // A center outside the trainer's own list is ignored rather than obeyed.
         $filterCenter = (int) $request->query('center');

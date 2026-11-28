@@ -18,13 +18,13 @@ class AssessmentAttempt extends Model
     protected function casts(): array
     {
         return [
-            'score'                  => 'integer',
-            'total_questions'        => 'integer',
+            'score' => 'integer',
+            'total_questions' => 'integer',
             'presented_question_ids' => 'array',
-            'percentage'             => 'decimal:2',
-            'passed'                 => 'boolean',
-            'started_at'             => 'datetime',
-            'completed_at'           => 'datetime',
+            'percentage' => 'decimal:2',
+            'passed' => 'boolean',
+            'started_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
     }
 

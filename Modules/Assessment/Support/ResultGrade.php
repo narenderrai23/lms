@@ -20,8 +20,7 @@ class ResultGrade
         public readonly string $colorName,
         public readonly string $hex,
         public readonly string $message,
-    ) {
-    }
+    ) {}
 
     public static function fromPercentage(?float $percentage): self
     {

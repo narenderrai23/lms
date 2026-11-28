@@ -21,11 +21,11 @@ class UpdateCountryRequest extends FormRequest
         $countryId = $this->route('country');
 
         return [
-            'name'      => ['required', 'string', 'max:191', Rule::unique('countries', 'name')->ignore($countryId)],
-            'iso2'      => ['nullable', 'string', 'max:2'],
-            'iso3'      => ['nullable', 'string', 'max:3'],
+            'name' => ['required', 'string', 'max:191', Rule::unique('countries', 'name')->ignore($countryId)],
+            'iso2' => ['nullable', 'string', 'max:2'],
+            'iso3' => ['nullable', 'string', 'max:3'],
             'phonecode' => ['nullable', 'string', 'max:20'],
-            'currency'  => ['nullable', 'string', 'max:10'],
+            'currency' => ['nullable', 'string', 'max:10'],
         ];
     }
 }

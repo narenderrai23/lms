@@ -50,8 +50,8 @@ class PdfPageRasterizer
         // loadMissing is an explicit eager load, so it's safe even when the app
         // has lazy loading disabled (preventLazyLoading).
         $content->loadMissing('module');
-        $courseId  = $content->module->course_id;
-        $pagesDir  = "course-content/{$courseId}/pages/{$content->id}";
+        $courseId = $content->module->course_id;
+        $pagesDir = "course-content/{$courseId}/pages/{$content->id}";
         $pagesDisk = Storage::disk('local');
 
         // Start from a clean directory so re-processing never leaves stale pages
@@ -60,10 +60,10 @@ class PdfPageRasterizer
         $pagesDisk->makeDirectory($pagesDir);
 
         $sourceAbsolute = $sourceDisk->path($content->storage_path);
-        $pagesAbsolute  = $pagesDisk->path($pagesDir);
+        $pagesAbsolute = $pagesDisk->path($pagesDir);
 
         $resolution = (int) config('course.flipbook.resolution', self::DEFAULT_RESOLUTION);
-        $quality    = (int) config('course.flipbook.quality', self::DEFAULT_QUALITY);
+        $quality = (int) config('course.flipbook.quality', self::DEFAULT_QUALITY);
 
         try {
             $paths = (new Pdf($sourceAbsolute))
@@ -86,8 +86,8 @@ class PdfPageRasterizer
         }
 
         $content->update([
-            'pages_dir'    => $pagesDir,
-            'page_count'   => $pageCount,
+            'pages_dir' => $pagesDir,
+            'page_count' => $pageCount,
             'pages_status' => 'ready',
         ]);
     }

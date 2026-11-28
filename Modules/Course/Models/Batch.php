@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Center\Models\Center;
+use Modules\Course\database\factories\BatchFactory;
 use Modules\Student\Models\Student;
 use Modules\Trainer\Models\Trainer;
 
@@ -39,9 +40,9 @@ class Batch extends Model
     {
         return [
             'start_date' => 'date',
-            'end_date'   => 'date',
-            'capacity'   => 'integer',
-            'status'     => 'integer',
+            'end_date' => 'date',
+            'capacity' => 'integer',
+            'status' => 'integer',
             'deleted_at' => 'datetime',
         ];
     }
@@ -107,16 +108,16 @@ class Batch extends Model
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            1       => '<span class="badge bg-success">Active</span>',
-            0       => '<span class="badge bg-secondary">Inactive</span>',
-            2       => '<span class="badge bg-info">Upcoming</span>',
-            3       => '<span class="badge bg-primary">Completed</span>',
+            1 => '<span class="badge bg-success">Active</span>',
+            0 => '<span class="badge bg-secondary">Inactive</span>',
+            2 => '<span class="badge bg-info">Upcoming</span>',
+            3 => '<span class="badge bg-primary">Completed</span>',
             default => '<span class="badge bg-secondary">Unknown</span>',
         };
     }
 
     protected static function newFactory()
     {
-        return \Modules\Course\database\factories\BatchFactory::new();
+        return BatchFactory::new();
     }
 }

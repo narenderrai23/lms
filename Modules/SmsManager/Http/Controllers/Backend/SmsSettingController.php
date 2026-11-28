@@ -8,10 +8,10 @@ use App\Services\SmsService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Config;
+use Modules\Settings\Models\Setting;
 use Modules\SmsManager\Http\Requests\SendTestSmsRequest;
 use Modules\SmsManager\Http\Requests\SendTestWhatsAppRequest;
 use Modules\SmsManager\Http\Requests\SmsSettingRequest;
-use Modules\Settings\Models\Setting;
 use Throwable;
 
 class SmsSettingController extends Controller
@@ -30,14 +30,14 @@ class SmsSettingController extends Controller
      * @var array<string, string>
      */
     protected array $fields = [
-        'sms.url'      => 'services.sms.url',
+        'sms.url' => 'services.sms.url',
         'sms.username' => 'services.sms.username',
         'sms.password' => 'services.sms.password',
-        'sms.sender'   => 'services.sms.sender',
+        'sms.sender' => 'services.sms.sender',
         'sms.accusage' => 'services.sms.accusage',
 
-        'interakt.api_key'              => 'services.interakt.api_key',
-        'interakt.login_otp_template'   => 'services.interakt.login_otp_template',
+        'interakt.api_key' => 'services.interakt.api_key',
+        'interakt.login_otp_template' => 'services.interakt.login_otp_template',
         'interakt.default_country_code' => 'services.interakt.default_country_code',
     ];
 

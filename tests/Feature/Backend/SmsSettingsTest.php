@@ -53,14 +53,14 @@ class SmsSettingsTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('backend.sms-settings.store'), [
-                'sms_url'      => 'https://gateway.example.com/api/sendsms',
+                'sms_url' => 'https://gateway.example.com/api/sendsms',
                 'sms_username' => 'demo-user',
                 'sms_password' => 'secret',
-                'sms_sender'   => 'VIBES',
+                'sms_sender' => 'VIBES',
                 'sms_accusage' => '1',
 
-                'interakt_api_key'              => 'interakt-key',
-                'interakt_login_otp_template'   => 'login_otp',
+                'interakt_api_key' => 'interakt-key',
+                'interakt_login_otp_template' => 'login_otp',
                 'interakt_default_country_code' => '91',
             ])
             ->assertRedirect(route('backend.sms-settings.index'));

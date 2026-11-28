@@ -3,6 +3,7 @@
 namespace Modules\Student\Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\AuthTableSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Center\Models\Center;
 use Modules\Course\Models\Course;
@@ -17,7 +18,7 @@ class StudentBackendTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(\Database\Seeders\AuthTableSeeder::class);
+        $this->seed(AuthTableSeeder::class);
         $this->actingAs(User::whereId(1)->first());
     }
 
@@ -35,12 +36,12 @@ class StudentBackendTest extends TestCase
         $course = Course::factory()->create();
 
         $this->post('/admin/students', [
-            'name'      => 'New Student',
-            'email'     => 'new.student@example.com',
-            'mobile'    => '9000000000',
+            'name' => 'New Student',
+            'email' => 'new.student@example.com',
+            'mobile' => '9000000000',
             'center_id' => $center->id,
-            'status'    => 1,
-            'courses'   => [$course->id],
+            'status' => 1,
+            'courses' => [$course->id],
         ])->assertSessionHasNoErrors();
 
         $student = Student::where('email', 'new.student@example.com')->first();
@@ -57,11 +58,11 @@ class StudentBackendTest extends TestCase
         $student = Student::factory()->create(['center_id' => $center->id]);
 
         $this->patch("/admin/students/{$student->id}", [
-            'name'      => 'Updated Name',
-            'email'     => $student->email, // unchanged — unique rule must ignore self
-            'mobile'    => '9111111111',
+            'name' => 'Updated Name',
+            'email' => $student->email, // unchanged — unique rule must ignore self
+            'mobile' => '9111111111',
             'center_id' => $center->id,
-            'status'    => 1,
+            'status' => 1,
         ])->assertSessionHasNoErrors();
 
         $this->assertSame('Updated Name', $student->fresh()->name);

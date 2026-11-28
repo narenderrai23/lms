@@ -41,8 +41,8 @@ class StudentJourneyController extends Controller
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
                     $sub->whereHas('student', fn ($s) => $s
-                            ->where('name', 'like', "%{$q}%")
-                            ->orWhere('enrollment_number', 'like', "%{$q}%"))
+                        ->where('name', 'like', "%{$q}%")
+                        ->orWhere('enrollment_number', 'like', "%{$q}%"))
                         ->orWhereHas('course', fn ($c) => $c->where('title', 'like', "%{$q}%"));
                 });
             })
@@ -51,7 +51,7 @@ class StudentJourneyController extends Controller
             ->withQueryString()
             ->through(function (CourseEnrollment $e) {
                 $e->progress_percent = $e->progressPercent();
-                $e->modules_total    = $e->course?->modules->count() ?? 0;
+                $e->modules_total = $e->course?->modules->count() ?? 0;
 
                 return $e;
             });
@@ -78,10 +78,10 @@ class StudentJourneyController extends Controller
 
         $modules = ($enrollment->course?->modules ?? collect())->map(function ($m) use ($enrollment, $completions) {
             $completion = $completions->get($m->id);
-            $m->is_completed      = (bool) ($completion?->completed_at);
-            $m->trainer_approved  = (bool) ($completion?->trainer_approved);
+            $m->is_completed = (bool) ($completion?->completed_at);
+            $m->trainer_approved = (bool) ($completion?->trainer_approved);
             $m->manually_unlocked = (bool) ($completion?->manually_unlocked);
-            $m->unlocked          = $enrollment->isModuleUnlocked($m);
+            $m->unlocked = $enrollment->isModuleUnlocked($m);
 
             return $m;
         });
@@ -113,14 +113,14 @@ class StudentJourneyController extends Controller
         logUserAccess('Student Journey Detail');
 
         return view('course::backend.journey.show', [
-            'enrollment'      => $enrollment,
-            'modules'         => $modules,
-            'attempts'        => $attempts,
+            'enrollment' => $enrollment,
+            'modules' => $modules,
+            'attempts' => $attempts,
             'progressPercent' => $enrollment->progressPercent(),
-            'attendance'      => [
+            'attendance' => [
                 'present' => (int) ($attendance[1] ?? 0),
-                'absent'  => (int) ($attendance[0] ?? 0),
-                'late'    => (int) ($attendance[2] ?? 0),
+                'absent' => (int) ($attendance[0] ?? 0),
+                'late' => (int) ($attendance[2] ?? 0),
             ],
         ]);
     }

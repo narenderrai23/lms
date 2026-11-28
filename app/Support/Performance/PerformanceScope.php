@@ -24,17 +24,19 @@ use RuntimeException;
 final class PerformanceScope
 {
     public const ROLE_STUDENT = 'student';
+
     public const ROLE_TRAINER = 'trainer';
-    public const ROLE_CENTER  = 'center';
-    public const ROLE_ADMIN   = 'admin';
+
+    public const ROLE_CENTER = 'center';
+
+    public const ROLE_ADMIN = 'admin';
 
     private function __construct(
         public readonly string $role,
         private readonly ?int $studentId = null,
         private readonly ?int $centerId = null,
         private readonly ?array $batchIds = null,
-    ) {
-    }
+    ) {}
 
     public static function forStudent(int $studentId): self
     {
@@ -137,9 +139,9 @@ final class PerformanceScope
     ): Builder {
         return match ($this->role) {
             self::ROLE_STUDENT => $query->where($studentColumn, $this->studentId),
-            self::ROLE_CENTER  => $query->where($centerColumn, $this->centerId),
+            self::ROLE_CENTER => $query->where($centerColumn, $this->centerId),
             self::ROLE_TRAINER => $query->whereIn($batchColumn, $this->batchIds ?? []),
-            default            => $query,
+            default => $query,
         };
     }
 
@@ -150,9 +152,9 @@ final class PerformanceScope
     {
         $suffix = match ($this->role) {
             self::ROLE_STUDENT => (string) $this->studentId,
-            self::ROLE_CENTER  => (string) $this->centerId,
+            self::ROLE_CENTER => (string) $this->centerId,
             self::ROLE_TRAINER => md5(implode(',', $this->batchIds ?? [])),
-            default            => 'all',
+            default => 'all',
         };
 
         return "perf:{$this->role}:{$suffix}";

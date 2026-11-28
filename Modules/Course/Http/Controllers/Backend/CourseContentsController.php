@@ -22,9 +22,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CourseContentsController extends Controller
 {
-    public function __construct(private CourseContentWriter $contentWriter)
-    {
-    }
+    public function __construct(private CourseContentWriter $contentWriter) {}
 
     /**
      * Upload a piece of content (video, audio, pdf, ...) into a course module.
@@ -45,7 +43,7 @@ class CourseContentsController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'notice'  => 'Content uploaded.',
+                'notice' => 'Content uploaded.',
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }
@@ -76,7 +74,7 @@ class CourseContentsController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'notice'  => 'Content updated.',
+                'notice' => 'Content updated.',
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }
@@ -157,12 +155,12 @@ class CourseContentsController extends Controller
         }
 
         return view('course::backend.courses.content-preview', [
-            'course'       => $courseModel,
+            'course' => $courseModel,
             'courseModule' => $courseModule,
-            'content'      => $courseContent,
-            'fileUrl'      => route('backend.courses.modules.contents.preview-file', [$courseModel->id, $courseModule->id, $courseContent->id]),
-            'kind'         => $kind,
-            'exists'       => $exists,
+            'content' => $courseContent,
+            'fileUrl' => route('backend.courses.modules.contents.preview-file', [$courseModel->id, $courseModule->id, $courseContent->id]),
+            'kind' => $kind,
+            'exists' => $exists,
         ]);
     }
 
@@ -205,8 +203,8 @@ class CourseContentsController extends Controller
         // Accept-Ranges: bytes). That lets pdf.js (DFlip) fetch the PDF
         // progressively in chunks instead of downloading the whole file up front.
         return response()->file($disk->path($courseContent->storage_path), [
-            'Content-Type'           => $mime,
-            'Content-Disposition'    => 'inline; filename="'.addslashes(basename($courseContent->storage_path)).'"',
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="'.addslashes(basename($courseContent->storage_path)).'"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -264,7 +262,7 @@ class CourseContentsController extends Controller
 
         if ($request->expectsJson()) {
             return response()->json([
-                'notice'  => 'Content removed.',
+                'notice' => 'Content removed.',
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }
@@ -295,7 +293,7 @@ class CourseContentsController extends Controller
 
         if (! $courseContent->usesFlipbook()) {
             return response()->json([
-                'notice'  => __('course::text.flipbook_not_pdf'),
+                'notice' => __('course::text.flipbook_not_pdf'),
                 'modules' => CourseModulesPayload::modules($courseModel),
             ]);
         }
@@ -306,7 +304,7 @@ class CourseContentsController extends Controller
         logUserAccess("Course Content Flipbook Regenerate | Course: {$courseModel->id} | Content: {$courseContent->id}");
 
         return response()->json([
-            'notice'  => __('course::text.flipbook_queued'),
+            'notice' => __('course::text.flipbook_queued'),
             'modules' => CourseModulesPayload::modules($courseModel),
         ]);
     }

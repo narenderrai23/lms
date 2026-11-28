@@ -43,9 +43,9 @@ class StudentApiController extends Controller
 
             foreach ($courseIds as $courseId) {
                 $student->enrollments()->create([
-                    'course_id'  => $courseId,
+                    'course_id' => $courseId,
                     'started_at' => now(),
-                    'status'     => 1, // Active
+                    'status' => 1, // Active
                 ]);
             }
 
@@ -55,23 +55,23 @@ class StudentApiController extends Controller
         $emailSent = $mailer->send($student);
 
         Log::info('Billing API created student', [
-            'student_id'   => $student->id,
+            'student_id' => $student->id,
             'external_ref' => $request->input('external_ref'),
-            'courses'      => $courseIds->all(),
+            'courses' => $courseIds->all(),
         ]);
 
         return response()->json([
             'status' => 'created',
-            'data'   => [
-                'id'                  => $student->id,
-                'name'                => $student->name,
-                'email'               => $student->email,
-                'mobile'              => $student->mobile,
-                'center_code'         => $request->input('center_code'),
-                'center_id'           => $student->center_id,
+            'data' => [
+                'id' => $student->id,
+                'name' => $student->name,
+                'email' => $student->email,
+                'mobile' => $student->mobile,
+                'center_code' => $request->input('center_code'),
+                'center_id' => $student->center_id,
                 'enrolled_course_ids' => $courseIds->all(),
-                'welcome_email_sent'  => $emailSent,
-                'external_ref'        => $request->input('external_ref'),
+                'welcome_email_sent' => $emailSent,
+                'external_ref' => $request->input('external_ref'),
             ],
         ], 201);
     }

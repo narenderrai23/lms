@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Modules\Assessment\Providers\AssessmentServiceProvider;
 use Modules\Assessment\Services\Translation\TranslatorFactory;
 use Modules\Settings\Models\Setting;
 
@@ -19,36 +20,36 @@ use Modules\Settings\Models\Setting;
  * the model (a provider-dependent dropdown).
  *
  * Values are stored as `setting()` keys and applied over the .env / config
- * defaults at runtime by {@see \Modules\Assessment\Providers\AssessmentServiceProvider::applyTranslationSettings()}.
+ * defaults at runtime by {@see AssessmentServiceProvider::applyTranslationSettings()}.
  * Provider API keys live in the SDK's config/ai.php (never shown or stored here).
  */
 class TranslationSettingsController extends Controller
 {
     /** Selectable providers (Laravel AI SDK provider names): value => label. */
     private array $drivers = [
-        'null'       => 'Off (no translation)',
-        'gemini'     => 'Google Gemini',
-        'openai'     => 'OpenAI',
-        'anthropic'  => 'Anthropic (Claude)',
-        'ollama'     => 'Ollama (local)',
+        'null' => 'Off (no translation)',
+        'gemini' => 'Google Gemini',
+        'openai' => 'OpenAI',
+        'anthropic' => 'Anthropic (Claude)',
+        'ollama' => 'Ollama (local)',
         'openrouter' => 'OpenRouter',
-        'groq'       => 'Groq',
-        'deepseek'   => 'DeepSeek',
-        'mistral'    => 'Mistral',
-        'xai'        => 'xAI (Grok)',
+        'groq' => 'Groq',
+        'deepseek' => 'DeepSeek',
+        'mistral' => 'Mistral',
+        'xai' => 'xAI (Grok)',
     ];
 
     /** Curated model options per provider (ollama is filled live from the server). */
     private array $providerModels = [
-        'gemini'     => ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
-        'openai'     => ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini', 'o4-mini'],
-        'anthropic'  => ['claude-sonnet-4-5', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest', 'claude-3-opus-latest'],
+        'gemini' => ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
+        'openai' => ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini', 'o4-mini'],
+        'anthropic' => ['claude-sonnet-4-5', 'claude-3-5-sonnet-latest', 'claude-3-5-haiku-latest', 'claude-3-opus-latest'],
         'openrouter' => ['openai/gpt-4o', 'openai/gpt-4o-mini', 'anthropic/claude-3.5-sonnet', 'google/gemini-2.0-flash-exp:free', 'meta-llama/llama-3.3-70b-instruct:free'],
-        'groq'       => ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gemma2-9b-it', 'mixtral-8x7b-32768'],
-        'deepseek'   => ['deepseek-chat', 'deepseek-reasoner'],
-        'mistral'    => ['mistral-large-latest', 'mistral-small-latest', 'open-mistral-nemo'],
-        'xai'        => ['grok-2', 'grok-2-mini', 'grok-beta'],
-        'ollama'     => [],
+        'groq' => ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'gemma2-9b-it', 'mixtral-8x7b-32768'],
+        'deepseek' => ['deepseek-chat', 'deepseek-reasoner'],
+        'mistral' => ['mistral-large-latest', 'mistral-small-latest', 'open-mistral-nemo'],
+        'xai' => ['grok-2', 'grok-2-mini', 'grok-beta'],
+        'ollama' => [],
     ];
 
     public function index(): View
@@ -56,32 +57,32 @@ class TranslationSettingsController extends Controller
         logUserAccess('Translation Settings');
 
         $driver = (string) config('assessment.translation.driver', 'null');
-        $model  = (string) config('assessment.translation.model');
+        $model = (string) config('assessment.translation.model');
 
         // Effective values already reflect saved settings over .env (applied in
         // the service provider), so the form shows the live configuration.
         return view('assessment::backend.translation-settings.index', [
-            'drivers'        => $this->drivers,
-            'enabled'        => (bool) config('assessment.translation.enabled', true),
-            'driver'         => $driver,
-            'model'          => $model,
+            'drivers' => $this->drivers,
+            'enabled' => (bool) config('assessment.translation.enabled', true),
+            'driver' => $driver,
+            'model' => $model,
             'providerModels' => $this->modelsForForm($driver, $model),
-            'ollamaUrl'      => (string) config('ai.providers.ollama.url'),
-            'source'         => (string) config('assessment.translation.source', 'en'),
-            'locales'        => (array) config('assessment.translation.locales', []),
-            'keyStatus'      => $this->keyStatus(),
+            'ollamaUrl' => (string) config('ai.providers.ollama.url'),
+            'source' => (string) config('assessment.translation.source', 'en'),
+            'locales' => (array) config('assessment.translation.locales', []),
+            'keyStatus' => $this->keyStatus(),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'enabled'      => ['required', 'in:0,1'],
-            'driver'       => ['required', 'in:'.implode(',', array_keys($this->drivers))],
-            'model'        => ['nullable', 'string', 'max:191'],
+            'enabled' => ['required', 'in:0,1'],
+            'driver' => ['required', 'in:'.implode(',', array_keys($this->drivers))],
+            'model' => ['nullable', 'string', 'max:191'],
             'model_custom' => ['nullable', 'string', 'max:191'],
-            'api_key'      => ['nullable', 'string', 'max:500'],
-            'ollama_url'   => ['nullable', 'string', 'max:191'],
+            'api_key' => ['nullable', 'string', 'max:500'],
+            'ollama_url' => ['nullable', 'string', 'max:191'],
         ]);
 
         $model = $this->resolveModel($request);
@@ -143,10 +144,10 @@ class TranslationSettingsController extends Controller
             config(['ai.providers.ollama.url' => $request->input('ollama_url')]);
         }
 
-        $source  = (string) config('assessment.translation.source', 'en');
+        $source = (string) config('assessment.translation.source', 'en');
         $targets = (array) config('assessment.translation.locales', []);
-        $to      = (string) ($request->input('to') ?: ($targets[0] ?? 'hi'));
-        $driver  = (string) (config('assessment.translation.driver') ?: 'null');
+        $to = (string) ($request->input('to') ?: ($targets[0] ?? 'hi'));
+        $driver = (string) (config('assessment.translation.driver') ?: 'null');
 
         try {
             $out = TranslatorFactory::make()->translate([
@@ -157,10 +158,10 @@ class TranslationSettingsController extends Controller
             logUserAccess("Translation Settings Test | driver: {$driver} | {$source}->{$to}");
 
             return response()->json([
-                'ok'       => true,
-                'driver'   => $driver,
-                'from'     => $source,
-                'to'       => $to,
+                'ok' => true,
+                'driver' => $driver,
+                'from' => $source,
+                'to' => $to,
                 'question' => $out['question'] ?? '',
                 'option_a' => $out['option_a'] ?? '',
             ]);
@@ -168,10 +169,10 @@ class TranslationSettingsController extends Controller
             report($e);
 
             return response()->json([
-                'ok'     => false,
+                'ok' => false,
                 'driver' => $driver,
-                'to'     => $to,
-                'error'  => $this->friendlyError($e->getMessage()),
+                'to' => $to,
+                'error' => $this->friendlyError($e->getMessage()),
             ]);
         }
     }

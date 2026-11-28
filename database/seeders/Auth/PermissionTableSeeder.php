@@ -30,7 +30,7 @@ class PermissionTableSeeder extends Seeder
         foreach ($this->permissions() as $guard => $names) {
             foreach ($names as $name) {
                 Permission::query()->firstOrCreate([
-                    'name'       => $name,
+                    'name' => $name,
                     'guard_name' => $guard,
                 ]);
             }

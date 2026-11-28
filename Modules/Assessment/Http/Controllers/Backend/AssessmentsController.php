@@ -26,5 +26,4 @@ class AssessmentsController extends BackendBaseController
         // module model name, path
         $this->module_model = "Modules\Assessment\Models\Assessment";
     }
-
 }

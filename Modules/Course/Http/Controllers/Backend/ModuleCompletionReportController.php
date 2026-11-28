@@ -9,10 +9,10 @@ use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Center\Models\Center;
+use Modules\Course\Exports\SheetExport;
 use Modules\Course\Models\Course;
 use Modules\Course\Models\CourseEnrollment;
 use Modules\Course\Models\CourseModule;
-use Modules\Course\Exports\SheetExport;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -202,7 +202,7 @@ class ModuleCompletionReportController extends Controller
      * module demands it), awaiting (completed but still needing trainer approval),
      * or none. The same three states the enrollment page shows, in bulk.
      *
-     * @param  \Illuminate\Support\Collection<int, CourseModule>  $matrixModules
+     * @param  Collection<int, CourseModule>  $matrixModules
      */
     private function decorate(CourseEnrollment $e, $matrixModules): CourseEnrollment
     {

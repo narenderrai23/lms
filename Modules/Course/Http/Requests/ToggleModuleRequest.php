@@ -18,7 +18,7 @@ class ToggleModuleRequest extends FormRequest
     {
         return [
             'course_module_id' => ['required', 'integer', 'exists:course_modules,id'],
-            'action'           => ['required', 'in:complete,reset,approve,unapprove,unlock,lock'],
+            'action' => ['required', 'in:complete,reset,approve,unapprove,unlock,lock'],
         ];
     }
 }

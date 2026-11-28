@@ -39,7 +39,7 @@ class RecordSuccessfulLogin
 
         $values = [
             'last_login' => now(),
-            'last_ip'    => $ip,
+            'last_ip' => $ip,
         ];
 
         // login_count exists on the users table but not on the

@@ -37,7 +37,7 @@ class ReorderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'order'   => ['required', 'array', 'min:1'],
+            'order' => ['required', 'array', 'min:1'],
             'order.*' => ['integer'],
         ];
     }

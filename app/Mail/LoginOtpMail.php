@@ -18,6 +18,7 @@ class LoginOtpMail extends Mailable
     public int $backoff = 10;
 
     public string $code;
+
     public string $area;
 
     public function __construct(string $code, string $area)

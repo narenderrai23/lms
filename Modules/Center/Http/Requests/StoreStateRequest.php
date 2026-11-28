@@ -21,7 +21,7 @@ class StoreStateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'       => 'required|string|max:191',
+            'name' => 'required|string|max:191',
             'state_code' => 'nullable|string|max:10',
             'country_id' => 'required|exists:countries,id',
         ];

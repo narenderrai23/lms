@@ -5,6 +5,7 @@ namespace Modules\Language\Models;
 use App\Models\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\Cache;
+use Modules\Language\database\factories\LanguageFactory;
 
 /**
  * A language the platform supports.
@@ -47,7 +48,7 @@ class Language extends BaseModel
      */
     protected static function newFactory()
     {
-        return \Modules\Language\database\factories\LanguageFactory::new();
+        return LanguageFactory::new();
     }
 
     // ── Source-of-truth helpers ──────────────────────────────────────────

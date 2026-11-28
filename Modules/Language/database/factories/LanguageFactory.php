@@ -2,11 +2,13 @@
 
 namespace Modules\Language\database\factories;
 
+use App\Models\Model;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Language\Models\Language;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<Model>
  */
 class LanguageFactory extends Factory
 {
@@ -15,7 +17,7 @@ class LanguageFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Language\Models\Language::class;
+    protected $model = Language::class;
 
     /**
      * Define the model's default state.
@@ -25,12 +27,12 @@ class LanguageFactory extends Factory
     public function definition()
     {
         return [
-            'name'              => $this->faker->unique()->words(2, true),
-            'slug'              => '',
-            'description'       => $this->faker->paragraph,
-            'status'            => 1,
-            'created_at'        => Carbon::now(),
-            'updated_at'        => Carbon::now(),
+            'name' => $this->faker->unique()->words(2, true),
+            'slug' => '',
+            'description' => $this->faker->paragraph,
+            'status' => 1,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
         ];
     }
 }

@@ -45,9 +45,7 @@ class PerformanceMetrics
     /** How long aggregate scopes are cached. Single-student scopes are not cached. */
     private const CACHE_SECONDS = 300;
 
-    public function __construct(private readonly PerformanceScope $scope)
-    {
-    }
+    public function __construct(private readonly PerformanceScope $scope) {}
 
     public static function for(PerformanceScope $scope): self
     {
@@ -154,13 +152,13 @@ class PerformanceMetrics
             );
 
             return [
-                'trend'        => $this->asColumns($trendDays),
-                'calendar'     => $this->asCalendar($days),
-                'weekday'      => $this->asWeekday($days),
+                'trend' => $this->asColumns($trendDays),
+                'calendar' => $this->asCalendar($days),
+                'weekday' => $this->asWeekday($days),
                 'totalSeconds' => (int) array_sum($days),
-                'spark'        => array_values(array_map(fn ($s) => (int) round($s / 60), $trendDays)),
-                'activeDays'   => count(array_filter($trendDays)),
-                'streak'       => $this->streak($days),
+                'spark' => array_values(array_map(fn ($s) => (int) round($s / 60), $trendDays)),
+                'activeDays' => count(array_filter($trendDays)),
+                'streak' => $this->streak($days),
             ];
         });
     }
@@ -170,9 +168,9 @@ class PerformanceMetrics
     {
         $out = [];
         foreach ($days as $day => $seconds) {
-            $date  = Carbon::parse($day);
+            $date = Carbon::parse($day);
             $out[] = [
-                'key'   => $day,
+                'key' => $day,
                 'label' => $date->format('j M'),
                 'value' => (int) $seconds,
                 'title' => $date->format('D, j M Y'),
@@ -188,7 +186,7 @@ class PerformanceMetrics
         $out = [];
         foreach ($days as $day => $seconds) {
             $out[] = [
-                'date'  => $day,
+                'date' => $day,
                 'value' => (int) $seconds,
                 'label' => Carbon::parse($day)->format('D, j M Y'),
             ];
@@ -202,11 +200,11 @@ class PerformanceMetrics
      * buckets rather than a DAYOFWEEK()/strftime() query, which would need a
      * different dialect on MySQL and sqlite.
      *
-     * @param array<string,int> $days
+     * @param  array<string,int>  $days
      */
     private function asWeekday(array $days): array
     {
-        $names  = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        $names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         $totals = array_fill(0, 7, 0);
 
         foreach ($days as $day => $seconds) {
@@ -227,7 +225,7 @@ class PerformanceMetrics
      * Consecutive active days ending today, with a one-day grace so the streak
      * survives until today's first lesson.
      *
-     * @param array<string,int> $days
+     * @param  array<string,int>  $days
      */
     private function streak(array $days): int
     {
@@ -322,7 +320,7 @@ class PerformanceMetrics
             $percents = [];
 
             foreach ($rows as $row) {
-                $total   = (int) ($courseTotals[$row->course_id] ?? 0);
+                $total = (int) ($courseTotals[$row->course_id] ?? 0);
                 $percent = $total > 0 ? min(100, (int) round($row->viewed / $total * 100)) : 0;
 
                 $percents[] = $percent;
@@ -336,7 +334,7 @@ class PerformanceMetrics
             foreach ($byCourse as $courseId => $c) {
                 $avg = (int) round($c['sum'] / max(1, $c['n']));
                 $courseBars[] = [
-                    'key'   => $courseId,
+                    'key' => $courseId,
                     'label' => Str::limit((string) $c['title'], 22),
                     'value' => $avg,
                     // Aggregate scopes average many learners, so say how many.
@@ -349,12 +347,12 @@ class PerformanceMetrics
             usort($courseBars, fn ($a, $b) => $b['value'] <=> $a['value']);
 
             return [
-                'avgProgress'  => $percents === [] ? 0 : (int) round(array_sum($percents) / count($percents)),
-                'courseBars'   => $courseBars,
+                'avgProgress' => $percents === [] ? 0 : (int) round(array_sum($percents) / count($percents)),
+                'courseBars' => $courseBars,
                 'lessonStates' => $this->lessonStates($videos),
-                'videos'       => $videos,
-                'learners'     => $this->scope->isSingleStudent() ? 1 : $this->learnerCount(),
-                'courses'      => count($byCourse),
+                'videos' => $videos,
+                'learners' => $this->scope->isSingleStudent() ? 1 : $this->learnerCount(),
+                'courses' => count($byCourse),
             ];
         });
     }
@@ -409,9 +407,9 @@ class PerformanceMetrics
         }
 
         return [
-            'total'        => $total,
-            'started'      => (int) ($watched->started ?? 0),
-            'completed'    => (int) ($watched->completed ?? 0),
+            'total' => $total,
+            'started' => (int) ($watched->started ?? 0),
+            'completed' => (int) ($watched->completed ?? 0),
             'watchSeconds' => (int) ($watched->watch_seconds ?? 0),
         ];
     }
@@ -423,7 +421,7 @@ class PerformanceMetrics
      */
     private function lessonStates(array $videos): array
     {
-        $done       = $videos['completed'];
+        $done = $videos['completed'];
         $inProgress = max(0, $videos['started'] - $done);
 
         return [
@@ -433,7 +431,7 @@ class PerformanceMetrics
                 ['label' => __('Not started'), 'value' => max(0, $videos['total'] - $videos['started'])],
             ],
             'total' => $videos['total'],
-            'done'  => $done,
+            'done' => $done,
         ];
     }
 
@@ -445,12 +443,12 @@ class PerformanceMetrics
     private function emptyProgress(): array
     {
         return [
-            'avgProgress'  => 0,
-            'courseBars'   => [],
+            'avgProgress' => 0,
+            'courseBars' => [],
             'lessonStates' => $this->lessonStates(['total' => 0, 'started' => 0, 'completed' => 0]),
-            'videos'       => ['total' => 0, 'started' => 0, 'completed' => 0, 'watchSeconds' => 0],
-            'learners'     => 0,
-            'courses'      => 0,
+            'videos' => ['total' => 0, 'started' => 0, 'completed' => 0, 'watchSeconds' => 0],
+            'learners' => 0,
+            'courses' => 0,
         ];
     }
 
@@ -502,14 +500,14 @@ class PerformanceMetrics
 
             return [
                 'attempts' => $attempts,
-                'passed'   => (int) ($summary->passed ?? 0),
-                'avg'      => (int) round((float) ($summary->avg_pct ?? 0)),
+                'passed' => (int) ($summary->passed ?? 0),
+                'avg' => (int) round((float) ($summary->avg_pct ?? 0)),
                 'passRate' => $attempts > 0 ? (int) round(($summary->passed / $attempts) * 100) : 0,
                 'passMark' => (int) round((float) ($summary->pass_mark ?? 70)),
-                'points'   => $this->scope->isSingleStudent()
+                'points' => $this->scope->isSingleStudent()
                     ? $this->attemptPoints($base())
                     : $this->attemptTrend($base()),
-                'topics'   => $this->topicWeakness(),
+                'topics' => $this->topicWeakness(),
             ];
         });
     }
@@ -521,7 +519,7 @@ class PerformanceMetrics
             ->selectRaw('aa.id, aa.percentage, aa.passed, aa.completed_at, ma.title')
             ->get()
             ->map(fn ($a) => [
-                'key'   => $a->id,
+                'key' => $a->id,
                 'label' => Carbon::parse($a->completed_at)->format('j M'),
                 'value' => (float) $a->percentage,
                 'title' => ($a->title ?? __('Assessment')).' — '
@@ -529,7 +527,7 @@ class PerformanceMetrics
                            .Carbon::parse($a->completed_at)->format('j M Y'),
                 // Tone pairs with the pass/fail wording in the title, so colour
                 // never carries the meaning on its own.
-                'tone'  => $a->passed ? '#0ca30c' : '#d03b3b',
+                'tone' => $a->passed ? '#0ca30c' : '#d03b3b',
             ])->values()->all();
     }
 
@@ -542,7 +540,7 @@ class PerformanceMetrics
             ->selectRaw('DATE(aa.completed_at) as day, AVG(aa.percentage) as avg_pct, COUNT(*) as n')
             ->get()
             ->map(fn ($r) => [
-                'key'   => $r->day,
+                'key' => $r->day,
                 'label' => Carbon::parse($r->day)->format('j M'),
                 'value' => round((float) $r->avg_pct, 1),
                 'title' => Carbon::parse($r->day)->format('D, j M Y').' — '
@@ -583,7 +581,7 @@ class PerformanceMetrics
             $accuracy = $r->total > 0 ? (int) round($r->correct / $r->total * 100) : 0;
 
             return [
-                'key'   => $r->topic,
+                'key' => $r->topic,
                 'label' => Str::limit($r->topic, 24),
                 'value' => $accuracy,
                 'title' => $r->topic.' — '.$accuracy.'% '.__('correct').' ('.$r->correct.'/'.$r->total.')',
@@ -630,17 +628,17 @@ class PerformanceMetrics
                 ->pluck('n', 'ca.status');
 
             $present = (int) ($counts[1] ?? 0);
-            $absent  = (int) ($counts[0] ?? 0);
-            $late    = (int) ($counts[2] ?? 0);
-            $total   = $present + $absent + $late;
+            $absent = (int) ($counts[0] ?? 0);
+            $late = (int) ($counts[2] ?? 0);
+            $total = $present + $absent + $late;
 
             return [
-                'present'  => $present,
-                'absent'   => $absent,
-                'late'     => $late,
-                'total'    => $total,
-                'rate'     => $total > 0 ? (int) round((($present + $late) / $total) * 100) : 0,
-                'trend'    => $this->attendanceTrend($base()),
+                'present' => $present,
+                'absent' => $absent,
+                'late' => $late,
+                'total' => $total,
+                'rate' => $total > 0 ? (int) round((($present + $late) / $total) * 100) : 0,
+                'trend' => $this->attendanceTrend($base()),
                 'segments' => [
                     ['label' => __('Present'), 'value' => $present],
                     ['label' => __('Late'), 'value' => $late],
@@ -665,7 +663,7 @@ class PerformanceMetrics
                 $rate = $r->n > 0 ? (int) round($r->attended / $r->n * 100) : 0;
 
                 return [
-                    'key'   => $r->day,
+                    'key' => $r->day,
                     'label' => Carbon::parse($r->day)->format('j M'),
                     'value' => $rate,
                     'title' => Carbon::parse($r->day)->format('D, j M Y').' — '

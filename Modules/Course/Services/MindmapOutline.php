@@ -147,9 +147,9 @@ class MindmapOutline
         $children = array_map(fn ($i) => self::materialize($nodes, $i), $node['children']);
 
         return [
-            'content'  => $node['content'],
+            'content' => $node['content'],
             'children' => $children,
-            'payload'  => $node['payload'],
+            'payload' => $node['payload'],
         ];
     }
 

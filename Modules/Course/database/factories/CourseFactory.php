@@ -2,11 +2,14 @@
 
 namespace Modules\Course\database\factories;
 
+use App\Models\Model;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
+use Modules\Course\Models\Course;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<Model>
  */
 class CourseFactory extends Factory
 {
@@ -15,7 +18,7 @@ class CourseFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Course\Models\Course::class;
+    protected $model = Course::class;
 
     /**
      * Define the model's default state.
@@ -27,14 +30,14 @@ class CourseFactory extends Factory
         $title = $this->faker->unique()->words(2, true);
 
         return [
-            'title'              => $title,
+            'title' => $title,
             // Required + unique on courses; generate one so factory-made courses are valid.
-            'code'              => strtoupper($this->faker->unique()->bothify('C-####')),
-            'slug'              => \Illuminate\Support\Str::slug($title),
-            'description'       => $this->faker->paragraph,
-            'status'            => 1,
-            'created_at'        => Carbon::now(),
-            'updated_at'        => Carbon::now(),
+            'code' => strtoupper($this->faker->unique()->bothify('C-####')),
+            'slug' => Str::slug($title),
+            'description' => $this->faker->paragraph,
+            'status' => 1,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
         ];
     }
 }

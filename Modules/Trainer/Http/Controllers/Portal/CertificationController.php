@@ -28,13 +28,13 @@ class CertificationController extends Controller
         $centerIds = $this->centerIds();
 
         $enrollments = CourseEnrollment::with([
-                'student:id,name,enrollment_number,center_id',
-                'course:id,title',
-                'course.modules',
-                // progressPercent() reads this per enrollment; loading it here
-                // keeps the eligibility sweep off the N+1 path.
-                'moduleCompletions',
-            ])
+            'student:id,name,enrollment_number,center_id',
+            'course:id,title',
+            'course.modules',
+            // progressPercent() reads this per enrollment; loading it here
+            // keeps the eligibility sweep off the N+1 path.
+            'moduleCompletions',
+        ])
             ->whereHas('student', fn ($q) => $q->whereIn('center_id', $centerIds))
             ->where('status', '!=', 0)
             ->get();
@@ -59,7 +59,7 @@ class CertificationController extends Controller
             $eval = $eligibility->evaluate($enrollment);
             if ($eval['eligible']) {
                 $enrollment->final_percentage = $eval['final_pct'];
-                $enrollment->has_final_exam   = $eval['final_exam'] !== null;
+                $enrollment->has_final_exam = $eval['final_exam'] !== null;
                 $eligible->push($enrollment);
             }
         }
@@ -70,7 +70,7 @@ class CertificationController extends Controller
             ->get();
 
         return view('trainer::portal.certificates.index', [
-            'eligible'     => $eligible->values(),
+            'eligible' => $eligible->values(),
             'certificates' => $certificates,
         ]);
     }
@@ -79,11 +79,11 @@ class CertificationController extends Controller
     {
         $data = $request->validate([
             'student_id' => ['required', 'integer'],
-            'course_id'  => ['required', 'integer'],
-            'remarks'    => ['nullable', 'string', 'max:255'],
+            'course_id' => ['required', 'integer'],
+            'remarks' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $centerIds  = $this->centerIds();
+        $centerIds = $this->centerIds();
         $enrollment = CourseEnrollment::with(['student:id,center_id', 'course.modules'])
             ->where('student_id', $data['student_id'])
             ->where('course_id', $data['course_id'])
@@ -109,16 +109,16 @@ class CertificationController extends Controller
         $trainer = $this->trainer();
 
         Certificate::create([
-            'student_id'       => $enrollment->student_id,
-            'course_id'        => $enrollment->course_id,
-            'batch_id'         => $enrollment->batch_id,
-            'certificate_no'   => Certificate::nextNumber(),
-            'issued_by'        => $trainer->id,
-            'issued_by_name'   => $trainer->name,
-            'issued_at'        => now(),
+            'student_id' => $enrollment->student_id,
+            'course_id' => $enrollment->course_id,
+            'batch_id' => $enrollment->batch_id,
+            'certificate_no' => Certificate::nextNumber(),
+            'issued_by' => $trainer->id,
+            'issued_by_name' => $trainer->name,
+            'issued_at' => now(),
             'final_percentage' => $eval['final_pct'],
-            'remarks'          => $data['remarks'] ?? null,
-            'status'           => 1,
+            'remarks' => $data['remarks'] ?? null,
+            'status' => 1,
         ]);
 
         flash(__('Certificate issued.'))->success();
@@ -128,7 +128,7 @@ class CertificationController extends Controller
 
     public function show(int $certificate): View
     {
-        $centerIds   = $this->centerIds();
+        $centerIds = $this->centerIds();
         $certificate = Certificate::with(['student', 'course', 'batch:id,name'])->findOrFail($certificate);
 
         abort_unless(in_array((int) $certificate->student?->center_id, $centerIds, true), 403);
@@ -138,7 +138,7 @@ class CertificationController extends Controller
 
     public function destroy(int $certificate): RedirectResponse
     {
-        $centerIds   = $this->centerIds();
+        $centerIds = $this->centerIds();
         $certificate = Certificate::with('student:id,center_id')->findOrFail($certificate);
 
         abort_unless(in_array((int) $certificate->student?->center_id, $centerIds, true), 403);

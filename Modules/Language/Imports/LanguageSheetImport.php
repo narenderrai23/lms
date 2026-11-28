@@ -10,6 +10,4 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
  * which lines the columns up with the importer's keys. The LanguageImporter does
  * the per-row validation and atomic upsert itself.
  */
-class LanguageSheetImport implements WithHeadingRow
-{
-}
+class LanguageSheetImport implements WithHeadingRow {}

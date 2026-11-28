@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands\ModuleManager;
 
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\File;
 use App\Services\MigrationTracker;
 use App\Services\ModuleVersion;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 
 class ModuleTrackMigrationsCommand extends Command
 {

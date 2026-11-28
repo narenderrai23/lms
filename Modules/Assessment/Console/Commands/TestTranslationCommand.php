@@ -29,13 +29,13 @@ class TestTranslationCommand extends Command
             config(['assessment.translation.driver' => $driverOverride]);
         }
 
-        $driver  = (string) config('assessment.translation.driver') ?: 'null';
-        $source  = (string) config('assessment.translation.source', 'en');
+        $driver = (string) config('assessment.translation.driver') ?: 'null';
+        $source = (string) config('assessment.translation.source', 'en');
         $targets = (array) config('assessment.translation.locales', []);
-        $to      = (string) ($this->option('to') ?: ($targets[0] ?? 'hi'));
+        $to = (string) ($this->option('to') ?: ($targets[0] ?? 'hi'));
 
         $this->line("Driver:   <info>{$driver}</info>");
-        $this->line("Source:   <info>{$source}</info>   Targets: <info>".(implode(', ', $targets) ?: '(none)')."</info>");
+        $this->line("Source:   <info>{$source}</info>   Targets: <info>".(implode(', ', $targets) ?: '(none)').'</info>');
         $this->line("Sample:   <info>{$source}</info> → <info>{$to}</info>");
 
         if ($driver === 'ollama' && ! $this->pingOllama()) {
@@ -70,7 +70,7 @@ class TestTranslationCommand extends Command
     {
         // Ollama runs through the Laravel AI SDK, which reads its URL from config/ai.php (OLLAMA_URL).
         $endpoint = rtrim((string) config('ai.providers.ollama.url', 'http://localhost:11434'), '/');
-        $model    = (string) config('assessment.translation.model');
+        $model = (string) config('assessment.translation.model');
 
         $this->line("Ollama:   endpoint <info>{$endpoint}</info>   model <info>{$model}</info>");
 

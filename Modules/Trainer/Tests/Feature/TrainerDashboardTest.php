@@ -38,7 +38,7 @@ class TrainerDashboardTest extends TestCase
 
         Permission::findOrCreate('view_dashboard', 'trainer');
 
-        $this->center  = Center::factory()->create();
+        $this->center = Center::factory()->create();
         $this->trainer = Trainer::factory()->create();
         $this->trainer->centers()->attach($this->center->id);
         $this->trainer->givePermissionTo('view_dashboard');
@@ -47,7 +47,7 @@ class TrainerDashboardTest extends TestCase
     private function student(string $name, ?int $centerId = null): Student
     {
         return Student::factory()->create([
-            'name'      => $name,
+            'name' => $name,
             'center_id' => $centerId ?? $this->center->id,
         ]);
     }
@@ -56,12 +56,12 @@ class TrainerDashboardTest extends TestCase
     {
         foreach ($dates as $date) {
             StudentAttendance::create([
-                'student_id'     => $student->id,
-                'date'           => $date,
-                'check_in'       => $date.' 09:00:00',
-                'check_out'      => $date.' 18:30:00',
+                'student_id' => $student->id,
+                'date' => $date,
+                'check_in' => $date.' 09:00:00',
+                'check_out' => $date.' 18:30:00',
                 'worked_minutes' => $status === StudentAttendance::STATUS_PRESENT ? 570 : 0,
-                'status'         => $status,
+                'status' => $status,
             ]);
         }
     }

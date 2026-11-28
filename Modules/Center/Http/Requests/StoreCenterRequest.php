@@ -14,16 +14,16 @@ class StoreCenterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code'        => ['required', 'string', 'max:20', 'unique:centers,code'],
-            'name'        => ['required', 'string', 'max:255'],
-            'mobile'      => ['required', 'string', 'max:15'],
-            'avatar'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'email'       => ['nullable', 'email', 'max:255'],
-            'address'     => ['nullable', 'string', 'max:500'],
+            'code' => ['required', 'string', 'max:20', 'unique:centers,code'],
+            'name' => ['required', 'string', 'max:255'],
+            'mobile' => ['required', 'string', 'max:15'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
             'google_link' => ['nullable', 'url', 'max:500'],
-            'city'        => ['nullable', 'string', 'max:100'],
-            'state_id'    => ['required', 'integer', 'exists:states,id'],
-            'status'      => ['required', 'integer', 'in:0,1,2'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state_id' => ['required', 'integer', 'exists:states,id'],
+            'status' => ['required', 'integer', 'in:0,1,2'],
         ];
     }
 
@@ -31,7 +31,7 @@ class StoreCenterRequest extends FormRequest
     {
         return [
             'code.required' => 'Center code is required.',
-            'code.unique'   => 'This center code is already taken.',
+            'code.unique' => 'This center code is already taken.',
             'name.required' => 'Center name is required.',
             'mobile.required' => 'Mobile number is required.',
             'state_id.required' => 'State is required.',

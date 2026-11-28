@@ -10,10 +10,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Modules\Assessment\Models\AssessmentRetakeGrant;
 use Modules\Course\Http\Requests\StoreCourseRequest;
 use Modules\Course\Http\Requests\UpdateCourseRequest;
+use Modules\Course\Models\Course;
 use Modules\Course\Services\CourseAssessmentsPayload;
 use Modules\Course\Services\CourseEnrollmentsPayload;
+use Modules\Course\Services\CourseMindmap;
 use Modules\Course\Services\CourseModulesPayload;
 use Modules\Course\Services\CourseReelsPayload;
 use Modules\Student\Models\Student;
@@ -135,7 +138,7 @@ class CoursesController extends BackendBaseController
             ->get(['id', 'name', 'enrollment_number']);
 
         // Outstanding (unconsumed) Assessment Test retake grants for this course.
-        $retakeGrants = \Modules\Assessment\Models\AssessmentRetakeGrant::with(['student:id,name,enrollment_number', 'quiz:id,title'])
+        $retakeGrants = AssessmentRetakeGrant::with(['student:id,name,enrollment_number', 'quiz:id,title'])
             ->whereIn('module_assessment_id', $course->quizzes->pluck('id'))
             ->unconsumed()
             ->latest('id')
@@ -163,9 +166,9 @@ class CoursesController extends BackendBaseController
      */
     public function mindmap($id): View
     {
-        $course = \Modules\Course\Models\Course::findOrFail($id);
+        $course = Course::findOrFail($id);
 
-        $tree = \Modules\Course\Services\CourseMindmap::tree($course);
+        $tree = CourseMindmap::tree($course);
 
         logUserAccess('Courses Mind Map | Id: '.$course->id);
 

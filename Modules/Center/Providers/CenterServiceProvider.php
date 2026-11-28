@@ -20,8 +20,6 @@ class CenterServiceProvider extends ServiceProvider
 
     /**
      * Boot the application events.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -37,8 +35,6 @@ class CenterServiceProvider extends ServiceProvider
 
     /**
      * Register the service provider.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -86,7 +82,7 @@ class CenterServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'center');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'center');
     }
 
     /**
@@ -123,7 +119,7 @@ class CenterServiceProvider extends ServiceProvider
             return;
         }
 
-        $finder = new Finder(); // from Symfony\Component\Finder;
+        $finder = new Finder; // from Symfony\Component\Finder;
         $finder->files()->name('*.php')->in($consolePath);
 
         $classes = [];

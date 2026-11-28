@@ -54,13 +54,13 @@ trait ManagesDeviceSessions
     public function index(Request $request, DeviceSessions $devices): View
     {
         return view($this->devicesView(), [
-            'sessions'                => $devices->forCurrentUser($request, $this->deviceGuard()),
-            'sessionDriver'           => config('session.driver'),
-            'logoutOthersRouteName'   => $this->devicesLogoutOthersRoute(),
-            'logoutAllRouteName'      => $this->devicesLogoutAllRoute(),
-            'sendOtpRouteName'        => $this->devicesSendOtpRoute(),
+            'sessions' => $devices->forCurrentUser($request, $this->deviceGuard()),
+            'sessionDriver' => config('session.driver'),
+            'logoutOthersRouteName' => $this->devicesLogoutOthersRoute(),
+            'logoutAllRouteName' => $this->devicesLogoutAllRoute(),
+            'sendOtpRouteName' => $this->devicesSendOtpRoute(),
             // Drives which confirmation UI the view renders.
-            'confirmsWithPassword'    => (bool) Auth::guard($this->deviceGuard())->user()?->getAuthPassword(),
+            'confirmsWithPassword' => (bool) Auth::guard($this->deviceGuard())->user()?->getAuthPassword(),
         ]);
     }
 

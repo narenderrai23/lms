@@ -6,7 +6,6 @@ use Carbon\Carbon;
 use Modules\Attendance\Models\AttendancePunch;
 use Modules\Student\Models\Student;
 
-
 class PunchIngestor
 {
     public function __construct(private AttendanceCalculator $calculator) {}
@@ -18,7 +17,6 @@ class PunchIngestor
 
         $offsets = (array) config('attendance.device_offsets', []);
 
-
         $accepted = 0;
         $duplicates = 0;
         $daysToRecompute = [];
@@ -27,7 +25,7 @@ class PunchIngestor
             $biometricId = (string) $row['biometric_id'];
 
             if (! isset($studentIdsByCode[$biometricId])) {
-                continue; 
+                continue;
             }
 
             $studentId = $studentIdsByCode[$biometricId];
@@ -42,8 +40,8 @@ class PunchIngestor
                 ['biometric_id' => $biometricId, 'punched_at' => $punchedAt],
                 [
                     'student_id' => $studentId,
-                    'device_id'  => $deviceId,
-                    'direction'  => $this->normaliseDirection($row['direction'] ?? null),
+                    'device_id' => $deviceId,
+                    'direction' => $this->normaliseDirection($row['direction'] ?? null),
                 ],
             );
 
@@ -67,8 +65,8 @@ class PunchIngestor
         }
 
         return [
-            'accepted'          => $accepted,
-            'duplicates'        => $duplicates,
+            'accepted' => $accepted,
+            'duplicates' => $duplicates,
             'days_recalculated' => $recomputedCount,
         ];
     }

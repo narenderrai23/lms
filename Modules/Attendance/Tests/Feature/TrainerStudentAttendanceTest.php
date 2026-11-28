@@ -39,12 +39,12 @@ class TrainerStudentAttendanceTest extends TestCase
     private function day(Student $student, string $date, int $status): StudentAttendance
     {
         return StudentAttendance::create([
-            'student_id'     => $student->id,
-            'date'           => $date,
-            'check_in'       => $date.' 09:00:00',
-            'check_out'      => $date.' 18:30:00',
+            'student_id' => $student->id,
+            'date' => $date,
+            'check_in' => $date.' 09:00:00',
+            'check_out' => $date.' 18:30:00',
             'worked_minutes' => 570,
-            'status'         => $status,
+            'status' => $status,
         ]);
     }
 
@@ -62,7 +62,7 @@ class TrainerStudentAttendanceTest extends TestCase
     public function test_students_at_other_centers_are_not_listed(): void
     {
         $other = Student::factory()->create([
-            'name'      => 'Bina Elsewhere',
+            'name' => 'Bina Elsewhere',
             'center_id' => Center::factory()->create()->id,
         ]);
         $this->day($other, now()->toDateString(), StudentAttendance::STATUS_PRESENT);
@@ -76,7 +76,7 @@ class TrainerStudentAttendanceTest extends TestCase
     public function test_the_status_filter_narrows_the_list(): void
     {
         $present = Student::factory()->create(['name' => 'Asha Present', 'center_id' => $this->center->id]);
-        $absent  = Student::factory()->create(['name' => 'Ravi Absent', 'center_id' => $this->center->id]);
+        $absent = Student::factory()->create(['name' => 'Ravi Absent', 'center_id' => $this->center->id]);
 
         $today = now()->toDateString();
         $this->day($present, $today, StudentAttendance::STATUS_PRESENT);
@@ -92,9 +92,9 @@ class TrainerStudentAttendanceTest extends TestCase
     public function test_the_search_box_matches_a_students_enrolment_number(): void
     {
         $found = Student::factory()->create([
-            'name'              => 'Asha Found',
+            'name' => 'Asha Found',
             'enrollment_number' => 'STU900001',
-            'center_id'         => $this->center->id,
+            'center_id' => $this->center->id,
         ]);
         $hidden = Student::factory()->create(['name' => 'Ravi Hidden', 'center_id' => $this->center->id]);
 

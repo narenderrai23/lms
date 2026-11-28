@@ -2,11 +2,13 @@
 
 namespace Modules\Center\database\factories;
 
+use App\Models\Model;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Center\Models\Center;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<Model>
  */
 class CenterFactory extends Factory
 {
@@ -15,7 +17,7 @@ class CenterFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Center\Models\Center::class;
+    protected $model = Center::class;
 
     /**
      * Define the model's default state.
@@ -25,15 +27,15 @@ class CenterFactory extends Factory
     public function definition()
     {
         return [
-            'code'              => $this->faker->unique()->bothify('CTR-###'),
-            'name'              => $this->faker->unique()->words(2, true),
-            'mobile'            => $this->faker->phoneNumber,
-            'email'             => $this->faker->safeEmail,
-            'address'           => $this->faker->address,
-            'city'              => $this->faker->city,
-            'status'            => 1,
-            'created_at'        => Carbon::now(),
-            'updated_at'        => Carbon::now(),
+            'code' => $this->faker->unique()->bothify('CTR-###'),
+            'name' => $this->faker->unique()->words(2, true),
+            'mobile' => $this->faker->phoneNumber,
+            'email' => $this->faker->safeEmail,
+            'address' => $this->faker->address,
+            'city' => $this->faker->city,
+            'status' => 1,
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
         ];
     }
 }

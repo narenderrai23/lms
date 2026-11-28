@@ -8,32 +8,32 @@ use Modules\Trainer\Models\Trainer;
 return [
 
     'defaults' => [
-        'guard'     => env('AUTH_GUARD', 'web'),
+        'guard' => env('AUTH_GUARD', 'web'),
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
     'guards' => [
         // Default web guard — existing User model (admin uses this)
         'web' => [
-            'driver'   => 'session',
+            'driver' => 'session',
             'provider' => 'users',
         ],
 
         // Student guard
         'student' => [
-            'driver'   => 'session',
+            'driver' => 'session',
             'provider' => 'students',
         ],
 
         // Trainer guard
         'trainer' => [
-            'driver'   => 'session',
+            'driver' => 'session',
             'provider' => 'trainers',
         ],
 
         // Center guard
         'center' => [
-            'driver'   => 'session',
+            'driver' => 'session',
             'provider' => 'center_users',
         ],
     ],
@@ -41,22 +41,22 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model'  => env('AUTH_MODEL', User::class),
+            'model' => env('AUTH_MODEL', User::class),
         ],
 
         'students' => [
             'driver' => 'eloquent',
-            'model'  => Student::class,
+            'model' => Student::class,
         ],
 
         'trainers' => [
             'driver' => 'eloquent',
-            'model'  => Trainer::class,
+            'model' => Trainer::class,
         ],
 
         'center_users' => [
             'driver' => 'eloquent',
-            'model'  => Center::class,
+            'model' => Center::class,
         ],
     ],
 
@@ -66,12 +66,10 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
-            'table'    => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire'   => 60,
+            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
             'throttle' => 60,
         ],
-
-
 
     ],
 

@@ -25,8 +25,6 @@ class AttendanceServiceProvider extends ServiceProvider
 
     /**
      * Boot the application events.
-     *
-     * @return void
      */
     public function boot(): void
     {
@@ -74,15 +72,13 @@ class AttendanceServiceProvider extends ServiceProvider
         $event->onFailure(function (Stringable $output) use ($event, $message) {
             Log::warning($message, [
                 'exit_code' => $event->exitCode,
-                'output'    => Str::limit(trim((string) $output), 2000) ?: '(no output captured)',
+                'output' => Str::limit(trim((string) $output), 2000) ?: '(no output captured)',
             ]);
         });
     }
 
     /**
      * Register the service provider.
-     *
-     * @return void
      */
     public function register(): void
     {
@@ -130,7 +126,7 @@ class AttendanceServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $this->loadTranslationsFrom(__DIR__ . '/../lang', 'attendance');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'attendance');
     }
 
     /**
@@ -167,7 +163,7 @@ class AttendanceServiceProvider extends ServiceProvider
             return;
         }
 
-        $finder = new Finder(); // from Symfony\Component\Finder;
+        $finder = new Finder; // from Symfony\Component\Finder;
         $finder->files()->name('*.php')->in($consolePath);
 
         $classes = [];

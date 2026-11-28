@@ -27,7 +27,7 @@ class LoginController extends Controller
 
     protected function throttleKey(Request $request): string
     {
-        return Str::transliterate('center|' . Str::lower($request->string('email')) . '|' . $request->ip());
+        return Str::transliterate('center|'.Str::lower($request->string('email')).'|'.$request->ip());
     }
 
     protected function findUserByEmail(string $email): ?Center
@@ -39,7 +39,6 @@ class LoginController extends Controller
     {
         return Center::where('mobile', $mobile)->first();
     }
-
 
     protected function getRouteNamePrefix(): string
     {

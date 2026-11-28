@@ -14,12 +14,12 @@ class SmsService
             $response = Http::withoutVerifying()
                 ->timeout(30)
                 ->get(config('services.sms.url'), [
-                    'user'      => config('services.sms.username'),
-                    'key'       => config('services.sms.password'),
-                    'senderid'  => config('services.sms.sender'),
-                    'mobile'    => $mobile,
-                    'message'   => $message,
-                    'accusage'  => config('services.sms.accusage'),
+                    'user' => config('services.sms.username'),
+                    'key' => config('services.sms.password'),
+                    'senderid' => config('services.sms.sender'),
+                    'mobile' => $mobile,
+                    'message' => $message,
+                    'accusage' => config('services.sms.accusage'),
                 ]);
 
             Log::info('SMS Response', [

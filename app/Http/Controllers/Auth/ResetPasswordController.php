@@ -24,8 +24,8 @@ class ResetPasswordController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'token'    => ['required'],
-            'email'    => ['required', 'string', 'email'],
+            'token' => ['required'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -33,7 +33,7 @@ class ResetPasswordController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user) use ($request) {
                 $user->forceFill([
-                    'password'       => $request->password,
+                    'password' => $request->password,
                     'remember_token' => Str::random(60),
                 ])->save();
 

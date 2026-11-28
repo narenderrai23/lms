@@ -3,7 +3,6 @@
 namespace Modules\Course\Services;
 
 use Illuminate\Support\Carbon;
-use Modules\Course\Services\WatchIntervals;
 
 /**
  * Pure watch-state maths, shared by the hot path (WatchRedisStore) and the
@@ -29,8 +28,8 @@ class WatchAggregator
      * Fold one heartbeat into the running state.
      *
      * @param  array<string, mixed>  $state  current state (empty for a new video)
-     * @param  array<string, mixed>  $in     validated heartbeat payload
-     * @return array<string, mixed>  next state
+     * @param  array<string, mixed>  $in  validated heartbeat payload
+     * @return array<string, mixed> next state
      */
     public static function apply(array $state, array $in, int $now): array
     {
@@ -58,20 +57,20 @@ class WatchAggregator
             : (int) ($state['watch_percent'] ?? 0);
 
         $firstViewed = $state['first_viewed_at'] ?? $now;
-        $completed   = $state['completed_at'] ?? null;
+        $completed = $state['completed_at'] ?? null;
         if ($completed === null && $percent >= self::COMPLETE_PERCENT) {
             $completed = $now;
         }
 
         // ── Per-view session (play→pause span), keyed by client token ──
-        $sessions   = (array) ($state['sessions'] ?? []);
-        $playCount  = (int) ($state['play_count'] ?? 0);
-        $firstPlay  = $state['first_played_at'] ?? null;
+        $sessions = (array) ($state['sessions'] ?? []);
+        $playCount = (int) ($state['play_count'] ?? 0);
+        $firstPlay = $state['first_played_at'] ?? null;
 
         if (! empty($in['session']['token'])) {
-            $tok   = (string) $in['session']['token'];
+            $tok = (string) $in['session']['token'];
             $start = (int) round((float) ($in['session']['start'] ?? 0));
-            $end   = (int) round((float) ($in['session']['end'] ?? 0));
+            $end = (int) round((float) ($in['session']['end'] ?? 0));
             $spent = min(self::MAX_SECONDS, max(0, (int) round((float) ($in['session']['spent'] ?? 0))));
 
             if (! isset($sessions[$tok])) {
@@ -83,28 +82,28 @@ class WatchAggregator
                     $sessions = array_slice($sessions, -500, null, true);
                 }
             }
-            $sessions[$tok]['end_seconds']   = $end;
+            $sessions[$tok]['end_seconds'] = $end;
             $sessions[$tok]['spent_seconds'] = $spent;
             $sessions[$tok]['start_percent'] = self::pct((int) $sessions[$tok]['start_seconds'], $duration);
-            $sessions[$tok]['end_percent']   = self::pct($end, $duration);
+            $sessions[$tok]['end_percent'] = self::pct($end, $duration);
         }
 
         return [
-            'enrollment_id'       => (int) ($state['enrollment_id'] ?? 0),
-            'content_id'          => (int) ($state['content_id'] ?? 0),
-            'duration_seconds'    => $duration,
-            'intervals'           => $merge['intervals'],
-            'watched_seconds'     => $merge['seconds'],
+            'enrollment_id' => (int) ($state['enrollment_id'] ?? 0),
+            'content_id' => (int) ($state['content_id'] ?? 0),
+            'duration_seconds' => $duration,
+            'intervals' => $merge['intervals'],
+            'watched_seconds' => $merge['seconds'],
             'total_watch_seconds' => $total,
-            'position_seconds'    => $position,
-            'max_playback_rate'   => $rate,
-            'watch_percent'       => $percent,
-            'play_count'          => $playCount,
-            'first_viewed_at'     => $firstViewed,
-            'first_played_at'     => $firstPlay,
-            'last_viewed_at'      => $now,
-            'completed_at'        => $completed,
-            'sessions'            => $sessions,
+            'position_seconds' => $position,
+            'max_playback_rate' => $rate,
+            'watch_percent' => $percent,
+            'play_count' => $playCount,
+            'first_viewed_at' => $firstViewed,
+            'first_played_at' => $firstPlay,
+            'last_viewed_at' => $now,
+            'completed_at' => $completed,
+            'sessions' => $sessions,
         ];
     }
 
@@ -125,21 +124,21 @@ class WatchAggregator
 
         return [
             'course_enrollment_id' => (int) ($state['enrollment_id'] ?? 0),
-            'course_content_id'    => (int) ($state['content_id'] ?? 0),
-            'duration_seconds'     => (int) ($state['duration_seconds'] ?? 0) ?: null,
-            'intervals'            => json_encode(array_values((array) ($state['intervals'] ?? []))),
-            'watched_seconds'      => (int) ($state['watched_seconds'] ?? 0),
-            'total_watch_seconds'  => (int) ($state['total_watch_seconds'] ?? 0),
-            'position_seconds'     => (int) ($state['position_seconds'] ?? 0),
-            'max_playback_rate'    => (float) ($state['max_playback_rate'] ?? 0) ?: null,
-            'watch_percent'        => (int) ($state['watch_percent'] ?? 0),
-            'play_count'           => (int) ($state['play_count'] ?? 0),
-            'first_viewed_at'      => $ts($state['first_viewed_at'] ?? null),
-            'first_played_at'      => $ts($state['first_played_at'] ?? null),
-            'last_viewed_at'       => $ts($state['last_viewed_at'] ?? null),
-            'completed_at'         => $ts($state['completed_at'] ?? null),
-            'created_at'           => $nowStr,
-            'updated_at'           => $nowStr,
+            'course_content_id' => (int) ($state['content_id'] ?? 0),
+            'duration_seconds' => (int) ($state['duration_seconds'] ?? 0) ?: null,
+            'intervals' => json_encode(array_values((array) ($state['intervals'] ?? []))),
+            'watched_seconds' => (int) ($state['watched_seconds'] ?? 0),
+            'total_watch_seconds' => (int) ($state['total_watch_seconds'] ?? 0),
+            'position_seconds' => (int) ($state['position_seconds'] ?? 0),
+            'max_playback_rate' => (float) ($state['max_playback_rate'] ?? 0) ?: null,
+            'watch_percent' => (int) ($state['watch_percent'] ?? 0),
+            'play_count' => (int) ($state['play_count'] ?? 0),
+            'first_viewed_at' => $ts($state['first_viewed_at'] ?? null),
+            'first_played_at' => $ts($state['first_played_at'] ?? null),
+            'last_viewed_at' => $ts($state['last_viewed_at'] ?? null),
+            'completed_at' => $ts($state['completed_at'] ?? null),
+            'created_at' => $nowStr,
+            'updated_at' => $nowStr,
         ];
     }
 
@@ -159,15 +158,15 @@ class WatchAggregator
         foreach ($sessions as $token => $s) {
             $rows[] = [
                 'content_view_id' => $viewId,
-                'session_token'   => (string) $token,
-                'started_at'      => $ts($s['started_at'] ?? null),
-                'start_seconds'   => (int) ($s['start_seconds'] ?? 0),
-                'end_seconds'     => (int) ($s['end_seconds'] ?? 0),
-                'start_percent'   => (int) ($s['start_percent'] ?? 0),
-                'end_percent'     => (int) ($s['end_percent'] ?? 0),
-                'spent_seconds'   => (int) ($s['spent_seconds'] ?? 0),
-                'created_at'      => $nowStr,
-                'updated_at'      => $nowStr,
+                'session_token' => (string) $token,
+                'started_at' => $ts($s['started_at'] ?? null),
+                'start_seconds' => (int) ($s['start_seconds'] ?? 0),
+                'end_seconds' => (int) ($s['end_seconds'] ?? 0),
+                'start_percent' => (int) ($s['start_percent'] ?? 0),
+                'end_percent' => (int) ($s['end_percent'] ?? 0),
+                'spent_seconds' => (int) ($s['spent_seconds'] ?? 0),
+                'created_at' => $nowStr,
+                'updated_at' => $nowStr,
             ];
         }
 

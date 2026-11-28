@@ -3,8 +3,10 @@
 namespace Modules\Assessment\Models;
 
 use App\Models\BaseModel;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Assessment\database\factories\AssessmentFactory;
 
 class Assessment extends BaseModel
 {
@@ -14,10 +16,10 @@ class Assessment extends BaseModel
     /**
      * Create a new factory instance for the model.
      *
-     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     * @return Factory
      */
     protected static function newFactory()
     {
-        return \Modules\Assessment\database\factories\AssessmentFactory::new();
+        return AssessmentFactory::new();
     }
 }

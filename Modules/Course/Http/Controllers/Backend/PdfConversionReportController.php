@@ -244,7 +244,7 @@ class PdfConversionReportController extends Controller
      * Bounded by the number of PDF uploads, so loading it whole is cheaper than
      * the repeated queries a per-state count would need.
      *
-     * @return \Illuminate\Support\Collection<int, CourseContent>
+     * @return Collection<int, CourseContent>
      */
     private function candidates(): Collection
     {

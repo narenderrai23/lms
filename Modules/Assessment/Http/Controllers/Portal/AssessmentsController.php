@@ -6,14 +6,16 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Modules\Assessment\Models\AssessmentAttempt;
+use Modules\Assessment\Models\AssessmentRetakeGrant;
+use Modules\Assessment\Models\ModuleAssessment;
+use Modules\Assessment\Services\RetakePolicy;
 use Modules\Assessment\Support\AssessmentSettings;
 use Modules\Course\Models\CourseEnrollment;
-use Modules\Assessment\Models\ModuleAssessment;
-use Modules\Assessment\Models\AssessmentAttempt;
-use Modules\Assessment\Services\RetakePolicy;
 
 /**
  * Student-facing Assessment Test (quiz) flow:
@@ -68,8 +70,8 @@ class AssessmentsController extends Controller
             ->values();
 
         return view('assessment::portal.assessments.index', [
-            'quizzes'       => $quizzes,
-            'totalQuizzes'  => $quizzes->count(),
+            'quizzes' => $quizzes,
+            'totalQuizzes' => $quizzes->count(),
         ]);
     }
 
@@ -108,10 +110,10 @@ class AssessmentsController extends Controller
         $canStart = ! $isRetake || RetakePolicy::pendingGrant($quiz->id, $student->id) !== null;
 
         return view('assessment::portal.assessments.show', [
-            'quiz'      => $quiz,
-            'attempts'  => $attempts,
-            'isRetake'  => $isRetake,
-            'canStart'  => $canStart,
+            'quiz' => $quiz,
+            'attempts' => $attempts,
+            'isRetake' => $isRetake,
+            'canStart' => $canStart,
         ]);
     }
 
@@ -135,7 +137,7 @@ class AssessmentsController extends Controller
         $student = Auth::guard('student')->user();
 
         // Serve the test in the student's preferred language (English fallback).
-        $locale  = $this->studentLocale($student);
+        $locale = $this->studentLocale($student);
         $minutes = $quiz->effectiveTimeLimitMinutes();
 
         // ── Resume an in-progress attempt (page refresh / back navigation) ────
@@ -170,7 +172,7 @@ class AssessmentsController extends Controller
             // ── Fresh attempt: gate retakes, pick the set, open the row ───────
             // A 2nd+ attempt needs an unconsumed grant from a trainer/admin.
             $isRetake = RetakePolicy::isRetake($quiz->id, $student->id);
-            $grant    = $isRetake ? RetakePolicy::pendingGrant($quiz->id, $student->id) : null;
+            $grant = $isRetake ? RetakePolicy::pendingGrant($quiz->id, $student->id) : null;
 
             if ($isRetake && ! $grant) {
                 flash(__('A retake must be approved by your trainer before you can take this Assessment Test again.'))->error();
@@ -191,13 +193,13 @@ class AssessmentsController extends Controller
             }
 
             $attempt = AssessmentAttempt::create([
-                'module_assessment_id'   => $quiz->id,
-                'student_id'             => $student->id,
-                'total_questions'        => $questions->count(),
+                'module_assessment_id' => $quiz->id,
+                'student_id' => $student->id,
+                'total_questions' => $questions->count(),
                 // Persist the exact presented set so grading/review — and a resume
                 // on refresh — never depend on the client echoing question ids back.
                 'presented_question_ids' => $questions->pluck('id')->values()->all(),
-                'started_at'             => now(),
+                'started_at' => now(),
             ]);
 
             // Spend the retake grant on this attempt.
@@ -223,12 +225,12 @@ class AssessmentsController extends Controller
             ->all();
 
         return view('assessment::portal.assessments.take', [
-            'quiz'      => $quiz,
-            'attempt'   => $attempt,
+            'quiz' => $quiz,
+            'attempt' => $attempt,
             'questions' => $questions,
-            'locale'    => $locale,
+            'locale' => $locale,
             'remaining' => $remaining,
-            'revealed'  => $revealed,
+            'revealed' => $revealed,
         ]);
     }
 
@@ -247,7 +249,7 @@ class AssessmentsController extends Controller
 
         $data = $request->validate([
             'question_id' => ['required', 'integer'],
-            'option'      => ['required', 'string', 'in:A,B,C,D,a,b,c,d'],
+            'option' => ['required', 'string', 'in:A,B,C,D,a,b,c,d'],
         ]);
 
         if ($attempt->completed_at !== null) {
@@ -263,7 +265,7 @@ class AssessmentsController extends Controller
         $presented = collect($attempt->presented_question_ids ?? [])->map('intval');
         abort_if($presented->isNotEmpty() && ! $presented->contains((int) $data['question_id']), 404);
 
-        $locale   = $this->studentLocale(Auth::guard('student')->user());
+        $locale = $this->studentLocale(Auth::guard('student')->user());
         $question = $quiz->questions()
             ->with(['translations' => fn ($q) => $q->where('locale', $locale)])
             ->findOrFail($data['question_id']);
@@ -295,7 +297,7 @@ class AssessmentsController extends Controller
      * already in the database (attempts answered before answers moved to the
      * session). The first recorded answer wins.
      *
-     * @return array<int, string>  question id => letter
+     * @return array<int, string> question id => letter
      */
     private function recordedAnswers(AssessmentAttempt $attempt): array
     {
@@ -318,12 +320,12 @@ class AssessmentsController extends Controller
     private function revealPayload($question, string $locale, ?string $selected): array
     {
         $source = (string) config('assessment.translation.source', 'en');
-        $loc    = $question->localized($locale);
+        $loc = $question->localized($locale);
 
         return [
-            'selected'       => $selected,
-            'is_correct'     => $question->isCorrect($selected),
-            'correct'        => strtoupper((string) $question->correct_option),
+            'selected' => $selected,
+            'is_correct' => $question->isCorrect($selected),
+            'correct' => strtoupper((string) $question->correct_option),
             'explanation_en' => $question->explanation,
             'explanation_tr' => ($locale !== $source && $loc->explanation !== $question->explanation) ? $loc->explanation : null,
         ];
@@ -359,7 +361,7 @@ class AssessmentsController extends Controller
      * deterministic per (attempt, question) so a page refresh keeps the same
      * order instead of reshuffling.
      */
-    private function decorateOptions(\Illuminate\Support\Collection $questions, ModuleAssessment $quiz, string $locale, int $seed): void
+    private function decorateOptions(Collection $questions, ModuleAssessment $quiz, string $locale, int $seed): void
     {
         $questions->each(function ($q) use ($quiz, $locale, $seed) {
             $options = collect($q->localized($locale)->options)
@@ -413,9 +415,9 @@ class AssessmentsController extends Controller
         $attempt->load(['answers.question.translations' => fn ($q) => $q->where('locale', $locale)]);
 
         return view('assessment::portal.assessments.result', [
-            'quiz'    => $quiz,
+            'quiz' => $quiz,
             'attempt' => $attempt,
-            'locale'  => $locale,
+            'locale' => $locale,
         ]);
     }
 
@@ -489,7 +491,7 @@ class AssessmentsController extends Controller
      * Presented questions with no recorded answer are saved as skipped (wrong).
      *
      * @param  array  $fallbackQuestionIds  posted questions[] — used only for old
-     *                                       attempts saved before presented_question_ids existed
+     *                                      attempts saved before presented_question_ids existed
      */
     private function gradeAttempt(AssessmentAttempt $attempt, array $fallbackQuestionIds = []): void
     {
@@ -500,15 +502,15 @@ class AssessmentsController extends Controller
         }
 
         DB::transaction(function () use ($attempt, $questionIds) {
-            $quiz      = $attempt->quiz;
+            $quiz = $attempt->quiz;
             $questions = $quiz->questions()->whereIn('id', $questionIds)->get()->keyBy('id');
-            $recorded  = $this->recordedAnswers($attempt);
+            $recorded = $this->recordedAnswers($attempt);
 
             $score = 0;
 
             foreach ($questions as $question) {
                 $selected = $recorded[$question->id] ?? null;
-                $correct  = $question->isCorrect($selected);
+                $correct = $question->isCorrect($selected);
 
                 if ($correct) {
                     $score++;
@@ -520,15 +522,15 @@ class AssessmentsController extends Controller
                 );
             }
 
-            $total      = max($questions->count(), 1);
+            $total = max($questions->count(), 1);
             $percentage = round($score / $total * 100, 2);
 
             $attempt->update([
-                'score'           => $score,
+                'score' => $score,
                 'total_questions' => $questions->count(),
-                'percentage'      => $percentage,
-                'passed'          => $percentage >= $quiz->pass_percentage,
-                'completed_at'    => now(),
+                'percentage' => $percentage,
+                'passed' => $percentage >= $quiz->pass_percentage,
+                'completed_at' => now(),
             ]);
         });
 
@@ -557,7 +559,7 @@ class AssessmentsController extends Controller
             ->groupBy('module_assessment_id');
 
         // Quizzes for which the student currently holds an unconsumed retake grant.
-        $grantedQuizIds = \Modules\Assessment\Models\AssessmentRetakeGrant::where('student_id', $studentId)
+        $grantedQuizIds = AssessmentRetakeGrant::where('student_id', $studentId)
             ->whereIn('module_assessment_id', $quizzes->pluck('id'))
             ->unconsumed()
             ->pluck('module_assessment_id')
@@ -566,11 +568,11 @@ class AssessmentsController extends Controller
 
         $quizzes->each(function ($quiz) use ($attempts, $grantedQuizIds) {
             $set = $attempts->get($quiz->id);
-            $quiz->attempts_count  = $set?->count() ?? 0;
+            $quiz->attempts_count = $set?->count() ?? 0;
             $quiz->best_percentage = $set?->max('percentage');
-            $quiz->has_passed      = (bool) ($set?->contains(fn ($a) => $a->passed));
+            $quiz->has_passed = (bool) ($set?->contains(fn ($a) => $a->passed));
             // Already attempted but no pending grant → retake is locked.
-            $quiz->retake_locked   = $quiz->attempts_count > 0 && ! $grantedQuizIds->has($quiz->id);
+            $quiz->retake_locked = $quiz->attempts_count > 0 && ! $grantedQuizIds->has($quiz->id);
         });
     }
 }

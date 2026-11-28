@@ -28,7 +28,6 @@ class AssessmentSettings
         return (int) self::get('quiz_duration_minutes');
     }
 
-
     public static function passingPercentage(): float
     {
         return (float) self::get('passing_percentage');

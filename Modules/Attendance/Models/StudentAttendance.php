@@ -42,11 +42,11 @@ class StudentAttendance extends Model
     protected function casts(): array
     {
         return [
-            'date'           => 'date',
-            'check_in'       => 'datetime',
-            'check_out'      => 'datetime',
+            'date' => 'date',
+            'check_in' => 'datetime',
+            'check_out' => 'datetime',
             'worked_minutes' => 'integer',
-            'status'         => 'integer',
+            'status' => 'integer',
         ];
     }
 
@@ -83,19 +83,19 @@ class StudentAttendance extends Model
     public static function statuses(): array
     {
         return [
-            self::STATUS_PRESENT  => 'Present',
+            self::STATUS_PRESENT => 'Present',
             self::STATUS_HALF_DAY => 'Half Day',
-            self::STATUS_ABSENT   => 'Absent',
+            self::STATUS_ABSENT => 'Absent',
         ];
     }
 
     public function getStatusLabelAttribute(): string
     {
         return match ((int) ($this->attributes['status'] ?? -1)) {
-            self::STATUS_PRESENT  => '<span class="badge bg-success">'.__('Present').'</span>',
+            self::STATUS_PRESENT => '<span class="badge bg-success">'.__('Present').'</span>',
             self::STATUS_HALF_DAY => '<span class="badge bg-warning text-dark">'.__('Half Day').'</span>',
-            self::STATUS_ABSENT   => '<span class="badge bg-danger">'.__('Absent').'</span>',
-            default               => '<span class="badge bg-secondary">'.__('Unknown').'</span>',
+            self::STATUS_ABSENT => '<span class="badge bg-danger">'.__('Absent').'</span>',
+            default => '<span class="badge bg-secondary">'.__('Unknown').'</span>',
         };
     }
 

@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\HorizonServiceProvider;
+use App\Providers\ModuleManagerServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\HorizonServiceProvider::class,
-    App\Providers\ModuleManagerServiceProvider::class,
+    AppServiceProvider::class,
+    HorizonServiceProvider::class,
+    ModuleManagerServiceProvider::class,
 ];

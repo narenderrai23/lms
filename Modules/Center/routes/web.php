@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Center\Http\Controllers\Auth\LoginController;
 use Modules\Center\Http\Controllers\Portal\LoggedInDevicesController;
 use Modules\Center\Http\Controllers\Portal\StudentsController;
 
@@ -41,21 +40,21 @@ Route::prefix('center')->name('center.')->middleware(['web', 'auth.guard:center'
  * Backend Routes
  */
 Route::group([
-    'namespace'  => '\Modules\Center\Http\Controllers\Backend',
-    'as'         => 'backend.',
+    'namespace' => '\Modules\Center\Http\Controllers\Backend',
+    'as' => 'backend.',
     'middleware' => ['web', 'auth', 'can:view_backend'],
-    'prefix'     => 'admin',
+    'prefix' => 'admin',
 ], function () {
 
     /*
      * Centers
      */
-    $module_name     = 'centers';
+    $module_name = 'centers';
     $controller_name = 'CentersController';
-    Route::get("$module_name/select2",    ['as' => "$module_name.select2",    'uses' => "$controller_name@select2"]);
+    Route::get("$module_name/select2", ['as' => "$module_name.select2",    'uses' => "$controller_name@select2"]);
     Route::get("$module_name/index_list", ['as' => "$module_name.index_list", 'uses' => "$controller_name@index_list"]);
     Route::get("$module_name/index_data", ['as' => "$module_name.index_data", 'uses' => "$controller_name@index_data"]);
-    Route::get("$module_name/trashed",    ['as' => "$module_name.trashed",    'uses' => "$controller_name@trashed"]);
+    Route::get("$module_name/trashed", ['as' => "$module_name.trashed",    'uses' => "$controller_name@trashed"]);
     Route::patch("$module_name/trashed/{id}", ['as' => "$module_name.restore", 'uses' => "$controller_name@restore"]);
     Route::patch("$module_name/bulk-restore", ['as' => "$module_name.bulk-restore", 'uses' => "$controller_name@bulkRestore"]);
     Route::delete("$module_name/bulk-force-delete", ['as' => "$module_name.bulk-force-delete", 'uses' => "$controller_name@bulkForceDelete"]);
@@ -65,12 +64,12 @@ Route::group([
     /*
      * Countries
      */
-    $module_name     = 'countries';
+    $module_name = 'countries';
     $controller_name = 'CountriesController';
-    Route::get("$module_name/select2",    ['as' => "$module_name.select2",    'uses' => "$controller_name@select2"]);
+    Route::get("$module_name/select2", ['as' => "$module_name.select2",    'uses' => "$controller_name@select2"]);
     Route::get("$module_name/index_list", ['as' => "$module_name.index_list", 'uses' => "$controller_name@index_list"]);
     Route::get("$module_name/index_data", ['as' => "$module_name.index_data", 'uses' => "$controller_name@index_data"]);
-    Route::get("$module_name/trashed",    ['as' => "$module_name.trashed",    'uses' => "$controller_name@trashed"]);
+    Route::get("$module_name/trashed", ['as' => "$module_name.trashed",    'uses' => "$controller_name@trashed"]);
     Route::patch("$module_name/trashed/{id}", ['as' => "$module_name.restore", 'uses' => "$controller_name@restore"]);
     Route::patch("$module_name/bulk-restore", ['as' => "$module_name.bulk-restore", 'uses' => "$controller_name@bulkRestore"]);
     Route::delete("$module_name/bulk-force-delete", ['as' => "$module_name.bulk-force-delete", 'uses' => "$controller_name@bulkForceDelete"]);
@@ -80,11 +79,11 @@ Route::group([
     /*
      * States
      */
-    $module_name     = 'states';
+    $module_name = 'states';
     $controller_name = 'StatesController';
     Route::get("$module_name/index_list", ['as' => "$module_name.index_list", 'uses' => "$controller_name@index_list"]);
     Route::get("$module_name/index_data", ['as' => "$module_name.index_data", 'uses' => "$controller_name@index_data"]);
-    Route::get("$module_name/trashed",    ['as' => "$module_name.trashed",    'uses' => "$controller_name@trashed"]);
+    Route::get("$module_name/trashed", ['as' => "$module_name.trashed",    'uses' => "$controller_name@trashed"]);
     Route::patch("$module_name/trashed/{id}", ['as' => "$module_name.restore", 'uses' => "$controller_name@restore"]);
     Route::patch("$module_name/bulk-restore", ['as' => "$module_name.bulk-restore", 'uses' => "$controller_name@bulkRestore"]);
     Route::delete("$module_name/bulk-force-delete", ['as' => "$module_name.bulk-force-delete", 'uses' => "$controller_name@bulkForceDelete"]);

@@ -26,11 +26,11 @@ class CourseCompletionReportController extends Controller
         $student = Auth::guard('student')->user();
 
         $enrollments = CourseEnrollment::with([
-                'course:id,title',
-                'course.modules:id,course_id',
-                'course.modules.contents:id,course_module_id,type',
-                'contentViews',
-            ])
+            'course:id,title',
+            'course.modules:id,course_id',
+            'course.modules.contents:id,course_module_id,type',
+            'contentViews',
+        ])
             ->where('student_id', $student->id)
             ->latest('id')
             ->get()
@@ -38,12 +38,12 @@ class CourseCompletionReportController extends Controller
                 // Same computed figures the admin report shows, read from the
                 // already-eager-loaded relations (N+1-free).
                 $e->progress_percent = $e->contentProgressPercent();
-                $e->video_stats      = $e->videoWatchStats();
+                $e->video_stats = $e->videoWatchStats();
             });
 
         return view('course::portal.reports.course-completion', [
             'enrollments' => $enrollments,
-            'statuses'    => CourseEnrollment::statuses(),
+            'statuses' => CourseEnrollment::statuses(),
         ]);
     }
 
@@ -54,11 +54,11 @@ class CourseCompletionReportController extends Controller
 
         // Scope by student_id so one learner can't open another's report by id.
         $enrollment = CourseEnrollment::with([
-                'course:id,title',
-                'course.modules:id,course_id,position,title',
-                'course.modules.contents:id,course_module_id,title,type,position',
-                'contentViews.sessions',
-            ])
+            'course:id,title',
+            'course.modules:id,course_id,position,title',
+            'course.modules.contents:id,course_module_id,title,type,position',
+            'contentViews.sessions',
+        ])
             ->where('student_id', $student->id)
             ->findOrFail($enrollment);
 
@@ -76,23 +76,23 @@ class CourseCompletionReportController extends Controller
                         $view = $views->get($content->id);
 
                         return [
-                            'module'     => $module->title,
-                            'title'      => $content->title,
-                            'percent'    => (int) ($view->watch_percent ?? 0),
-                            'watchTime'  => ContentView::secondsForHumans((int) ($view->total_watch_seconds ?? 0)),
-                            'playCount'  => (int) ($view->play_count ?? 0),
-                            'completed'  => $view?->completed_at !== null,
-                            'started'    => (int) ($view->watched_seconds ?? 0) > 0,
-                            'lastSeen'   => $view?->last_viewed_at,
+                            'module' => $module->title,
+                            'title' => $content->title,
+                            'percent' => (int) ($view->watch_percent ?? 0),
+                            'watchTime' => ContentView::secondsForHumans((int) ($view->total_watch_seconds ?? 0)),
+                            'playCount' => (int) ($view->play_count ?? 0),
+                            'completed' => $view?->completed_at !== null,
+                            'started' => (int) ($view->watched_seconds ?? 0) > 0,
+                            'lastSeen' => $view?->last_viewed_at,
                         ];
                     });
             })->values();
 
         return view('course::portal.reports.course-completion-show', [
             'enrollment' => $enrollment,
-            'lessons'    => $lessons,
-            'progress'   => $enrollment->contentProgressPercent(),
-            'stats'      => $enrollment->videoWatchStats(),
+            'lessons' => $lessons,
+            'progress' => $enrollment->contentProgressPercent(),
+            'stats' => $enrollment->videoWatchStats(),
         ]);
     }
 }

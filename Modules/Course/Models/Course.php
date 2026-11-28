@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Course\database\factories\CourseFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Assessment\Models\ModuleAssessment;
+use Modules\Course\database\factories\CourseFactory;
 use Modules\Student\Models\Student;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -28,13 +28,13 @@ class Course extends Model implements HasMedia
         'code',
         'slug',
         'summary',
-        'description', 
+        'description',
         'cover_image',
-        'duration_weeks', 
-        'fee_min', 
+        'duration_weeks',
+        'fee_min',
         'fee_max',
-        'language_default', 
-        'languages_supported', 
+        'language_default',
+        'languages_supported',
         'status',
     ];
 

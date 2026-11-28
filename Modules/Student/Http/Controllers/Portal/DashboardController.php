@@ -29,15 +29,15 @@ class DashboardController extends Controller
             PerformanceScope::forStudent((int) $student->getKey())
         );
 
-        $engagement  = $metrics->engagement();
-        $progress    = $metrics->progress();
+        $engagement = $metrics->engagement();
+        $progress = $metrics->progress();
         $assessments = $metrics->assessments();
-        $attendance  = $metrics->attendance();
+        $attendance = $metrics->attendance();
 
         return view('student::portal.dashboard', [
             'assessments' => $assessments,
-            'attendance'  => $attendance,
-            'stats'       => $this->stats($engagement, $progress, $assessments, $attendance),
+            'attendance' => $attendance,
+            'stats' => $this->stats($engagement, $progress, $assessments, $attendance),
         ]);
     }
 
@@ -53,14 +53,14 @@ class DashboardController extends Controller
     {
         return [
             'watchSeconds' => $engagement['totalSeconds'],
-            'spark'        => $engagement['spark'],
-            'streak'       => $engagement['streak'],
-            'avgProgress'  => $progress['avgProgress'],
-            'videosDone'   => $progress['videos']['completed'],
-            'videosTotal'  => $progress['videos']['total'],
-            'courses'      => $progress['courses'],
-            'avgScore'     => $assessments['attempts'] > 0 ? $assessments['avg'] : null,
-            'attendance'   => $attendance['total'] > 0 ? $attendance['rate'] : null,
+            'spark' => $engagement['spark'],
+            'streak' => $engagement['streak'],
+            'avgProgress' => $progress['avgProgress'],
+            'videosDone' => $progress['videos']['completed'],
+            'videosTotal' => $progress['videos']['total'],
+            'courses' => $progress['courses'],
+            'avgScore' => $assessments['attempts'] > 0 ? $assessments['avg'] : null,
+            'attendance' => $attendance['total'] > 0 ? $attendance['rate'] : null,
         ];
     }
 }
