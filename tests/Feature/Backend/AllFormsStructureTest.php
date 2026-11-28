@@ -82,19 +82,6 @@ class AllFormsStructureTest extends TestCase
     }
 
     /**
-     * Test that forms using layout components inherit the fix.
-     *
-     * Note: Module forms (Post, Category, Tag, Menu) have been moved to module-manager package
-     * and should be tested within their respective module test suites.
-     */
-    public function test_modular_forms_inherit_cancel_button_fix(): void
-    {
-        // Module forms have been moved to module-manager package
-        // They should be tested in their respective module test suites
-        $this->markTestSkipped('Module forms moved to module-manager package - test in module test suites');
-    }
-
-    /**
      * Test that the return-back button component is safe.
      */
     public function test_return_back_button_component_is_safe(): void
