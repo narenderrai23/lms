@@ -8,9 +8,14 @@
 #      Compose Path ./docker-compose.prod.yml, the Environment tab filled in as
 #      the header of that file describes, and a domain on the lms service,
 #      port 80.
-#   2. Dokploy → the compose service → Provider: turn Autodeploy OFF, so a
-#      push to main whose tests fail is never deployed. Only this workflow
-#      triggers deploys.
+#   2. Dokploy → the compose service → Provider: use the Git provider (the
+#      repository URL and a deploy key), not the GitHub one, leave Autodeploy
+#      ON and Watch Paths empty. Dokploy rejects webhook calls while
+#      Autodeploy is off (400), and this call carries no file list, so any
+#      watch path makes Dokploy skip it. Under the GitHub provider, Autodeploy
+#      also makes Dokploy deploy every push to main straight from GitHub,
+#      before the tests have run; the Git provider has no such hook, so only
+#      this workflow triggers deploys.
 #   3. Dokploy → the compose service → Deployments: copy the Webhook URL into
 #      the repository secret DOKPLOY_WEBHOOK_URL (Settings → Secrets and
 #      variables → Actions). Putting it in the "production" environment
@@ -158,10 +163,27 @@ jobs:
       - name: Trigger the Dokploy deploy
         env:
           DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
             echo "::error::The DOKPLOY_WEBHOOK_URL secret is not set; see the header of this file."
             exit 1
           fi
-          curl --fail --silent --show-error --request POST "$DOKPLOY_WEBHOOK_URL"
+          # Dokploy reads the branch from body.ref, and only when an
+          # X-GitHub-Event header is present; without both it skips the deploy.
+          # head_commit labels the deploy in Dokploy's Deployments tab.
+          payload=$(jq -n --arg ref "$GITHUB_REF" --arg sha "$GITHUB_SHA" --arg message "$COMMIT_MESSAGE" \
+            '{ref: $ref, head_commit: {id: $sha, message: $message}}')
+          response="$RUNNER_TEMP/dokploy-response.json"
+          status=$(curl --silent --show-error --output "$response" --write-out '%{http_code}' \
+            --request POST "$DOKPLOY_WEBHOOK_URL" \
+            --header 'Content-Type: application/json' \
+            --header 'X-GitHub-Event: push' \
+            --data "$payload")
+          # Not --fail: Dokploy answers a skip ("Branch Not Match", "Watch Paths
+          # Not Match") with 301, which --fail lets through. Only 200 deploys.
+          if [ "$status" != 200 ]; then
+            echo "::error::Dokploy answered HTTP $status and did not deploy: $(cat "$response")"
+            exit 1
+          fi
           echo "Deploy of $GITHUB_SHA handed to Dokploy; progress is in its Deployments tab."

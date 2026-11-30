@@ -4,9 +4,9 @@
 # routes it to lms on :80 over Dokploy's network.
 #
 # Dokploy deploys only when .github/workflows/ci.yml calls its webhook, after
-# the test suite has passed on main; Autodeploy is off in Dokploy's Provider
-# settings. Deploy order: lms-init, lms-migrate (backup, then migrations),
-# lms, then the queue worker and the scheduler.
+# the test suite has passed on main; the header of that file has the Provider
+# settings that keep it that way. Deploy order: lms-init, lms-migrate
+# (backup, then migrations), lms, then the queue worker and the scheduler.
 #
 # Unlike docker-compose.yml (Sail, development), the code is baked into the
 # image, vendor/ and public/build included, rather than mounted from the
